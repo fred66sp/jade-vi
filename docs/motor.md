@@ -27,13 +27,13 @@ reglas, prevalece `rules-and-variants.md`.
 - El motor se prueba en Node sin navegador.
 
 El motor Connect 4 heredado se conserva sin cambios en `src/motor/heredado/`.
-Los consumidores heredados (dominio, academia, persistencia e interfaz) solo
-cambiaron la ruta de importación a `../motor/heredado/index.ts` y siguen siendo
-Connect IV hasta `jv-8` y `jv-9`. La IA 6×6 implementada en `jv-7` ya consume el
-motor nuevo y su base heredada se conserva separada en `src/ia/heredado/` y
-`src/interfaz/heredado/`. No es un adaptador ni una segunda implementación de
-Jade VI: es una separación transitoria para no romper la puerta de verificación
-mientras se sustituyen las capas.
+Solo lo consume la interfaz heredada (y sus capas antiguas aisladas en
+`src/*/heredado/`), que siguen siendo Connect IV hasta `jv-9`. La IA 6×6 de
+`jv-7`, el dominio, la persistencia, la progresión y la Academia de `jv-8`
+consumen el motor nuevo. La base heredada de la IA se conserva separada en
+`src/ia/heredado/` y `src/interfaz/heredado/`. No es un adaptador ni una
+segunda implementación de Jade VI: es una separación transitoria para no romper
+la puerta de verificación mientras se sustituye la interfaz.
 
 ## 2. Representación del tablero
 
@@ -308,10 +308,11 @@ la parte correspondiente al motor se cubren CA-01 a CA-18:
 
 CA-19 y CA-20 no quedan satisfechos por el motor por sí solo: el motor aporta la
 serialización, la clave de posición, el registro de apariciones y la validación
-de estado para la persistencia de `jv-8`, y el contrato de movimientos legales y
+de estado para la persistencia, y el contrato de movimientos legales y
 promociones para la IA. CA-20 queda satisfecho por la IA implementada en `jv-7`
-(ver [`ia.md`](ia.md) y [`verificacion.md`](verificacion.md)); CA-19 sigue
-pendiente de `jv-8`.
+y CA-19 por la persistencia implementada en `jv-8`
+(ver [`ia.md`](ia.md), [`dominio.md`](domain.md) y
+[`verificacion.md`](verificacion.md)).
 
 ## 12. Pruebas sin navegador y guarda de arquitectura
 

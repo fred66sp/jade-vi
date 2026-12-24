@@ -3,7 +3,7 @@
  * interfaz para que ningún módulo puro toque el mecanismo concreto. Si el
  * almacenamiento no está disponible, se usa memoria y la partida sigue.
  */
-import type { Almacen } from "../persistencia/index.ts";
+import type { Almacen } from "../persistencia/heredado/index.ts";
 
 export function crearAlmacenLocal(): Almacen | null {
   try {

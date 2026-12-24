@@ -6,7 +6,7 @@
  */
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { aplicarJugada, crearPartida, type Partida } from "../dominio/index.ts";
+import { aplicarJugada, crearPartida, type Partida } from "../dominio/heredado/index.ts";
 import App, {
   CIELOS_CABECERA,
   DURACION_CELEBRACION_MS,

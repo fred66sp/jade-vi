@@ -1,275 +1,227 @@
 /**
- * Contenido didáctico de la Academia de Estrategia (docs/PRD.md).
- * Las posiciones se declaran como secuencias de jugadas legales y se derivan
- * con el motor existente; los textos son contenido de producto, no interfaz.
+ * Contenido didáctico de la Academia de Estrategia de Jade VI (docs/PRD.md).
+ * Las posiciones y jugadas están validadas contra el motor real; los textos son
+ * contenido de producto, no interfaz.
  */
 import type { Leccion } from "./tipos.ts";
 
-const CENTRO: Leccion = {
-  id: "centro",
+const TABLERO_Y_PIEZAS: Leccion = {
+  id: "tablero-y-piezas",
   numero: "I",
-  titulo: "El dominio del centro",
-  resumen: "Por qué las columnas centrales multiplican tus opciones de conexión.",
-  conceptos: ["Columna central", "Líneas abiertas", "Flancos"],
+  titulo: "El tablero y las piezas",
+  resumen: "Coordenadas, salto del caballo y avance del peón en el tablero 6×6.",
+  conceptos: ["Coordenadas", "Caballo", "Peón"],
   explicacion: [
-    "Una ficha en el centro del tablero participa en más líneas que una ficha en el borde: puede crecer en horizontal, en vertical y en las dos diagonales.",
-    "Eso no significa que ocupar el centro garantice la victoria. Significa que cada ficha central forma parte de más combinaciones y que las líneas que cruzan el centro son las más fáciles de ampliar por ambos lados.",
-    "Cuando elijas columna, pregúntate qué líneas abre tu ficha en esa posición, cuántas deja al rival y si la fila en la que caerá es la que necesitas.",
+    "El tablero tiene seis archivos (a–f) y seis rangos (1–6). Cada casilla se nombra juntando ambos: d4 es el centro y a1 la esquina de las blancas.",
+    "Las piezas no se mueven igual: la torre recorre líneas rectas, el caballo salta en forma de L y el peón avanza una casilla hacia delante sin capturar, pero captura en diagonal.",
+    "Antes de pensar en planes, aprende a leer una jugada en coordenadas: de qué casilla sale, a cuál llega y qué pieza encuentra en el camino.",
   ],
   principio:
-    "El centro no gana por sí solo: multiplica las líneas que puedes usar y también las que debes vigilar.",
+    "Una jugada se entiende cuando sabes nombrar sus casillas y reconocer qué pieza puede alcanzarlas.",
   demostracion: {
-    inicial: [],
-    pasos: [
-      { columna: 3, texto: "Tu ficha ocupa el centro: desde aquí puede crecer en cuatro direcciones." },
-      { columna: 0, texto: "El rival se abre a un lado: su ficha solo puede crecer hacia el centro." },
-      { columna: 4, texto: "Añades otra ficha central: dos piezas contiguas en la base." },
-      { columna: 1, texto: "El rival insiste en el flanco y ya suma dos seguidas." },
-      { columna: 5, texto: "Tu tercera ficha central alarga la línea por la derecha." },
-      { columna: 2, texto: "El rival completa tres en el flanco, pero se topa con tu ficha central." },
-      { columna: 6, texto: "Tú sí tienes salida por el otro lado: cuatro seguidas." },
-    ],
-    cierre:
-      "El rival reunió tres fichas en el borde y se quedó sin salida: tu presencia central le cerraba el paso. Tú, en cambio, podías ampliar por los dos lados. Esa es la ventaja del centro: más líneas y menos puertas para el adversario.",
-  },
-  ejercicio: {
-    inicial: [1, 0, 2, 0, 3, 6],
+    variante: "imperial",
+    posicion: "rnbqkr/pppppp/6/6/PPPPPP/RNBQKR w",
     pasos: [
       {
-        enunciado: "Tu línea horizontal está a una ficha de la victoria. Elige la columna que la completa.",
-        pista: "Tu línea termina en la columna 4. Mira qué hay en la base de sus extremos.",
-        solucion: 4,
-        explicaciones: [
-          {
-            columna: 0,
-            texto:
-              "La base la ocupan dos fichas del rival: tu ficha caería dos filas más arriba y no alcanza tu línea.",
-          },
-          { columna: 1, texto: "Ya tienes ficha en la base: apilarías encima sin completar la fila." },
-          { columna: 2, texto: "Ya tienes ficha en la base: no añadirías una casilla nueva a la línea." },
-          {
-            columna: 3,
-            texto: "Ya tienes ficha en la base: la línea seguiría esperando su extremo derecho.",
-          },
-          { columna: 4, texto: "La base está libre y cierra tu línea por la derecha: cuatro seguidas." },
-          { columna: 5, texto: "Queda un hueco entre tu línea y esta ficha: no habría cuatro contiguas." },
-          {
-            columna: 6,
-            texto: "La base la ocupa el rival: tu ficha subiría una fila y no completa la línea.",
-          },
-        ],
-        respuestaRival: null,
-        textoAcierto:
-          "Tu ficha entró en la fila de la base y unió las cuatro. La columna central ampliaba la línea por la derecha; por la izquierda, el rival ya la había cerrado.",
-        textoRival: null,
-        lineaGanadora: true,
+        jugada: { desde: "b1", hasta: "c3", promocion: null },
+        texto:
+          "El caballo blanco de b1 salta a c3: dos archivos a la derecha y un rango al frente. Su salto ignora las piezas intermedias.",
+      },
+      {
+        jugada: { desde: "e5", hasta: "e4", promocion: null },
+        texto: "El peón negro de e5 avanza un solo rango, hacia e4, sin capturar.",
+      },
+      {
+        jugada: { desde: "c3", hasta: "d5", promocion: null },
+        texto:
+          "El caballo de c3 vuelve a saltar en L hasta d5 y captura el peón negro que ocupaba esa casilla.",
       },
     ],
+    cierre:
+      "Las coordenadas convierten el tablero en un mapa: b1-c3 es el salto del caballo y e5-e4 el paso del peón. Leer las casillas es el primer paso para calcular.",
+  },
+  ejercicio: {
+    variante: "imperial",
+    posicion: "5k/6/6/2p3/4N1/R2K2 w",
+    paso: {
+      enunciado: "El caballo blanco de e2 puede capturar al peón negro. Encuentra la captura en coordenadas.",
+      pista:
+        "Un caballo se mueve dos archivos y un rango, o un archivo y dos rangos. ¿Qué casilla cumple esa forma desde e2?",
+      criterio: { tipo: "jugada", jugada: { desde: "e2", hasta: "c3", promocion: null } },
+      textoAcierto:
+        "e2-c3: el caballo salta en L y captura el peón negro de c3. El rey blanco de d1 y la torre de a1 siguen defendiendo la posición.",
+    },
     conclusion:
-      "El valor del centro no está en ocuparlo siempre, sino en las líneas que abre y cierra en cada posición.",
+      "Reconocer la forma del salto y nombrar la casilla de destino es más importante que memorizar secuencias.",
   },
   conclusion:
-    "Busca el centro cuando te dé una línea más larga por los dos lados o cuando le quite al rival su única salida. En una posición sin amenazas, una ficha central suele valer más que una lateral; con amenazas inmediatas, la columna que gana o bloquea manda.",
+    "Lee cada jugada por sus coordenadas y por la pieza que la ejecuta; el resto del curso se apoya en esa lectura.",
 };
 
-const DOBLE_AMENAZA: Leccion = {
-  id: "doble-amenaza",
+const DESARROLLO_Y_CENTRO: Leccion = {
+  id: "desarrollo-y-centro",
   numero: "II",
-  titulo: "La doble amenaza",
-  resumen: "Cómo crear dos victorias inmediatas que el rival no puede bloquear a la vez.",
-  conceptos: ["Doble amenaza", "Extremos abiertos", "Cierre del rival"],
+  titulo: "Desarrollo y centro",
+  resumen: "Saca tus caballos hacia el centro en lugar de dejarlos en la fila inicial.",
+  conceptos: ["Desarrollo", "Centro", "Tiempo"],
   explicacion: [
-    "Una amenaza se convierte en doble amenaza cuando una sola ficha tuya crea dos casillas ganadoras distintas. El rival solo puede jugar una: la otra te da la partida.",
-    "La doble amenaza no depende de tener más fichas, sino de colocarlas donde una pieza nueva alimente dos líneas a la vez. Una ficha entre dos grupos separados suele ser el gesto que las une.",
-    "Cuidado con el orden: si el rival tiene una amenaza más rápida, tu doble amenaza puede llegar tarde. Antes de construirla, comprueba que él no gana en su siguiente jugada.",
+    "En la variante Caballería ambos bandos empiezan con dos caballos en la fila principal. Son piezas de salto: desde el borde alcanzan pocas casillas y desde el centro dominan muchas más.",
+    "Desarrollar es mover las piezas de su casilla inicial para que participen. Un caballo en c3 o en e3 ya controla casillas centrales y prepara el siguiente movimiento.",
+    "El centro es valioso porque desde él una pieza llega antes a cualquier zona del tablero. Pero desarrollar no significa correr: cada jugada debe ayudar a coordinar las piezas.",
   ],
-  principio: "Una jugada que amenaza dos veces vale más que dos jugadas que amenazan una.",
+  principio: "Antes de lanzar ataques, saca las piezas hacia el centro y deja que trabajen juntas.",
   demostracion: {
-    inicial: [],
+    variante: "caballeria",
+    posicion: "rnbqkn/pppppp/6/6/PPPPPP/RNBQKN w",
     pasos: [
-      { columna: 2, texto: "Primera ficha: un ancla en la mitad izquierda." },
-      { columna: 0, texto: "El rival se instala en el flanco." },
-      { columna: 4, texto: "Segunda ficha, separada por una columna: la grieta donde cabrá la tercera." },
-      { columna: 6, texto: "El rival se estira al otro extremo." },
-      { columna: 3, texto: "Tu ficha cae en la grieta: ahora amenazas por la izquierda y por la derecha." },
-      { columna: 1, texto: "El rival solo puede cerrar una puerta." },
-      { columna: 5, texto: "La otra seguía abierta: cuatro seguidas." },
+      {
+        jugada: { desde: "b1", hasta: "c3", promocion: null },
+        texto: "El caballo blanco de b1 salta a c3, una casilla central que le abre nuevos saltos.",
+      },
+      {
+        jugada: { desde: "b6", hasta: "c4", promocion: null },
+        texto: "El rival imita el plan y coloca su caballo de b6 en c4, también hacia el centro.",
+      },
+      {
+        jugada: { desde: "d2", hasta: "d3", promocion: null },
+        texto:
+          "El peón blanco de d2 avanza a d3 y repliega al caballo negro de c4, que se queda sin buenas casillas centrales.",
+      },
     ],
     cierre:
-      "No había dos jugadas milagrosas: había una jugada que valía por dos. Cuando el rival tiene que elegir qué pierde, ya has ganado medio duelo.",
+      "Los dos caballos salieron hacia el centro y el peón de d3 marcó la diferencia de tiempo: un desarrollo activo obliga al rival a retroceder.",
   },
   ejercicio: {
-    inicial: [1, 5, 3, 6],
-    pasos: [
-      {
-        enunciado: "Coloca una ficha que amenace dos casillas a la vez.",
-        pista: "Tienes fichas en las columnas 2 y 4. ¿Qué columna las une?",
-        solucion: 2,
-        explicaciones: [
-          { columna: 0, texto: "Extiendes la base por el otro lado, pero solo creas una amenaza de tres." },
-          { columna: 1, texto: "Ya tienes ficha en la base: no une tus dos piezas." },
-          { columna: 2, texto: "La ficha cae entre las dos: dos extremos abiertos, dos amenazas." },
-          { columna: 3, texto: "Ya tienes ficha en la base: no añade una casilla nueva a la línea." },
-          { columna: 4, texto: "Queda un hueco a su izquierda: solo una amenaza." },
-          { columna: 5, texto: "El rival ocupa la base: tu ficha subiría una fila." },
-          { columna: 6, texto: "El rival ocupa la base: tu ficha subiría una fila." },
+    variante: "caballeria",
+    posicion: "rnbqkn/pppppp/6/6/PPPPPP/RNBQKN w",
+    paso: {
+      enunciado: "Desarrolla un caballo blanco hacia una casilla central.",
+      pista: "Tienes dos caballos en la fila principal: busca los saltos que aterrizan en c3 o en e3.",
+      criterio: {
+        tipo: "una_de",
+        jugadas: [
+          { desde: "b1", hasta: "c3", promocion: null },
+          { desde: "f1", hasta: "e3", promocion: null },
         ],
-        respuestaRival: 0,
-        textoAcierto: "Tu ficha central creó dos amenazas a la vez: los dos extremos de la fila.",
-        textoRival: "El rival solo podía tapar un extremo: bloqueó el izquierdo.",
-        lineaGanadora: false,
       },
-      {
-        enunciado: "El otro extremo sigue abierto. Remata.",
-        pista: "Tu línea tiene un hueco en la base, a la derecha de tus tres fichas.",
-        solucion: 4,
-        explicaciones: [
-          { columna: 0, texto: "La ocupa el rival: tu ficha subiría una fila." },
-          { columna: 1, texto: "Ya forma parte de tu línea: apilarías sin completarla." },
-          { columna: 2, texto: "Ya forma parte de tu línea: apilarías sin completarla." },
-          { columna: 3, texto: "Ya forma parte de tu línea: apilarías sin completarla." },
-          { columna: 4, texto: "Cierra las cuatro seguidas por la derecha." },
-          { columna: 5, texto: "La ocupa el rival: tu ficha subiría una fila." },
-          { columna: 6, texto: "La ocupa el rival: tu ficha subiría una fila." },
-        ],
-        respuestaRival: null,
-        textoAcierto: "Cuatro seguidas. La doble amenaza hizo que una de las dos puertas quedara abierta.",
-        textoRival: null,
-        lineaGanadora: true,
-      },
-    ],
+      textoAcierto:
+        "Cualquiera de las dos jugadas desarrolla un caballo central. b1-c3 o f1-e3: las dos cumplen el objetivo pedagógico de activar un caballo.",
+    },
     conclusion:
-      "Construye la doble amenaza cuando el rival no pueda ganar antes; si puede, primero se neutraliza su amenaza.",
+      "El desarrollo se mide por piezas activas y por control del centro, no por la cantidad de jugadas.",
   },
   conclusion:
-    "Busca fichas separadas por una sola columna y juega la que las une: si los dos extremos quedan libres, tendrás dos maneras de ganar y el rival solo una jugada para intentar evitarlas.",
+    "En cada apertura pregúntate qué caballo está despierto y cuál sigue dormido en su casilla inicial.",
 };
 
-const AMENAZAS_SUPERPUESTAS: Leccion = {
-  id: "amenazas-superpuestas",
+const JAQUE_Y_JAQUE_MATE: Leccion = {
+  id: "jaque-y-jaque-mate",
   numero: "III",
-  titulo: "Las amenazas superpuestas",
-  resumen: "Dos casillas ganadoras en la misma columna: una encima de otra.",
-  conceptos: ["Casilla objetivo", "Casilla de apoyo", "Bloqueo como apoyo"],
+  titulo: "Jaque y jaque mate",
+  resumen: "Diferencia entre amenazar al rey y darle el golpe definitivo sin salida.",
+  conceptos: ["Jaque", "Jaque mate", "Respuesta forzada"],
   explicacion: [
-    "En una columna, las fichas se apilan: la gravedad decide qué casilla ocupa cada jugada. Si tienes tres fichas en una columna, la cuarta casilla es una amenaza de victoria vertical. Si el rival la bloquea, su ficha ocupa esa casilla y la siguiente jugada de la columna cae justo encima.",
-    "Ahí está la amenaza superpuesta: la cuarta y la quinta casilla pueden ser ganadoras a la vez, por líneas distintas. El rival solo puede ocupar una. No es lo mismo que una simple alineación vertical: en una vertical normal, tapar la cuarta casilla agota la amenaza; con amenazas superpuestas, el bloqueo es el apoyo de tu siguiente jugada.",
-    "El orden de los turnos lo es todo: la quinta casilla solo es tuya si la cuarta ya está ocupada. Por eso se cuenta desde la base y se mira de quién es cada hueco.",
+    "Un jaque es un ataque directo al rey. No termina la partida: obliga a responder en el acto, ya sea moviendo el rey o bloqueando la amenaza.",
+    "El jaque mate es un jaque del que no existe respuesta legal. Cuando eso ocurre, la partida termina en ese mismo instante.",
+    "Una buena forma de buscarlo es reducir las casillas del rey rival y comprobar todas sus salidas antes de dar el golpe: si ninguna es legal, es mate.",
   ],
-  principio:
-    "Cuando dos casillas ganadoras se apilan, el bloqueo del rival puede ser la base de tu siguiente victoria.",
+  principio: "Todo jaque obliga a responder; el jaque mate es el jaque que no admite respuesta.",
   demostracion: {
-    inicial: [0, 0, 1, 1, 2, 2, 5, 4, 4, 4, 5, 6, 6, 5, 0, 3],
+    variante: "imperial",
+    posicion: "6/6/3K1k/6/6/4Q1 w",
     pasos: [
       {
-        columna: 3,
+        jugada: { desde: "e1", hasta: "e3", promocion: null },
+        texto: "La dama blanca sube de e1 a e3 y da jaque al rey negro de f4.",
+      },
+      {
+        jugada: { desde: "f4", hasta: "f5", promocion: null },
         texto:
-          "La fila 2 ya estaba tapada por el rival. Tu ficha cae en la fila 3 y completa la horizontal de arriba: cuatro seguidas.",
+          "El rey negro solo tiene una respuesta legal: subir de f4 a f5. Cualquier otra casilla sigue atacada o queda fuera de las reglas.",
+      },
+      {
+        jugada: { desde: "e3", hasta: "e5", promocion: null },
+        texto:
+          "La dama de e3 busca e5 y da jaque mate: el rey de f5 no tiene ninguna salida legal y el resultado es victoria de las blancas.",
       },
     ],
     cierre:
-      "Dos casillas ganadoras en la misma columna: la de abajo ya estaba ocupada y la de arriba seguía siendo tuya. El bloqueo no cerró la amenaza, la desplazó una fila.",
+      "Primero un jaque, luego una respuesta forzada y por último el golpe sin salida. El mate se calcula comprobando las salidas del rey.",
   },
   ejercicio: {
-    inicial: [0, 0, 1, 1, 2, 2, 5, 4, 4, 4, 5, 6, 6, 5],
-    pasos: [
-      {
-        enunciado: "Tu columna esconde dos victorias apiladas. Juega la que tienes ahora.",
-        pista: "Mira la fila de tu ficha y la de encima: ¿qué línea completaría cada una?",
-        solucion: 3,
-        explicaciones: [
-          {
-            columna: 0,
-            texto: "Apilarías sobre tu propia ficha: la horizontal de la base seguiría sin su cuarta pieza.",
-          },
-          { columna: 1, texto: "Apilarías sobre tu propia ficha: no añade una casilla nueva a la línea." },
-          { columna: 2, texto: "Apilarías sobre tu propia ficha: no añade una casilla nueva a la línea." },
-          {
-            columna: 3,
-            texto:
-              "La casilla libre de la base cierra tu horizontal; y si el rival la tapara, la de encima también gana.",
-          },
-          { columna: 4, texto: "Ya forma parte de tu línea: apilarías sin completarla." },
-          { columna: 5, texto: "Ya forma parte de tu línea: apilarías sin completarla." },
-          { columna: 6, texto: "Ya forma parte de tu línea: apilarías sin completarla." },
-        ],
-        respuestaRival: null,
-        textoAcierto:
-          "Cuatro seguidas en la base. Y no era el final de la historia: si el rival hubiera tapado esta casilla, tu ficha siguiente habría caído en la de encima, que también era ganadora.",
-        textoRival: null,
-        lineaGanadora: true,
-      },
-    ],
+    variante: "imperial",
+    posicion: "6/6/3K2/5k/6/2Q3 w",
+    paso: {
+      enunciado: "Da jaque mate en una sola jugada con las piezas blancas.",
+      pista:
+        "Encuentra todas las casillas desde las que tu dama ataque al rey de f3 sin que él tenga escapatoria.",
+      criterio: { tipo: "jaque_mate" },
+      textoAcierto:
+        "Ese jaque no deja salidas legales: el rey negro queda atrapado y la partida acaba en victoria de las blancas.",
+    },
     conclusion:
-      "Cuenta la columna desde la base y pregunta quién ocupa cada fila: el orden de los turnos decide qué amenaza sobrevive al bloqueo.",
+      "Antes de anunciar mate comprueba todas las respuestas legales del rival: si existe una, todavía es solo un jaque.",
   },
   conclusion:
-    "Cuando apiles fichas, no mires solo la casilla que amenazas: mira la de encima y a quién le tocará. Una amenaza superpuesta convierte la defensa del rival en tu apoyo.",
+    "Cuando la dama y el rey trabajan juntos, las casillas del rey rival se reducen hasta desaparecer.",
 };
 
-const PARIDAD: Leccion = {
-  id: "paridad",
+const PROMOCION_Y_FINALES: Leccion = {
+  id: "promocion-y-finales",
   numero: "IV",
-  titulo: "La paridad y el control del final",
-  resumen: "Filas pares e impares desde la base para saber quién pone la última ficha.",
-  conceptos: ["Filas desde la base", "Paridad de huecos", "Orden de turnos"],
+  titulo: "Promoción y finales",
+  resumen: "Convertir un peón en la pieza adecuada para dar mate y no estancar la partida.",
+  conceptos: ["Promoción", "Finales", "Posición muerta"],
   explicacion: [
-    "Numera las filas desde la base: la fila 1 es la de abajo, la 2 la siguiente, y así hasta la 6. Cada ficha que cae ocupa la primera casilla libre de su columna, así que su fila depende de cuántas fichas haya debajo.",
-    "Si una columna se disputa alternadamente, el número de huecos decide quién pondrá la última ficha: con un número impar de huecos la pone quien empieza; con un número par, el otro. Contar huecos es contar turnos.",
-    "En el final de partida, esa cuenta orienta qué columna conviene abrir o cerrar para llegar antes a una casilla clave. Pero no es una garantía: el rival puede jugar en otra columna y cambiar el turno. La paridad es una brújula, no una promesa.",
+    "Cuando un peón alcanza la última fila, se promociona: la jugada elige de qué pieza nueva se convierte. En Imperial y Caballería puedes elegir dama, torre, alfil o caballo.",
+    "En Los Álamos no existen los alfiles, así que las promociones autorizadas son dama, torre y caballo. Elegir dama suele dar la pieza más fuerte, pero no siempre es la mejor decisión.",
+    "En un final conviene mirar el resultado de cada promoción: una pieza insuficiente puede llevar a una posición muerta y a tablas, mientras que la pieza adecuada conserva el material necesario para dar mate.",
   ],
   principio:
-    "La paridad dice quién llegaría antes a una casilla si ambos insistieran en la misma columna; no dice quién ganará la partida.",
+    "Promociona pensando en el final que queda: la pieza más fuerte no sirve si no hay con qué rematar.",
   demostracion: {
-    inicial: [0, 0, 1, 6],
+    variante: "los-alamos",
+    posicion: "5k/P2K2/6/6/6/6 w",
     pasos: [
-      { columna: 0, texto: "La columna 1 tiene 4 huecos (número par) y empiezas tú: ocupas la fila 3." },
-      { columna: 0, texto: "El rival ocupa la fila 4." },
-      { columna: 0, texto: "Tú, la fila 5." },
       {
-        columna: 0,
+        jugada: { desde: "a5", hasta: "a6", promocion: "Q" },
         texto:
-          "El rival llega a la fila 6: última ficha de la columna. Con huecos pares, el que no empieza se queda el final.",
+          "El peón blanco avanza de a5 a a6 y se promociona en dama. La dama ocupa a6 y da jaque al rey negro de f6.",
       },
-      { columna: 1, texto: "La columna 2 tiene 5 huecos (número impar). Empiezas tú." },
-      { columna: 1, texto: "El rival sube a la fila 3." },
-      { columna: 1, texto: "Tú, la fila 4." },
-      { columna: 1, texto: "El rival, la fila 5." },
-      { columna: 1, texto: "Y tú, la fila 6: con huecos impares, la última es tuya." },
+      {
+        jugada: { desde: "f6", hasta: "f5", promocion: null },
+        texto: "El rey negro tiene una única respuesta legal: bajar de f6 a f5.",
+      },
+      {
+        jugada: { desde: "a6", hasta: "f1", promocion: null },
+        texto:
+          "La dama de a6 recorre la diagonal hasta f1 y da jaque mate. La partida termina con victoria de las blancas.",
+      },
     ],
     cierre:
-      "La misma persona que empieza acaba distinta según la paridad de los huecos. En el final, elige la columna cuyo último hueco quieras para ti… sin olvidar que el rival puede no seguirte.",
+      "La promoción creó una dama capaz de atacar desde lejos y el rey blanco de d5 le cerró las salidas al rey negro. Promocionar bien decide finales enteros.",
   },
   ejercicio: {
-    inicial: [0, 0, 0, 1],
-    pasos: [
-      {
-        enunciado:
-          "Quieres cerrar una columna con la última ficha en tu mano y llegar antes. Elige la columna.",
-        pista:
-          "Cuenta los huecos: los impares te reservan la última ficha; entre dos impares, gana la que se llena antes.",
-        solucion: 0,
-        explicaciones: [
-          { columna: 0, texto: "Tres huecos, número impar: la última es tuya y llega antes." },
-          { columna: 1, texto: "Cinco huecos, número impar: la última sería tuya, pero más tarde." },
-          { columna: 2, texto: "Seis huecos, número par: la última sería del rival." },
-          { columna: 3, texto: "Seis huecos, número par: la última sería del rival." },
-          { columna: 4, texto: "Seis huecos, número par: la última sería del rival." },
-          { columna: 5, texto: "Seis huecos, número par: la última sería del rival." },
-          { columna: 6, texto: "Seis huecos, número par: la última sería del rival." },
-        ],
-        respuestaRival: null,
-        textoAcierto:
-          "Con tres huecos, tú, rival, tú, rival… y tú: la última es tuya, y la columna se cierra antes que la de cinco.",
-        textoRival: null,
-        lineaGanadora: false,
-      },
-    ],
+    variante: "los-alamos",
+    posicion: "2k3/P5/6/6/6/K5 w",
+    paso: {
+      enunciado:
+        "Promociona el peón blanco de a5 con una pieza que conserve material suficiente para dar mate. El rey negro está en c6 y el tuyo en a1.",
+      pista: "En Los Álamos no existe el alfil. La dama y la torre conservan fuerza de mate; el caballo no.",
+      criterio: { tipo: "promocion", piezas: ["Q", "R"] },
+      textoAcierto:
+        "a5-a6Q y a5-a6R son válidas. El caballo es legal en Los Álamos, pero deja rey y caballo contra rey, una posición muerta que sería tablas. El alfil no es una promoción legal en esta variante.",
+    },
     conclusion:
-      "Cuenta los huecos antes de elegir columna en el final; si el rival no te sigue, su turno cambia y la cuenta se recalcula.",
+      "En Los Álamos promocionar a dama o torre mantiene las opciones de mate; el caballo solo puede salvar las tablas.",
   },
   conclusion:
-    "Usa la paridad para leer el final: qué columna cerrará antes y quién ocupará su última fila. Súmala a las amenazas reales; nunca la uses sola como excusa para dejar de mirar el tablero.",
+    "Un peón que corona cambia el final: elige la pieza pensando en lo que queda en el tablero, no solo en lo que ganas ahora.",
 };
 
-export const LECCIONES: readonly Leccion[] = [CENTRO, DOBLE_AMENAZA, AMENAZAS_SUPERPUESTAS, PARIDAD];
+export const LECCIONES: readonly Leccion[] = [
+  TABLERO_Y_PIEZAS,
+  DESARROLLO_Y_CENTRO,
+  JAQUE_Y_JAQUE_MATE,
+  PROMOCION_Y_FINALES,
+];

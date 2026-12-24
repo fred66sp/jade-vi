@@ -1,224 +1,285 @@
 /**
- * Dominio de una partida de Connect 4 (docs/PRD.md): turnos, estados
- * terminales, modos, deshacer de entrenamiento y ayudas. Puro: no conoce Vue,
- * SVG, DOM, reloj ni persistencia.
- *
- * Invariantes:
- * - D1: el turno alterna tras cada jugada aplicada.
- * - D2: una partida terminal no acepta más jugadas.
- * - D3: el tablero se deriva del historial de movimientos (deshacer lo reconstruye).
- * - D4: el estado se expresa desde el punto de vista del humano.
+ * Dominio de una partida de ajedrez 6×6 de Jade VI: configuración, turnos,
+ * terminales, modos, deshacer de entrenamiento, ayudas y coordinación con la
+ * IA. Puro: no conoce Vue, DOM, SVG, reloj ni persistencia.
  */
-import { elegirMovimiento, type NivelIa } from "../ia/heredado/index.ts";
 import {
-  columnaAmenaza,
-  columnaGanadora,
-  crearTablero,
-  estadoTrasJugada,
-  type Jugador,
-  otroJugador,
-  type Posicion,
-  soltar,
-  type Tablero,
-  turnoDeTablero,
-} from "../motor/heredado/index.ts";
+  buscarMovimiento,
+  esNivelIa,
+  type NivelIa,
+  type OpcionesBusqueda,
+  type ResultadoBusqueda,
+} from "../ia/index.ts";
+import {
+  abandonar as abandonarMotor,
+  aplicarMovimiento as aplicarMovimientoMotor,
+  type Bando,
+  crearEstadoInicial,
+  type EstadoPartida,
+  estaEnJaque,
+  esVarianteId,
+  type MotivoTerminacion,
+  type Movimiento,
+  movimientosLegales,
+  type Terminacion,
+  VARIANTE_PREDETERMINADA,
+  type VarianteId,
+} from "../motor/index.ts";
 
 export const MODOS_JUEGO = ["clasica", "rapida", "mejor_de_tres", "entrenamiento"] as const;
 export type ModoJuego = (typeof MODOS_JUEGO)[number];
 
-export const ESTADOS_PARTIDA = ["jugando", "victoria", "derrota", "empate"] as const;
-export type EstadoPartida = (typeof ESTADOS_PARTIDA)[number];
+export const COLORES = ["blancas", "negras", "aleatorio"] as const;
+export type ColorElegido = (typeof COLORES)[number];
 
-export const QUIEN_COMIENZA = ["humano", "maquina"] as const;
-export type Comienzo = (typeof QUIEN_COMIENZA)[number];
+export type ColorHumano = Bando;
 
-export const JUGADOR_HUMANO = 1;
-export const JUGADOR_MAQUINA = 2;
+export const PERSONAJES_HUMANOS = ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"] as const;
+export type PersonajeHumano = (typeof PERSONAJES_HUMANOS)[number];
 
-export interface Movimiento {
-  readonly columna: number;
-  readonly fila: number;
-  readonly jugador: Jugador;
-}
+export const RESULTADOS = ["victoria", "derrota", "tablas"] as const;
+export type Resultado = (typeof RESULTADOS)[number];
 
 export interface AyudasPartida {
-  /** Sugerencias pedidas por la persona. */
   readonly sugerencias: number;
-  /** Deshaceres usados (solo entrenamiento). */
+  readonly avisos: number;
   readonly deshaceres: number;
 }
 
 export interface Partida {
-  /** Identidad de la partida: descarta respuestas antiguas de la IA. */
-  readonly id: number;
-  readonly tablero: Tablero;
-  readonly turno: Jugador;
+  /** Identidad única de la partida: descarta respuestas obsoletas y deduplica el historial. */
+  readonly id: string;
   readonly estado: EstadoPartida;
-  readonly ganador: Jugador | null;
-  readonly linea: readonly Posicion[] | null;
-  readonly movimientos: readonly Movimiento[];
   readonly modo: ModoJuego;
   readonly nivel: NivelIa;
-  readonly comienza: Comienzo;
+  readonly colorHumano: Bando;
+  readonly personaje: PersonajeHumano;
   readonly ayudas: AyudasPartida;
 }
 
 export interface OpcionesPartida {
+  readonly id: string;
   readonly modo: ModoJuego;
   readonly nivel: NivelIa;
-  readonly comienza: Comienzo;
-  /** Identidad nueva de partida; la interfaz la incrementa. */
-  readonly id?: number;
+  readonly variante?: VarianteId;
+  readonly color: ColorElegido;
+  readonly personaje: PersonajeHumano;
+  readonly azar?: () => number;
 }
 
 export function esModoJuego(valor: unknown): valor is ModoJuego {
-  return typeof valor === "string" && MODOS_JUEGO.some((modo) => modo === valor);
+  return typeof valor === "string" && (MODOS_JUEGO as readonly string[]).includes(valor);
 }
 
-export function esEstadoPartida(valor: unknown): valor is EstadoPartida {
-  return typeof valor === "string" && ESTADOS_PARTIDA.some((estado) => estado === valor);
+export function esColorElegido(valor: unknown): valor is ColorElegido {
+  return typeof valor === "string" && (COLORES as readonly string[]).includes(valor);
 }
 
-export function esComienzo(valor: unknown): valor is Comienzo {
-  return typeof valor === "string" && QUIEN_COMIENZA.some((comienzo) => comienzo === valor);
+export function esColorHumano(valor: unknown): valor is Bando {
+  return valor === "blancas" || valor === "negras";
+}
+
+export function esPersonajeHumano(valor: unknown): valor is PersonajeHumano {
+  return typeof valor === "string" && (PERSONAJES_HUMANOS as readonly string[]).includes(valor);
+}
+
+export function esResultado(valor: unknown): valor is Resultado {
+  return typeof valor === "string" && (RESULTADOS as readonly string[]).includes(valor);
+}
+
+function validarOpciones(opciones: OpcionesPartida): void {
+  if (typeof opciones !== "object" || opciones === null) throw new Error("Opciones de partida inválidas");
+  if (typeof opciones.id !== "string" || opciones.id.length === 0)
+    throw new Error("Identidad de partida inválida");
+  if (!esModoJuego(opciones.modo)) throw new Error("Modo de juego inválido");
+  if (!esNivelIa(opciones.nivel)) throw new Error("Nivel de IA inválido");
+  if (opciones.variante !== undefined && !esVarianteId(opciones.variante)) {
+    throw new Error("Variante desconocida");
+  }
+  if (!esColorElegido(opciones.color)) throw new Error("Color inválido");
+  if (!esPersonajeHumano(opciones.personaje)) throw new Error("Personaje inválido");
+  if (opciones.azar !== undefined && typeof opciones.azar !== "function") throw new Error("Azar inválido");
+}
+
+function resolverColorHumano(color: ColorElegido, azar: () => number): Bando {
+  if (color !== "aleatorio") return color;
+  return azar() < 0.5 ? "blancas" : "negras";
 }
 
 export function crearPartida(opciones: OpcionesPartida): Partida {
+  validarOpciones(opciones);
+  const variante = opciones.variante ?? VARIANTE_PREDETERMINADA;
+  if (!esVarianteId(variante)) throw new Error("Variante desconocida");
+  const azar = opciones.azar ?? Math.random;
   return {
-    id: opciones.id ?? 0,
-    tablero: crearTablero(),
-    turno: opciones.comienza === "humano" ? JUGADOR_HUMANO : JUGADOR_MAQUINA,
-    estado: "jugando",
-    ganador: null,
-    linea: null,
-    movimientos: [],
+    id: opciones.id,
+    estado: crearEstadoInicial(variante),
     modo: opciones.modo,
     nivel: opciones.nivel,
-    comienza: opciones.comienza,
-    ayudas: { sugerencias: 0, deshaceres: 0 },
+    colorHumano: resolverColorHumano(opciones.color, azar),
+    personaje: opciones.personaje,
+    ayudas: { sugerencias: 0, avisos: 0, deshaceres: 0 },
   };
 }
 
 export function partidaTerminada(partida: Partida): boolean {
-  return partida.estado !== "jugando";
+  return partida.estado.terminacion !== null;
 }
 
 export function esTurnoHumano(partida: Partida): boolean {
-  return partida.turno === JUGADOR_HUMANO;
+  return !partidaTerminada(partida) && partida.estado.turno === partida.colorHumano;
+}
+
+export function esTurnoMaquina(partida: Partida): boolean {
+  return !partidaTerminada(partida) && partida.estado.turno !== partida.colorHumano;
 }
 
 export function puedeJugarHumano(partida: Partida): boolean {
-  return !partidaTerminada(partida) && esTurnoHumano(partida);
+  return esTurnoHumano(partida);
+}
+
+export function resultadoPartida(partida: Partida): Resultado | null {
+  const terminacion = partida.estado.terminacion;
+  if (terminacion === null) return null;
+  if (terminacion.resultado === "tablas") return "tablas";
+  return terminacion.resultado === partida.colorHumano ? "victoria" : "derrota";
+}
+
+export function motivoTerminacion(partida: Partida): MotivoTerminacion | null {
+  return partida.estado.terminacion?.motivo ?? null;
+}
+
+export function ayudasUsadas(partida: Partida): number {
+  return partida.ayudas.sugerencias + partida.ayudas.avisos + partida.ayudas.deshaceres;
+}
+
+export function usoAyudas(partida: Partida): boolean {
+  return ayudasUsadas(partida) > 0;
+}
+
+export function aplicarMovimiento(partida: Partida, movimiento: Movimiento): Partida | null {
+  if (partidaTerminada(partida)) return null;
+  const resultado = aplicarMovimientoMotor(partida.estado, movimiento);
+  if (!resultado.ok) return null;
+  return { ...partida, estado: resultado.estado };
+}
+
+export function aplicarMovimientoHumano(partida: Partida, movimiento: Movimiento): Partida | null {
+  if (!esTurnoHumano(partida)) return null;
+  return aplicarMovimiento(partida, movimiento);
+}
+
+export function aplicarMovimientoMaquina(partida: Partida, movimiento: Movimiento): Partida | null {
+  if (!esTurnoMaquina(partida)) return null;
+  return aplicarMovimiento(partida, movimiento);
+}
+
+export function buscarJugadaMaquina(partida: Partida, opciones?: OpcionesBusqueda): ResultadoBusqueda | null {
+  if (!esTurnoMaquina(partida)) return null;
+  return opciones === undefined
+    ? buscarMovimiento(partida.estado, partida.nivel)
+    : buscarMovimiento(partida.estado, partida.nivel, opciones);
+}
+
+export function aplicarRespuestaMaquina(
+  partida: Partida,
+  idPartida: string,
+  resultado: ResultadoBusqueda | null,
+): Partida {
+  if (idPartida !== partida.id) return partida;
+  if (!esTurnoMaquina(partida)) return partida;
+  if (resultado === null || typeof resultado !== "object") return partida;
+  if (resultado.motivoFin === "cancelada" || resultado.movimiento === null) return partida;
+  const aplicada = aplicarMovimiento(partida, resultado.movimiento);
+  return aplicada ?? partida;
+}
+
+export function abandonarPartida(partida: Partida, bando: Bando): Partida | null {
+  const resultado = abandonarMotor(partida.estado, bando);
+  if (!resultado.ok) return null;
+  return { ...partida, estado: resultado.estado };
+}
+
+function bandoEnIndice(indice: number): Bando {
+  return indice % 2 === 0 ? "blancas" : "negras";
 }
 
 export function deshacerPermitido(partida: Partida): boolean {
-  return partida.modo === "entrenamiento" && partida.movimientos.some((m) => m.jugador === JUGADOR_HUMANO);
+  if (partida.modo !== "entrenamiento") return false;
+  return partida.estado.historial.some((_, indice) => bandoEnIndice(indice) === partida.colorHumano);
 }
 
-function estadoHumano(estado: ReturnType<typeof estadoTrasJugada>): {
-  estado: EstadoPartida;
-  ganador: Jugador | null;
-  linea: readonly Posicion[] | null;
-} {
-  if (estado.tipo === "victoria") {
-    return {
-      estado: estado.jugador === JUGADOR_HUMANO ? "victoria" : "derrota",
-      ganador: estado.jugador,
-      linea: estado.linea,
-    };
+export function deshacerRonda(partida: Partida): Partida | null {
+  if (!deshacerPermitido(partida)) return null;
+  const historial = partida.estado.historial;
+  let indiceUltimaHumana = -1;
+  for (let indice = historial.length - 1; indice >= 0; indice -= 1) {
+    if (bandoEnIndice(indice) === partida.colorHumano) {
+      indiceUltimaHumana = indice;
+      break;
+    }
   }
-  if (estado.tipo === "empate") return { estado: "empate", ganador: null, linea: null };
-  return { estado: "jugando", ganador: null, linea: null };
-}
+  if (indiceUltimaHumana < 0) return null;
 
-/**
- * Aplica la jugada del jugador del turno. Devuelve `null` si la partida
- * terminó o la columna no admite ficha; nunca muta la partida recibida.
- */
-export function aplicarJugada(partida: Partida, columna: number): Partida | null {
-  if (partidaTerminada(partida)) return null;
-  const jugada = soltar(partida.tablero, columna, partida.turno);
-  if (!jugada) return null;
-  const estado = estadoTrasJugada(jugada.tablero, jugada.fila, columna, partida.turno);
-  const terminal = estadoHumano(estado);
+  let estado = crearEstadoInicial(partida.estado.variante);
+  for (const movimiento of historial.slice(0, indiceUltimaHumana)) {
+    const resultado = aplicarMovimientoMotor(estado, movimiento);
+    if (!resultado.ok) return null;
+    estado = resultado.estado;
+  }
+  estado = { ...estado, terminacion: null };
   return {
     ...partida,
-    tablero: jugada.tablero,
-    turno: otroJugador(partida.turno),
-    movimientos: [...partida.movimientos, { columna, fila: jugada.fila, jugador: partida.turno }],
-    ...terminal,
-  };
-}
-
-/** Jugada de la persona: exige su turno y la partida en juego. */
-export function aplicarJugadaHumana(partida: Partida, columna: number): Partida | null {
-  return puedeJugarHumano(partida) ? aplicarJugada(partida, columna) : null;
-}
-
-/** Jugada de la máquina: exige su turno y la partida en juego. */
-export function aplicarJugadaMaquina(partida: Partida, columna: number): Partida | null {
-  if (partidaTerminada(partida) || esTurnoHumano(partida)) return null;
-  return aplicarJugada(partida, columna);
-}
-
-function reconstruir(partida: Partida, movimientos: readonly Movimiento[]): Partida {
-  let tablero = crearTablero();
-  for (const movimiento of movimientos) {
-    const jugada = soltar(tablero, movimiento.columna, movimiento.jugador);
-    if (jugada) tablero = jugada.tablero;
-  }
-  return {
-    ...partida,
-    tablero,
-    movimientos,
-    turno: turnoDeTablero(tablero, partida.comienza === "humano" ? JUGADOR_HUMANO : JUGADOR_MAQUINA),
-    estado: "jugando",
-    ganador: null,
-    linea: null,
+    estado,
     ayudas: { ...partida.ayudas, deshaceres: partida.ayudas.deshaceres + 1 },
   };
 }
 
-/**
- * Deshacer de entrenamiento: retira la última jugada humana y lo posterior
- * (la respuesta de la máquina si ya llegó), reconstruye el tablero desde el
- * historial y devuelve el turno a la persona.
- */
-export function deshacerRonda(partida: Partida): Partida | null {
-  if (!deshacerPermitido(partida)) return null;
-  let ultimaHumana = -1;
-  for (let i = partida.movimientos.length - 1; i >= 0; i -= 1) {
-    if (partida.movimientos[i]?.jugador === JUGADOR_HUMANO) {
-      ultimaHumana = i;
-      break;
-    }
-  }
-  if (ultimaHumana < 0) return null;
-  return reconstruir(partida, partida.movimientos.slice(0, ultimaHumana));
-}
-
-/** Anota una sugerencia pedida; no cambia el tablero ni el turno. */
 export function registrarSugerencia(partida: Partida): Partida {
   return { ...partida, ayudas: { ...partida.ayudas, sugerencias: partida.ayudas.sugerencias + 1 } };
 }
 
-/** Columna sugerida por el mismo motor que juega de rival, de forma determinista. */
-export function sugerirColumna(partida: Partida): number | null {
-  if (partidaTerminada(partida)) return null;
-  return elegirMovimiento(partida.tablero, JUGADOR_HUMANO, partida.nivel, { azar: () => 1 });
+export function registrarAviso(partida: Partida): Partida {
+  return { ...partida, ayudas: { ...partida.ayudas, avisos: partida.ayudas.avisos + 1 } };
 }
 
-/** Columna con victoria inmediata de la persona, o `null`. */
-export function victoriaInmediata(partida: Partida): number | null {
-  return partidaTerminada(partida) ? null : columnaGanadora(partida.tablero, JUGADOR_HUMANO);
+export function sugerirMovimiento(partida: Partida): Movimiento | null {
+  if (!puedeJugarHumano(partida)) return null;
+  return buscarMovimiento(partida.estado, partida.nivel, {
+    azar: () => 1,
+    ahora: () => 0,
+    presupuestoMs: Number.POSITIVE_INFINITY,
+  }).movimiento;
 }
 
-/** Columna en la que la máquina ganaría de inmediato si jugara, o `null`. */
-export function amenazaInmediata(partida: Partida): number | null {
-  return partidaTerminada(partida) ? null : columnaAmenaza(partida.tablero, JUGADOR_HUMANO);
+export interface AvisoPartida {
+  readonly enJaque: boolean;
+  readonly capturaInmediata: Movimiento | null;
+  readonly mateInmediato: Movimiento | null;
 }
 
-/** ¿Ha usado la persona alguna ayuda en esta partida? */
-export function usoAyudas(partida: Partida): boolean {
-  return partida.ayudas.sugerencias > 0 || partida.ayudas.deshaceres > 0;
+export function avisoPartida(partida: Partida): AvisoPartida {
+  if (partidaTerminada(partida)) {
+    return { enJaque: false, capturaInmediata: null, mateInmediato: null };
+  }
+  let capturaInmediata: Movimiento | null = null;
+  let mateInmediato: Movimiento | null = null;
+  for (const movimiento of movimientosLegales(partida.estado)) {
+    if (capturaInmediata === null && (partida.estado.tablero[movimiento.hasta] ?? null) !== null) {
+      capturaInmediata = movimiento;
+    }
+    if (mateInmediato === null) {
+      const resultado = aplicarMovimientoMotor(partida.estado, movimiento);
+      const terminacion: Terminacion | null = resultado.ok ? resultado.estado.terminacion : null;
+      if (
+        terminacion !== null &&
+        terminacion.motivo === "jaque_mate" &&
+        terminacion.resultado === partida.estado.turno
+      ) {
+        mateInmediato = movimiento;
+      }
+    }
+    if (capturaInmediata !== null && mateInmediato !== null) break;
+  }
+  return { enJaque: estaEnJaque(partida.estado), capturaInmediata, mateInmediato };
 }

@@ -1,8 +1,8 @@
 /**
- * Guarda de arquitectura: el motor, la IA y el dominio son capas puras. No
- * importan Vue, componentes, la interfaz, la persistencia ni tocan el
- * almacenamiento del navegador. La frontera con el navegador vive en
- * src/interfaz.
+ * Guarda de arquitectura: el motor, la IA, el dominio, la persistencia, la
+ * progresión y la Academia son capas puras. No importan Vue, componentes ni la
+ * interfaz, y solo el adaptador de la interfaz toca el almacenamiento del
+ * navegador. Las implementaciones heredadas viven aisladas en `heredado/`.
  */
 import { describe, expect, it } from "vitest";
 
@@ -10,24 +10,49 @@ function sinPruebas(modulos: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(modulos).filter(([ruta]) => !ruta.endsWith(".test.ts")));
 }
 
-const capas = sinPruebas(
-  import.meta.glob(["./motor/**/*.ts", "./ia/**/*.ts", "./dominio/**/*.ts"], {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }) as Record<string, string>,
-);
+function sinHeredado(modulos: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(modulos).filter(([ruta]) => !ruta.includes("/heredado/")));
+}
+
+const capasConPruebas = import.meta.glob(
+  [
+    "./motor/**/*.ts",
+    "./ia/**/*.ts",
+    "./dominio/**/*.ts",
+    "./persistencia/**/*.ts",
+    "./progresion/**/*.ts",
+    "./academia/**/*.ts",
+  ],
+  { query: "?raw", import: "default", eager: true },
+) as Record<string, string>;
+
+const capas = sinHeredado(sinPruebas(capasConPruebas));
 
 const interfaz = sinPruebas(
-  import.meta.glob("./interfaz/*.ts", {
+  import.meta.glob(["./interfaz/*.ts", "./interfaz/*.vue"], {
     query: "?raw",
     import: "default",
     eager: true,
   }) as Record<string, string>,
 );
 
-const motorJade = Object.fromEntries(
-  Object.entries(capas).filter(([ruta]) => ruta.startsWith("./motor/") && !ruta.includes("/heredado/")),
+const motorJade = Object.fromEntries(Object.entries(capas).filter(([ruta]) => ruta.startsWith("./motor/")));
+
+const capasDeJuego = Object.fromEntries(
+  Object.entries(capas).filter(
+    ([ruta]) => ruta.startsWith("./motor/") || ruta.startsWith("./ia/") || ruta.startsWith("./dominio/"),
+  ),
+);
+
+const cuatroCapasNuevas = Object.fromEntries(
+  Object.entries(capasConPruebas).filter(
+    ([ruta]) =>
+      !ruta.includes("/heredado/") &&
+      (ruta.startsWith("./dominio/") ||
+        ruta.startsWith("./persistencia/") ||
+        ruta.startsWith("./progresion/") ||
+        ruta.startsWith("./academia/")),
+  ),
 );
 
 function rutasImportadas(fuente: string): string[] {
@@ -38,19 +63,49 @@ function rutasImportadas(fuente: string): string[] {
 
 describe("arquitectura", () => {
   it("hay capas que revisar", () => {
-    expect(Object.keys(capas).length).toBeGreaterThan(8);
+    expect(Object.keys(capas).length).toBeGreaterThan(16);
   });
 
-  it("motor, IA y dominio no importan Vue, interfaz ni persistencia", () => {
-    for (const [ruta, fuente] of Object.entries(capas)) {
+  it("motor, IA y dominio nuevos no importan Vue, interfaz ni persistencia", () => {
+    for (const [ruta, fuente] of Object.entries(capasDeJuego)) {
       for (const importada of rutasImportadas(fuente)) {
         expect(importada, ruta).not.toBe("vue");
         expect(importada, ruta).not.toContain("interfaz");
         expect(importada, ruta).not.toContain("persistencia");
         expect(importada, ruta).not.toContain(".vue");
+        expect(importada, ruta).not.toContain("heredado");
       }
       expect(fuente, ruta).not.toContain("localStorage");
       expect(fuente, ruta).not.toContain("document.");
+    }
+  });
+
+  it("persistencia, progresión y Academia nuevos son puros y no usan heredados", () => {
+    for (const [ruta, fuente] of Object.entries(capas)) {
+      if (
+        !ruta.startsWith("./persistencia/") &&
+        !ruta.startsWith("./progresion/") &&
+        !ruta.startsWith("./academia/")
+      ) {
+        continue;
+      }
+      for (const importada of rutasImportadas(fuente)) {
+        expect(importada, ruta).not.toBe("vue");
+        expect(importada, ruta).not.toContain("interfaz");
+        expect(importada, ruta).not.toContain(".vue");
+        expect(importada, ruta).not.toContain("heredado");
+      }
+      expect(fuente, ruta).not.toContain("localStorage");
+      expect(fuente, ruta).not.toContain("document.");
+    }
+  });
+
+  it("la Academia nueva solo consume el motor y módulos propios", () => {
+    for (const [ruta, fuente] of Object.entries(capas)) {
+      if (!ruta.startsWith("./academia/")) continue;
+      for (const importada of rutasImportadas(fuente)) {
+        expect(importada, ruta).toMatch(/^(?:\.\/|\.\.\/motor\/)/);
+      }
     }
   });
 
@@ -107,5 +162,24 @@ describe("arquitectura", () => {
       expect(fuente, ruta).not.toMatch(posicionesIniciales);
       expect(fuente, ruta).not.toMatch(/switch\s*\(\s*(?:estado\.)?variante\b/);
     }
+  });
+
+  it("las capas nuevas de dominio, persistencia, progresión y Academia no conservan conceptos de Connect IV", () => {
+    const conceptos =
+      /\b(?:columnas?|gravedad|fichas?(?:\s+circulares)?|conectar\s+cuatro|conecta\s+cuatro)\b/i;
+    expect(Object.keys(cuatroCapasNuevas).length).toBeGreaterThan(8);
+    for (const [ruta, fuente] of Object.entries(cuatroCapasNuevas)) {
+      expect(fuente, ruta).not.toMatch(conceptos);
+    }
+  });
+
+  it("la persistencia nueva usa claves jade-vi. y no claves de Connect IV", () => {
+    const registro = capas["./persistencia/registro.ts"];
+    expect(registro).toBeTruthy();
+    expect(registro).toContain("jade-vi.instantanea");
+    expect(registro).toContain("jade-vi.preferencias");
+    expect(registro).toContain("jade-vi.historial");
+    expect(registro).toContain("jade-vi.logros");
+    expect(registro).not.toContain("connect4.");
   });
 });

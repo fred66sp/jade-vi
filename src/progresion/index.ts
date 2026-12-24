@@ -6,6 +6,7 @@ export type {
   FiltroHistorial,
   GrupoModo,
   GrupoNivel,
+  GrupoVariante,
   Media,
   PaginaHistorial,
 } from "./estadisticas.ts";
@@ -17,23 +18,25 @@ export {
   porcentaje,
   porModo,
   porNivel,
+  porVariante,
   rachas,
 } from "./estadisticas.ts";
-export type { DatosRegistro, RegistroPartida, ResultadoRegistrado } from "./historial.ts";
+export type { DatosRegistro, RegistroPartida } from "./historial.ts";
 export {
+  agregarRegistro,
   cargarHistorial,
   crearRegistro,
   esHistorial,
+  esRegistroPartida,
   guardarHistorial,
-  RESULTADOS,
-  RESULTADOS_SERIE,
   unirHistorial,
 } from "./historial.ts";
-export type { Logro } from "./logros.ts";
+export type { EstadoLogro, Logro } from "./logros.ts";
 export {
   cargarLogros,
   cumpleLogro,
   esLogros,
+  estadoLogros,
   guardarLogros,
   IDS_LOGROS,
   LOGROS,

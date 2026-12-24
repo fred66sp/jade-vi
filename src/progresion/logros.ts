@@ -2,9 +2,8 @@
  * Catálogo de logros: criterios objetivos evaluados solo desde el historial
  * real. Cada logro se desbloquea una vez y persiste; sin puntos ni experiencia.
  */
-import type { Almacen } from "../persistencia/almacen.ts";
-import type { ResultadoRegistro } from "../persistencia/registro.ts";
-import { CLAVES, cargarRegistro, guardarRegistro } from "../persistencia/registro.ts";
+import type { Almacen, ResultadoRegistro } from "../persistencia/index.ts";
+import { CLAVES, cargarRegistro, guardarRegistro } from "../persistencia/index.ts";
 import { rachas as rachasDe } from "./estadisticas.ts";
 import type { RegistroPartida } from "./historial.ts";
 
@@ -26,6 +25,13 @@ export const LOGROS = [
 ] as const satisfies readonly DefinicionLogro[];
 
 export type Logro = (typeof LOGROS)[number]["id"];
+
+export interface EstadoLogro {
+  readonly id: Logro;
+  readonly meta: number;
+  readonly valor: number;
+  readonly conseguido: boolean;
+}
 
 export const IDS_LOGROS: readonly Logro[] = LOGROS.map((logro) => logro.id);
 
@@ -98,6 +104,20 @@ export function nuevosLogros(
   return logrosCumplidos(historial).filter((logro) => !ya.has(logro));
 }
 
+/** Estado de los ocho logros para la interfaz: valor, meta y si está conseguido. */
+export function estadoLogros(
+  historial: readonly RegistroPartida[],
+  desbloqueados: readonly Logro[],
+): readonly EstadoLogro[] {
+  const ya = new Set(desbloqueados);
+  return LOGROS.map(({ id, meta }) => ({
+    id,
+    meta,
+    valor: valorLogro(id, historial),
+    conseguido: ya.has(id) || cumpleLogro(id, historial),
+  }));
+}
+
 export function esLogros(valor: unknown): valor is readonly Logro[] {
   return (
     Array.isArray(valor) &&
@@ -111,5 +131,6 @@ export function cargarLogros(almacen: Almacen): ResultadoRegistro<readonly Logro
 }
 
 export function guardarLogros(almacen: Almacen, logros: readonly Logro[]): boolean {
+  if (!esLogros(logros)) return false;
   return guardarRegistro(almacen, CLAVES.logros, logros);
 }

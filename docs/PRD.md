@@ -4,9 +4,9 @@
 > variantes y criterios del motor es [`rules-and-variants.md`](rules-and-variants.md);
 > la evaluación experimental se rige por
 > [`variant-evaluation-plan.md`](variant-evaluation-plan.md). Este PRD no
-> declara resultados de pruebas: el motor puro 6×6 está implementado en `jv-6`
-> y la IA 6×6 en `jv-7`; dominio, persistencia, Academia e interfaz siguen
-> pendientes (`jv-8` y `jv-9`).
+> declara resultados de pruebas: el motor puro 6×6 está implementado en `jv-6`,
+> la IA 6×6 en `jv-7`, y dominio, persistencia, progresión y Academia en `jv-8`;
+> la interfaz sigue pendiente (`jv-9`).
 
 ## 1. Metadatos
 
@@ -15,19 +15,19 @@
 | Nombre | Jade VI — Ajedrez 6×6 |
 | Descripción | Juego de ajedrez 6×6 para navegador, local, sin registro, sin servidor, sin cuentas, sin red ni telemetría, inspirado en los palacios de la China imperial |
 | Versión | 0.1.0 |
-| Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA 6×6 implementada en `jv-7` (núcleo, niveles, worker y gestor); dominio, persistencia, Academia e interfaz pendientes (`jv-8` y `jv-9`); aceptación del PO pendiente |
+| Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA 6×6 implementada en `jv-7` (núcleo, niveles, worker y gestor); dominio, persistencia, progresión y Academia implementados en `jv-8`; interfaz pendiente (`jv-9`); aceptación del PO pendiente |
 | Fecha | 2026-12-24 |
 | Idioma | Castellano (español de España), interfaz monolingüe |
 | Fuentes canónicas | [`rules-and-variants.md`](rules-and-variants.md), [`variant-evaluation-plan.md`](variant-evaluation-plan.md), [`DESIGN.md`](DESIGN.md), [`motor.md`](motor.md), [`ia.md`](ia.md), [`accesibilidad.md`](accesibilidad.md), [`verificacion.md`](verificacion.md) |
 
-Nota de estado: el motor puro 6×6 está implementado en `src/motor/` (`jv-6`) y
-la IA 6×6 en `src/ia/` con worker y gestor en `src/interfaz/` (`jv-7`). La IA
-heredada se conserva separada en `src/ia/heredado/` y `src/interfaz/heredado/`;
-`App.vue` y `src/dominio/partida.ts` siguen usándola de forma transitoria. El
-resto del código actual del repositorio corresponde a una base heredada que se
-sustituirá en las tareas posteriores `jv-8` y `jv-9`. Este documento describe el
-producto Jade VI y no afirma que el resto de sus capacidades existan ya en el
-código.
+Nota de estado: el motor puro 6×6 está implementado en `src/motor/` (`jv-6`), la
+IA 6×6 en `src/ia/` con worker y gestor en `src/interfaz/` (`jv-7`), y el
+dominio, la persistencia, la progresión y la Academia en `src/dominio/`,
+`src/persistencia/`, `src/progresion/` y `src/academia/` (`jv-8`; contrato en
+[`dominio.md`](domain.md)). La interfaz heredada de CONNECT IV sigue usando
+las capas antiguas aisladas en `src/*/heredado/` y `src/interfaz/heredado/`
+hasta su sustitución en `jv-9`. Este documento describe el producto Jade VI y no
+afirma que las capacidades pendientes de `jv-9` existan ya en el código.
 
 ## 2. Visión, problema y propuesta de valor
 
@@ -236,11 +236,15 @@ se declaran resultados de ejecución en este PRD.
 | CA-19 | Persistencia con ida y vuelta en las tres variantes, reconstrucción determinista y rechazo de datos corruptos o incompatibles. |
 | CA-20 | La IA consume el motor: jugadas legales, promoción autorizada, determinismo con semilla inyectada y sin mutar el estado. |
 
-Estado de los criterios tras `jv-7`: CA-20 queda satisfecho para la IA
-implementada en `src/ia/` y su worker/gestor, con pruebas en Node. CA-19 sigue
-pendiente de `jv-8`; CA-16 (previsualizaciones derivadas del catálogo en la
-interfaz) y CA-18 (elección de color en dominio e interfaz) siguen pendientes de
-`jv-9`. La aceptación del PO de `jv-7` queda pendiente.
+Estado de los criterios tras `jv-8`: CA-20 queda satisfecho para la IA
+implementada en `src/ia/` y su worker/gestor, con pruebas en Node. CA-19 queda
+satisfecho por la persistencia versionada de `jv-8` (claves `jade-vi.`,
+instantánea compacta reconstruida de forma determinista con el motor, rechazo
+de datos corruptos o incompatibles). CA-18 queda satisfecho en el dominio: la
+elección de color no altera que las blancas comienzan. CA-16 (previsualizaciones
+derivadas del catálogo en la interfaz) y la parte visual de CA-18 siguen
+pendientes de `jv-9`. La aceptación del PO de `jv-7` se registró; la de `jv-8`
+queda pendiente.
 
 ## 5. Modos de juego
 
@@ -312,15 +316,17 @@ tablas, porcentaje sin inventar ceros, rachas, duración media, grupos por
 variante, nivel y modo, y actividad de 14 días), historial paginado y filtrable,
 y ocho logros objetivos evaluados solo desde el historial real y persistidos una
 vez, con evaluación de la variante cuando corresponda. La vitrina de
-condecoraciones muestra los honores obtenidos. No se declara ningún dato de
-progreso implementado.
+condecoraciones muestra los honores obtenidos. La lógica y la persistencia de
+estas piezas están implementadas en `jv-8`; la presentación visual corresponde a
+`jv-9`.
 
 ### 7.3 Persistencia y privacidad
 
 La persistencia usa un almacén local versionado con validación por forma y
 descarte aislado de registros corruptos o incompatibles, con claves propias de
-Jade VI de prefijo `jade-vi.` (instantánea, preferencias, historial y logros);
-su implementación corresponde a jv-8. La instantánea y la persistencia deben
+Jade VI de prefijo `jade-vi.` (instantánea, preferencias, historial y logros),
+implementadas en `jv-8` con registro versionado, validación por forma y descarte
+aislado. La instantánea y la persistencia deben
 conservar o reconstruir de forma determinista, al reanudar, la variante, la
 disposición, el bando a mover, el contador de medios movimientos, el registro
 de apariciones de posiciones, el resultado y el motivo de terminación si la
@@ -373,11 +379,13 @@ interfaz están en [`DESIGN.md`](DESIGN.md).
 ### 7.8 Academia
 
 Cuatro lecciones tácticas de ajedrez 6×6 con demostración guiada y ejercicio
-interactivo. Los contenidos concretos se adaptan en jv-8/jv-9 y deben cubrir
-objetivos como el tablero y las piezas, el desarrollo y el centro, el jaque y el
-jaque mate, y la promoción y los finales. El estado de demostración y ejercicio
-vive solo en memoria local, sin persistir progreso académico. Los ejercicios
-tienen en cuenta la variante cuando corresponda.
+interactivo. Los contenidos y la lógica de validación de `jv-8` cubren el
+tablero y las piezas, el desarrollo y el centro, el jaque y el jaque mate, y la
+promoción y los finales, con posiciones y soluciones validadas contra el motor;
+la presentación visual corresponde a `jv-9`. El estado de demostración y
+ejercicio vive solo en memoria local, sin persistir progreso académico. Los
+ejercicios tienen en cuenta la variante: usan `imperial`, `caballeria` y
+`los-alamos`, y en esta última la promoción no admite alfil.
 
 ### 7.9 Portada, vistas y variantes en todas las capas
 
@@ -410,37 +418,38 @@ promoción, variante e historial.
 
 ## 8. Requisitos funcionales
 
-El motor puro 6×6 está implementado en `jv-6` y la IA 6×6 en `jv-7`; su
-verificación se registra en [`verificacion.md`](verificacion.md). El resto de
-capacidades de Jade VI no se declara implementado; su estado indica la tarea
-prevista o la condición de documentado y la traza apunta al documento o capa
-prevista, sin trazas a código heredado.
+El motor puro 6×6 está implementado en `jv-6`, la IA 6×6 en `jv-7` y el
+dominio, la persistencia, la progresión y la Academia en `jv-8`; su
+verificación se registra en [`verificacion.md`](verificacion.md) y su contrato
+en [`motor.md`](motor.md), [`ia.md`](ia.md) y [`dominio.md`](domain.md). Las
+capacidades de interfaz pendientes se declaran como tales en la columna de
+estado, sin trazas a código heredado.
 
 | ID | Requisito | Estado | Traza |
 |---|---|---|---|
-| RF-01 | Motor puro de ajedrez 6×6 con reglamento común y demostración de CA-01 a CA-20. | Implementado en `jv-6` (motor; CA-01 a CA-18 en su parte); CA-20 satisfecho por la IA en `jv-7`; CA-19 pendiente en `jv-8` | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md), [`verificacion.md`](verificacion.md) |
+| RF-01 | Motor puro de ajedrez 6×6 con reglamento común y demostración de CA-01 a CA-20. | Implementado en `jv-6` (motor; CA-01 a CA-18 en su parte); CA-20 satisfecho por la IA en `jv-7`; CA-19 satisfecho por la persistencia en `jv-8` | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md), [`dominio.md`](domain.md), [`verificacion.md`](verificacion.md) |
 | RF-02 | Catálogo declarativo, tipado e inmutable con las tres variantes y sus posiciones exactas. | Implementado en `jv-6` (motor); previsualizaciones derivadas en interfaz pendientes (`jv-9`) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
 | RF-03 | Tablero plano e inmutable de 36 celdas con índice `(rango - 1) * 6 + archivo`. | Implementado en `jv-6` (motor) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
 | RF-04 | Aplicación de RJ-01 a RJ-20, precedencia de motivos y estado terminal inmutable. | Implementado en `jv-6` (motor) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
 | RF-05 | Detección de posición muerta con alcance conservador y alcance expuesto. | Implementado en `jv-6` (motor, alcance conservador) | [`rules-and-variants.md`](rules-and-variants.md), [`dead-position-study.md`](dead-position-study.md), [`motor.md`](motor.md) |
-| RF-06 | Selección de variante en configuración, preparación, preferencias, estado, historial y persistencia. | Pendiente (jv-8, jv-9) | [`rules-and-variants.md`](rules-and-variants.md), [`DESIGN.md`](DESIGN.md) |
-| RF-07 | Selección de blancas, negras o aleatorio sin alterar que las blancas comienzan. | Pendiente (jv-8, jv-9) | [`rules-and-variants.md`](rules-and-variants.md) |
-| RF-08 | Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento con deshacer. | Pendiente (jv-8, jv-9) | Sección 5 de este PRD |
-| RF-09 | Ayudas de dominio: sugerencia determinista, aviso de jaque/amenaza o captura inmediata y contabilización. | Pendiente (jv-8, jv-9) | Sección 5 de este PRD, [`ia.md`](ia.md) |
+| RF-06 | Selección de variante en configuración, preparación, preferencias, estado, historial y persistencia. | Implementado en `jv-8` en dominio, preferencias, instantánea, historial y estadísticas; selector visual pendiente en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
+| RF-07 | Selección de blancas, negras o aleatorio sin alterar que las blancas comienzan. | Implementado en `jv-8` en dominio y preferencias (blancas comienzan siempre); selector visual pendiente en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md) |
+| RF-08 | Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento con deshacer. | Implementado en `jv-8` en dominio (modos, serie y deshacer); integración visual pendiente en `jv-9` | Sección 5 de este PRD, [`dominio.md`](domain.md) |
+| RF-09 | Ayudas de dominio: sugerencia determinista, aviso de jaque/amenaza o captura inmediata y contabilización. | Implementado en `jv-8` en dominio (sugerencia, aviso y contadores); integración visual pendiente en `jv-9` | Sección 5 de este PRD, [`dominio.md`](domain.md), [`ia.md`](ia.md) |
 | RF-10 | IA local de cinco niveles en Web Worker con garantías de legalidad, promoción, presupuesto, cancelación y determinismo. | Implementado en `jv-7` (núcleo en `src/ia/`, worker y gestor en `src/interfaz/`; pruebas en Node; adaptador de navegador e integración en la interfaz pendientes en `jv-9`) | [`ia.md`](ia.md), [`verificacion.md`](verificacion.md), [`rules-and-variants.md`](rules-and-variants.md), CA-20 |
 | RF-11 | Cinco personalidades y cinco rivales con arte local; personalidad solo estética. | Pendiente (jv-5, jv-9) | [`DESIGN.md`](DESIGN.md) |
-| RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Pendiente (jv-8, jv-9) | [`DESIGN.md`](DESIGN.md), sección 7.8 |
-| RF-13 | Historial de partidas terminadas, estadísticas globales y por variante, filtros y paginación. | Pendiente (jv-8, jv-9) | Sección 7.2 |
-| RF-14 | Ocho logros objetivos evaluados desde historial real, persistidos una vez y con variante cuando corresponda. | Pendiente (jv-8, jv-9) | Sección 7.2 |
-| RF-15 | Persistencia local versionada con claves `jade-vi.`, validación por forma y descarte aislado. | Pendiente (jv-8) | [`rules-and-variants.md`](rules-and-variants.md), CA-19 |
-| RF-16 | Instantánea reanudable con variante, disposición, turno, contador, apariciones, resultado, motivo y versión. | Pendiente (jv-8) | [`rules-and-variants.md`](rules-and-variants.md), CA-19 |
+| RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual pendiente en `jv-9` | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
+| RF-13 | Historial de partidas terminadas, estadísticas globales y por variante, filtros y paginación. | Implementado en `jv-8` (historial idempotente, estadísticas globales y por variante/nivel/modo, filtros y paginación); interfaz pendiente en `jv-9` | Sección 7.2, [`dominio.md`](domain.md) |
+| RF-14 | Ocho logros objetivos evaluados desde historial real, persistidos una vez y con variante cuando corresponda. | Implementado en `jv-8` (ocho logros existentes sin ampliar, persistidos y con estado conseguido/no conseguido); interfaz pendiente en `jv-9` | Sección 7.2, [`dominio.md`](domain.md) |
+| RF-15 | Persistencia local versionada con claves `jade-vi.`, validación por forma y descarte aislado. | Implementado en `jv-8`; sin migración de claves `connect4.*` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), CA-19 |
+| RF-16 | Instantánea reanudable con variante, disposición, turno, contador, apariciones, resultado, motivo y versión. | Implementado en `jv-8`: forma compacta reconstruida de forma determinista con el motor | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), CA-19 |
 | RF-17 | Interfaz accesible WCAG 2.2 AA objetivo, teclado, foco, anuncios y `prefers-reduced-motion`. | Pendiente (jv-9) | [`accesibilidad.md`](accesibilidad.md), [`DESIGN.md`](DESIGN.md) |
 | RF-18 | Interfaz monolingüe en castellano con diccionario único y tipado. | Pendiente (jv-9) | `src/interfaz/textos.ts` previsto |
 | RF-19 | Sonido sintetizado con Web Audio, opcional y con degradación sin fallo. | Pendiente (jv-9) | Sección 7.6 |
 | RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Documentado; pendiente (jv-9) | [`DESIGN.md`](DESIGN.md) |
 | RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Pendiente (jv-9) | Sección 7.7, [`verificacion.md`](verificacion.md) |
 | RF-22 | Portada de diez bloques en orden y vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Pendiente (jv-9) | [`DESIGN.md`](DESIGN.md), sección 7.9 |
-| RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Pendiente (jv-8, jv-9) | [`rules-and-variants.md`](rules-and-variants.md), [`DESIGN.md`](DESIGN.md) |
+| RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Implementado en `jv-8` en estadísticas por variante, Academia por variante y variante en el historial evaluado por los logros; previsualizaciones derivadas del catálogo pendientes en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
 
 ## 9. Requisitos no funcionales
 
@@ -465,11 +474,11 @@ prevista, sin trazas a código heredado.
 | AC-01 | La documentación vigente de producto identifica Jade VI — Ajedrez 6×6, no describe otro juego ni su estética, y recoge la especificación normativa aprobada. | Revisión de este PRD, [`DESIGN.md`](DESIGN.md) y [`rules-and-variants.md`](rules-and-variants.md). |
 | AC-02 | El catálogo contiene las tres variantes `imperial`, `caballeria` y `los-alamos`, con `imperial` predeterminada, filas principales y promociones autorizadas exactas y posiciones iniciales exactas. | Prueba unitaria del catálogo (CA-01, CA-16). |
 | AC-03 | El motor cumple RJ-01 a RJ-20 y demuestra los criterios CA-01 a CA-20, incluidos precedencia de motivos y posición muerta conservadora. | Batería de pruebas del motor y guarda de arquitectura (CA-01 a CA-18); registro en [`verificacion.md`](verificacion.md). |
-| AC-04 | Los cuatro modos de juego, las ayudas y el deshacer de entrenamiento se comportan según la sección 5. | Pruebas de dominio y de interfaz cuando se implementen. |
+| AC-04 | Los cuatro modos de juego, las ayudas y el deshacer de entrenamiento se comportan según la sección 5. | Lógica de dominio con pruebas en `jv-8`; integración de interfaz pendiente en `jv-9`. |
 | AC-05 | La IA de cinco niveles cumple legalidad, promoción autorizada, respeto de terminales y variante, presupuestos, cancelación con descarte y determinismo con semilla. | Implementado en `jv-7` en Node con CA-20 satisfecho; adaptador de navegador e integración en la interfaz pendientes en `jv-9`; aceptación del PO pendiente. Pruebas de IA y registro en [`verificacion.md`](verificacion.md). |
-| AC-06 | La persistencia versionada conserva o reconstruye de forma determinista el estado reglamentario, usa claves `jade-vi.` y descarta registros corruptos o incompatibles de forma aislada. | Pruebas de ida y vuelta y de datos inválidos (CA-19). |
-| AC-07 | La Academia imparte cuatro lecciones con demostración y ejercicio, sin persistir progreso académico. | Pruebas de estado en memoria y revisión de interfaz. |
-| AC-08 | El historial, las estadísticas globales y por variante y los ocho logros se derivan solo de partidas reales y no inventan ceros ni datos. | Pruebas de dominio y de persistencia. |
+| AC-06 | La persistencia versionada conserva o reconstruye de forma determinista el estado reglamentario, usa claves `jade-vi.` y descarta registros corruptos o incompatibles de forma aislada. | Implementado en `jv-8`; pruebas de ida y vuelta, reconstrucción y datos inválidos (CA-19) en verde. |
+| AC-07 | La Academia imparte cuatro lecciones con demostración y ejercicio, sin persistir progreso académico. | Contenidos y lógica con pruebas en `jv-8`; presentación visual y estado en memoria pendientes en `jv-9`. |
+| AC-08 | El historial, las estadísticas globales y por variante y los ocho logros se derivan solo de partidas reales y no inventan ceros ni datos. | Implementado y probado en `jv-8`; visualización pendiente en `jv-9`. |
 | AC-09 | La interfaz cumple los objetivos de accesibilidad de la sección 7.4 y la dirección visual de [`DESIGN.md`](DESIGN.md). | Verificación en navegador y registro en [`verificacion.md`](verificacion.md); pendiente en jv-9. |
 | AC-10 | La PWA funciona offline cache-first con recursos locales y sin peticiones externas en ejecución. | Verificación en navegador; pendiente en jv-9, a registrar en [`verificacion.md`](verificacion.md). |
 | AC-11 | No se declara equilibrio ni superioridad de ninguna variante sin evidencia experimental conforme a fases, muestra e intervalos de [`variant-evaluation-plan.md`](variant-evaluation-plan.md). | Revisión documental y de informes; las afirmaciones de equilibrio quedan prohibidas sin datos ejecutados. |

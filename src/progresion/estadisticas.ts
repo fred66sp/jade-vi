@@ -4,13 +4,14 @@
  * - Porcentaje de victorias: victorias / partidas × 100 (redondeado); sin
  *   partidas no hay dato (`null`), nunca un cero engañoso.
  * - Racha actual: victorias consecutivas al final del historial (cronológico).
- *   Una derrota o un empate la cortan. La mejor es la cadena más larga.
+ *   Una derrota o unas tablas la cortan. La mejor es la cadena más larga.
  * - Duración media: media entera de las partidas con duración > 0, con n.
- * - Por nivel y modo: solo combinaciones con partidas.
+ * - Por variante, nivel y modo: solo grupos con partidas; nunca ceros inventados.
  * - Actividad: partidas por día de los últimos `dias` días UTC hasta `hoy`.
  */
 import { MODOS_JUEGO, type ModoJuego } from "../dominio/index.ts";
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
+import { VARIANTES, type VarianteId } from "../motor/index.ts";
 import type { RegistroPartida } from "./historial.ts";
 
 export interface Media {
@@ -18,12 +19,21 @@ export interface Media {
   readonly n: number;
 }
 
+export interface GrupoVariante {
+  readonly variante: VarianteId;
+  readonly partidas: number;
+  readonly victorias: number;
+  readonly derrotas: number;
+  readonly tablas: number;
+  readonly porcentaje: number;
+}
+
 export interface GrupoNivel {
   readonly nivel: NivelIa;
   readonly partidas: number;
   readonly victorias: number;
   readonly derrotas: number;
-  readonly empates: number;
+  readonly tablas: number;
   readonly porcentaje: number;
 }
 
@@ -42,18 +52,19 @@ export interface Estadisticas {
   readonly partidas: number;
   readonly victorias: number;
   readonly derrotas: number;
-  readonly empates: number;
+  readonly tablas: number;
   readonly porcentajeVictorias: number | null;
   readonly rachaActual: number;
   readonly mejorRacha: number;
   readonly duracionMedia: Media | null;
   readonly partidasConAyudas: number;
+  readonly porVariante: readonly GrupoVariante[];
   readonly porNivel: readonly GrupoNivel[];
   readonly porModo: readonly GrupoModo[];
   readonly actividad: readonly DiaActividad[];
 }
 
-export type FiltroHistorial = "todas" | "victorias" | "derrotas";
+export type FiltroHistorial = "todas" | "victorias" | "derrotas" | "tablas";
 
 export interface PaginaHistorial {
   readonly registros: readonly RegistroPartida[];
@@ -75,7 +86,9 @@ export function paginarHistorial(
         ? registro.resultado === "victoria"
         : filtro === "derrotas"
           ? registro.resultado === "derrota"
-          : true,
+          : filtro === "tablas"
+            ? registro.resultado === "tablas"
+            : true,
     );
   const porPagina = Number.isNaN(tamano) ? 8 : Math.max(1, Math.floor(tamano));
   const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
@@ -125,6 +138,23 @@ export function duracionMedia(registros: readonly RegistroPartida[]): Media | nu
   };
 }
 
+export function porVariante(registros: readonly RegistroPartida[]): readonly GrupoVariante[] {
+  return Object.values(VARIANTES)
+    .map((variante) => {
+      const deLaVariante = registros.filter((registro) => registro.variante === variante.id);
+      const victorias = contar(deLaVariante, "victoria");
+      return {
+        variante: variante.id,
+        partidas: deLaVariante.length,
+        victorias,
+        derrotas: contar(deLaVariante, "derrota"),
+        tablas: contar(deLaVariante, "tablas"),
+        porcentaje: porcentaje(victorias, deLaVariante.length) ?? 0,
+      };
+    })
+    .filter((grupo) => grupo.partidas > 0);
+}
+
 export function porNivel(registros: readonly RegistroPartida[]): readonly GrupoNivel[] {
   return NIVELES_IA.map((nivel) => {
     const delNivel = registros.filter((registro) => registro.nivel === nivel);
@@ -134,7 +164,7 @@ export function porNivel(registros: readonly RegistroPartida[]): readonly GrupoN
       partidas: delNivel.length,
       victorias,
       derrotas: contar(delNivel, "derrota"),
-      empates: contar(delNivel, "empate"),
+      tablas: contar(delNivel, "tablas"),
       porcentaje: porcentaje(victorias, delNivel.length) ?? 0,
     };
   }).filter((grupo) => grupo.partidas > 0);
@@ -181,12 +211,13 @@ export function calcularEstadisticas(registros: readonly RegistroPartida[], hoy:
     partidas: registros.length,
     victorias,
     derrotas: contar(registros, "derrota"),
-    empates: contar(registros, "empate"),
+    tablas: contar(registros, "tablas"),
     porcentajeVictorias: porcentaje(victorias, registros.length),
     rachaActual: actual,
     mejorRacha: mejor,
     duracionMedia: duracionMedia(registros),
     partidasConAyudas: registros.filter((registro) => registro.ayudas > 0).length,
+    porVariante: porVariante(registros),
     porNivel: porNivel(registros),
     porModo: porModo(registros),
     actividad: actividad(registros, hoy),

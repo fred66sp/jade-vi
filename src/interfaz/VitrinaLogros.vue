@@ -1,7 +1,7 @@
 <script lang="ts">
 /** Vitrina compacta de condecoraciones del duelo, con el mismo estado que Progreso. */
 import { defineComponent, type PropType } from "vue";
-import type { Logro } from "../progresion/index.ts";
+import type { Logro } from "../progresion/heredado/index.ts";
 import { type FormaMedalla, IMAGEN_MEDALLA_LISTA } from "./MedallaLogro.vue";
 import { t } from "./textos.ts";
 

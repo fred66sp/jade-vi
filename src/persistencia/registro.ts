@@ -1,10 +1,8 @@
 /**
- * Registro versionado del almacén. Cada clave guarda un envoltorio
+ * Registro versionado del almacén de Jade VI. Cada clave guarda un envoltorio
  * `{version, datos}`; al cargar se valida la versión y la forma del dato. Un
- * registro corrupto se descarta solo a sí mismo y se informa con un motivo; uno
- * incompatible se informa pero se conserva para poder migrarlo. Nunca se
- * sobrescribe un dato válido con uno inválido, y jamás se comparten claves con
- * otro producto.
+ * registro corrupto se descarta solo a sí mismo; uno incompatible se conserva
+ * para poder migrarlo. Nunca se comparten claves con otro producto.
  */
 import type { Almacen } from "./almacen.ts";
 
@@ -12,10 +10,10 @@ import type { Almacen } from "./almacen.ts";
 export const VERSION_ESQUEMA = 1;
 
 export const CLAVES = {
-  instantanea: "connect4.instantanea",
-  preferencias: "connect4.preferencias",
-  historial: "connect4.historial",
-  logros: "connect4.logros",
+  instantanea: "jade-vi.instantanea",
+  preferencias: "jade-vi.preferencias",
+  historial: "jade-vi.historial",
+  logros: "jade-vi.logros",
 } as const;
 
 export type MotivoDescarte = "ausente" | "corrupto" | "incompatible";

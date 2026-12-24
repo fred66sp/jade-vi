@@ -1,7 +1,8 @@
 /**
  * Puerto de almacenamiento. Los módulos puros reciben esta interfaz; solo el
- * adaptador del navegador usa `localStorage`. La versión en memoria sirve a las
- * pruebas y a un almacén no disponible sin cambiar el contrato.
+ * adaptador de la interfaz usa el almacenamiento del navegador. La versión en
+ * memoria sirve a las pruebas y a un almacén no disponible sin cambiar el
+ * contrato.
  */
 
 export interface Almacen {

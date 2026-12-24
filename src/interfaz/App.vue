@@ -5,7 +5,7 @@
  * ciclo de partida, en el dominio; aquí solo se conecta todo.
  */
 import { defineComponent, markRaw } from "vue";
-import { LECCIONES, type Leccion } from "../academia/index.ts";
+import { LECCIONES, type Leccion } from "../academia/heredado/index.ts";
 import {
   amenazaInmediata,
   aplicarJugadaHumana,
@@ -27,7 +27,7 @@ import {
   type Serie,
   serieTerminada,
   victoriaInmediata,
-} from "../dominio/index.ts";
+} from "../dominio/heredado/index.ts";
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
 import {
   columnasDisponibles,
@@ -49,7 +49,7 @@ import {
   PERSONAJES_HUMANOS,
   type PersonajeHumano,
   PREFERENCIAS_POR_DEFECTO,
-} from "../persistencia/index.ts";
+} from "../persistencia/heredado/index.ts";
 import {
   calcularEstadisticas,
   cargarHistorial,
@@ -65,7 +65,7 @@ import {
   type RegistroPartida,
   unirHistorial,
   valorLogro,
-} from "../progresion/index.ts";
+} from "../progresion/heredado/index.ts";
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./heredado/ia-gestor.ts";

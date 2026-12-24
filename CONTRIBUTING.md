@@ -57,8 +57,9 @@ node docs/evidence/dead-position-6x6.mjs
 ## Qué se revisa en un cambio
 
 - El diff resuelve el objetivo y no amplía el alcance.
-- Las capas puras (`src/motor/`, `src/ia/`, `src/dominio/`) no importan Vue, la
-  interfaz ni la persistencia.
+- Las capas puras (`src/motor/`, `src/ia/`, `src/dominio/`, `src/persistencia/`,
+  `src/progresion/` y `src/academia/`) no importan Vue ni la interfaz; la
+  persistencia recibe el almacén inyectado.
 - La lógica no trivial deja una prueba pequeña; los cambios triviales no
   necesitan ninguna. El motor y la IA deben probarse sin navegador.
 - Se cumple el reglamento de [`docs/rules-and-variants.md`](docs/rules-and-variants.md)
@@ -98,6 +99,5 @@ node docs/evidence/dead-position-6x6.mjs
 ## Datos y privacidad
 
 No hay backend ni cuentas: preferencias, historial, logros y partida en curso
-viven en el navegador bajo claves propias con prefijo `jade-vi.` (previstas en
-`jv-8`). No se introducen servicios externos, telemetría ni LLM, ni se mezclan
+viven en el navegador bajo claves propias con prefijo `jade-vi.`. No se introducen servicios externos, telemetría ni LLM, ni se mezclan
 los datos de la base heredada con los de Jade VI.

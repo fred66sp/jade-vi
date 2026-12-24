@@ -14,8 +14,8 @@ import {
   type Leccion,
   type PasoEjercicio,
   tableroDeSecuencia,
-} from "../academia/index.ts";
-import type { Movimiento } from "../dominio/index.ts";
+} from "../academia/heredado/index.ts";
+import type { Movimiento } from "../dominio/heredado/index.ts";
 import {
   alturaColumna,
   celdaEn,

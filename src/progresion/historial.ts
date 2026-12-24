@@ -1,31 +1,38 @@
 /**
- * Historial de partidas terminadas. Una entrada por partida con fecha, modo,
- * nivel, resultado, duración, movimientos, ayudas usadas y, si cerró una serie,
- * su resultado final. Todo lo que muestra la pantalla de progreso se deriva de
- * aquí: no se inventa ninguna partida.
+ * Historial de partidas terminadas. Una entrada por partida con fecha, variante,
+ * modo, nivel, resultado, duración, movimientos, ayudas usadas y, si cerró una
+ * serie, su resultado final. Todo lo que muestra la pantalla de progreso se
+ * deriva de aquí: no se inventa ninguna partida.
  */
-import type { ModoJuego, Partida, ResultadoSerie } from "../dominio/index.ts";
-import { esModoJuego } from "../dominio/index.ts";
+import {
+  ayudasUsadas,
+  esModoJuego,
+  esResultado,
+  esResultadoSerie,
+  type ModoJuego,
+  type Partida,
+  type Resultado,
+  type ResultadoSerie,
+  resultadoPartida,
+} from "../dominio/index.ts";
 import { esNivelIa, type NivelIa } from "../ia/index.ts";
-import type { Almacen } from "../persistencia/almacen.ts";
-import type { ResultadoRegistro } from "../persistencia/registro.ts";
-import { CLAVES, cargarRegistro, guardarRegistro } from "../persistencia/registro.ts";
+import { esVarianteId, type VarianteId } from "../motor/index.ts";
+import type { Almacen, ResultadoRegistro } from "../persistencia/index.ts";
+import { CLAVES, cargarRegistro, guardarRegistro } from "../persistencia/index.ts";
 import { esEnteroNoNegativo, esFechaValida, esObjeto } from "../persistencia/validacion.ts";
-
-export const RESULTADOS = ["victoria", "derrota", "empate"] as const;
-export type ResultadoRegistrado = (typeof RESULTADOS)[number];
-
-export const RESULTADOS_SERIE = ["ganada", "perdida", "empate"] as const;
 
 export interface RegistroPartida {
   /** Fecha ISO 8601 en UTC del cierre. */
   readonly fecha: string;
+  /** Identidad única de la partida: deduplica el historial. */
+  readonly partidaId: string;
+  readonly variante: VarianteId;
   readonly modo: ModoJuego;
   readonly nivel: NivelIa;
-  readonly resultado: ResultadoRegistrado;
+  readonly resultado: Resultado;
   readonly duracionMs: number;
   readonly movimientos: number;
-  /** Sugerencias pedidas más deshaceres usados. */
+  /** Sugerencias pedidas más avisos y deshaceres usados. */
   readonly ayudas: number;
   readonly serie: ResultadoSerie | null;
 }
@@ -37,18 +44,13 @@ export interface DatosRegistro {
   readonly serie: ResultadoSerie | null;
 }
 
-function esResultado(valor: unknown): valor is ResultadoRegistrado {
-  return typeof valor === "string" && RESULTADOS.some((resultado) => resultado === valor);
-}
-
-function esResultadoSerie(valor: unknown): valor is ResultadoSerie {
-  return typeof valor === "string" && RESULTADOS_SERIE.some((resultado) => resultado === valor);
-}
-
 export function esRegistroPartida(valor: unknown): valor is RegistroPartida {
   return (
     esObjeto(valor) &&
     esFechaValida(valor.fecha) &&
+    typeof valor.partidaId === "string" &&
+    valor.partidaId.length > 0 &&
+    esVarianteId(valor.variante) &&
     esModoJuego(valor.modo) &&
     esNivelIa(valor.nivel) &&
     esResultado(valor.resultado) &&
@@ -65,16 +67,19 @@ export function esHistorial(valor: unknown): valor is readonly RegistroPartida[]
 
 /** Deriva la entrada del historial de una partida terminada; `null` si sigue en juego. */
 export function crearRegistro(datos: DatosRegistro): RegistroPartida | null {
-  const { partida } = datos;
-  if (partida.estado === "jugando") return null;
+  const resultado = resultadoPartida(datos.partida);
+  if (resultado === null) return null;
+  const duracion = Number.isFinite(datos.duracionMs) ? Math.max(0, Math.round(datos.duracionMs)) : 0;
   return {
     fecha: datos.fecha,
-    modo: partida.modo,
-    nivel: partida.nivel,
-    resultado: partida.estado,
-    duracionMs: Math.max(0, Math.round(datos.duracionMs)),
-    movimientos: partida.movimientos.length,
-    ayudas: partida.ayudas.sugerencias + partida.ayudas.deshaceres,
+    partidaId: datos.partida.id,
+    variante: datos.partida.estado.variante,
+    modo: datos.partida.modo,
+    nivel: datos.partida.nivel,
+    resultado,
+    duracionMs: duracion,
+    movimientos: datos.partida.estado.historial.length,
+    ayudas: ayudasUsadas(datos.partida),
     serie: datos.serie,
   };
 }
@@ -84,17 +89,32 @@ export function cargarHistorial(almacen: Almacen): ResultadoRegistro<readonly Re
 }
 
 /**
- * Une dos historiales conservando el orden y sin duplicar entradas idénticas.
- * Sirve para no perder lo que otra pestaña guardó mientras esta jugaba.
+ * Une dos historiales conservando el orden guardado → actual y sin duplicar
+ * entradas con el mismo `partidaId` (gana la primera aparición). Sirve para no
+ * perder lo que otra pestaña guardó mientras esta jugaba.
  */
 export function unirHistorial(
   guardado: readonly RegistroPartida[],
   actual: readonly RegistroPartida[],
 ): readonly RegistroPartida[] {
-  const vistos = new Set(guardado.map((registro) => JSON.stringify(registro)));
-  return [...guardado, ...actual.filter((registro) => !vistos.has(JSON.stringify(registro)))];
+  const vistos = new Set<string>();
+  const resultado: RegistroPartida[] = [];
+  for (const registro of [...guardado, ...actual]) {
+    if (vistos.has(registro.partidaId)) continue;
+    vistos.add(registro.partidaId);
+    resultado.push(registro);
+  }
+  return resultado;
+}
+
+export function agregarRegistro(
+  historial: readonly RegistroPartida[],
+  registro: RegistroPartida,
+): readonly RegistroPartida[] {
+  return unirHistorial(historial, [registro]);
 }
 
 export function guardarHistorial(almacen: Almacen, historial: readonly RegistroPartida[]): boolean {
+  if (!esHistorial(historial)) return false;
   return guardarRegistro(almacen, CLAVES.historial, historial);
 }

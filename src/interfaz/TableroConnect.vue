@@ -4,7 +4,7 @@
  * Solo pinta lo que recibe; las reglas viven en el motor y el dominio.
  */
 import { defineComponent, type PropType } from "vue";
-import type { Movimiento } from "../dominio/index.ts";
+import type { Movimiento } from "../dominio/heredado/index.ts";
 import {
   COLUMNAS,
   celdaEn,

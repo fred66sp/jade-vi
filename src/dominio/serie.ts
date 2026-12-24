@@ -1,34 +1,41 @@
 /**
- * Serie al mejor de tres (docs/PRD.md): hasta tres partidas; termina cuando un
- * participante alcanza dos victorias o se agotan las tres rondas. Un empate
- * cuenta como ronda jugada pero no suma victoria.
+ * Serie al mejor de tres de Jade VI: hasta tres rondas; termina al alcanzar dos
+ * victorias o dos derrotas o al agotar las tres rondas. Las tablas cuentan como
+ * ronda jugada pero no suman victoria.
  */
 import type { NivelIa } from "../ia/index.ts";
+import type { VarianteId } from "../motor/index.ts";
+import type { Resultado } from "./partida.ts";
 
-export type ResultadoPartida = "victoria" | "derrota" | "empate";
-export type ResultadoSerie = "ganada" | "perdida" | "empate";
+export const RESULTADOS_SERIE = ["ganada", "perdida", "empate"] as const;
+export type ResultadoSerie = (typeof RESULTADOS_SERIE)[number];
 
 export interface Serie {
+  readonly variante: VarianteId;
   readonly nivel: NivelIa;
   readonly victorias: number;
   readonly derrotas: number;
-  readonly empates: number;
+  readonly tablas: number;
   readonly ronda: number;
 }
 
 export const RONDAS_MAXIMAS = 3;
 export const VICTORIAS_PARA_GANAR = 2;
 
-export function crearSerie(nivel: NivelIa): Serie {
-  return { nivel, victorias: 0, derrotas: 0, empates: 0, ronda: 0 };
+export function esResultadoSerie(valor: unknown): valor is ResultadoSerie {
+  return typeof valor === "string" && (RESULTADOS_SERIE as readonly string[]).includes(valor);
 }
 
-export function registrarResultado(serie: Serie, resultado: ResultadoPartida): Serie {
+export function crearSerie(variante: VarianteId, nivel: NivelIa): Serie {
+  return { variante, nivel, victorias: 0, derrotas: 0, tablas: 0, ronda: 0 };
+}
+
+export function registrarResultado(serie: Serie, resultado: Resultado): Serie {
   return {
     ...serie,
     victorias: serie.victorias + (resultado === "victoria" ? 1 : 0),
     derrotas: serie.derrotas + (resultado === "derrota" ? 1 : 0),
-    empates: serie.empates + (resultado === "empate" ? 1 : 0),
+    tablas: serie.tablas + (resultado === "tablas" ? 1 : 0),
     ronda: serie.ronda + 1,
   };
 }

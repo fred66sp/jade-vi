@@ -1,192 +1,265 @@
 /**
  * Instantánea de la partida en curso y de la serie (recuperación segura).
  *
- * Guarda el estado completo ya validado del dominio, no una animación ni una
- * búsqueda en curso: al recuperar, si el turno es de la máquina se lanza una
- * búsqueda nueva con identidad de partida nueva, de modo que ninguna respuesta
- * antigua pueda aplicarse. Esquema versionado por el envoltorio de `registro.ts`.
+ * Guarda una forma compacta: variante, configuración, historial y terminación.
+ * El tablero, el turno, los medios movimientos y las apariciones se reconstruyen
+ * de forma determinista desde el historial con el motor al cargar. Esquema
+ * versionado por el envoltorio de `registro.ts`.
  */
-import type { Comienzo, ModoJuego, Partida, Serie } from "../dominio/index.ts";
 import {
-  esComienzo,
-  esEstadoPartida,
+  type AyudasPartida,
+  esColorHumano,
   esModoJuego,
-  JUGADOR_HUMANO,
-  JUGADOR_MAQUINA,
+  esPersonajeHumano,
+  type ModoJuego,
+  type Partida,
+  type PersonajeHumano,
+  RONDAS_MAXIMAS,
+  type Serie,
+  VICTORIAS_PARA_GANAR,
 } from "../dominio/index.ts";
 import { esNivelIa, type NivelIa } from "../ia/index.ts";
 import {
-  CELDAS,
-  esTableroValido,
-  FILAS,
-  fichasTotales,
-  type Tablero,
-  tipoCeldaValida,
-} from "../motor/heredado/index.ts";
+  abandonar,
+  aplicarMovimiento,
+  type Bando,
+  crearEstadoInicial,
+  esVarianteId,
+  type Movimiento,
+  type Terminacion,
+  VARIANTES,
+  type VarianteId,
+} from "../motor/index.ts";
 import type { Almacen } from "./almacen.ts";
 import type { ResultadoRegistro } from "./registro.ts";
 import { CLAVES, cargarRegistro, guardarRegistro } from "./registro.ts";
 import { esEnteroNoNegativo, esFechaValida, esObjeto } from "./validacion.ts";
 
-export interface ConfiguracionGuardada {
-  readonly nivel: NivelIa;
-  readonly modo: ModoJuego;
-  readonly comienza: Comienzo;
-  readonly ayudas: boolean;
-}
-
 export interface Instantanea {
   readonly partida: Partida;
   readonly serie: Serie | null;
-  readonly configuracion: ConfiguracionGuardada;
   /** Fecha ISO del guardado; la aporta la vista. */
   readonly guardadaEn: string;
   /** Tiempo jugado acumulado de la partida, para no perderlo al recuperar. */
   readonly transcurridoMs: number;
 }
 
-function esTablero(valor: unknown): valor is Tablero {
-  return (
-    esObjeto(valor) &&
-    Array.isArray(valor.celdas) &&
-    valor.celdas.length === CELDAS &&
-    valor.celdas.every((celda) => tipoCeldaValida(celda)) &&
-    esTableroValido({ celdas: valor.celdas })
-  );
+interface PartidaGuardada {
+  readonly id: string;
+  readonly variante: VarianteId;
+  readonly modo: ModoJuego;
+  readonly nivel: NivelIa;
+  readonly colorHumano: Bando;
+  readonly personaje: PersonajeHumano;
+  readonly ayudas: AyudasPartida;
+  readonly historial: readonly Movimiento[];
+  readonly terminacion: Terminacion | null;
 }
 
-interface MovimientoCrudo {
-  readonly columna: number;
-  readonly fila: number;
-  readonly jugador: 1 | 2;
+interface InstantaneaGuardada {
+  readonly partida: PartidaGuardada;
+  readonly serie: Serie | null;
+  readonly guardadaEn: string;
+  readonly transcurridoMs: number;
 }
 
-function esMovimientoCrudo(valor: unknown): valor is MovimientoCrudo {
-  return (
-    esObjeto(valor) &&
-    esEnteroNoNegativo(valor.columna) &&
-    valor.columna < 7 &&
-    esEnteroNoNegativo(valor.fila) &&
-    valor.fila < FILAS &&
-    (valor.jugador === JUGADOR_HUMANO || valor.jugador === JUGADOR_MAQUINA)
-  );
-}
+const PROMOCIONES: readonly string[] = [
+  ...new Set(Object.values(VARIANTES).flatMap((variante) => variante.promociones)),
+];
 
-/** El historial debe reproducir el tablero, alternar jugadores desde quien abre y dejar el turno correcto. */
-function historialCoherente(
-  movimientos: readonly MovimientoCrudo[],
-  tablero: Tablero,
-  turno: 1 | 2,
-  comienza: Comienzo,
-): boolean {
-  const celdas = new Array<number>(CELDAS).fill(0);
-  const alturas = new Array<number>(7).fill(0);
-  let esperado: 1 | 2 = comienza === "humano" ? JUGADOR_HUMANO : JUGADOR_MAQUINA;
-  for (const movimiento of movimientos) {
-    if (movimiento.jugador !== esperado) return false;
-    if (alturas[movimiento.columna] !== movimiento.fila) return false;
-    celdas[movimiento.fila * 7 + movimiento.columna] = movimiento.jugador;
-    alturas[movimiento.columna] = (alturas[movimiento.columna] ?? 0) + 1;
-    esperado = esperado === JUGADOR_HUMANO ? JUGADOR_MAQUINA : JUGADOR_HUMANO;
-  }
-  return celdas.every((celda, indice) => celda === tablero.celdas[indice]) && turno === esperado;
-}
-
-function esLinea(valor: unknown): boolean {
-  return (
-    Array.isArray(valor) &&
-    valor.length >= 4 &&
-    valor.every(
-      (posicion) =>
-        esObjeto(posicion) &&
-        esEnteroNoNegativo(posicion.fila) &&
-        posicion.fila < FILAS &&
-        esEnteroNoNegativo(posicion.columna) &&
-        posicion.columna < 7,
-    )
-  );
-}
-
-export function esPartida(valor: unknown): valor is Partida {
+function esMovimiento(valor: unknown): valor is Movimiento {
   if (!esObjeto(valor)) return false;
-  if (!esEnteroNoNegativo(valor.id)) return false;
-  if (!esTablero(valor.tablero)) return false;
-  if (valor.turno !== JUGADOR_HUMANO && valor.turno !== JUGADOR_MAQUINA) return false;
-  if (!esEstadoPartida(valor.estado)) return false;
-  if (valor.ganador !== null && valor.ganador !== JUGADOR_HUMANO && valor.ganador !== JUGADOR_MAQUINA) {
-    return false;
-  }
-  if (valor.linea !== null && !esLinea(valor.linea)) return false;
-  if (!Array.isArray(valor.movimientos) || !valor.movimientos.every(esMovimientoCrudo)) return false;
+  const desde = valor.desde;
+  const hasta = valor.hasta;
+  const promocion = valor.promocion;
+  if (!esEnteroNoNegativo(desde) || desde >= 36) return false;
+  if (!esEnteroNoNegativo(hasta) || hasta >= 36) return false;
+  return promocion === null || (typeof promocion === "string" && PROMOCIONES.includes(promocion));
+}
+
+function esTerminacion(valor: unknown): valor is Terminacion {
+  if (!esObjeto(valor)) return false;
+  const resultado = valor.resultado;
+  const motivo = valor.motivo;
+  return typeof resultado === "string" && typeof motivo === "string" && motivo.length > 0;
+}
+
+function esAyudas(valor: unknown): valor is AyudasPartida {
+  return (
+    esObjeto(valor) &&
+    esEnteroNoNegativo(valor.sugerencias) &&
+    esEnteroNoNegativo(valor.avisos) &&
+    esEnteroNoNegativo(valor.deshaceres)
+  );
+}
+
+function esPartidaGuardada(valor: unknown): valor is PartidaGuardada {
+  if (!esObjeto(valor)) return false;
+  if (typeof valor.id !== "string" || valor.id.length === 0) return false;
+  if (!esVarianteId(valor.variante)) return false;
   if (!esModoJuego(valor.modo)) return false;
   if (!esNivelIa(valor.nivel)) return false;
-  if (!esComienzo(valor.comienza)) return false;
+  if (!esColorHumano(valor.colorHumano)) return false;
+  if (!esPersonajeHumano(valor.personaje)) return false;
+  if (!esAyudas(valor.ayudas)) return false;
+  if (!Array.isArray(valor.historial) || !valor.historial.every(esMovimiento)) return false;
+  return valor.terminacion === null || esTerminacion(valor.terminacion);
+}
+
+function esSerie(valor: unknown): valor is Serie {
+  if (!esObjeto(valor)) return false;
+  if (!esVarianteId(valor.variante) || !esNivelIa(valor.nivel)) return false;
   if (
-    !esObjeto(valor.ayudas) ||
-    !esEnteroNoNegativo(valor.ayudas.sugerencias) ||
-    !esEnteroNoNegativo(valor.ayudas.deshaceres)
+    !esEnteroNoNegativo(valor.victorias) ||
+    !esEnteroNoNegativo(valor.derrotas) ||
+    !esEnteroNoNegativo(valor.tablas) ||
+    !esEnteroNoNegativo(valor.ronda)
   ) {
     return false;
   }
-  const tablero = valor.tablero;
-  const movimientos = valor.movimientos;
-  if (movimientos.length !== fichasTotales(tablero)) return false;
-  if (!historialCoherente(movimientos, tablero, valor.turno, valor.comienza)) return false;
-  switch (valor.estado) {
-    case "jugando":
-      return valor.ganador === null && valor.linea === null;
-    case "empate":
-      return valor.ganador === null && valor.linea === null;
-    case "victoria":
-      return valor.ganador === JUGADOR_HUMANO && valor.linea !== null;
-    case "derrota":
-      return valor.ganador === JUGADOR_MAQUINA && valor.linea !== null;
-  }
-}
-
-export function esSerie(valor: unknown): valor is Serie {
   return (
-    esObjeto(valor) &&
-    esNivelIa(valor.nivel) &&
-    esEnteroNoNegativo(valor.victorias) &&
-    esEnteroNoNegativo(valor.derrotas) &&
-    esEnteroNoNegativo(valor.empates) &&
-    esEnteroNoNegativo(valor.ronda) &&
-    valor.victorias <= 2 &&
-    valor.derrotas <= 2 &&
-    valor.ronda <= 3 &&
-    valor.victorias + valor.derrotas + valor.empates === valor.ronda
+    valor.victorias <= VICTORIAS_PARA_GANAR &&
+    valor.derrotas <= VICTORIAS_PARA_GANAR &&
+    valor.ronda <= RONDAS_MAXIMAS &&
+    valor.victorias + valor.derrotas + valor.tablas === valor.ronda
   );
 }
 
-function esConfiguracion(valor: unknown): valor is ConfiguracionGuardada {
-  return (
-    esObjeto(valor) &&
-    esNivelIa(valor.nivel) &&
-    esModoJuego(valor.modo) &&
-    esComienzo(valor.comienza) &&
-    typeof valor.ayudas === "boolean"
-  );
-}
-
-export function esInstantanea(valor: unknown): valor is Instantanea {
+function esInstantaneaGuardada(valor: unknown): valor is InstantaneaGuardada {
   if (!esObjeto(valor)) return false;
-  if (!esPartida(valor.partida)) return false;
-  if (!esObjeto(valor.configuracion) || !esConfiguracion(valor.configuracion)) return false;
+  if (!esPartidaGuardada(valor.partida)) return false;
   if (!esFechaValida(valor.guardadaEn)) return false;
   if (!esEnteroNoNegativo(valor.transcurridoMs)) return false;
-  if (valor.partida.modo === "mejor_de_tres") {
-    return valor.serie !== null && esSerie(valor.serie) && valor.serie.nivel === valor.partida.nivel;
+  const partida = valor.partida;
+  if (partida.modo === "mejor_de_tres") {
+    return (
+      esSerie(valor.serie) && valor.serie.variante === partida.variante && valor.serie.nivel === partida.nivel
+    );
   }
   return valor.serie === null;
 }
 
-export function cargarInstantanea(almacen: Almacen): ResultadoRegistro<Instantanea> {
-  return cargarRegistro(almacen, CLAVES.instantanea, esInstantanea);
+function reconstruirInstantanea(datos: InstantaneaGuardada): Instantanea | null {
+  const guardada = datos.partida;
+  let estado = crearEstadoInicial(guardada.variante);
+  for (const movimiento of guardada.historial) {
+    if (estado.terminacion !== null) return null;
+    const resultado = aplicarMovimiento(estado, movimiento);
+    if (!resultado.ok) return null;
+    estado = resultado.estado;
+  }
+
+  const terminacionGuardada = guardada.terminacion;
+  if (estado.terminacion !== null) {
+    if (terminacionGuardada === null) return null;
+    if (
+      terminacionGuardada.resultado !== estado.terminacion.resultado ||
+      terminacionGuardada.motivo !== estado.terminacion.motivo
+    ) {
+      return null;
+    }
+  } else if (terminacionGuardada !== null) {
+    if (terminacionGuardada.motivo !== "abandono" || terminacionGuardada.resultado === "tablas") {
+      return null;
+    }
+    const perdedor: Bando = terminacionGuardada.resultado === "blancas" ? "negras" : "blancas";
+    const abandono = abandonar(estado, perdedor);
+    if (!abandono.ok) return null;
+    const terminacion = abandono.estado.terminacion;
+    if (
+      terminacion === null ||
+      terminacion.motivo !== "abandono" ||
+      terminacion.resultado !== terminacionGuardada.resultado
+    ) {
+      return null;
+    }
+    estado = abandono.estado;
+  }
+
+  const serie = datos.serie;
+  return {
+    partida: {
+      id: guardada.id,
+      estado,
+      modo: guardada.modo,
+      nivel: guardada.nivel,
+      colorHumano: guardada.colorHumano,
+      personaje: guardada.personaje,
+      ayudas: {
+        sugerencias: guardada.ayudas.sugerencias,
+        avisos: guardada.ayudas.avisos,
+        deshaceres: guardada.ayudas.deshaceres,
+      },
+    },
+    serie:
+      serie === null
+        ? null
+        : {
+            variante: serie.variante,
+            nivel: serie.nivel,
+            victorias: serie.victorias,
+            derrotas: serie.derrotas,
+            tablas: serie.tablas,
+            ronda: serie.ronda,
+          },
+    guardadaEn: datos.guardadaEn,
+    transcurridoMs: datos.transcurridoMs,
+  };
 }
 
-export function guardarInstantanea(almacen: Almacen, instantanea: Instantanea): void {
-  guardarRegistro(almacen, CLAVES.instantanea, instantanea);
+export function cargarInstantanea(almacen: Almacen): ResultadoRegistro<Instantanea> {
+  const resultado = cargarRegistro(almacen, CLAVES.instantanea, esInstantaneaGuardada);
+  if (!resultado.ok) return resultado;
+  const instantanea = reconstruirInstantanea(resultado.valor);
+  if (instantanea === null) {
+    almacen.quitar(CLAVES.instantanea);
+    return { ok: false, motivo: "corrupto" };
+  }
+  return { ok: true, valor: instantanea };
+}
+
+export function guardarInstantanea(almacen: Almacen, instantanea: Instantanea): boolean {
+  const partida = instantanea.partida;
+  const estado = partida.estado;
+  const datos: InstantaneaGuardada = {
+    partida: {
+      id: partida.id,
+      variante: estado.variante,
+      modo: partida.modo,
+      nivel: partida.nivel,
+      colorHumano: partida.colorHumano,
+      personaje: partida.personaje,
+      ayudas: {
+        sugerencias: partida.ayudas.sugerencias,
+        avisos: partida.ayudas.avisos,
+        deshaceres: partida.ayudas.deshaceres,
+      },
+      historial: estado.historial.map((movimiento) => ({
+        desde: movimiento.desde,
+        hasta: movimiento.hasta,
+        promocion: movimiento.promocion,
+      })),
+      terminacion:
+        estado.terminacion === null
+          ? null
+          : { resultado: estado.terminacion.resultado, motivo: estado.terminacion.motivo },
+    },
+    serie:
+      instantanea.serie === null
+        ? null
+        : {
+            variante: instantanea.serie.variante,
+            nivel: instantanea.serie.nivel,
+            victorias: instantanea.serie.victorias,
+            derrotas: instantanea.serie.derrotas,
+            tablas: instantanea.serie.tablas,
+            ronda: instantanea.serie.ronda,
+          },
+    guardadaEn: instantanea.guardadaEn,
+    transcurridoMs: instantanea.transcurridoMs,
+  };
+  if (!esInstantaneaGuardada(datos)) return false;
+  return guardarRegistro(almacen, CLAVES.instantanea, datos);
 }
 
 export function borrarInstantanea(almacen: Almacen): void {

@@ -5,9 +5,10 @@ está implementado en `src/ia/` (`azar.ts`, `niveles.ts`, `evaluacion.ts`,
 `busqueda.ts` e `index.ts`) desde la tarea `jv-7`; el worker y su gestor están
 en `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`. La IA heredada se
 conserva separada en `src/ia/heredado/` y su infraestructura de worker y gestor
-en `src/interfaz/heredado/`; `App.vue` y `src/dominio/partida.ts` siguen usando
-la IA heredada de forma transitoria hasta `jv-8` y `jv-9`. El motor puro de
-ajedrez 6×6 está implementado en `src/motor/` desde `jv-6`.
+en `src/interfaz/heredado/`; solo la interfaz heredada de `App.vue` la usa de
+forma transitoria hasta `jv-9`. El dominio de `jv-8` consume la IA 6×6 nueva a
+través de `buscarMovimiento`, y el motor puro de ajedrez 6×6 está implementado
+en `src/motor/` desde `jv-6`.
 
 La IA consume el mismo motor puro de ajedrez 6×6 descrito en
 [`motor.md`](motor.md) y cumple el reglamento y el catálogo de
