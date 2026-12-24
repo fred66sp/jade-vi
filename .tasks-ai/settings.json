@@ -1,0 +1,12 @@
+{
+  "prefix": "jv",
+  "person": "Alfredo González Portero",
+  "db": "tasks.db",
+  "http": {
+    "host": "127.0.0.1",
+    "port": 8893
+  },
+  "log": {
+    "level": "info"
+  }
+}
