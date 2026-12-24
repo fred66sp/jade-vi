@@ -5,7 +5,7 @@
  */
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
-import { crearTablero, FILAS, soltar, type Tablero } from "../motor/index.ts";
+import { crearTablero, FILAS, soltar, type Tablero } from "../motor/heredado/index.ts";
 import TableroConnect from "./TableroConnect.vue";
 
 function tableroCon(jugadas: readonly (readonly [columna: number, jugador: 1 | 2])[]): Tablero {

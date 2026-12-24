@@ -16,7 +16,7 @@ import {
   soltar,
   type Tablero,
   turnoDeTablero,
-} from "../motor/index.ts";
+} from "../motor/heredado/index.ts";
 
 /** La persona que aprende juega siempre las fichas de cobre (jugador 1). */
 export const JUGADOR_ACADEMIA: Jugador = 1;

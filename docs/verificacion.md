@@ -11,17 +11,22 @@ Entorno: Linux, Node v26.13.1, npm 11.20.0.
   [`dead-position-study.md`](dead-position-study.md), [`PRD.md`](PRD.md),
   [`DESIGN.md`](DESIGN.md), [`motor.md`](motor.md), [`ia.md`](ia.md) y
   [`accesibilidad.md`](accesibilidad.md).
-- La implementación de Jade VI todavía no ha comenzado: corresponde a las
-  tareas `jv-6` a `jv-9`.
-- El código actual del repositorio es la base heredada. Que su puerta de
-  verificación esté en verde no acredita ninguna funcionalidad de Jade VI ni
-  sustituye a las pruebas futuras del motor, la IA, el dominio, la persistencia,
-  la Academia o la interfaz de Jade VI.
+- El motor puro de ajedrez 6×6 está implementado y verificado en `jv-6` en
+  `src/motor/` (`index.ts`, `tipos.ts`, `catalogo.ts`, `posicion.ts`,
+  `ataques.ts`, `reglas.ts`).
+- La IA, el dominio, la persistencia, la progresión, la Academia y la interfaz
+  de Jade VI siguen pendientes y corresponden a `jv-7` a `jv-9`. El código
+  heredado del resto de capas es Connect IV: sus consumidores solo cambiaron la
+  importación a `src/motor/heredado/`, separación transitoria hasta que se
+  sustituyan esas capas.
+- Que la puerta esté en verde acredita el motor y la guarda de arquitectura de
+  `jv-6`, no el producto completo ni las capas pendientes.
 
 ## 2. Línea base de la puerta en la base heredada
 
-Ejecutada desde la raíz del proyecto el 2026-12-24 sobre el código heredado.
-Estos resultados describen la base heredada, no pruebas de Jade VI:
+Ejecutada desde la raíz del proyecto el 2026-12-24 sobre el código heredado
+antes de `jv-6`. Estos resultados describen la base heredada, no pruebas de Jade
+VI:
 
 | Comando | Resultado observado |
 |---|---|
@@ -34,7 +39,79 @@ Estos resultados describen la base heredada, no pruebas de Jade VI:
 El script de evidencia es material documental del estudio de posición muerta; no
 es una prueba del motor de Jade VI ni forma parte del motor de producción.
 
-## 3. Verificación documental de esta fase
+## 3. Verificación del motor (`jv-6`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-24 sobre el motor implementado.
+Resultados observados:
+
+| Comando | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 19 ficheros y 291 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 45 avisos y 2 avisos informativos preexistentes, salida 0; ninguno en el motor nuevo ni en la guarda |
+| `npm run build` | correcto, 74 módulos transformados, salida 0 |
+| `node docs/evidence/dead-position-6x6.mjs` | en verde, salida 0; todas las comprobaciones OK |
+| `node docs/evidence/perft-6x6.mjs` | en verde, salida 0; script independiente sin importar `src/` |
+
+Composición de las pruebas respecto a la línea base de 228:
+
+- 60 pruebas nuevas del motor en `src/motor/jade.test.ts` (48),
+  `src/motor/partidas.test.ts` (9) y `src/motor/perft.test.ts` (3);
+- 3 comprobaciones nuevas de guarda de arquitectura en
+  `src/arquitectura.test.ts` (ahora 6);
+- las 18 pruebas del motor heredado en `src/motor/heredado/` y el resto de
+  suites heredadas siguen pasando.
+
+La prueba Vitest de perft compara con los literales del script independiente.
+Con profundidad 4, los resultados observados de `node
+docs/evidence/perft-6x6.mjs` son:
+
+| Variante | d1 | d2 | d3 | d4 |
+|---|---:|---:|---:|---:|
+| `imperial` | 8 | 64 | 668 | 7022 |
+| `caballeria` | 9 | 81 | 921 | 10557 |
+| `los-alamos` | 10 | 100 | 1212 | 14332 |
+
+Cobertura del motor:
+
+- CA-01 a CA-18 en la parte que corresponde al motor: catálogo y posiciones
+  iniciales, conteos de jugadas, movimiento y captura, ausencia de enroque,
+  avance doble y captura al paso, promoción, legalidad y ataque FIDE 3.1.3,
+  jaque mate y ahogado, triple repetición, 100 medios movimientos, posición
+  muerta conservadora, precedencia y motivos, inmutabilidad terminal, abandono,
+  inmutabilidad de variante, pureza y arquitectura.
+- CA-16: catálogo y derivación en el motor; previsualizaciones en la interfaz
+  pendientes de `jv-9`.
+- CA-18: primer turno de las blancas en el motor; elección de color en dominio
+  e interfaz, pendiente de `jv-8` y `jv-9`.
+- CA-19: el motor aporta serialización, clave de posición, registro de
+  apariciones y validación de estado; la persistencia efectiva corresponde a
+  `jv-8`. CA-19 no se declara satisfecho.
+- CA-20: el motor aporta el contrato de movimientos legales y promociones; la
+  IA corresponde a `jv-7`. CA-20 no se declara satisfecho.
+
+Las pruebas de partidas completas recorren las tres variantes con las semillas
+1, 42 y 2026, hasta 60 plies, comprobando invariantes: un rey por bando, reyes
+no adyacentes, bando que movió sin jaque, alternancia de turnos, no captura del
+rey, sin peones sin promocionar en la última fila, promociones del catálogo,
+variante constante, terminal inmutable y estados anteriores intactos. La guarda
+de arquitectura comprueba que el motor nuevo solo importa módulos relativos del
+propio motor, no importa `heredado`, no usa APIs de navegador, reloj, red ni
+azar global, y que las variantes solo aparecen como datos del catálogo.
+
+Límites de esta verificación:
+
+- la posición muerta es conservadora y solo declara las combinaciones sin peones
+  demostradas en [`dead-position-study.md`](dead-position-study.md); no detecta
+  posiciones muertas posicionales no probadas ni hace búsqueda general de
+  alcanzabilidad;
+- las pruebas nuevas no cubren consumidores futuros ni sustituyen la verificación
+  de IA, dominio, persistencia o interfaz;
+- no se ha ejecutado verificación visual, de accesibilidad ni offline de la
+  interfaz de Jade VI;
+- queda pendiente la aceptación del PO de `jv-6`.
+
+## 4. Verificación documental de esta fase
 
 Comprobaciones de documentación ejecutadas en esta fase:
 
@@ -49,23 +126,6 @@ Comprobaciones de documentación ejecutadas en esta fase:
   `accesibilidad.md`, `verificacion.md`, `PRD.md` y `DESIGN.md`.
 
 Esta verificación documental no acredita comportamiento implementado.
-
-## 4. Plan de verificación del motor
-
-Cuando se implemente el motor en `jv-6`:
-
-- pruebas sin navegador de los criterios CA-01 a CA-20 de
-  [`rules-and-variants.md`](rules-and-variants.md);
-- catálogo, posiciones iniciales exactas y conteo de jugadas legales iniciales
-  en las tres variantes;
-- generación de movimientos y capturas, ausencia de enroque, avance doble y
-  captura al paso, ataque FIDE 3.1.3 y promoción restringida;
-- jaque, jaque mate, ahogado, triple repetición, contador de 100 medios
-  movimientos, posición muerta con alcance conservador, abandono, inmutabilidad
-  terminal e inmutabilidad de variante;
-- serialización y validación de entradas externas;
-- guarda de arquitectura que comprueba que el motor no importa Vue, DOM, SVG,
-  persistencia, reloj, red ni servicios externos y que no muta sus entradas.
 
 ## 5. Plan de verificación de la IA
 
@@ -114,20 +174,24 @@ Cuando exista la interfaz de Jade VI (`jv-9` y rondas de verificación):
 
 ## 8. Lo que no está verificado
 
-- Ninguna funcionalidad de Jade VI está implementada ni verificada.
-- No existen pruebas de motor, IA, dominio, persistencia, progresión, Academia
-  ni interfaz de Jade VI.
+- El motor puro 6×6 está implementado y verificado en la parte de CA-01 a CA-18
+  indicada en la sección 3; CA-19 y CA-20 no están satisfechos.
+- No existen implementaciones ni pruebas de la IA, el dominio, la persistencia,
+  la progresión, la Academia ni la interfaz de Jade VI.
 - No se ha realizado verificación visual, de accesibilidad ni offline de la
   interfaz de Jade VI.
-- La verificación documental de esta fase no mide el contraste, el
-  comportamiento ni el rendimiento del producto futuro.
-- Los resultados de la base heredada no se trasladan como evidencia de Jade VI.
+- La verificación documental no mide el contraste, el comportamiento ni el
+  rendimiento del producto pendiente.
+- Los resultados de la base heredada no se trasladan como evidencia de Jade VI,
+  salvo que sus suites siguen pasando como no regresión de la puerta.
 
 ## 9. Referencias
 
 - Reglamento y catálogo: [`rules-and-variants.md`](rules-and-variants.md).
 - Plan de evaluación: [`variant-evaluation-plan.md`](variant-evaluation-plan.md).
-- Estudio de posición muerta: [`dead-position-study.md`](dead-position-study.md).
+- Estudio de posición muerta: [`dead-position-study.md`](dead-position-study.md)
+  y [`evidence/dead-position-6x6.mjs`](evidence/dead-position-6x6.mjs).
+- Evidencia de perft: [`evidence/perft-6x6.mjs`](evidence/perft-6x6.mjs).
 - Motor: [`motor.md`](motor.md). IA: [`ia.md`](ia.md).
 - Accesibilidad: [`accesibilidad.md`](accesibilidad.md).
 - Producto y diseño: [`PRD.md`](PRD.md) y [`DESIGN.md`](DESIGN.md).

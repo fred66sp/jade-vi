@@ -3,7 +3,14 @@
  * ventanas de cuatro y premia el control del centro; positiva a favor del
  * jugador que se evalúa. No detecta victorias: eso lo resuelve el motor.
  */
-import { COLUMNAS, celdaEn, FILAS, type Jugador, otroJugador, type Tablero } from "../motor/index.ts";
+import {
+  COLUMNAS,
+  celdaEn,
+  FILAS,
+  type Jugador,
+  otroJugador,
+  type Tablero,
+} from "../motor/heredado/index.ts";
 
 /** Valor de una ventana según cuántas fichas propias contiene y ninguna rival. */
 const VALOR_VENTANA: readonly number[] = [0, 1, 14, 130, 100_000];

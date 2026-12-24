@@ -5,7 +5,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import { crearTablero } from "../motor/index.ts";
+import { crearTablero } from "../motor/heredado/index.ts";
 import { crearGestorIa, type FuenteIa, type PeticionIa, type RespuestaIa } from "./ia-gestor.ts";
 
 function fuenteFalsa(): FuenteIa & {

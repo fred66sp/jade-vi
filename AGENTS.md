@@ -4,8 +4,10 @@ Jade VI es un juego de ajedrez 6×6 para navegador, local y sin servidor,
 inspirado en los palacios de la China imperial. La fuente normativa del
 reglamento y del catálogo de variantes es
 [`docs/rules-and-variants.md`](docs/rules-and-variants.md): la prosa no puede
-contradecirla. La implementación de Jade VI todavía no ha comenzado; el código
-actual es la base heredada y se sustituirá en las tareas `jv-6` a `jv-9`.
+contradecirla. El motor puro de ajedrez 6×6 está implementado en `src/motor/`
+(`jv-6`). La IA, el dominio, la persistencia, la Academia y la interfaz siguen
+pendientes (`jv-7` a `jv-9`); hasta sustituirlos, los consumidores heredados
+usan `src/motor/heredado/` (Connect IV) de forma transitoria.
 
 ## Qué se busca → dónde vive
 
@@ -16,6 +18,7 @@ actual es la base heredada y se sustituirá en las tareas `jv-6` a `jv-9`.
 | Reglamento común (RJ-01 a RJ-20), catálogo de variantes y criterios CA-01 a CA-20 | [`docs/rules-and-variants.md`](docs/rules-and-variants.md) |
 | Plan de evaluación experimental de variantes | [`docs/variant-evaluation-plan.md`](docs/variant-evaluation-plan.md) |
 | Estudio y evidencia de posición muerta | [`docs/dead-position-study.md`](docs/dead-position-study.md) y [`docs/evidence/dead-position-6x6.mjs`](docs/evidence/dead-position-6x6.mjs) |
+| Evidencia independiente de perft 6×6 | [`docs/evidence/perft-6x6.mjs`](docs/evidence/perft-6x6.mjs) |
 | Contrato del motor puro 6×6 | [`docs/motor.md`](docs/motor.md) |
 | Contrato de la IA rival | [`docs/ia.md`](docs/ia.md) |
 | Accesibilidad y verificación | [`docs/accesibilidad.md`](docs/accesibilidad.md), [`docs/verificacion.md`](docs/verificacion.md) |
@@ -35,6 +38,9 @@ actual es la base heredada y se sustituirá en las tareas `jv-6` a `jv-9`.
   `los-alamos`) y una única implementación de las reglas comunes; las
   diferencias se expresan solo como datos del catálogo.
 - El motor y la IA deben poder probarse sin navegador.
+- El motor nuevo vive en `src/motor/` (salvo `heredado/`); los consumidores
+  heredados importan de `src/motor/heredado/` hasta su sustitución en `jv-7` a
+  `jv-9`.
 - La persistencia usa claves propias con prefijo `jade-vi.` y sin servicios
   externos.
 - Conventional commits; sin atribuciones a IA.

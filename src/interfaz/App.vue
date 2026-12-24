@@ -29,7 +29,13 @@ import {
   victoriaInmediata,
 } from "../dominio/index.ts";
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
-import { columnasDisponibles, crearTablero, type Jugador, soltar, type Tablero } from "../motor/index.ts";
+import {
+  columnasDisponibles,
+  crearTablero,
+  type Jugador,
+  soltar,
+  type Tablero,
+} from "../motor/heredado/index.ts";
 import {
   type Almacen,
   type Apariencia,

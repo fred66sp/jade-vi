@@ -7,7 +7,7 @@ import {
   estadoDelTablero,
   soltar,
   turnoDeTablero,
-} from "../motor/index.ts";
+} from "../motor/heredado/index.ts";
 import { LECCIONES } from "./contenidos.ts";
 import {
   amenazasApiladas,

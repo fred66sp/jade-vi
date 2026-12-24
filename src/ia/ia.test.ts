@@ -19,7 +19,7 @@ import {
   otroJugador,
   soltar,
   type Tablero,
-} from "../motor/index.ts";
+} from "../motor/heredado/index.ts";
 import { buscarMovimiento, elegirMovimiento, NIVELES_IA, type NivelIa, perfilDe } from "./index.ts";
 
 function tableroDesde(filas: readonly string[]): Tablero {

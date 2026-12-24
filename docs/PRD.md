@@ -4,8 +4,8 @@
 > variantes y criterios del motor es [`rules-and-variants.md`](rules-and-variants.md);
 > la evaluación experimental se rige por
 > [`variant-evaluation-plan.md`](variant-evaluation-plan.md). Este PRD no
-> declara implementación ni resultados de pruebas: la implementación de Jade VI
-> está pendiente.
+> declara resultados de pruebas: el motor puro 6×6 está implementado en `jv-6`
+> y el resto de la implementación de Jade VI está pendiente.
 
 ## 1. Metadatos
 
@@ -14,15 +14,16 @@
 | Nombre | Jade VI — Ajedrez 6×6 |
 | Descripción | Juego de ajedrez 6×6 para navegador, local, sin registro, sin servidor, sin cuentas, sin red ni telemetría, inspirado en los palacios de la China imperial |
 | Versión | 0.1.0 |
-| Estado | Especificación de producto consolidada; implementación de Jade VI pendiente (jv-6 a jv-9); aceptación del PO pendiente |
+| Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA, dominio, persistencia, Academia e interfaz pendientes (`jv-7` a `jv-9`); aceptación del PO pendiente |
 | Fecha | 2026-12-24 |
 | Idioma | Castellano (español de España), interfaz monolingüe |
 | Fuentes canónicas | [`rules-and-variants.md`](rules-and-variants.md), [`variant-evaluation-plan.md`](variant-evaluation-plan.md), [`DESIGN.md`](DESIGN.md), [`motor.md`](motor.md), [`ia.md`](ia.md), [`accesibilidad.md`](accesibilidad.md), [`verificacion.md`](verificacion.md) |
 
-Nota de estado: el código actual del repositorio corresponde a una base
-heredada que se sustituirá en las tareas posteriores jv-6 a jv-9. Este
-documento describe el producto Jade VI y no afirma que sus capacidades existan
-ya en el código.
+Nota de estado: el motor puro 6×6 está implementado en `src/motor/` (`jv-6`).
+El resto del código actual del repositorio corresponde a una base heredada que
+se sustituirá en las tareas posteriores `jv-7` a `jv-9`. Este documento describe
+el producto Jade VI y no afirma que el resto de sus capacidades existan ya en el
+código.
 
 ## 2. Visión, problema y propuesta de valor
 
@@ -382,17 +383,19 @@ promoción, variante e historial.
 
 ## 8. Requisitos funcionales
 
-Ninguna capacidad de Jade VI se declara implementada. El estado indica la tarea
-prevista o la condición de documentado; la traza apunta al documento o capa
-prevista, sin trazas a código heredado.
+El motor puro 6×6 está implementado en `jv-6` y su verificación se registra en
+[`verificacion.md`](verificacion.md). El resto de capacidades de Jade VI no se
+declara implementado; su estado indica la tarea prevista o la condición de
+documentado y la traza apunta al documento o capa prevista, sin trazas a código
+heredado.
 
 | ID | Requisito | Estado | Traza |
 |---|---|---|---|
-| RF-01 | Motor puro de ajedrez 6×6 con reglamento común y demostración de CA-01 a CA-20. | Pendiente (jv-6) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
-| RF-02 | Catálogo declarativo, tipado e inmutable con las tres variantes y sus posiciones exactas. | Pendiente (jv-6) | [`rules-and-variants.md`](rules-and-variants.md) |
-| RF-03 | Tablero plano e inmutable de 36 celdas con índice `(rango - 1) * 6 + archivo`. | Pendiente (jv-6) | [`rules-and-variants.md`](rules-and-variants.md) |
-| RF-04 | Aplicación de RJ-01 a RJ-20, precedencia de motivos y estado terminal inmutable. | Pendiente (jv-6) | [`rules-and-variants.md`](rules-and-variants.md) |
-| RF-05 | Detección de posición muerta con alcance conservador y alcance expuesto. | Pendiente (jv-6) | [`rules-and-variants.md`](rules-and-variants.md), [`dead-position-study.md`](dead-position-study.md) |
+| RF-01 | Motor puro de ajedrez 6×6 con reglamento común y demostración de CA-01 a CA-20. | Implementado en `jv-6` (motor; CA-01 a CA-18 en su parte; CA-19 y CA-20 pendientes en `jv-8` y `jv-7`) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md), [`verificacion.md`](verificacion.md) |
+| RF-02 | Catálogo declarativo, tipado e inmutable con las tres variantes y sus posiciones exactas. | Implementado en `jv-6` (motor); previsualizaciones derivadas en interfaz pendientes (`jv-9`) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
+| RF-03 | Tablero plano e inmutable de 36 celdas con índice `(rango - 1) * 6 + archivo`. | Implementado en `jv-6` (motor) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
+| RF-04 | Aplicación de RJ-01 a RJ-20, precedencia de motivos y estado terminal inmutable. | Implementado en `jv-6` (motor) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
+| RF-05 | Detección de posición muerta con alcance conservador y alcance expuesto. | Implementado en `jv-6` (motor, alcance conservador) | [`rules-and-variants.md`](rules-and-variants.md), [`dead-position-study.md`](dead-position-study.md), [`motor.md`](motor.md) |
 | RF-06 | Selección de variante en configuración, preparación, preferencias, estado, historial y persistencia. | Pendiente (jv-6, jv-8, jv-9) | [`rules-and-variants.md`](rules-and-variants.md), [`DESIGN.md`](DESIGN.md) |
 | RF-07 | Selección de blancas, negras o aleatorio sin alterar que las blancas comienzan. | Pendiente (jv-6, jv-8, jv-9) | [`rules-and-variants.md`](rules-and-variants.md) |
 | RF-08 | Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento con deshacer. | Pendiente (jv-8, jv-9) | Sección 5 de este PRD |

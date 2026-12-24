@@ -5,7 +5,14 @@
  */
 import { defineComponent, type PropType } from "vue";
 import type { Movimiento } from "../dominio/index.ts";
-import { COLUMNAS, celdaEn, FILAS, type Jugador, type Posicion, type Tablero } from "../motor/index.ts";
+import {
+  COLUMNAS,
+  celdaEn,
+  FILAS,
+  type Jugador,
+  type Posicion,
+  type Tablero,
+} from "../motor/heredado/index.ts";
 import { t } from "./textos.ts";
 
 export const ANCHO_SVG = 700;

@@ -28,7 +28,7 @@ import {
   soltar,
   type Tablero,
   turnoDeTablero,
-} from "../motor/index.ts";
+} from "../motor/heredado/index.ts";
 import Icono from "./Icono.vue";
 import TableroConnect, {
   type CeldaGuia,

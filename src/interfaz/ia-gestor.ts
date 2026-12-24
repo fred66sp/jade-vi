@@ -5,7 +5,7 @@
  * nunca retrasa ni contamina la partida siguiente.
  */
 import type { NivelIa } from "../ia/index.ts";
-import type { Jugador, Tablero } from "../motor/index.ts";
+import type { Jugador, Tablero } from "../motor/heredado/index.ts";
 
 export interface PeticionIa {
   readonly id: number;

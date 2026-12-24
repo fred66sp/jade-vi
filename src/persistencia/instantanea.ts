@@ -22,7 +22,7 @@ import {
   fichasTotales,
   type Tablero,
   tipoCeldaValida,
-} from "../motor/index.ts";
+} from "../motor/heredado/index.ts";
 import type { Almacen } from "./almacen.ts";
 import type { ResultadoRegistro } from "./registro.ts";
 import { CLAVES, cargarRegistro, guardarRegistro } from "./registro.ts";

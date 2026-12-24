@@ -1,42 +1,44 @@
-/**
- * Tipos del motor de Connect 4. El tablero es un modelo de datos plano y
- * serializable: 6 filas × 7 columnas, fila 0 en la base, índice `fila * 7 + columna`.
- * Invariantes documentadas en docs/motor.md.
- */
+/** Tipos públicos del motor de ajedrez 6×6 de Jade VI. */
+import type { VarianteId } from "./catalogo.ts";
 
-export const FILAS = 6;
-export const COLUMNAS = 7;
-export const CELDAS = FILAS * COLUMNAS;
-export const FICHAS_PARA_GANAR = 4;
+export type Bando = "blancas" | "negras";
 
-/** Jugador 1: humano. Jugador 2: máquina. Nunca se usan como color. */
-export type Jugador = 1 | 2;
+export type TipoPieza = "R" | "N" | "B" | "Q" | "K" | "P";
 
-/** Celda vacía (0) o ficha de un jugador. */
-export type Celda = 0 | Jugador;
-
-export interface Posicion {
-  readonly fila: number;
-  readonly columna: number;
+export interface Pieza {
+  readonly tipo: TipoPieza;
+  readonly bando: Bando;
 }
 
-export interface Tablero {
-  readonly celdas: readonly Celda[];
+export type Celda = Pieza | null;
+
+/** Tablero plano de 36 celdas: índice `(rango - 1) * 6 + archivo`. */
+export type Tablero = readonly Celda[];
+
+export type PiezaPromocion = "Q" | "R" | "B" | "N";
+
+export interface Movimiento {
+  readonly desde: number;
+  readonly hasta: number;
+  readonly promocion: PiezaPromocion | null;
 }
 
-/** Resultado de soltar una ficha: tablero nuevo, fila de aterrizaje y jugador. */
-export interface MovimientoAplicado {
+export type MotivoTerminacion =
+  "jaque_mate" | "ahogado" | "triple_repeticion" | "cien_medios_movimientos" | "posicion_muerta" | "abandono";
+
+export type ResultadoPartida = "blancas" | "negras" | "tablas";
+
+export interface Terminacion {
+  readonly resultado: ResultadoPartida;
+  readonly motivo: MotivoTerminacion;
+}
+
+export interface EstadoPartida {
+  readonly variante: VarianteId;
   readonly tablero: Tablero;
-  readonly fila: number;
-  readonly columna: number;
-  readonly jugador: Jugador;
-}
-
-export type EstadoTablero =
-  | { readonly tipo: "en_curso" }
-  | { readonly tipo: "victoria"; readonly jugador: Jugador; readonly linea: readonly Posicion[] }
-  | { readonly tipo: "empate" };
-
-export function otroJugador(jugador: Jugador): Jugador {
-  return jugador === 1 ? 2 : 1;
+  readonly turno: Bando;
+  readonly mediosMovimientos: number;
+  readonly apariciones: Readonly<Record<string, number>>;
+  readonly historial: readonly Movimiento[];
+  readonly terminacion: Terminacion | null;
 }

@@ -21,7 +21,7 @@ import {
   soltar,
   type Tablero,
   turnoDeTablero,
-} from "../motor/index.ts";
+} from "../motor/heredado/index.ts";
 
 export const MODOS_JUEGO = ["clasica", "rapida", "mejor_de_tres", "entrenamiento"] as const;
 export type ModoJuego = (typeof MODOS_JUEGO)[number];

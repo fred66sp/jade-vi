@@ -1,9 +1,10 @@
 # IA rival de Jade VI
 
 Contrato de diseño de la IA rival de Jade VI. **No es documentación de código
-implementado**: la implementación de Jade VI todavía no ha comenzado y la IA
-corresponde a la tarea `jv-7`. El código actual de `src/ia/` pertenece a la base
-heredada y no es la IA de Jade VI.
+implementado**: la IA todavía no ha comenzado y corresponde a la tarea `jv-7`;
+el motor puro de ajedrez 6×6 ya está implementado en `jv-6` en `src/motor/`. El
+código actual de `src/ia/` pertenece a la base heredada y no es la IA de Jade
+VI.
 
 La IA consume el mismo motor puro de ajedrez 6×6 descrito en
 [`motor.md`](motor.md) y cumple el reglamento y el catálogo de

@@ -19,7 +19,7 @@ import {
   otroJugador,
   soltar,
   type Tablero,
-} from "../motor/index.ts";
+} from "../motor/heredado/index.ts";
 import { evaluar } from "./evaluacion.ts";
 import { type NivelIa, type PerfilNivel, perfilDe } from "./niveles.ts";
 
