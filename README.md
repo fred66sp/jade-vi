@@ -1,10 +1,20 @@
-# CONNECT IV — El arte de la estrategia
+# Jade VI — Ajedrez 6×6
 
-Conecta 4 contra la máquina en un gabinete de estrategia. Aplicación web local,
-sin cuentas, sin servidor y sin servicios externos: Vue 3 + TypeScript + Vite,
-tablero SVG nativo de nogal y latón, IA local de cinco niveles, temas claro
-(pergamino) y oscuro (gabinete de aceite), arte local, textos en castellano,
-PWA offline y todo el progreso guardado en el navegador.
+Ajedrez 6×6 para navegador, local y sin registro, inspirado en los palacios de
+la China imperial. La dirección visual es ilustración 2D editorial (gouache,
+tinta, textura de papel, celadón, jade, cinabrio, laca negra, marfil y oro
+envejecido), con dos temas equivalentes: claro y oscuro.
+
+Tres variantes seleccionables: `imperial` (predeterminada), `caballeria` y
+`los-alamos`, con promociones restringidas por variante y un reglamento común
+de ajedrez 6×6. La interfaz se ofrece en castellano.
+
+## Estado
+
+La documentación de producto, diseño, reglamento y verificación está
+consolidada. La implementación de Jade VI todavía no ha comenzado: corresponde
+a las tareas `jv-6` a `jv-9`. El código actual del repositorio es la base
+heredada y no debe presentarse como Jade VI implementado.
 
 ## Arranque
 
@@ -22,7 +32,7 @@ En segundo plano, con registro y pid en `.run/`:
 
 ```bash
 ./serve-web.sh    # servidor de desarrollo en http://localhost:5174
-./serve.sh        # tablero Tasks-AI en http://127.0.0.1:8891
+./serve.sh        # tablero Tasks-AI en http://127.0.0.1:8893
 # ambos aceptan status y stop
 ```
 
@@ -30,33 +40,40 @@ Requiere Node 22 o superior (probado con Node 26).
 
 ## Qué hay dentro
 
-| Carpeta | Contenido |
+| Carpeta | Responsabilidad actual o prevista |
 |---|---|
-| `src/motor/` | Reglas puras: tablero 7×6, gravedad, victoria en cuatro orientaciones, empate, estado terminal |
-| `src/ia/` | Rival de cinco niveles: negamax con poda alfa-beta, evaluación heurística, presupuestos de tiempo y nodos, cancelación |
-| `src/dominio/` | Ciclo de partida, modos, serie al mejor de tres, deshacer de entrenamiento y ayudas |
-| `src/persistencia/` | Almacén versionado, preferencias e instantánea de partida con reanudación segura |
-| `src/progresion/` | Historial real, estadísticas derivadas y logros objetivos |
-| `src/interfaz/` | App Vue (Options API), tablero SVG, gráficos, textos en castellano, sonido sintético y tokens visuales |
-| `public/art/` | Arte local de identidad: cabecera (`sky`, `cartela`), ornamentos, cinco retratos de personaje y retratos de los cinco niveles |
-| `docs/` | PRD, diseño, motor, IA, accesibilidad, verificación e informe final |
+| `src/motor/` | Motor puro de ajedrez 6×6: tablero de 36 celdas, variantes, legalidad, promoción, jaque, mate, ahogado y tablas (previsto en `jv-6`; hoy contiene la base heredada) |
+| `src/ia/` | IA rival local de cinco niveles, ejecutada en Web Worker (prevista en `jv-7`; hoy contiene la base heredada) |
+| `src/dominio/` | Ciclo de partida, modos, turnos, resultado y motivo de terminación |
+| `src/persistencia/` | Almacén local versionado con claves `jade-vi.` y validación de datos (previsto en `jv-8`; hoy contiene la base heredada) |
+| `src/progresion/` | Historial, estadísticas globales y por variante, y logros |
+| `src/academia/` | Lecciones y ejercicios de ajedrez 6×6 coherentes con la variante |
+| `src/interfaz/` | Interfaz Vue (Options API), tablero, textos en castellano, temas, PWA y assets |
+| `public/art/jade-vi/` | Arte fuente de Jade VI: cabecera, cartela, pie, personajes, rivales, Academia y medallas; pendiente de recorte y optimización a WebP en `jv-5` |
+| `docs/` | Producto, diseño, reglamento de variantes, plan de evaluación, estudio de posición muerta, motor, IA, accesibilidad y verificación |
 
 ## Documentación
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — ramas, commits, puerta de verificación y revisión.
 - [`docs/PRD.md`](docs/PRD.md) — requisitos de producto.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — identidad CONNECT IV, temas, sistema visual y criterios de interfaz.
-- [`docs/motor.md`](docs/motor.md) y [`docs/ia.md`](docs/ia.md) — motor de reglas y rival.
-- [`docs/accesibilidad.md`](docs/accesibilidad.md) y [`docs/verificacion.md`](docs/verificacion.md).
+- [`docs/DESIGN.md`](docs/DESIGN.md) — sistema visual, temas y criterios de interfaz.
+- [`docs/rules-and-variants.md`](docs/rules-and-variants.md) — reglamento común RJ-01 a RJ-20, catálogo de variantes y criterios CA-01 a CA-20.
+- [`docs/variant-evaluation-plan.md`](docs/variant-evaluation-plan.md) — plan experimental progresivo.
+- [`docs/dead-position-study.md`](docs/dead-position-study.md) — evidencia reproducible de posición muerta.
+- [`docs/motor.md`](docs/motor.md) y [`docs/ia.md`](docs/ia.md) — contratos del motor y de la IA.
+- [`docs/accesibilidad.md`](docs/accesibilidad.md) y [`docs/verificacion.md`](docs/verificacion.md) — accesibilidad y estado de verificación.
 - [`docs/decisions/`](docs/decisions/) — ADR exportados del registro del proyecto.
 
 ## Privacidad
 
-No hay backend ni cuentas. Las preferencias, el historial, los logros y la
-partida en curso viven en `localStorage` de este navegador, bajo claves
-`connect4.*`. Borrar los datos del sitio equivale a empezar de cero.
+No hay backend, cuentas, cookies de seguimiento, telemetría ni servicios
+externos o LLM. Las preferencias, el historial, los logros y la partida en
+curso se guardan en el navegador bajo claves propias con prefijo `jade-vi.`
+(previstas en `jv-8`). Los datos de la base heredada no se mezclan con los de
+Jade VI y se sustituirán en `jv-8`. Borrar los datos del sitio equivale a
+empezar de cero.
 
 ## Despliegue
 
-`netlify.toml` deja preparado el sitio estático. No se despliega ni se publica
-nada sin autorización expresa del PO (ADR-005).
+`netlify.toml` deja preparado el sitio estático. No se publica ni se despliega
+nada sin autorización expresa del PO.

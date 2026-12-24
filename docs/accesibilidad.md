@@ -1,92 +1,109 @@
-# Accesibilidad
+# Accesibilidad de Jade VI
 
-Referencia: **WCAG 2.2 AA**. Este documento declara lo implementado y lo que
-queda pendiente de verificación.
+Especificación de accesibilidad de Jade VI, con referencia **WCAG 2.2 AA**.
+Este documento fija los requisitos de la interfaz futura; no describe
+verificaciones ejecutadas. La implementación de Jade VI todavía no ha comenzado
+(`jv-6` a `jv-9`) y la verificación sobre la interfaz montada está pendiente
+(`jv-9` y rondas de verificación).
 
-## 1. Implementado
+La referencia de producto y reglas es
+[`rules-and-variants.md`](rules-and-variants.md); el sistema visual y los
+criterios de interfaz están en [`DESIGN.md`](DESIGN.md).
 
-### Estructura y navegación
-- Un solo `<h1>` por vista y jerarquía de secciones con `aria-labelledby`.
-- Navegación principal con botones y `aria-current="page"`.
+## 1. Estructura y navegación
+
+- Un solo `<h1>` por vista, con jerarquía de secciones coherente.
+- Navegación principal con estado actual anunciado mediante `aria-current`.
 - Enlace de salto al contenido como primer elemento enfocable, visible al
-  recibir foco, con destino en el `<main tabindex="-1">`.
-- La vitrina de condecoraciones del duelo es una `<section>` con `aria-label`
-  «Condecoraciones»; el contador visible `n / total` queda `aria-hidden` y un
-  texto visualmente oculto anuncia el resumen real de desbloqueados sobre el
-  total.
+  recibir foco, con destino en el contenido principal.
+- Vistas principales: Inicio, Jugar/Duelo, Academia, Progreso y Configuración.
+- Las secciones y regiones tienen nombre accesible cuando sea necesario.
 
-### Teclado y foco
-- Todo control es un elemento nativo (`button`, `input`, `label`) o tiene rol y
-  comportamiento equivalentes.
-- Foco visible con `:focus-visible` (2px, contraste sobre ambos temas).
-- Tablero: siete botones de columna; flechas izquierda y derecha mueven el foco
-  entre columnas habilitadas.
-- Vitrina: cada medalla es un `<button type="button">` con `aria-label` del
-  nombre y `aria-describedby` apuntando al tooltip asociado (`role="tooltip"`
-  con nombre, descripción, estado y progreso), visible al pasar el ratón o al
-  recibir foco (`:focus-within`). El foco visible usa contorno de 2 px en el
-  tono `--c4-papel-foco`.
-- Diálogos: resultado, confirmación y desbloqueo usan `role="dialog"`,
-  `aria-modal="true"`, `aria-labelledby` y foco inicial; se cierran con
-  `Escape` y sus acciones. La navegación y la mesa quedan inactivas con
-  `inert`. Al cancelar una nueva partida, el foco vuelve al botón que abrió la
-  confirmación. La presentación de desbloqueo mueve el foco al diálogo y al
-  siguiente de la cola, se cierra con «Continuar» o `Escape` y no atrapa el
-  foco, igual que el diálogo de resultado.
+## 2. Teclado y foco
 
-### Lectura del estado
-- El SVG del tablero es `role="img"` con `<title>` y `<desc>`: turno, fichas por
-  columna y última jugada.
-- Región `aria-live="polite"` que anuncia turno, columnas disponibles, jugada de
-  cada bando, resultado y, en Progreso, el cambio de página o filtro del
-  historial («Página X de Y»).
-- El estado visible («Tu turno», «La máquina piensa…», victoria/derrota/empate)
-  se muestra como texto.
+- Todos los controles son elementos nativos o tienen rol, nombre accesible y
+  comportamiento de teclado equivalentes.
+- El foco es siempre visible y se distingue con claridad en ambos temas.
+- El tablero de 6×6 permite recorrer las 36 casillas con las flechas y activar
+  una casilla con `Enter` o `Espacio`.
+- La interacción por teclado permite seleccionar una pieza, seleccionar un
+  destino legal, cancelar la selección con `Escape` y elegir la pieza de
+  promoción autorizada por la variante.
+- Los diálogos usan `role="dialog"`, `aria-modal="true"`, nombre accesible,
+  foco inicial dentro del diálogo, cierre con `Escape` y control de retorno de
+  foco al elemento que los abrió; el fondo queda inerte mientras el diálogo está
+  abierto.
+- No hay trampas de foco fuera de los diálogos modales.
 
-### Alternativas al color
-- Fichas humanas con anillo interior; fichas de la máquina con rombo. Además
-  hay etiqueta textual de jugador, no solo color.
-- Resultados con chip de texto (Victoria/Derrota/Empate) y barras con valores.
-- Las medallas son imágenes decorativas (`alt=""`, `aria-hidden="true"`); el
-  nombre, la descripción, el estado y el progreso se muestran en texto HTML. Las
-  bloqueadas combinan filtro CSS y candado, sin depender solo del color.
-- En la vitrina, el candado SVG es `aria-hidden="true"` y `focusable="false"`,
-  y el tooltip textual indica «Desbloqueado» o «Bloqueado» junto con el
-  progreso; el candado y el filtro acompañan al texto, no lo sustituyen.
+## 3. Lectura del estado
 
-### Contraste y legibilidad
-- Paleta orientada a AA en ambos temas; el tablero mantiene
-  fichas claras sobre mesa oscura.
-- Tamaño de tacto: botones de 34–44px de alto mínimo (44 px en `.boton` y en la
-  paginación del historial) y columnas de 40px; en pantallas estrechas se
-  conserva.
+La interfaz debe comunicar en texto accesible, y actualizar en una región
+`aria-live="polite"`, como mínimo:
 
-### Movimiento y sonido
-- `prefers-reduced-motion`: duraciones mínimas (incluido `--c4-dur-laton`) y
-  corte explícito de la entrada de vistas, los diálogos, la caída de ficha, la
-  celebración, el halo, el destello y la presentación de desbloqueo; las
-  partículas y el destello de desbloqueo se ocultan y el contenido permanece
-  visible. En la vitrina se anulan el resplandor y el brillo de la medalla, se
-  oculta el halo y el tooltip cambia sin transición, conservando medallas,
-  contador y texto.
-- El sonido es opcional, se apaga desde cabecera y configuración, y no se
-  construye contexto de audio si está desactivado; `victoria`, `recompensa` y el
-  resto de efectos respetan esa preferencia.
+- turno y bando al que corresponde mover;
+- variante activa;
+- color elegido por el jugador;
+- piezas y capturas;
+- estado de jaque;
+- movimientos legales disponibles de la pieza seleccionada;
+- elección de promoción cuando corresponda;
+- resultado de la partida y motivo de terminación (jaque mate, ahogado, triple
+  repetición, cien medios movimientos, posición muerta o abandono);
+- estado de la IA pensando;
+- jugada realizada y resultado cuando la partida termina.
 
-### Idioma
-- `lang="es"` en el documento; la interfaz se ofrece solo en castellano, sin
-  selector de idioma.
+El historial de movimientos debe ser accesible y legible en texto, con una
+representación comprensible de cada jugada legal y de la promoción cuando
+exista.
 
-## 2. Pendiente de verificación
+## 4. Alternativas al color
 
-- Auditoría con lector de pantalla real (NVDA/VoiceOver) y emulación táctil
-  real.
-- Vitrina de condecoraciones: solo se comprobó visualmente en Chromium a
-  1440×900 en ambos temas; no se verificó su comportamiento a 390 ni 768 px, ni
-  el recorrido de foco, los tooltips y el resplandor con lector de pantalla real
-  o puntero táctil.
-- Verificación completa del recorrido del foco en los tres diálogos; el de
-  desbloqueo no atrapa el foco, igual que el de resultado.
-- Medición de contraste de todos los controles y estados con herramienta sobre
-  el render final. La etiqueta de turno se comprobó en Chromium: 7,4:1 en claro
-  y 9,3:1 en oscuro.
+- Las piezas blancas y negras se distinguen por forma o símbolo además del
+  color, y llevan etiqueta textual.
+- Las casillas legales, las capturas, la última jugada y el jaque se marcan con
+  indicadores no cromáticos además del color.
+- Los resultados, el turno, la variante y los motivos de terminación se ofrecen
+  como texto.
+- Las medallas y logros se anuncian con nombre, descripción, estado y progreso
+  en texto, no solo mediante imagen o color.
+
+## 5. Contraste y legibilidad
+
+- Los colores y estados cumplen el contraste AA en ambos temas aprobados
+  (claro y oscuro) según `DESIGN.md`.
+- El texto mantiene tamaño y legibilidad suficientes en las vistas y en los
+  estados de foco, selección, jaque y resultado.
+- Los objetivos táctiles tienen tamaño suficiente para uso táctil, también en
+  pantallas estrechas.
+
+## 6. Movimiento y sonido
+
+- La preferencia `prefers-reduced-motion` se respeta: las animaciones y
+  transiciones se reducen o eliminan sin ocultar información ni impedir el uso.
+- El sonido es opcional. Si está desactivado, no se construye ningún contexto de
+  audio.
+
+## 7. Idioma
+
+- El documento declara `lang="es"`.
+- La interfaz se ofrece en castellano como único idioma.
+
+## 8. Pendiente de verificación
+
+Queda pendiente de verificación sobre la interfaz implementada de Jade VI:
+
+- auditoría con lector de pantalla real (por ejemplo NVDA o VoiceOver);
+- recorrido completo de teclado y foco en todas las vistas, tablero,
+  promociones y diálogos;
+- uso en dispositivo táctil real;
+- medición de contraste con herramienta sobre el render final en ambos temas;
+- comprobación de `prefers-reduced-motion` y del sonido desactivado;
+- auditoría WCAG 2.2 AA completa.
+
+Ninguna de estas comprobaciones se declara ejecutada en este documento.
+
+## 9. Referencias
+
+- Reglamento y catálogo: [`rules-and-variants.md`](rules-and-variants.md).
+- Sistema visual y criterios de interfaz: [`DESIGN.md`](DESIGN.md).
+- Estado de verificación: [`verificacion.md`](verificacion.md).

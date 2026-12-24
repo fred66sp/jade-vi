@@ -1,669 +1,282 @@
-# DESIGN — CONNECT IV — El arte de la estrategia
+# DESIGN — Sistema visual de ajedrez 6×6
 
-Sistema visual del producto. Los tokens viven en `src/interfaz/tema.css`; este
-documento explica el criterio, no los duplica enteros. La dirección artística de
-referencia está en `docs/prototype-old-style/concepto.webp` y el prototipo de
-`docs/prototype-old-style/` (ver su README); el prototipo es referencia de
-composición y no sustituye al producto. El refinamiento V3 aprobado por el PO
-(materiales de cartela, ornamentos y dirección artística) vive en
-`docs/connect-iv-v3/`, con sus referencias en `referencias/` y las fuentes de
-arte en `assets/`.
+Sistema visual del producto. Este documento fija la dirección, los roles de color
+propuestos, la tipografía, la forma, los componentes y los criterios de
+calidad; no afirma que existan tokens ni componentes implementados. Los tokens
+definitivos se implementarán en `src/interfaz/tema.css` en jv-9. La fuente
+normativa de reglas y variantes es [`rules-and-variants.md`](rules-and-variants.md)
+y los requisitos de producto están en [`PRD.md`](PRD.md).
 
-## 1. Concepto
+## 1. Concepto y principios
 
-CONNECT IV — El arte de la estrategia se presenta como un gabinete victoriano
-de estrategia: una mesa física de nogal y latón sobre un ambiente de papel
-envejecido o de gabinete de aceite. La referencia de familia es LEXIGRID
-Studio, pero la identidad es propia (ADR-004 y ADR-003).
-
-- **Dos temas equivalentes**:
-  - **Claro, pergamino**: papel envejecido, tinta sepia, acento verde petróleo
-    y detalles de cobre y latón.
-  - **Oscuro, gabinete de aceite**: nogal profundo, marfil y luz ámbar; es la
-    expresión de marca y el modo por defecto.
-  - **Materiales compartidos**: los paneles `.pergamino` dependen del tema: en
-    claro conservan el papel crema con tinta oscura y en oscuro usan pergamino
-    tostado con tinta oscura; los paneles de jugador del duelo
-    (`.panel-jugador`) mantienen el verde petróleo oscuro con marco dorado y
-    texto crema en ambos temas, y la mesa del tablero no cambia.
-- **Mesa de juego**: el tablero es un objeto físico de nogal con marco, remaches
-  y postes de latón y fieltro verde petróleo; conserva los mismos materiales en
-  ambos temas.
-- **Fichas**: el desafiante juega en cobre rojo y el adversario en oro.
-- **Arte local**: `public/art/` contiene las piezas de cabecera
-  (`sky-original.webp`, `sky-coast.webp`, `sky-valley.webp`, `sky-alpine.webp` y
-  `cartela.webp`), los ornamentos vectoriales
-  (`esquina.svg`, `filigrana.svg` y `separador.svg`), los cinco retratos de
-  personaje humano (`personaje-0-original.webp` a
-  `personaje-4-original.webp`: El Estratega, La Ingeniera, El Profesor,
-  La Aristócrata y El Capitán) y los retratos de los cinco niveles
-  (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
-  (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
-  escenas ilustradas en AVIF con respaldo WebP (`parlor-original.avif`,
-  `study-original.avif`, `study-light-original.avif`,
-  `study-sunset-original.avif`, `study-dark-original.avif`,
-  `parlor-variant-original.avif`, `academia-dia-original.avif` y
-  `academia-noche-original.avif`, junto a sus `parlor-original.webp`,
-  `study-original.webp`, `study-light-original.webp`,
-  `study-sunset-original.webp`, `study-dark-original.webp`,
-  `parlor-variant-original.webp`, `academia-dia-original.webp` y
-  `academia-noche-original.webp`), las cuatro portadas de la Academia
-  (`academia-libro-centro-original.webp`, `academia-libro-doble-amenaza-original.webp`,
-  `academia-libro-amenazas-superpuestas-original.webp` y
-  `academia-libro-paridad-original.webp`, 600 × 800 px con alfa). Las ocho condecoraciones viven como WebP con
-  transparencia: la lista de progreso usa las variantes
-  `medalla-<nombre>-lista.webp` de 192 × 230 px (`medalla-primera-victoria-lista.webp`,
-  `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
-  `medalla-cabeza-fria-lista.webp`, `medalla-maestro-de-la-maquina-lista.webp`,
-  `medalla-a-pulso-lista.webp`, `medalla-veterano-lista.webp` y
-  `medalla-serie-ganada-lista.webp`) y el modal de desbloqueo usa las de
-  400 × 480 px (`medalla-primera-victoria.webp`, `medalla-en-racha.webp`,
-  `medalla-rival-domado.webp`, `medalla-cabeza-fria.webp`,
-  `medalla-maestro-de-la-maquina.webp`, `medalla-a-pulso.webp`,
-  `medalla-veterano.webp` y `medalla-serie-ganada.webp`); sus PNG originales se
-  conservan en `docs/connect-iv-v3/medallas/`. Los ficheros servidos ya no se
-  reencodan todos a doble del tamaño CSS de uso: el pie mide 1600 px para
-  mostrarse hasta 1000 CSS, los cielos 2172 px (1920 × 640 `sky-original`) para
-  el ancho de ventana y las miniaturas de medalla 192 × 230 px para 96 CSS,
-  mientras que las grandes de 400 × 480 se usan en el modal hasta 196 px. Los
-  tamaños servidos, sus variaciones y los comandos de vips están en
-  `docs/art-exploration/inventario.md`; las fuentes de alta resolución viven en
-  `docs/connect-iv-v3/assets/originales/`. No hay arte externo.
-- **Producto local**: interfaz en castellano y PWA offline con
-  los mismos recursos locales.
-- **Superficies con profundidad**: filo cálido, reflejo superior, sombra de
-  gabinete y grano contenido. Los paneles principales (portada, previa de
-  configuración, diálogos y condecoraciones) llevan filigrana central y esquinas
-  de latón de 30 px; los secundarios (grupos de configuración, tarjetas y
-  gráficos) conservan un filete fino con esquinas de 24 px. La separación es de
-  jerarquía, no de cantidad de decoración.
-- **Luz contenida**: el acento aparece en bordes, etiquetas, cifras y estados,
-  nunca como bloques saturados.
-- **Movimiento al servicio del juego**: caída de ficha, resaltado de victoria,
-  transición de vista y microinteracciones de placas y controles (elevación de
-  1 px, brillo de esmalte y desplazamiento del interruptor); nada decorativo
-  compite con el tablero y todo queda anulado con `prefers-reduced-motion`.
+- **Ilustración 2D editorial**: gouache, tinta y textura de papel, con
+  inspiración en los palacios de la China imperial.
+- **Materiales de identidad**: celadón, jade, cinabrio, laca negra, marfil y
+  oro envejecido. Sin fotografía ni render 3D.
+- **Luz contenida**: la luz guía la jerarquía y el foco; no compite con el
+  tablero ni con el estado de la partida.
+- **Movimiento al servicio del juego**: las transiciones explican cambios de
+  estado, no decoran por decorar.
+- **Producto local**: interfaz monolingüe en castellano, sin recursos externos
+  en ejecución y PWA offline.
+- **Dos temas equivalentes**: claro «palacio de día» y oscuro «sala de laca»,
+  con la misma jerarquía, los mismos componentes y contraste equivalente.
+- **Lenguaje de interfaz**: la interfaz habla de piezas, casillas, movimientos,
+  capturas, turnos, jaque, jaque mate, tablas, promoción, variante e historial.
+- **Trazabilidad**: los cambios de contrato visual se documentan aquí y se
+  verifican en navegador cuando exista implementación; las comprobaciones
+  visuales del producto están pendientes en jv-9.
 
 ## 2. Color
 
-Valores oscuros (gabinete de aceite) y claros equivalentes (pergamino), ambos
-en `tema.css`:
+Los nombres `--jv-*` son propuestas de tokens semánticos para jv-9. Los valores
+hexadecimales son la dirección aprobada; la medición formal de contraste y la
+fijación de los tokens se realizarán en jv-9. Todo texto y estado debe cumplir
+WCAG 2.2 AA en ambos temas; ninguna medición se declara en este documento.
 
-| Token | Oscuro | Claro | Uso |
-|---|---|---|---|
-| `--c4-fondo` | `#1f1710` | `#f5ead1` | Fondo de la aplicación |
-| `--c4-fondo-2` | `#2a1f14` | `#e8d6b3` | Fondo inferior del degradado |
-| `--c4-superficie` | `#2b2016` | `#fbf2dc` | Tarjetas, paneles, controles |
-| `--c4-superficie-2` | `#37291b` | `#f0dfbd` | Superficies secundarias |
-| `--c4-superficie-3` | `#46341f` | `#e3cda4` | Tercer nivel de superficie |
-| `--c4-texto` | `#f0e2c6` | `#3f2a1c` | Texto principal |
-| `--c4-texto-suave` | `#c8b18a` | `#5f4835` | Texto secundario |
-| `--c4-texto-tenue` | `#a48b68` | `#6b533b` | Texto auxiliar |
-| `--c4-borde` | `#84694a` | `#8f7046` | Bordes de control |
-| `--c4-borde-fuerte` | `#ab8c5c` | `#5e4326` | Bordes destacados y marca |
-| `--c4-acento` | `#7fc8bb` | `#1e5b54` | Verde petróleo: acción y foco |
-| `--c4-acento-tinta` | `#072521` | `#fff8e6` | Tinta sobre acento |
-| `--c4-acento-2` | `#d07f63` | `#9b4235` | Cobre: contraste y gráficos |
-| `--c4-acento-3` | `#e3bf76` | `#8a5a00` | Oro: victoria y serie |
-| `--c4-foco` | `#9adcd0` | `#1e5b54` | Contorno de foco |
-| `--c4-victoria` | `#e3bf76` | `#8a5a00` | Estado de victoria |
-| `--c4-peligro` | `#f09b87` | `#9e2f2f` | Estado de derrota y error |
-| `--c4-luz` | `#e3bf76` | `#fff8e6` | Luz ambiental y reflejo |
-| `--c4-luz-activa` | `rgba(227, 191, 118, 0.18)` | `rgba(255, 240, 200, 0.6)` | Luz interior de controles activos |
+### 2.1 Tema claro «palacio de día»
 
-Los tokens `--c4-papel-*` centralizan las superficies de pergamino, su tinta,
-filetes y sombras; en claro reproducen los valores crema anteriores y en oscuro
-el pergamino tostado.
+| Token propuesto | Valor | Uso |
+|---|---|---|
+| `--jv-bg` | `#f2e8d5` | Fondo general |
+| `--jv-bg-2` | `#e7d8bd` | Fondo secundario y bandas |
+| `--jv-surface` | `#fbf5e8` | Superficie de paneles y tarjetas |
+| `--jv-surface-2` | `#efe1c8` | Superficie secundaria y controles |
+| `--jv-text` | `#2a211b` | Texto principal |
+| `--jv-text-soft` | `#5a4a3d` | Texto secundario y metadatos |
+| `--jv-border` | `#b79b73` | Bordes y separadores |
+| `--jv-accent-jade` | `#2f6f63` | Acento jade principal |
+| `--jv-accent-cinnabar` | `#a83a2a` | Acento cinabrio y sellos |
+| `--jv-gold` | `#8a6420` | oro envejecido y filetes |
+| `--jv-lacquer` | `#1c1816` | laca negra en piezas y contraste |
+| `--jv-focus` | `#1f5a50` | Anillo de foco visible |
+| `--jv-victory` | `#8a6420` | Estado semántico de victoria |
+| `--jv-defeat` | `#9b2f2f` | Estado semántico de derrota |
+| `--jv-draw` | `#5a4a3d` | Estado semántico de tablas |
 
-Cada tratado de la Academia tiene una identidad cromática propia en `tema.css`,
-aplicada solo como acento (sello, numeración romana, cartelas de conceptos,
-filetes con `separador.svg`, principio, conclusión, etiqueta de ficha, número de
-la cartela del índice y estado informativo de la práctica). No son temas
-independientes ni alteran botones o estados semánticos:
+### 2.2 Tema oscuro «sala de laca»
 
-| Token | Oscuro | Claro | Variante `-papel` (ambos temas) |
-|---|---|---|---|
-| `--c4-academia-centro` | `#7fc8bb` | `#134e45` | `#0d3b34` |
-| `--c4-academia-doble-amenaza` | `#d98b78` | `#7d2a25` | `#641d19` |
-| `--c4-academia-superpuestas` | `#8bc5d6` | `#164a5c` | `#0f3445` |
-| `--c4-academia-paridad` | `#d9ad78` | `#6b4226` | `#4a2c15` |
+| Token propuesto | Valor | Uso |
+|---|---|---|
+| `--jv-bg` | `#141110` | Fondo general |
+| `--jv-bg-2` | `#1d1815` | Fondo secundario y bandas |
+| `--jv-surface` | `#221c18` | Superficie de paneles y tarjetas |
+| `--jv-surface-2` | `#2d2520` | Superficie secundaria y controles |
+| `--jv-text` | `#f2e8d5` | Texto principal |
+| `--jv-text-soft` | `#c7b79d` | Texto secundario y metadatos |
+| `--jv-border` | `#6b5a45` | Bordes y separadores |
+| `--jv-accent-jade` | `#7fc7b6` | Acento celadón principal |
+| `--jv-accent-cinnabar` | `#e07a63` | Acento cinabrio y sellos |
+| `--jv-gold` | `#d6b26a` | oro envejecido y filetes |
+| `--jv-lacquer` | `#0f0d0c` | laca negra en fondos y piezas |
+| `--jv-focus` | `#9bdccf` | Anillo de foco visible |
+| `--jv-victory` | `#d6b26a` | Estado semántico de victoria |
+| `--jv-defeat` | `#ef9b87` | Estado semántico de derrota |
+| `--jv-draw` | `#c7b79d` | Estado semántico de tablas |
 
-`tema.test.ts` comprueba el contraste AA (≥ 4,5) de los acentos de escena sobre
-`#1f1710` en oscuro y `#f5ead1` en claro, y el de las variantes `-papel` sobre
-pergamino `#cdb78f` y `#fbf2dc`.
+### 2.3 Reglas de color
 
-La mesa y las fichas se definen en el ámbito del tablero
-(`src/interfaz/TableroConnect.vue`: `--mesa-madera-*`, `--mesa-laton-*`,
-`--mesa-hueco-*`, `--mesa-roja-*`, `--mesa-oro-*`); `tema.css` expone además
-`--c4-ficha-humana-*` y `--c4-ficha-maquina-*` para muestras de jugador. **La
-humana usa cobre rojo y la máquina oro**, y **nunca se identifican solo por
-color**: la ficha humana lleva un anillo interior y la de la máquina un rombo
-de cuatro puntas, también en la previsualización y en las muestras de jugador.
-
-El tema oscuro es el valor por defecto. El claro se activa por
-`prefers-color-scheme: light` (salvo `data-theme="dark"`) o por
-`data-theme="light"` forzado; la preferencia de apariencia admite automático,
-claro y oscuro. El bloque claro está duplicado a propósito entre la media query
-y el atributo: ambos deben permanecer equivalentes.
-
-Las barras de desplazamiento siguen el mismo gabinete: pista de superficie del
-tema con grabado tenue, pulgar de latón con brillo y estado activo en esmalte
-verde petróleo; los diálogos y paneles comparten el tratamiento. En navegadores
-sin `::-webkit-scrollbar` se usa `scrollbar-width: thin` y `scrollbar-color` con
-los mismos tokens.
+- Los estados semánticos de victoria, derrota, tablas y jaque se acompañan
+  siempre de texto o símbolo además del color.
+- Las casillas del tablero alternan tonos derivados del papel y del jade,
+  claramente diferenciables sin depender solo del contraste cromático; las
+  coordenadas `a`–`f` y `1`–`6` son siempre legibles.
+- Las piezas blancas se representan en marfil y las negras en laca negra, con
+  forma, símbolo y etiqueta textual accesible; nunca se distinguen solo por
+  color.
+- El selector de variantes usa un acento distinto por variante (`imperial`,
+  `caballeria`, `los-alamos`) sin depender solo del color: combina nombre,
+  fila principal y previsualización derivada del catálogo real.
+- El contraste de texto principal, texto suave, foco y estados se medirá sobre
+  la implementación en jv-9; este documento no adelanta mediciones.
 
 ## 3. Tipografía
 
-- **Cinzel variable**, local y con licencia OFL, para la marca y los encabezados:
-  sus capitales de inspiración epigráfica dan carácter a las cartelas.
-- **Alegreya variable**, local y con licencia OFL, para la lectura y los controles:
-  sus minúsculas y cifras mantienen una textura editorial legible. El cuerpo
-  base es 16 px con interlineado 1,55; los textos secundarios se mantienen en
-  13–15 px con interlineado 1,4–1,55 para fichas, estadísticas y controles.
-- **Inconsolata**, local y con licencia OFL, se conserva en indicadores y cifras
-  breves. Los archivos de licencia están junto a las fuentes en `public/fonts/`.
-- Las fuentes usan `font-display: swap` y tienen alternativas locales. Los subconjuntos latinos y pesos variables cubren las necesidades del producto
-  sin peticiones externas. La muestra de Cinzel frente a Cormorant Garamond
-  está en `docs/art-exploration/muestras-tipograficas.png`: Cinzel conserva más
-  presencia en cartelas pequeñas; Alegreya resulta más cómoda para la lectura.
+- **Prosa e interfaz**: familia serif del sistema, legible y disponible sin
+  descargas; jerarquía por tamaño, peso y espaciado.
+- **Coordenadas, notación e historial**: Inconsolata local bajo licencia OFL,
+  disponible en `public/fonts/` (con `OFL-Inconsolata.txt` y
+  `inconsolata-var.woff2`), para coordenadas de casilla, notación de jugadas,
+  contadores y listas de movimientos.
+- Sin fuentes externas ni CDN. Los textos de interfaz mantienen tamaño y
+  contraste legibles en ambos temas y en los anchos soportados.
 
 ## 4. Forma y profundidad
 
-- Radios pequeños en controles y paneles. Retratos circulares en la mesa y
-  rectangulares en la galería de adversarios.
-- Sombra en dos niveles (`--c4-sombra`, `--c4-sombra-suave`), con filo cálido y
-  sombra de gabinete; más un reflejo superior (`--c4-reflejo`) en las
-  superficies con profundidad.
-- Grano en SVG data-URI (`--c4-grano`) en el fondo y el papel de los paneles,
-  por debajo del contenido.
-- Fondo: luz radial cenital, trama diagonal tenue (`repeating-linear-gradient` a
-  105°) y degradado de `--c4-fondo` a `--c4-fondo-2`.
-- Iluminación estática con degradados radiales de petróleo, cobre y oro.
-- Escenas: capas de fondo CSS a todo el ancho (`cover` centrado) que se
-  desplazan con el contenido y se funden por su borde inferior con una máscara
-  aplicada solo a la capa de fondo; sin blur, sin `fixed` ni marcos de página.
-  Inicio usa `parlor-original.avif` en tema claro y `study-dark-original.avif`
-  en oscuro, ambos con respaldo `.webp`, alrededor del panel
-  `.hero` centrado; el duelo usa `study-original.avif` en oscuro y
-  `study-light-original.avif` en claro, ambos con respaldo `.webp` (título y
-  ayuda en crema con sombra oscura sobre la escena); configuración y
-  progreso usan `parlor-variant-original.avif` en tema claro y
-  `study-sunset-original.avif` en oscuro, ambos con respaldo `.webp`. La
-  Academia usa `academia-dia-original.avif` en tema claro y
-  `academia-noche-original.avif` en oscuro, ambos con respaldo `.webp` y
-  declarados en `--c4-escena-academia` con `image-set` dentro de `@supports`.
-  En Inicio, configuración, progreso y Academia la capa se ancla arriba con
-  `inset: 0 0 auto 0`, `height: 100%` y `max-height: 100svh`; la sección de
-  Academia añade `min-height: 100svh`, de modo que la ilustración conserva la
-  misma escala y posición aunque el contenido de la lección cambie de altura.
-  En Inicio (`.escena-inicio::before`) la capa mide como máximo un viewport
-  (657,7/900 px a 1440 × 900, 591,3/768 px a 1024 × 768, 922,7/1024 px a
-  768 × 1024, 844/844 px a 390 × 844 y 568/568 px a 320 × 568) y permanece
-  estable al crecer la portada.
-- Pie: `footer-original.webp` (1600 × 533, con alfa; original de 2172 × 724) es
-  una banda decorativa de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
-  superpone centrada en el hueco transparente. La jerarquía es: ornamento
-  horizontal de `filigrana.svg`, nombre **CONNECT IV** en Cinzel (19–25 px),
-  sufijo «Gabinete de estrategia» en Alegreya versalita y lema en cursiva con
-  el oro del tema. El pie no tiene barra opaca ni borde superior: el separador
-  dorado queda integrado encima con margen negativo contenido y fondo
-  transparente para fundirse con `.ambiente` en ambos temas. Hasta 760 px la
-  ilustración ocupa todo el ancho y la leyenda queda debajo, centrada y sin
-  solapamientos.
+- **Papel de arroz**: fondos y superficies con textura contenida que evoque
+  papel, sin ruido que reduzca la legibilidad.
+- **Paneles de laca**: contenedores principales con laca negra o tonos de
+  superficie del tema, según corresponda, y perfiles sobrios.
+- **Filetes de oro envejecido**: bordes y separadores finos que marcan
+  jerarquía, sin saturar.
+- **Acentos de jade y celadón**: foco, selección, confirmaciones y detalles
+  activos.
+- **Sellos de cinabrio**: marcas de identidad, insignias y acentos puntuales.
+- **Motivos de celosía y nubes**: patrones de apoyo en cabeceras, pies y
+  separadores, con baja densidad y sin invadir el tablero.
+- **Esquinas y sombras contenidas**: radios moderados, profundidad ligera y
+  sin materiales ajenos a la dirección de palacios de la China imperial.
 
 ## 5. Componentes
 
-### Tablero SVG (`TableroConnect.vue`)
-- `viewBox 0 0 700 660`: franja superior para la ficha fantasma y mesa de 7 × 6
-  con celda 96 y margen 14. La geometría lógica de huecos, fichas y zonas
-  interactivas no cambia.
-- Mesa de nogal con veta por capas, marco de latón con bisel y doble filete,
-  postes laterales torneados con fuste, anillos, capiteles, basas y remate
-  superior de llama y orbe; esquinas de latón, remaches y base de madera
-  tallada con filigranas metálicas y medallón central de engranaje.
-- Huecos con aro de latón, gradiente radial oscuro, sombra cenital y brillo
-  inferior para dar profundidad de cavidad; fichas con volumen, aro, reflejo
-  elíptico y marca interior propia (anillo en la humana, rombo en la máquina).
-- Los siete controles de columna son placas de latón envejecido con remache
-  inferior que enlaza con la columna; al pasar el ratón o enfocar cambian a
-  esmalte verde petróleo.
-- Columna activa resaltada al pasar el ratón, enfocar o pulsar, con luz
-  interior (`--c4-luz-activa`); ficha fantasma translúcida antes de soltar.
-- Postes de latón con reflejo metálico de una pasada (`destello-laton` sobre
-  `.poste-llama-brillo`, `.poste-remate-brillo` y `.poste-capital-brillo`, con
-  `--c4-dur-laton`); los reflejos de la ficha caen con `brillo-caida` durante
-  `.ficha.cayendo`.
-- Línea ganadora humana: cuatro fichas con `victoria-humana`, halo dorado
-  (`halo-victoria`, una pasada que termina en opacidad 0.82) y destello
-  secuencial `destello-victoria` (620 ms, retraso `600ms + orden * 150ms` según
-  la posición en `linea`). Victoria de la máquina: cuatro fichas
-  `victoria-maquina` con halo estático sobrio (`stroke #ad8a70`, opacidad 0.4,
-  sin animación ni filtro), sin destello.
-- Caída animada solo de la última ficha, con `--c4-dur-ficha` y
-  `--c4-curva-caida`; con movimiento reducido no hay animación y el estado es
-  estático y visible.
-- Encima, siete botones de columna con nombre accesible y navegación con
-  flechas. Es la vía de ratón, tacto y teclado.
+Los componentes se implementarán en jv-9 y consumirán los tokens definitivos de
+`src/interfaz/tema.css`. Ninguno se declara existente.
 
-### Cabecera, arte y retratos
-- Cabecera con marca CONNECT IV sobre la cartela V3 (`cartela.webp`) y el cielo
-  sepia, que alterna al azar en cada carga entre `sky-original.webp`,
-  `sky-coast.webp`, `sky-valley.webp` y `sky-alpine.webp`, navegación principal y
-  acciones de sonido y
-  apariencia; los retratos de personaje (`personaje-0-original.webp` a
-  `personaje-4-original.webp`) y de rival (`rival-0-original.webp` a
-  `rival-4-original.webp`) y el resto del arte viven en `public/art/`. Los
-  retratos de personaje comparten con los rivales el recorte cuadrado 360 × 360
-  y el lenguaje de tarjeta; «Prepara la partida» presenta el panel «Tu
-  personaje» justo antes de «Rival» con la misma rejilla de cinco columnas y
-  selección por `:has(input:checked)`. La PWA precarga un cielo por defecto, las
-  miniaturas de medalla y los AVIF de escena; los cielos alternativos y las
-  medallas grandes se cachean bajo demanda.
-- Materiales: `.pergamino` usa papel crema con tinta oscura en tema claro y
-  pergamino tostado con tinta oscura en tema oscuro; los paneles del duelo (`.panel-jugador`) son verde petróleo con marco dorado y
-  texto crema, con el turno indicado por el encabezado textual y las filas de datos y los botones de acción como placas de pergamino.
-  Los chips del duelo y el botón de cerrar son placas pergamino. Las escenas
-  ilustradas quedan detrás de esos materiales, que conservan su opacidad y
-  contraste en ambos temas.
-- Los textos de marca, personajes y retratos están en `src/interfaz/textos.ts`
-  (`marca.*`, `personaje.*`, `retrato.*`); el retrato rival se asigna por nivel
-  con `retratoRival` y el de personaje por la lista `PERSONAJES_HUMANOS` con
-  `retratoPersonaje`. La elección de personaje es solo estética y se muestra en
-  Inicio, Configuración y El duelo.
-- La marca se compone sobre una cartela con engranajes; el icono
-  de la PWA (`public/favicon.svg`) comparte mesa verde petróleo, marco de latón
-  y fichas roja y oro.
+### 5.1 Tablero y piezas
 
-### Portada (vista Inicio)
+- Tablero de casillas 6 × 6 con coordenadas `a`–`f` y `1`–`6`, fila 0 en el
+  rango 1 y columna 0 en el archivo `a` en el modelo.
+- Piezas distinguibles por forma, símbolo y etiqueta textual accesible, no solo
+  por color; blancas en marfil y negras en laca negra.
+- Selección de pieza, casillas legales, capturas posibles, última jugada,
+  jaque y jaque mate con marcas visuales y texto o símbolo.
+- Promoción con selector de las piezas autorizadas por la variante según el
+  catálogo real, sin opciones ajenas a la variante.
+- Orientación del tablero al lado del jugador humano si elige negras.
+- Historial de movimientos con notación legible y desplazamiento contenido.
 
-La portada de `App.vue` ordena cabecera/hero, «Elige cómo jugar» con ayuda
-compacta, «Los protagonistas del duelo», Academia de Estrategia, «La vitrina de
-honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
-`inicio.*`; no hay imágenes, dependencias ni claves de persistencia nuevas.
+### 5.2 Controles de partida y configuración
 
-- **Hero e indicadores**: `.hero` en dos columnas `0.92fr / 1.08fr` con
-  `gap: clamp(18px, 3vw, 36px)`, 1180 px de ancho y 598,8 px de alto a
-  1440 × 900; texto de 484,8 px y escena de 569,2 px; `.hero-tablero` con
-  `max-width: 480px`. Conserva `TableroConnect` de presentación, `.hero-duelo`
-  con los retratos vigentes y las acciones existentes. La lista
-  `.hero-indicadores` (`aria-label` «El gabinete en cifras») agrupa cinco
-  `.hero-indicador` con cifra en Cinzel dorada, etiqueta en versalitas y
-  separadores verticales de latón: 5 personalidades, 5 adversarios, 4 modos,
-  4 tratados y 8 condecoraciones, derivadas del dominio. A 1440 la fila
-  envuelve a dos líneas (4 + 1) y a 768 cabe en una; a ≤560 px pierde los
-  separadores y reduce tamaño.
-- **Modalidades y ayuda**: mismas cuatro tarjetas `.modo` con
-  `.modo-descripcion` a 15 px/1,55. «Cómo se juega» es `.como-jugar.panel`, con
-  las tres reglas a 15 px/1,55 y marcadores numerados de 20 px en tres columnas
-  en escritorio y una columna a ≤760 px (`.como-jugar.panel` en la regla para
-  vencer por especificidad).
-- **Protagonistas**: dos `.protagonistas-panel` simétricos (582 × 335,1 px cada
-  uno a 1440 × 900) con `grid-template-rows: auto 1fr auto`, cabeceras y
-  descripciones centradas con `min-height: 75px`. Cinco retratos por panel en
-  `.protagonistas-lista` (5 columnas; 3 a ≤560 px) de 95,2 × 95,2 px, alineados
-  en y y por columnas entre paneles. Los botones «Elegir personaje.» y «Elegir
-  adversario.» están en `.protagonistas-pie`, centrados bajo los retratos
-  (190 px de ancho), y abren Configuración. La selección usa el distintivo
-  `.protagonista-distintivo` (sello circular verde petróleo con marca de
-  verificación, `aria-hidden="true"`) en la esquina superior derecha de
-  `.protagonista-marco`, el texto `.sr-only` «Seleccionado» y la clase
-  `.seleccionado` en el `<li>`, sin inputs ni otro mecanismo de selección. El
-  panel tiene superficie diferenciada (mezcla de `--c4-fondo` y
-  `--c4-superficie`), doble filete de latón interior y sombra interna. A
-  ≤1024 px se apilan.
-- **Academia**: bloque `.inicio-academia` de 1180 × 377,8 px a 1440 × 900 con
-  columnas `0.78fr / 1.22fr` (652,7 px para la colección), materiales oscuros,
-  latón, `esquina.svg` y `separador.svg`. Las cuatro portadas WebP originales
-  (600 × 800, 3:4; `PORTADAS_ACADEMIA`) miden 151,2 × 201,6 px, comparten base
-  (y = 1908,4 a 1440) con `grid-template-rows: 1fr auto` y `align-self: end`;
-  `.inicio-tratado-numero` tiene 24 px de ancho fijo y `.inicio-tratado-titulo`
-  reserva `min-height: calc(1.25em * 3)`, de modo que números y títulos quedan
-  alineados en y (1923,4) aunque cambie la longitud. `.inicio-tratados::before`
-  añade un resplandor cálido discreto (radial ámbar 0,2 → 0,07 → transparente,
-  `inset: -14% 0`, `z-index: -1`); el `inset` horizontal es 0 para no desbordar
-  a 1024 px. La acción «Entrar en la Academia.» abre la vista Academia; los
-  tratados no enlazan a su lección concreta porque `Academia.vue` no expone
-  prop ni ruta para abrirla. A ≤1024 px pasa a una columna y a ≤760 px las
-  portadas pasan a 2 columnas (2 + 2 filas); el hover de los libros eleva 4 px.
-- **Vitrina de honores**: reutiliza `VitrinaLogros.vue` dentro de `.vitrina`
-  (1180 × 371,2 px a 1440 × 900) con marco de madera oscura y latón envejecido
-  (gradientes, `--c4-grano`, `esquina.svg` de 20–26 px), interior
-  `.vitrina-cuerpo` (1158 × 349,2 px) de terciopelo verde petróleo con luz
-  cálida superior, sombras interiores y filete de latón. Encabezado
-  `.vitrina-titulo` en `clamp(19px, 2.2vw, 28px)` y subtítulo
-  `.vitrina-subtitulo` en `clamp(14px, 1.3vw, 16.5px)`; el contador
-  `.inicio-honores-contador` y el botón «Consultar mi progreso.» viven en el
-  slot `pie` (`.vitrina-pie`), centrados sobre un filete de latón
-  (`border-image`). El `.vitrina-contador` interno se oculta en portada. La
-  identidad es oscura fija en ambos temas; las ocho medallas conservan
-  ilustración, estados (desbloqueada a color; bloqueada con filtro y candado),
-  rejillas por container queries y tooltips (`role="tooltip"`,
-  `aria-label`/`aria-describedby`, visibles con hover y `:focus-within`),
-  comprobados el primero y el último dentro del viewport y de la vitrina
-  (x 162–311,6 y 1096,2–1278 dentro de 130–1310 a 1440). Las condecoraciones
-  conseguidas reciben el reflejo `inicio-halo` de una pasada.
-- **Responsive y movimiento**: ≤1024 px protagonistas y Academia a una columna;
-  ≤980 px hero a una columna; ≤760 px ayuda a una columna y tratados a 2
-  columnas; ≤560 px protagonistas en 3 columnas, indicadores sin separadores y
-  botones de Academia y honores a ancho completo. Sin desbordamiento horizontal
-  en 1440, 1024, 768, 390 y 320 px. `aparicion` escalonada incluye
-  `.protagonista` e `.inicio-tratado`; `inicio-halo`, el resto de animaciones y
-  el hover se anulan con `prefers-reduced-motion` (`App.vue` y
-  `VitrinaLogros.vue`).
+- Selector de variantes con previsualizaciones derivadas del catálogo real, sin
+  duplicar posiciones iniciales en la interfaz.
+- Selector de color/figura: blancas, negras o aleatorio; la interfaz explica que
+  las blancas comienzan siempre.
+- Controles de juego en el hero: iniciar o continuar según el modo, elegir modo
+  y abrir configuración; los detalles concretos se fijan en jv-9 sin cambiar
+  los requisitos.
+- Botones y controles con estados normal, hover, activo, deshabilitado y foco
+  visible; áreas táctiles suficientes y etiquetas accesibles.
+- Diálogos accesibles de resultado, confirmación, desbloqueo de logro y
+  promoción, con gestión de foco y cierre por teclado.
 
-### Botones y controles
-- Materiales compartidos en `tema.css`: `--c4-esmalte-*` (verde petróleo),
-  `--c4-burdeos-*` (acción destructiva), `--c4-laton-*` (marcos y remaches) y
-  `--c4-pergamino-*` (placas secundarias).
-- Primario: placa de esmalte verde petróleo con texto marfil, marco de latón
-  fino, reflejo interior y sombra de profundidad; hover con brillo y elevación
-  de 1 px, active hundido.
-- Secundario: placa de pergamino envejecido con tinta oscura y borde de latón
-  gastado; el hover enciende el verde petróleo. Fantasma: sin fondo para
-  acciones de cierre.
-- Destructivo: placa de esmalte burdeos con marco de latón; se usa en salir del
-  duelo y en confirmar una partida nueva.
-- Navegación superior: placas grabadas sobre barra verde petróleo; la vista
-  activa es una placa de esmalte con marco de latón.
-- Selectores y pestañas: placas grabadas pequeñas (`segmentado`, modos y
-  niveles); la selección se marca con esmalte, borde y `aria-pressed` o
-  `:has(input:checked)`, no solo con color.
-- Interruptores: mecanismo físico con pista metálica estriada, marco de latón
-  y émbolo desplazable; checked pasa a esmalte verde con marco dorado.
-- Botones de icono de 42×42 con marco metálico; hover, active, focus visible y
-  disabled diferenciados. El foco usa `--c4-foco` con 2–3 px de contorno.
-- Microinteracciones (`App.vue`): pulsación mecánica de botones, placas y
-  tarjetas (hundido de 1 px y sombra interior), iluminación tenue de controles
-  activos (navegación, segmentados, tarjeta seleccionada, interruptor y panel
-  activo) con `--c4-luz-activa`, y transición de vista `vista-entrar` con
-  desplazamiento vertical de 6 px.
+### 5.3 Secciones de la portada
 
-### Iconografía
-- `Icono.vue` dibuja siluetas grabadas de 24 px con huecos y trazo de color
-  heredado, no iconos lineales genéricos: casa victoriana, triángulo biselado,
-  engranaje, corona de laurel con estrella, sol radiante, luna con estrellas,
-  campana con ondas o tachada, pluma, flecha de retorno, arco de reinicio,
-  aspa con extremos ensanchados y flecha con plumas.
-- Los cuatro modos de la portada tienen emblema propio: templo clásico,
-  reloj de bolsillo, tres estrellas y diana con flecha. Cada emblema se monta
-  sobre una placa circular de esmalte verde petróleo con marco de latón,
-  coherente con los botones y el tablero.
+- Cabecera panorámica con marca central y emblema de la marca con «Ajedrez 6×6».
+- Navegación principal con Inicio, Jugar/Duelo, Academia, Progreso y
+  Configuración.
+- Hero con tablero y controles de juego.
+- Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento.
+- Franja de instrucciones sobre piezas, casillas, movimientos, capturas,
+  turnos, jaque, jaque mate, tablas, promoción, variante e historial.
+- Selector de personalidades y selector de rivales/IA con arte local; la
+  personalidad es solo estética. Se usan los retratos y textos aprobados sin
+  introducir nombres nuevos desde este documento.
+- Academia con cuatro lecciones: tablero y piezas, desarrollo y centro, jaque y
+  jaque mate, promoción y finales.
+- Vitrina de honores y progreso con logros y medallas.
+- Footer ilustrado.
 
-### Gráficos y condecoraciones
-- Donut de resultados, línea de evolución, barras por dificultad y actividad de
-  14 días, en SVG y CSS a partir de datos reales; sin librerías.
-- Ocho medallas victorianas con ilustración original propia en
-  `MedallaLogro.vue`: Primera victoria, En racha, Rival domado, Cabeza fría,
-  Maestro de la máquina, A pulso, Veterano y Serie ganada. La lista enlaza la
-  miniatura transparente de 192 × 230 px desde `IMAGEN_MEDALLA_LISTA` y el modal
-  de desbloqueo enlaza la de 400 × 480 px desde `IMAGEN_MEDALLA`; la imagen es
-  decorativa (`alt=""`) y en la lista se muestra a 96 px de ancho con proporción
-  5:6, mientras que en el modal ocupa hasta 196 px de ancho.
-- Las desbloqueadas lucen la ilustración a color completo (`filter: none`). Las
-  bloqueadas aplican un filtro CSS desaturado y envejecido
-  (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),
-  opacidad 0.78 y un candado pequeño sobre una placa discreta en la esquina
-  superior izquierda, que no tapa el emblema; el fondo de la tarjeta pasa a
-  discontinuo y el estado se refleja siempre en texto.
-- Panel «Historial reciente» (`App.vue`): filas en retícula de seis columnas
-  (chip de resultado, nivel, modo, fecha, duración y movimientos) con cabecera
-  en versalitas Cinzel; filtro con `segmentado` (Todas, Victorias y Derrotas) y
-  paginación con botones `secundario` de 44 px e indicador «Página X de Y» en
-  Inconsolata; los cambios de página y filtro se anuncian en la región viva
-  global y el filtro sin coincidencias muestra «No hay partidas con este
-  resultado.». Hasta 760 px las filas pasan a flujo con etiquetas visibles de
-  duración y movimientos; conserva pergamino, latón y esmalte.
-- Los detalles de integración y la conservación de las fuentes PNG están en
-  `docs/connect-iv-v3/README.md`.
+### 5.4 Iconografía, ornamentos y gráficos
 
-### Vitrina de condecoraciones del duelo
-- Pieza `src/interfaz/VitrinaLogros.vue`, integrada en la vista del duelo de
-  `src/interfaz/App.vue`: ocupa una fila propia de la rejilla `.arena`
-  (`grid-area: vitrina`), debajo del tablero y antes del separador ornamental
-  del pie. En escritorio vive en la columna central, centrada bajo el tablero;
-  en pantallas estrechas (hasta 760 px) ocupa su propia fila entre el tablero y
-  los paneles de jugador (`"tablero tablero" / "vitrina vitrina" /
-  "humano rival"`), sin desbordamiento.
-- Mide el ancho del SVG del tablero (`86%` de la columna, máximo 602 px) y se
-  centra bajo él, con margen vertical `clamp(22px, 2.6vw, 34px)` arriba y
-  `clamp(28px, 3.8vw, 46px)` abajo. El acabado es el esmalte verde petróleo
-  texturizado y el marco de latón de los paneles laterales: grano `--c4-grano`,
-  luz superior, degradado `#1e504d → #133a39 → #0b2728`, borde y filetes
-  interiores de latón `rgba(201, 162, 92, …)` y sombra de gabinete; conserva
-  las esquinas de latón (`/art/esquina.svg`, 17 × 17 px), sin tarjetas
-  individuales por medalla. Título en crema `#f2ddb0`, contador en oro
-  `#e2bd72`, foco `#fff0c4` y halo `#d9b46a`.
-- Encabezado «Condecoraciones» en Cinzel versalita de 11,5 px entre filetes de
-  latón y contador real `desbloqueados / total` en Inconsolata. La vitrina
-  declara `container-type: inline-size` y adapta la rejilla a su ancho real de
-  contenido con container queries: `8 × 1` desde 500 px, `4 × 2` entre 350 y
-  499 px y `2 × 4` por debajo de 350 px; la media query propia de 760 px se
-  retiró. El tamaño de la medalla y las separaciones son fluidos con `clamp()`
-  y unidades `cqi` de la vitrina (medalla de 44 a 88 px según configuración y
-  proporción 5:6; separación horizontal de 4 a 16 px y vertical de 8 a 16 px).
-- Ocho medallas: las desbloqueadas lucen a color completo; las bloqueadas
-  aplican el mismo filtro desaturado
-  (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),
-  opacidad 0.78 y un candado SVG sobre placa circular crema con borde de latón
-  en la esquina superior izquierda. El estado y el progreso (`valorLogro`
-  frente a la meta) se muestran en texto dentro del tooltip.
-- Tooltip `.vitrina-tooltip` por ficha (nombre, descripción, estado y
-  progreso), con fondo de pergamino, borde de latón y transición
-  `--c4-dur-micro`; aparece al pasar el ratón y al recibir foco (`:hover` y
-  `:focus-within`), y las fichas de los extremos alinean su tooltip al borde
-  para no desbordar.
-- Resplandor dorado breve (`.resplandor`, `resplandor-vitrina` +
-  `brillo-vitrina`, `--c4-dur-celebracion` = 1100 ms) sobre halo y medalla
-  cuando un logro nuevo queda visible: se dispara al cerrar los diálogos de la
-  partida, nunca al cargar logros persistidos ni mientras el diálogo de
-  desbloqueo está abierto, y se limpia al cambiar de vista.
-- Reutiliza `logrosVista` y `logrosDesbloqueados` de `App.vue` e
-  `IMAGEN_MEDALLA_LISTA` de `MedallaLogro.vue`; no añade lógica de dominio. El
-  tooltip conserva el pergamino de los tokens `--c4-papel-*` (crema con tinta
-  oscura en claro y tostado en oscuro) y respeta `prefers-reduced-motion`: se
-  anulan las animaciones del halo y la medalla y se oculta el halo, mientras el
-  contenido, las medallas y el tooltip siguen disponibles.
-- **Reutilización en la portada**: el componente envuelve su contenido en
-  `.vitrina-cuerpo`, acepta las props opcionales `titulo` (por defecto
-  `progreso.logros`) y `subtitulo` (vacío por defecto) y un slot opcional `pie`
-  que solo se renderiza si se pasa (`.vitrina-pie`). La portada aplica su
-  variante victoriana descrita en «Portada (vista Inicio)» sin alterar el
-  comportamiento de la vitrina del duelo.
+- Iconografía y ornamentos locales, de trazo editorial coherente con gouache,
+  tinta y textura de papel; sin iconos externos.
+- Gráficos de estadísticas y progreso legibles en ambos temas, con texto y no
+  solo color.
+- Medallas y condecoraciones con forma reconocible y etiqueta textual; las
+  imágenes se sirven en formatos locales optimizados.
 
-### Academia de Estrategia
-- **Concepto**: `src/interfaz/Academia.vue` presenta la Academia como una
-  biblioteca victoriana de estudio, una estancia más del mismo universo: un
-  índice de cuatro volúmenes con portada, una lección editorial con cabecera
-  compacta y un taller con un único tablero protagonista en dos fases. La
-  escena de fondo es `academia-dia-original.avif` en claro y
-  `academia-noche-original.avif` en oscuro, definidas en `--c4-escena-academia`
-  de `tema.css` (WebP base e `image-set` AVIF/WebP bajo `@supports`); la capa
-  mide siempre el alto del viewport (`100svh`), se ancla arriba y se funde por
-  su borde inferior con la máscara de `.escena`, sin depender de la altura del
-  contenido. La introducción completa de la Academia aparece solo en el índice.
-  Cada tratado tiene una identidad cromática propia definida en `tema.css` y
-  aplicada como acento en su sello, numeración romana, cartelas de conceptos,
-  filetes, principio, conclusión, etiqueta de ficha, número de la cartela del
-  índice y estado informativo de la práctica; no son temas independientes ni
-  alteran botones o estados semánticos.
-- **Índice de volúmenes**: la portada usa dos anchuras: 840 px para la
-  cabecera introductoria, la cabecera del índice y la invitación a practicar, y
-  1120 px solo para `.academia-catalogo`. Este dispone cuatro botones `.libro`
-  con la portada a color (`<img alt="" width="600" height="800">`, sin texto
-  incrustado) y una cartela HTML inferior en pergamino con filete de latón:
-  número romano en medalla, título en Cinzel, resumen breve en Alegreya y la
-  acción permanente «Abrir lección →». El número de la cartela usa el acento del
-  tratado. No hay estantería estriada ni tarjetas
-  genéricas: el libro es el control y la cartela es una etiqueta de colección.
-  La rejilla pasa de cuatro columnas a dos desde 960 px y a una desde 380 px,
-  con ancho máximo por volumen para no depender de medidas fijas de escritorio.
-  Al pasar el ratón o recibir foco, la portada se eleva 5 px con sombra más
-  profunda y la flecha avanza 3 px; con movimiento reducido la elevación se
-  anula y el foco conserva contorno visible. Los cuatro originales normalizados
-  viven en `docs/connect-iv-v3/assets/originales/` y los WebP servidos en
-  `public/art/`.
-- **Cabecera y lectura**: la lección sustituye la cabecera introductoria por una
-  cabecera editorial compacta sobre velo del tema con miniatura de la portada
-  (mismo WebP de 600 × 800 px, `alt=""`, de 44 a 62 px de ancho y proporción
-  3:4), sello «Academia de Estrategia · Lección N» con la numeración romana en el
-  acento del tratado, título, resumen como contexto didáctico, acceso al índice y
-  ornamento de `separador.svg` en la cabecera. La altura se mantiene: 139,6 px en
-  1440 × 900 frente a 138,6 px de la cabecera anterior; a 390 × 844 la miniatura
-  va junto al título y la cabecera mide 259,6 px. La composición editorial de la
-  lección tiene 1180 px y dos columnas independientes en escritorio: a la
-  izquierda la ficha didáctica (`.academia-lectura`, con prosa de 68ch), con
-  etiqueta «Ficha didáctica», fila de `leccion.conceptos` como cartelas, filete
-  ornamental con `separador.svg`, capitular en el primer párrafo y principio
-  estratégico como anotación ligera (regla lateral y fondo tenue, sin marco
-  completo); a la derecha la conclusión práctica (`.academia-conclusion`) con
-  título y filete en el acento del tratado. Se conservan las dos columnas
-  lectura/conclusión; por debajo de 1200 px la ficha pasa a una columna y, por
-  debajo de 980 px, todo se apila con orden
-  cabecera, lectura, taller, conclusión y navegación. El cuerpo es de 16,5–18 px
-  con interlineado 1,65.
-- **Tablero único y fases**: `.academia-taller` reúne las pestañas ARIA
-  «Demostración» y «Práctica» (`role="tablist"`, `aria-selected`, navegación con
-  flechas, Inicio y Fin) y un solo `TableroConnect`. En escritorio el tablero
-  ocupa la misma columna que en la partida convencional
-  (`minmax(410px, min(58%, 112svh - 276px))`) con el envoltorio de hasta 700 px
-  y el padding lateral del 7 % de `TableroConnect`, y el contenido de la fase se
-  sitúa a su derecha; por debajo de 980 px se apilan pestañas, tablero y fase.
-  La demostración se gobierna con `irAPasoDemo(n)`, que reconstruye el tablero y
-  la guía con el motor (`tableroDeSecuencia`, `soltar` y `turnoDeTablero`), sin
-  duplicar reglas; cualquier salto deja tablero y guía consistentes. Los
-  controles son «Anterior» (deshabilitado en el paso 0), el botón primario
-  «Siguiente paso», que al completar pasa a «Practicar lo aprendido», y
-  «Reiniciar» siempre visible. El indicador segmentado
-  `.academia-demo-indicador` ofrece un botón numerado por paso con
-  `aria-current="step"`, `aria-label` «Ver el paso n de total» y selección
-  directa; el texto muestra «Paso n de total» y «N pasos» al inicio. No hay
-  reproducción automática. El contenido de fase se alinea arriba
-  (`align-self: start`) con `padding-block` y reserva `min-height` de 5,4em en el
-  texto de demostración y 7,8em en el mensaje para no saltar; cuando la columna
-  de fase mide ≤430 px (container query `academia-fase`, que cubre móvil y
-  1024 px) los controles pasan a una rejilla estable (primario arriba,
-  Anterior/Reiniciar debajo) y los segmentos caben en una fila incluso a 320 px
-  con 9 pasos. Medido
-  en 1440 × 900: cabecera de fase en 1035,6 px, indicador en 1105,8 px y pie de
-  controles en 1254,3 px en los pasos 0, 1 y 7; práctica inicial y resuelta con
-  cabecera en 1035,6 px y controles en 1300,1 px; SVG del tablero en 1039,8 px en
-  todos los pasos y fases. Cada fase conserva su estado al alternar: la
-  demostración mantiene su paso y el ejercicio su selección, mensaje y pista. Al
-  completar la demostración se ofrece la acción principal «Practicar lo
-  aprendido», que pasa a la pestaña de práctica con el ejercicio listo;
-  «Repetir la demostración» queda como secundaria. La práctica conserva
-  «Comprobar» como primaria, «Pista» y «Ver solución» como secundarias y
-  «Reiniciar» como fantasma. Los mensajes usan el texto de estado como respaldo
-  del color.
-- **Guía visual opcional**: `TableroConnect` acepta la prop `guia` (nula por
-  defecto) con `columnas` (central, recomendada o estudio), `celdas` (objetivo,
-  amenaza, apoyo o apilada), `lineas` (potencial, amenaza, direccion o vertical)
-  y `numerarFilas`. Todo el marcado es SVG `aria-hidden` y no altera el tablero
-  convencional cuando no se pasa la prop; sin `guia` se conservan `viewBox` y
-  geometría. La Academia deriva las anotaciones del estado real del tablero y de
-  los datos didácticos: `jugadasGanadoras` (en `src/academia/ejercicios.ts`)
-  devuelve casilla de caída y línea ganadora; `direccionesDeConexion` devuelve
-  las cuatro líneas que cruzan la última ficha humana; `amenazasApiladas`
-  devuelve la casilla apilada sobre el objetivo y la línea vertical entre ambas.
-  La lección I conserva las columnas centrales 2–4 y añade cuatro líneas
-  `direccion` tras la jugada humana; la II mantiene las dos amenazas simultáneas
-  numeradas; la III añade la casilla `apilada` encima del objetivo y la línea
-  `vertical` entre ambas, además del `apoyo` existente, en demostración y en
-  práctica con pista (la posición inicial de la demostración no produce amenaza
-  apilada según el motor; la práctica con pista sí); la IV numera las filas 1–6
-  desde la base, pinta las pares con círculo relleno y las impares con aro
-  discontinuo, destaca la fila que contiene la celda objetivo, amenaza o apilada
-  y sitúa el objetivo de la práctica en la fila real de caída (`alturaColumna`).
-  Las anotaciones aparecen con la animación breve `guia-aparecer`, anulada con
-  movimiento reducido. En práctica la guía de solución solo aparece con la pista
-  y nunca antes, para no revelar la respuesta; al resolver se limpia y queda el
-  resaltado de la línea ganadora.
-- **Materiales y movimiento**: los paneles reutilizan los materiales `.pergamino`
-  con pergamino crema en claro y tostado en oscuro, filete de latón, esquinas de
-  24 px y sombra de gabinete. Las transiciones usan `--c4-dur-micro` y la caída
-  de ficha sus tokens; las animaciones `academia-entrada` y `academia-realce` y
-  el cambio de contenido de fase con `:key="fase"` se anulan con
-  `prefers-reduced-motion: reduce`, sin ocultar contenido ni estados. Los
-  mensajes se anuncian en regiones vivas (`role="status"`); no hay animaciones
-  infinitas propias ni se añade sonido. Se conservan las mismas portadas, las
-  anchuras 840/1120 px, la lección de 1180 px, el taller con el tablero en la
-  misma columna y el SVG de 588,6 × 554,9 px a 1440 × 900 igual que la partida
-  convencional, 602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el juego,
-  sin desbordamiento horizontal a 768, 390 y 320 px; la capa de escena de Academia
-  y `min-height: 100svh` permanecen intactas.
+### 5.5 Inventario de arte fuente
 
-### Celebración y presentación de desbloqueo
-- **Victoria humana** (`App.vue`): capa `.celebracion-victoria` superpuesta al
-  marco del tablero sin velo ni modal, cartel ornamental «Victoria» sobre la
-  zona superior del marco y 14 partículas doradas deterministas de 2–5 px con
-  animación finita de una pasada; suena `victoria`. `DURACION_CELEBRACION_MS`
-  fija la duración en 2400 ms.
-- **Victoria de la máquina y empate**: sin capa de celebración, cartel,
-  partículas ni destello; en la victoria de la máquina suena `derrota` y el
-  diálogo de resultado se abre directamente.
-- **Presentación de desbloqueo**: solo se dispara desde `nuevosLogros` al
-  terminar una partida real, nunca al cargar; si hay varios logros se encolan.
-  Modal `.dialogo.desbloqueo.panel.pergamino` con `role="dialog"`,
-  `aria-modal="true"`, `aria-labelledby="titulo-desbloqueo"` y `tabindex="-1"`;
-  el foco va al diálogo al abrir y al siguiente, y se cierra con «Continuar» o
-  `Escape`; el fondo `.arena` y la cabecera quedan `inert`. Contiene overline
-  «Nueva condecoración», «Distinción honorífica», la medalla
-  (`IMAGEN_MEDALLA`), halo cálido `.desbloqueo-halo`, aparición progresiva
-  `.desbloqueo-medalla` (560 ms), destello diagonal `.desbloqueo-destello` con
-  máscara de la medalla (820 ms, retraso 250 ms), nombre y descripción en HTML
-  (`logro.<id>` y `logro.<id>.desc`) y botón primario «Continuar». Claves en
-  `textos.ts`: `desbloqueo.etiqueta`, `desbloqueo.distincion` y
-  `desbloqueo.continuar`; suena `recompensa`.
-- **Secuencia de cierre**: celebración → presentación de desbloqueo en cola →
-  diálogo de resultado existente. El temporizador de celebración se limpia al
-  iniciar, reiniciar, abandonar, deshacer, continuar o desmontar.
-- **Sonido**: `recompensa` añade tres notas `triangle` (659.25, 783.99 y
-  987.77 Hz), con inicio cada 0.12 s, duración 0.32 s y volumen 0.13; respeta
-  `sonidoActivo` (apagado no construye `AudioContext`). `victoria` conserva
-  sus cuatro notas y añade una nota grave `triangle` de 0.42 s; todos los tonos
-  duran como máximo 0.8 s.
+Fuentes de arte disponibles en `public/art/jade-vi/`:
+
+- `sky-original.png`: cabecera panorámica.
+- `source/cartela.png`: emblema de la marca con «Ajedrez 6×6».
+- `source/footer-original.png`: composición para el pie ilustrado.
+- `source/personajes-sheet.png`: hoja de cinco personalidades.
+- `source/rivales-sheet.png`: hoja de cinco rivales.
+- `source/academia-medallas-sheet.png`: cuatro cubiertas de Academia y ocho
+  medallas.
+
+Estas fuentes no están conectadas a la interfaz. jv-5 las recortará y
+optimizará a WebP en `public/art/jade-vi/`; jv-9 las integrará en la interfaz.
+El arte heredado de `public/art/` raíz se conserva hasta que la nueva interfaz
+deje de referenciarlo (jv-10) y no se mezcla ni se sobrescribe. El icono y los
+recursos de la PWA serán locales.
+
+### 5.6 PWA e interfaz
+
+- Manifest, service worker cache-first, icono local y recursos propios; sin
+  CDN ni descargas externas en ejecución.
+- Instalación y funcionamiento offline sujetos a verificación en jv-9 y
+  registro en [`verificacion.md`](verificacion.md).
 
 ## 6. Movimiento
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--c4-dur-micro` | 140 ms | Hover y estados |
-| `--c4-dur-entrada` | 220 ms | Entrada de vista |
-| `--c4-dur-progreso` | 320 ms | Gráficos y progreso |
-| `--c4-dur-panel` | 340 ms | Diálogos |
-| `--c4-dur-ficha` | 330 ms | Caída de ficha |
-| `--c4-dur-celebracion` | 1100 ms | Celebración |
-| `--c4-dur-laton` | 1500 ms | Reflejo metálico de latón de una pasada (colapsa a 0.01ms con reduce) |
+- Aparición de vista y cambio de sección con transiciones breves y contenidas.
+- Deslizamiento o colocación de piezas al realizar una jugada.
+- Captura con marca clara del cambio de estado.
+- Aviso de jaque y presentación de jaque mate o tablas con texto y símbolo.
+- Celebración de victoria y presentación de desbloqueo de logro sin tapar el
+  tablero ni impedir la lectura del resultado.
+- Microinteracciones en focos, selección y controles.
+- Todo el movimiento se anula con `prefers-reduced-motion`; sin animación, los
+  cambios de estado siguen siendo visibles y comprensibles. Nada decorativo
+  compite con el tablero.
 
-Curvas: `--c4-curva` para transiciones de interfaz y `--c4-curva-caida` para la
-caída de ficha.
+## 7. Responsive y estructura
 
-`DURACION_CELEBRACION_MS` (`App.vue`) fija en 2400 ms la celebración de victoria.
-`--c4-luz-activa` ilumina el interior de controles activos. La coreografía de
-entrada usa `vista-entrar` (translateY de 6 px) y `aparicion` progresiva en
-paneles, tarjetas, KPIs y medallas con retrasos escalonados hasta 175 ms; en la
-portada incluye `.protagonista` e `.inicio-tratado`. `inicio-halo` recorre de
-una pasada las condecoraciones conseguidas. No hay animaciones infinitas
-nuevas: solo persiste `.estado.pensando::after`.
+- Sin desbordamiento horizontal en anchos de 1440, 1024, 768, 390 y 320 px.
+- El tablero es la pieza central en todos los anchos; las secciones se apilan
+  sin perder el orden de lectura ni la legibilidad de coordenadas.
+- La portada conserva la estructura de diez bloques en este orden:
 
-Con `prefers-reduced-motion: reduce` todos los tokens caen a `0.01ms` (incluido
-`--c4-dur-laton`), las animaciones y transiciones nuevas quedan anuladas
-(incluidas `academia-entrada`, `academia-realce`, `guia-aparecer` e
-`inicio-halo`, y el hover de los libros de la portada sin elevación),
-`.particula` y `.desbloqueo-destello` se ocultan con `display: none`, y el
-cartel, el halo (opacidad 0.9), la medalla (opacidad 1), el nombre, la
-descripción y el botón permanecen visibles.
+1. **Cabecera panorámica con marca central**: ilustración de cabecera y
+   emblema de la marca con «Ajedrez 6×6».
+2. **Navegación principal**: acceso a Inicio, Jugar/Duelo, Academia, Progreso y
+   Configuración.
+3. **Hero con tablero y controles de juego**: tablero 6 × 6, estado de la
+   partida y controles inmediatos; incluye o da acceso al selector de variante
+   y al de color/figura.
+4. **Cuatro modos de juego**: clásica, rápida, mejor de tres y entrenamiento.
+5. **Franja de instrucciones**: explicación breve con el vocabulario de
+   piezas, casillas, movimientos, capturas, turnos, jaque, jaque mate, tablas,
+   promoción, variante e historial.
+6. **Selector de personalidades**: cinco personalidades humanas con arte local;
+   solo estética.
+7. **Selector de rivales/IA**: cinco rivales correspondientes a los cinco
+   niveles con arte local.
+8. **Academia con cuatro lecciones**: lecciones con demostración guiada y
+   ejercicio interactivo.
+9. **Vitrina de honores/progreso**: logros, medallas y acceso al progreso
+   derivado de partidas reales.
+10. **Footer ilustrado**: composición de pie con la textura e ilustración
+    propias.
 
-## 7. Criterios de calidad
+- El selector de variantes y el de color/figura aparecen también en la
+  configuración y en la preparación de partida, con las mismas
+  previsualizaciones derivadas del catálogo real.
+- Las estadísticas y el progreso muestran desglose por variante, nivel y modo
+  cuando corresponda, sin inventar valores.
 
-1. Ninguna pantalla parece un panel administrativo: hay gabinete, mesa, fichas
-   y marcador.
-2. Los temas claro (pergamino) y oscuro (gabinete de aceite) son equivalentes y
-   conservan el contrato funcional.
-3. El tablero es legible antes que decorativo; el contraste de fichas, huecos y
-   texto se mantiene en ambos temas.
-4. Cada estado tiene texto además de color; las fichas se distinguen por marca
-   interior, no solo por color.
-5. Ningún recurso externo: arte local en `public/art/`, fuentes locales, SVG
-   en línea y grano data-URI.
-6. La interfaz responde de 320px a escritorio sin perder el tablero.
+## 8. Accesibilidad visual
+
+- Foco visible y orden de tabulación coherente en todos los controles.
+- Objetivo de contraste WCAG 2.2 AA para texto, iconos, bordes de foco y
+  estados en ambos temas.
+- No depender solo del color: piezas con forma/símbolo y texto; casillas
+  legales, capturas, selección, última jugada y jaque con marcas y texto;
+  variantes con nombre y fila principal; estados con etiqueta.
+- Textos de anuncios y mensajes de estado accesibles para lectores de pantalla;
+  diálogos modales con nombre, foco atrapado y cierre por teclado.
+- Respeto de `prefers-reduced-motion`, objetivos táctiles suficientes y
+  declaración `lang="es"`.
+- El detalle y la verificación de accesibilidad viven en
+  [`accesibilidad.md`](accesibilidad.md).
+
+## 9. Criterios de calidad y verificación
+
+- La dirección visual es ilustración 2D editorial de palacios de la China
+  imperial, sin fotografía ni render 3D, coherente en ambos temas.
+- Los temas claro «palacio de día» y oscuro «sala de laca» son equivalentes en
+  jerarquía, componentes y legibilidad.
+- El arte es local y proviene de `public/art/jade-vi/`; no hay fuentes,
+  imágenes ni recursos externos ni descargas en ejecución.
+- El diseño es responsive sin desbordamiento horizontal en 1440, 1024, 768, 390
+  y 320 px.
+- El movimiento reducido está cubierto y nada decorativo compite con el tablero.
+- Las previsualizaciones de variantes se derivan del catálogo real y no
+  duplican posiciones iniciales.
+- La medición formal de contraste, la inspección visual en navegador, la
+  revisión responsive y de accesibilidad del producto están pendientes en jv-9 y
+  deben registrarse en [`verificacion.md`](verificacion.md). Este documento no
+  declara verificaciones no ejecutadas.

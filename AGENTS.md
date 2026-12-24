@@ -1,9 +1,11 @@
 # AGENTS.md
 
-CONNECT IV — El arte de la estrategia es un juego de estrategia web: Conecta 4
-contra la máquina, sin registro, sin servidor y con calidad de producto
-publicable. La fuente del encargo de producto es [`docs/PRD.md`](docs/PRD.md):
-la prosa no puede contradecirlo.
+Jade VI es un juego de ajedrez 6×6 para navegador, local y sin servidor,
+inspirado en los palacios de la China imperial. La fuente normativa del
+reglamento y del catálogo de variantes es
+[`docs/rules-and-variants.md`](docs/rules-and-variants.md): la prosa no puede
+contradecirla. La implementación de Jade VI todavía no ha comenzado; el código
+actual es la base heredada y se sustituirá en las tareas `jv-6` a `jv-9`.
 
 ## Qué se busca → dónde vive
 
@@ -11,8 +13,11 @@ la prosa no puede contradecirlo.
 |---|---|
 | Producto, requisitos, alcance y criterios de aceptación | [`docs/PRD.md`](docs/PRD.md) |
 | Sistema visual, tokens y criterios de interfaz | [`docs/DESIGN.md`](docs/DESIGN.md) |
-| Reglas, invariantes y API del motor | [`docs/motor.md`](docs/motor.md) |
-| Niveles, garantías y búsqueda de la IA | [`docs/ia.md`](docs/ia.md) |
+| Reglamento común (RJ-01 a RJ-20), catálogo de variantes y criterios CA-01 a CA-20 | [`docs/rules-and-variants.md`](docs/rules-and-variants.md) |
+| Plan de evaluación experimental de variantes | [`docs/variant-evaluation-plan.md`](docs/variant-evaluation-plan.md) |
+| Estudio y evidencia de posición muerta | [`docs/dead-position-study.md`](docs/dead-position-study.md) y [`docs/evidence/dead-position-6x6.mjs`](docs/evidence/dead-position-6x6.mjs) |
+| Contrato del motor puro 6×6 | [`docs/motor.md`](docs/motor.md) |
+| Contrato de la IA rival | [`docs/ia.md`](docs/ia.md) |
 | Accesibilidad y verificación | [`docs/accesibilidad.md`](docs/accesibilidad.md), [`docs/verificacion.md`](docs/verificacion.md) |
 | Trabajo del repositorio: crear, mover, bloquear y cerrar tareas | [`.tasks-ai/AGENTS.md`](.tasks-ai/AGENTS.md) |
 | Etiquetas: tipos, estructura, ámbito y catálogo | [`.tasks-ai/CONTRATO_ETIQUETAS.md`](.tasks-ai/CONTRATO_ETIQUETAS.md) |
@@ -23,15 +28,23 @@ la prosa no puede contradecirlo.
 - Contenido documental en castellano; nombres de fichero en inglés.
 - `src/` separa capas: motor, IA y dominio son puros y no conocen Vue, DOM,
   SVG, reloj ni persistencia; la interfaz los consume.
-- El tablero es un modelo plano de 42 celdas con fila 0 en la base; las
-  invariantes están en `docs/motor.md`.
+- El tablero es un modelo plano e inmutable de 36 celdas con fila 0 = rango 1,
+  columna 0 = archivo `a` e índice `(rango - 1) * 6 + archivo`; las invariantes
+  están en `docs/motor.md` y la convención en `docs/rules-and-variants.md`.
+- Existen tres variantes (`imperial` predeterminada, `caballeria` y
+  `los-alamos`) y una única implementación de las reglas comunes; las
+  diferencias se expresan solo como datos del catálogo.
 - El motor y la IA deben poder probarse sin navegador.
+- La persistencia usa claves propias con prefijo `jade-vi.` y sin servicios
+  externos.
 - Conventional commits; sin atribuciones a IA.
-- Dependencias mínimas: Vue, Vite, TypeScript y las herramientas de prueba.
+- Dependencias mínimas: Vue, Vite, TypeScript y las herramientas de prueba; Vue
+  es la única dependencia de runtime.
+- No se publica ni se despliega sin autorización expresa del PO.
 
 ## Arrancar el tablero
 
-Para los servidores en segundo plano: `./serve.sh` (tablero, puerto 8891) y
+Para los servidores en segundo plano: `./serve.sh` (tablero, puerto 8893) y
 `./serve-web.sh` (aplicación, puerto 5174); ambos aceptan `status` y `stop` y
 dejan su registro en `.run/`.
 
