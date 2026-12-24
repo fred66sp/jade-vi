@@ -1,317 +1,364 @@
 // @vitest-environment jsdom
 /**
- * Pruebas de la Academia: índice de libros, cabecera compacta de lección,
- * fases con estado propio, ejercicio con acierto y error explicado, guía
- * visual opcional e invitación a practicar.
+ * Pruebas de la Academia de Estrategia: índice de lecciones, demostración
+ * guiada con el motor, ejercicio interactivo, pestañas accesibles y ausencia
+ * de persistencia.
  */
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  aMovimiento,
+  esJugadaCorrecta,
+  estadoDemostracion,
+  estadoEjercicio,
+  LECCIONES,
+  type Leccion,
+  solucionesValidas,
+} from "../academia/index.ts";
+import {
+  aplicarMovimiento,
+  type EstadoPartida,
+  type Movimiento,
+  movimientosLegales,
+} from "../motor/index.ts";
 import Academia from "./Academia.vue";
+import TableroAjedrez from "./TableroAjedrez.vue";
+import { t } from "./textos.ts";
 
 let wrapper: VueWrapper | null = null;
+let host: HTMLElement | null = null;
 
 function montar(): VueWrapper {
-  wrapper = mount(Academia);
+  wrapper?.unmount();
+  host?.remove();
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  wrapper = mount(Academia, { attachTo: host });
   return wrapper;
 }
 
-async function abrirPrimera(app: VueWrapper): Promise<void> {
-  await app.findAll(".libro")[0]?.trigger("click");
+afterEach(() => {
+  wrapper?.unmount();
+  wrapper = null;
+  host?.remove();
+  host = null;
+  vi.restoreAllMocks();
+});
+
+function noNulo<T>(valor: T | null): T {
+  if (valor === null) throw new Error("El motor no construyó el valor de prueba");
+  return valor;
+}
+
+function aplicar(estado: EstadoPartida, movimiento: Movimiento): EstadoPartida {
+  const resultado = aplicarMovimiento(estado, movimiento);
+  if (!resultado.ok) throw new Error("El movimiento de prueba debía ser legal");
+  return resultado.estado;
+}
+
+function nombreCasilla(indice: number): string {
+  const fila = Math.floor(indice / 6);
+  const columna = indice % 6;
+  return `${"abcdef"[columna] ?? "a"}${fila + 1}`;
+}
+
+async function abrir(app: VueWrapper, indice = 0): Promise<void> {
+  const libro = app.findAll(".libro")[indice];
+  if (!libro) throw new Error(`No existe el libro ${indice}`);
+  await libro.trigger("click");
 }
 
 async function irAPractica(app: VueWrapper): Promise<void> {
   await app.get("#tab-practica").trigger("click");
 }
 
-afterEach(() => {
-  wrapper?.unmount();
-  wrapper = null;
-});
+async function jugar(app: VueWrapper, movimiento: Movimiento): Promise<void> {
+  await app.get(`button[data-casilla="${nombreCasilla(movimiento.desde)}"]`).trigger("click");
+  await app.get(`button[data-casilla="${nombreCasilla(movimiento.hasta)}"]`).trigger("click");
+  if (movimiento.promocion !== null) {
+    await app.get(`.opcion-promocion[data-promocion="${movimiento.promocion}"]`).trigger("click");
+  }
+}
+
+function botonPorTexto(app: VueWrapper, texto: string): ReturnType<VueWrapper["get"]> {
+  const boton = app.findAll("#panel-practica button").find((candidato) => candidato.text().trim() === texto);
+  if (!boton) throw new Error(`No existe el botón «${texto}»`);
+  return boton;
+}
+
+function estadoInicialEjercicio(leccion: Leccion): EstadoPartida {
+  return noNulo(estadoEjercicio(leccion.ejercicio));
+}
+
+function solucionDe(leccion: Leccion): Movimiento {
+  const soluciones = solucionesValidas(estadoInicialEjercicio(leccion), leccion.ejercicio.paso.criterio);
+  const solucion = soluciones[0];
+  if (!solucion) throw new Error(`La lección ${leccion.id} no tiene solución`);
+  return solucion;
+}
+
+function jugadaIncorrecta(leccion: Leccion): Movimiento {
+  const legal = movimientosLegales(estadoInicialEjercicio(leccion));
+  const incorrecta = legal.find((movimiento) => !esJugadaCorrecta(leccion.ejercicio, movimiento));
+  if (!incorrecta) throw new Error(`La lección ${leccion.id} no tiene jugada incorrecta`);
+  return incorrecta;
+}
 
 describe("Academia de Estrategia", () => {
-  it("presenta la introducción completa y cuatro libros con portada, título y acción", async () => {
+  it("presenta el índice con cuatro libros, portadas y etiquetas accesibles", () => {
     const app = montar();
-    expect(app.get("h1").text()).toBe("Academia de Estrategia");
-    expect(app.find(".academia-introduccion").exists()).toBe(true);
+    expect(app.get("h1").text()).toBe(t("academia.titulo"));
     const libros = app.findAll(".libro");
     expect(libros).toHaveLength(4);
-    expect(app.findAll(".libro-imagen").map((img) => img.attributes("src"))).toEqual([
-      "/art/academia-libro-centro-original.webp",
-      "/art/academia-libro-doble-amenaza-original.webp",
-      "/art/academia-libro-amenazas-superpuestas-original.webp",
-      "/art/academia-libro-paridad-original.webp",
-    ]);
-    expect(libros[0]?.attributes("aria-label")).toBe("Abrir la lección I: El dominio del centro");
-    expect(app.findAll(".libro-titulo").map((titulo) => titulo.text())).toEqual([
-      "El dominio del centro",
-      "La doble amenaza",
-      "Las amenazas superpuestas",
-      "La paridad y el control del final",
-    ]);
-    expect(app.findAll(".libro-accion").every((accion) => accion.text().includes("Abrir lección"))).toBe(
-      true,
+    expect(app.findAll(".libro-portada img").map((img) => img.attributes("src"))).toEqual(
+      LECCIONES.map((leccion) => `/art/jade-vi/academia-${leccion.id}.webp`),
     );
-    await libros[0]?.trigger("click");
-    expect(app.get(".academia-titulo-leccion").text()).toBe("El dominio del centro");
-    expect(app.find(".academia-introduccion").exists()).toBe(false);
-    expect(app.get(".academia-principio").text()).toContain("El centro no gana por sí solo");
-    expect(app.get(".academia-indice-acceso").text()).toContain("Índice de lecciones");
+    expect(app.findAll(".libro-titulo").map((titulo) => titulo.text())).toEqual(
+      LECCIONES.map((leccion) => leccion.titulo),
+    );
+    expect(app.findAll(".libro-numero").map((numero) => numero.text())).toEqual(
+      LECCIONES.map((leccion) => leccion.numero),
+    );
+    for (const [indice, leccion] of LECCIONES.entries()) {
+      expect(libros[indice]?.attributes("aria-label")).toBe(
+        t("academia.abrir", { numero: leccion.numero, titulo: leccion.titulo }),
+      );
+      expect(libros[indice]?.text()).toContain(t("academia.abrirLeccion"));
+      for (const concepto of leccion.conceptos) {
+        expect(libros[indice]?.text()).toContain(concepto);
+      }
+    }
   });
 
-  it("la invitación del índice pide volver a la preparación de una partida", async () => {
+  it("abre una lección con portada, variante, explicación, principio y vuelve al índice", async () => {
     const app = montar();
-    await app.get(".academia-practica .boton").trigger("click");
+    const leccion = LECCIONES[0];
+    if (!leccion) throw new Error("Falta la primera lección");
+    await abrir(app, 0);
+    expect(app.get("h1").text()).toBe(leccion.titulo);
+    expect(app.get(".leccion-portada").attributes("src")).toBe(`/art/jade-vi/academia-${leccion.id}.webp`);
+    expect(app.get(".leccion-resumen").text()).toBe(leccion.resumen);
+    expect(app.get(".leccion-variante").text()).toContain("Variante: Imperial");
+    expect(app.findAll(".lectura .prosa p").map((parrafo) => parrafo.text())).toEqual([
+      ...leccion.explicacion,
+    ]);
+    expect(app.get(".principio").text()).toContain(leccion.principio);
+    expect(app.findAll(".conceptos .chip").map((chip) => chip.text())).toEqual([...leccion.conceptos]);
+
+    await app.get(".navegacion").findAll("button")[1]?.trigger("click");
+    expect(app.get("h1").text()).toBe(LECCIONES[1]?.titulo);
+    await app.findAll(".navegacion button")[0]?.trigger("click");
+    expect(app.get("h1").text()).toBe(leccion.titulo);
+
+    await app.get(".volver").trigger("click");
+    expect(app.findAll(".libro")).toHaveLength(4);
+    expect(app.get("h1").text()).toBe(t("academia.titulo"));
+  });
+
+  it("inicia la demostración en la posición inicial y avanza, retrocede, reinicia y salta de paso", async () => {
+    const app = montar();
+    const leccion = LECCIONES[0];
+    if (!leccion) throw new Error("Falta la primera lección");
+    await abrir(app, 0);
+    const inicial = noNulo(estadoDemostracion(leccion.demostracion));
+    const tablero = app.findComponent(TableroAjedrez);
+    expect(tablero.props("soloLectura")).toBe(true);
+    expect(tablero.props("estado")).toEqual(inicial);
+    expect(app.get(".demo-texto").text()).toBe(t("academia.demoInicio"));
+    expect(app.get(".demo-anterior").attributes("disabled")).toBeDefined();
+    expect(app.get(".demo-reiniciar").attributes("disabled")).toBeDefined();
+
+    const segmentos = app.findAll(".segmento");
+    expect(segmentos).toHaveLength(leccion.demostracion.pasos.length);
+    expect(segmentos[0]?.attributes("aria-label")).toBe(
+      t("academia.verPaso", { n: 1, total: leccion.demostracion.pasos.length }),
+    );
+
+    const primerPaso = leccion.demostracion.pasos[0];
+    if (!primerPaso) throw new Error("Falta el primer paso");
+    await app.get(".demo-principal").trigger("click");
+    expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(
+      aplicar(inicial, noNulo(aMovimiento(primerPaso.jugada))),
+    );
+    expect(app.get(".demo-texto").text()).toContain(primerPaso.texto);
+    expect(app.get(".demo-anterior").attributes("disabled")).toBeUndefined();
+    expect(app.findAll(".segmento").at(0)?.attributes("aria-current")).toBe("step");
+
+    await app.get(".demo-anterior").trigger("click");
+    expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
+    expect(app.get(".demo-texto").text()).toBe(t("academia.demoInicio"));
+
+    await app.findAll(".segmento")[2]?.trigger("click");
+    let esperado = inicial;
+    for (const paso of leccion.demostracion.pasos) {
+      esperado = aplicar(esperado, noNulo(aMovimiento(paso.jugada)));
+    }
+    expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(esperado);
+    expect(app.get(".demo-cierre").text()).toContain(leccion.demostracion.cierre);
+    expect(app.get(".demo-principal").text()).toBe(t("academia.practicarLoAprendido"));
+
+    await app.get(".demo-reiniciar").trigger("click");
+    expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
+    expect(app.get(".demo-reiniciar").attributes("disabled")).toBeDefined();
+    expect(app.find(".demo-cierre").exists()).toBe(false);
+  });
+
+  it("al completar la demostración, «Practicar lo aprendido» cambia a Práctica", async () => {
+    const app = montar();
+    const leccion = LECCIONES[0];
+    if (!leccion) throw new Error("Falta la primera lección");
+    await abrir(app, 0);
+    expect(app.get(".demo-principal").text()).toBe(t("academia.siguientePaso"));
+    for (let paso = 0; paso < leccion.demostracion.pasos.length; paso += 1) {
+      await app.get(".demo-principal").trigger("click");
+    }
+    expect(app.find(".demo-cierre").exists()).toBe(true);
+    expect(app.get(".demo-principal").text()).toBe(t("academia.practicarLoAprendido"));
+    await app.get(".demo-principal").trigger("click");
+    expect(app.get("#tab-practica").attributes("aria-selected")).toBe("true");
+    expect(app.find("#panel-practica").exists()).toBe(true);
+    expect(app.find(".tablero").exists()).toBe(true);
+    const tablero = app.findComponent(TableroAjedrez);
+    expect(tablero.props("estado")).toEqual(estadoInicialEjercicio(leccion));
+    expect(tablero.props("deshabilitado")).toBe(false);
+  });
+
+  it("en práctica, una jugada incorrecta no muta el estado, muestra error y permite reintentar", async () => {
+    const app = montar();
+    const leccion = LECCIONES[0];
+    if (!leccion) throw new Error("Falta la primera lección");
+    await abrir(app, 0);
+    await irAPractica(app);
+    const inicial = estadoInicialEjercicio(leccion);
+    const incorrecta = jugadaIncorrecta(leccion);
+    await jugar(app, incorrecta);
+    const tablero = app.findComponent(TableroAjedrez);
+    expect(tablero.props("estado")).toEqual(inicial);
+    expect(tablero.props("deshabilitado")).toBe(false);
+    const mensaje = app.get(".mensaje");
+    expect(mensaje.classes()).toContain("mensaje-error");
+    expect(mensaje.text()).toContain(t("academia.eligeOtra"));
+    expect(app.find(".conclusion").exists()).toBe(false);
+
+    await jugar(app, solucionDe(leccion));
+    expect(app.get(".mensaje").classes()).toContain("mensaje-acierto");
+    expect(app.get(".mensaje").text()).toContain(t("academia.completada"));
+  });
+
+  it("en práctica, cada lección acepta su solución, aplica la jugada y marca resuelto", async () => {
+    for (const [indice, leccion] of LECCIONES.entries()) {
+      const app = montar();
+      await abrir(app, indice);
+      await irAPractica(app);
+      const inicial = estadoInicialEjercicio(leccion);
+      const solucion = solucionDe(leccion);
+      await jugar(app, solucion);
+      const tablero = app.findComponent(TableroAjedrez);
+      expect(tablero.props("estado")).toEqual(aplicar(inicial, solucion));
+      expect(tablero.props("deshabilitado")).toBe(true);
+      const mensaje = app.get(".mensaje");
+      expect(mensaje.classes()).toContain("mensaje-acierto");
+      expect(mensaje.text()).toContain(leccion.ejercicio.paso.textoAcierto);
+      expect(mensaje.text()).toContain(leccion.ejercicio.conclusion);
+      expect(mensaje.text()).toContain(t("academia.completada"));
+      expect(app.get(".conclusion").text()).toContain(leccion.ejercicio.conclusion);
+    }
+  });
+
+  it("muestra la pista sin resolver, aplica la solución y reinicia el ejercicio", async () => {
+    const app = montar();
+    const leccion = LECCIONES[0];
+    if (!leccion) throw new Error("Falta la primera lección");
+    await abrir(app, 0);
+    await irAPractica(app);
+    const inicial = estadoInicialEjercicio(leccion);
+    expect(app.get(".enunciado").text()).toBe(leccion.ejercicio.paso.enunciado);
+
+    await jugar(app, jugadaIncorrecta(leccion));
+    expect(app.get(".mensaje").classes()).toContain("mensaje-error");
+    await botonPorTexto(app, t("academia.reiniciar")).trigger("click");
+    expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
+    expect(app.get(".mensaje").text().trim()).toBe("");
+    expect(app.find(".pista").exists()).toBe(false);
+
+    await botonPorTexto(app, t("academia.pista")).trigger("click");
+    expect(app.get(".pista").text()).toContain(leccion.ejercicio.paso.pista);
+    expect(app.findComponent(TableroAjedrez).props("deshabilitado")).toBe(false);
+    expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
+    expect(app.find(".conclusion").exists()).toBe(false);
+
+    await botonPorTexto(app, t("academia.solucion")).trigger("click");
+    const solucion = solucionDe(leccion);
+    const tablero = app.findComponent(TableroAjedrez);
+    expect(tablero.props("estado")).toEqual(aplicar(inicial, solucion));
+    expect(tablero.props("deshabilitado")).toBe(true);
+    expect(app.get(".mensaje").text()).toContain(t("academia.solucionMostrada"));
+    expect(app.get(".mensaje").text()).toContain(leccion.ejercicio.paso.textoAcierto);
+    expect(botonPorTexto(app, t("academia.pista")).attributes("disabled")).toBeDefined();
+    expect(botonPorTexto(app, t("academia.solucion")).attributes("disabled")).toBeDefined();
+
+    await botonPorTexto(app, t("academia.reiniciar")).trigger("click");
+    expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
+    expect(app.findComponent(TableroAjedrez).props("deshabilitado")).toBe(false);
+    expect(app.get(".mensaje").text().trim()).toBe("");
+    expect(app.find(".pista").exists()).toBe(false);
+    expect(app.find(".conclusion").exists()).toBe(false);
+  });
+
+  it("expone pestañas accesibles y las cambia con flechas moviendo el foco", async () => {
+    const app = montar();
+    await abrir(app, 0);
+    const tabDemo = app.get("#tab-demostracion");
+    const tabPractica = app.get("#tab-practica");
+    expect(tabDemo.attributes("role")).toBe("tab");
+    expect(tabDemo.attributes("aria-controls")).toBe("panel-demostracion");
+    expect(tabDemo.attributes("aria-selected")).toBe("true");
+    expect(tabDemo.attributes("tabindex")).toBe("0");
+    expect(tabPractica.attributes("role")).toBe("tab");
+    expect(tabPractica.attributes("aria-controls")).toBe("panel-practica");
+    expect(tabPractica.attributes("aria-selected")).toBe("false");
+    expect(tabPractica.attributes("tabindex")).toBe("-1");
+    expect(app.get("#panel-demostracion").attributes("role")).toBe("tabpanel");
+    expect(app.get("#panel-demostracion").attributes("aria-labelledby")).toBe("tab-demostracion");
+
+    (tabDemo.element as HTMLElement).focus();
+    await tabDemo.trigger("keydown", { key: "ArrowRight" });
+    expect(tabPractica.attributes("aria-selected")).toBe("true");
+    expect(tabDemo.attributes("aria-selected")).toBe("false");
+    expect(app.find("#panel-practica").attributes("role")).toBe("tabpanel");
+    expect(document.activeElement).toBe(tabPractica.element);
+
+    await tabPractica.trigger("keydown", { key: "ArrowLeft" });
+    expect(tabDemo.attributes("aria-selected")).toBe("true");
+    expect(app.find("#panel-demostracion").exists()).toBe(true);
+    expect(document.activeElement).toBe(tabDemo.element);
+  });
+
+  it("emite practicar desde el botón de la lección", async () => {
+    const app = montar();
+    await abrir(app, 0);
+    const boton = app.findAll("button").find((candidato) => candidato.text() === t("academia.practicar"));
+    if (!boton) throw new Error("No existe el botón practicar");
+    await boton.trigger("click");
     expect(app.emitted("practicar")).toHaveLength(1);
   });
 
-  it("conserva el estado de Demostración y Práctica al cambiar de fase", async () => {
+  it("no usa persistencia ni conceptos heredados CONNECT IV / --c4-", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    const getItem = vi.spyOn(Storage.prototype, "getItem");
+    const removeItem = vi.spyOn(Storage.prototype, "removeItem");
     const app = montar();
-    await abrirPrimera(app);
+    await abrir(app, 0);
+    await app.get(".demo-principal").trigger("click");
     await irAPractica(app);
-    await app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 5']").trigger("click");
-    expect(app.get(".academia-mensaje").text()).toContain("Columna 5 preparada");
-    await app.get("#tab-demostracion").trigger("click");
-    await app.get(".academia-demo-pie .boton.primario").trigger("click");
-    expect(app.get(".academia-demo-texto").text()).toContain("Tu ficha ocupa el centro");
-    await irAPractica(app);
-    expect(app.get(".academia-mensaje").text()).toContain("Columna 5 preparada");
-    expect(app.findAll(".academia-acciones button")[0]?.attributes("disabled")).toBeUndefined();
-    await app.get("#tab-demostracion").trigger("click");
-    expect(app.get(".academia-demo-texto").text()).toContain("Tu ficha ocupa el centro");
-  });
-
-  it("al terminar la demostración ofrece Practicar lo aprendido y abre el ejercicio", async () => {
-    const app = montar();
-    await abrirPrimera(app);
-    for (let paso = 0; paso < 7; paso += 1) {
-      await app.get(".academia-demo-pie .boton.primario").trigger("click");
-    }
-    expect(app.find(".academia-demo-cierre").exists()).toBe(true);
-    expect(app.get(".academia-demo-pie .boton.primario").text()).toBe("Practicar lo aprendido");
-    await app.get(".academia-demo-pie .boton.primario").trigger("click");
-    expect(app.get("#tab-practica").attributes("aria-selected")).toBe("true");
-    expect(app.find("#panel-practica").exists()).toBe(true);
-    expect(app.find(".academia-mensaje").text()).toContain("Elige una columna");
-  });
-
-  it("juega la columna correcta, comprueba y celebra el acierto", async () => {
-    const app = montar();
-    await abrirPrimera(app);
-    await irAPractica(app);
-    const boton = app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 5']");
-    expect(app.findAll(".guia-columna")).toHaveLength(0);
-    await boton.trigger("click");
-    await app.findAll(".academia-acciones button")[0]?.trigger("click");
-    const mensaje = app.get(".academia-mensaje");
-    expect(mensaje.classes()).toContain("academia-mensaje-acierto");
-    expect(mensaje.text()).toContain("Tu ficha entró en la fila de la base");
-    expect(mensaje.text()).toContain("Lección completada.");
-  });
-
-  it("al pedir pista muestra la columna recomendada y la casilla objetivo", async () => {
-    const app = montar();
-    await abrirPrimera(app);
-    await irAPractica(app);
-    await app.findAll(".academia-acciones button")[1]?.trigger("click");
-    expect(app.findAll(".guia-columna-recomendada")).toHaveLength(1);
-    expect(app.findAll(".guia-celda-objetivo")).toHaveLength(1);
-    expect(app.find(".guia-linea").exists()).toBe(true);
-  });
-
-  it("explica el error sin penalizar y deja reintentar", async () => {
-    const app = montar();
-    await abrirPrimera(app);
-    await irAPractica(app);
-    await app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 1']").trigger("click");
-    await app.findAll(".academia-acciones button")[0]?.trigger("click");
-    const mensaje = app.get(".academia-mensaje");
-    expect(mensaje.classes()).toContain("academia-mensaje-error");
-    expect(mensaje.text()).toContain("caería dos filas más arriba");
-    await app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 5']").trigger("click");
-    expect(app.findAll(".academia-acciones button")[0]?.attributes("disabled")).toBeUndefined();
-  });
-
-  it("numera las filas en la lección de paridad y mueve el foco entre pestañas", async () => {
-    const app = montar();
-    await app.findAll(".libro")[3]?.trigger("click");
-    await irAPractica(app);
-    expect(app.findAll(".guia-fila")).toHaveLength(6);
-    await app.get("#tab-practica").trigger("keydown", { key: "ArrowLeft" });
-    expect(app.get("#tab-demostracion").attributes("aria-selected")).toBe("true");
-    expect(app.findAll(".guia-fila")).toHaveLength(6);
-  });
-
-  it("muestra portada en miniatura, numeración romana, tratado y conceptos de cada lección", async () => {
-    const app = montar();
-    const casos = [
-      {
-        indice: 0,
-        id: "centro",
-        numero: "I",
-        portada: "/art/academia-libro-centro-original.webp",
-        conceptos: ["Columna central", "Líneas abiertas", "Flancos"],
-      },
-      {
-        indice: 1,
-        id: "doble-amenaza",
-        numero: "II",
-        portada: "/art/academia-libro-doble-amenaza-original.webp",
-        conceptos: ["Doble amenaza", "Extremos abiertos", "Cierre del rival"],
-      },
-      {
-        indice: 2,
-        id: "amenazas-superpuestas",
-        numero: "III",
-        portada: "/art/academia-libro-amenazas-superpuestas-original.webp",
-        conceptos: ["Casilla objetivo", "Casilla de apoyo", "Bloqueo como apoyo"],
-      },
-      {
-        indice: 3,
-        id: "paridad",
-        numero: "IV",
-        portada: "/art/academia-libro-paridad-original.webp",
-        conceptos: ["Filas desde la base", "Paridad de huecos", "Orden de turnos"],
-      },
-    ];
-    for (const caso of casos) {
-      await app.findAll(".libro")[caso.indice]?.trigger("click");
-      const portada = app.get(".academia-leccion-portada img");
-      expect(portada.attributes("src")).toBe(caso.portada);
-      expect(portada.attributes("width")).toBe("600");
-      expect(portada.attributes("height")).toBe("800");
-      expect(portada.attributes("alt")).toBe("");
-      expect(app.get(".academia-leccion-numero").text()).toBe(`Lección ${caso.numero}`);
-      expect(app.find(`.academia-tratado-${caso.id}`).exists()).toBe(true);
-      expect(app.findAll(".academia-concepto").map((concepto) => concepto.text())).toEqual(caso.conceptos);
-      await app.get(".academia-indice-acceso").trigger("click");
-    }
-  });
-
-  it("navega la demostración con anterior, siguiente, reiniciar y segmentos", async () => {
-    const app = montar();
-    await abrirPrimera(app);
-    expect(app.get(".academia-paso").text()).toBe("7 pasos");
-    expect(app.get(".academia-demo-anterior").attributes("disabled")).toBeDefined();
-    expect(app.get(".academia-demo-reiniciar").attributes("disabled")).toBeDefined();
-    const segmentos = app.findAll(".academia-demo-segmento");
-    expect(segmentos).toHaveLength(7);
-    expect(segmentos[3]?.attributes("aria-label")).toBe("Ver el paso 4 de 7");
-    expect(app.findAll(".academia-demo-segmento[aria-current='step']")).toHaveLength(0);
-
-    await app.get(".academia-demo-siguiente").trigger("click");
-    expect(app.get(".academia-paso").text()).toBe("Paso 1 de 7");
-    expect(app.get(".academia-demo-texto").text()).toContain("Tu ficha ocupa el centro");
-    expect(app.findAll(".ficha-posicion")).toHaveLength(1);
-    expect(app.get(".academia-demo-anterior").attributes("disabled")).toBeUndefined();
-    expect(app.findAll(".academia-demo-segmento[aria-current='step']")[0]?.text()).toBe("1");
-
-    await app.get(".academia-demo-anterior").trigger("click");
-    expect(app.get(".academia-paso").text()).toBe("7 pasos");
-    expect(app.findAll(".ficha-posicion")).toHaveLength(0);
-    expect(app.get(".academia-demo-anterior").attributes("disabled")).toBeDefined();
-
-    await segmentos[3]?.trigger("click");
-    expect(app.get(".academia-paso").text()).toBe("Paso 4 de 7");
-    expect(app.get(".academia-demo-texto").text()).toContain("El rival insiste en el flanco");
-    expect(app.findAll(".ficha-posicion")).toHaveLength(4);
-    const segmentosPaso4 = app.findAll(".academia-demo-segmento");
-    expect(segmentosPaso4[3]?.classes()).toContain("completo");
-    expect(segmentosPaso4[3]?.classes()).toContain("actual");
-    expect(segmentosPaso4[3]?.attributes("aria-current")).toBe("step");
-    expect(segmentosPaso4[4]?.classes()).not.toContain("completo");
-    expect(segmentosPaso4[4]?.attributes("aria-current")).toBeUndefined();
-
-    await segmentosPaso4[1]?.trigger("click");
-    expect(app.get(".academia-paso").text()).toBe("Paso 2 de 7");
-    expect(app.findAll(".ficha-posicion")).toHaveLength(2);
-
-    await app.get(".academia-demo-reiniciar").trigger("click");
-    expect(app.get(".academia-paso").text()).toBe("7 pasos");
-    expect(app.findAll(".ficha-posicion")).toHaveLength(0);
-    expect(app.get(".academia-demo-reiniciar").attributes("disabled")).toBeDefined();
-  });
-
-  it("completa la demostración, mantiene los controles y pasa a la práctica con el mismo botón", async () => {
-    const app = montar();
-    await abrirPrimera(app);
-    for (let paso = 0; paso < 7; paso += 1) {
-      await app.get(".academia-demo-siguiente").trigger("click");
-    }
-    expect(app.get(".academia-paso").text()).toBe("Paso 7 de 7");
-    expect(app.findAll(".academia-demo-segmento.completo")).toHaveLength(7);
-    expect(app.get(".academia-demo-siguiente").text()).toBe("Practicar lo aprendido");
-    expect(app.find(".academia-demo-anterior").exists()).toBe(true);
-    expect(app.find(".academia-demo-reiniciar").exists()).toBe(true);
-    await app.get(".academia-demo-siguiente").trigger("click");
-    expect(app.get("#tab-practica").attributes("aria-selected")).toBe("true");
-    expect(app.find("#panel-practica").exists()).toBe(true);
-  });
-
-  it("la lección del centro muestra las cuatro direcciones tras la jugada humana", async () => {
-    const app = montar();
-    await abrirPrimera(app);
-    expect(app.findAll(".guia-linea-direccion")).toHaveLength(0);
-    await app.get(".academia-demo-siguiente").trigger("click");
-    expect(app.findAll(".guia-columna-central")).toHaveLength(3);
-    expect(app.findAll(".guia-linea-direccion")).toHaveLength(4);
-    await app.get(".academia-demo-siguiente").trigger("click");
-    expect(app.findAll(".guia-linea-direccion")).toHaveLength(0);
-  });
-
-  it("la lección de amenazas superpuestas marca la casilla apilada y la vertical sin adelantar la pista", async () => {
-    const app = montar();
-    await app.findAll(".libro")[2]?.trigger("click");
-    await irAPractica(app);
-    expect(app.findAll(".guia-celda")).toHaveLength(0);
-    expect(app.findAll(".guia-linea")).toHaveLength(0);
-    expect(app.findAll(".guia-columna")).toHaveLength(0);
-    await app.findAll(".academia-acciones button")[1]?.trigger("click");
-    expect(app.findAll(".guia-celda-apilada")).toHaveLength(1);
-    expect(app.findAll(".guia-linea-vertical")).toHaveLength(1);
-    expect(app.get(".guia-celda-apilada").attributes("data-columna")).toBe("3");
-    expect(app.get(".guia-celda-apilada").attributes("data-fila")).toBe("1");
-  });
-
-  it("la lección de paridad marca el objetivo en la fila real de caída y conserva tres pares y tres impares", async () => {
-    const app = montar();
-    await app.findAll(".libro")[3]?.trigger("click");
-    await irAPractica(app);
-    expect(app.findAll(".guia-celda")).toHaveLength(0);
-    expect(app.findAll(".guia-columna")).toHaveLength(0);
-    await app.findAll(".academia-acciones button")[1]?.trigger("click");
-    const objetivo = app.get(".guia-celda-objetivo");
-    expect(objetivo.attributes("data-columna")).toBe("0");
-    expect(objetivo.attributes("data-fila")).toBe("3");
-    expect(app.findAll(".guia-fila-par")).toHaveLength(3);
-    expect(app.findAll(".guia-fila-impar")).toHaveLength(3);
-  });
-
-  it("la demostración de paridad marca el objetivo también en los turnos del rival", async () => {
-    const app = montar();
-    await app.findAll(".libro")[3]?.trigger("click");
-    expect(app.get(".guia-celda-objetivo").attributes("data-fila")).toBe("2");
-    await app.get(".academia-demo-siguiente").trigger("click");
-    expect(app.get(".academia-demo-texto").text()).toContain("ocupas la fila 3");
-    expect(app.get(".guia-celda-objetivo").attributes("data-fila")).toBe("3");
-  });
-
-  it("la pista se calcula sobre la posición previa si había una columna preparada sin comprobar", async () => {
-    const app = montar();
-    await app.findAll(".libro")[3]?.trigger("click");
-    await irAPractica(app);
-    await app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 1']").trigger("click");
-    await app.findAll(".academia-acciones button")[1]?.trigger("click");
-    const objetivoParidad = app.get(".guia-celda-objetivo");
-    expect(objetivoParidad.attributes("data-columna")).toBe("0");
-    expect(objetivoParidad.attributes("data-fila")).toBe("3");
-
-    await app.get(".academia-indice-acceso").trigger("click");
-    await app.findAll(".libro")[2]?.trigger("click");
-    await irAPractica(app);
-    await app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 4']").trigger("click");
-    await app.findAll(".academia-acciones button")[1]?.trigger("click");
-    expect(app.findAll(".guia-celda-apilada")).toHaveLength(1);
-    expect(app.get(".guia-celda-apilada").attributes("data-fila")).toBe("1");
-    expect(app.findAll(".guia-linea-vertical")).toHaveLength(1);
+    const leccion = LECCIONES[0];
+    if (!leccion) throw new Error("Falta la primera lección");
+    await jugar(app, solucionDe(leccion));
+    expect(setItem).not.toHaveBeenCalled();
+    expect(getItem).not.toHaveBeenCalled();
+    expect(removeItem).not.toHaveBeenCalled();
+    expect(app.text()).not.toContain("CONNECT IV");
+    expect(app.html()).not.toContain("--c4-");
+    expect(document.head.innerHTML).not.toContain("--c4-");
   });
 });

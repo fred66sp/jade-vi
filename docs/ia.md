@@ -4,11 +4,12 @@ Contrato y estado real de la IA rival de Jade VI. El núcleo de ajedrez 6×6
 está implementado en `src/ia/` (`azar.ts`, `niveles.ts`, `evaluacion.ts`,
 `busqueda.ts` e `index.ts`) desde la tarea `jv-7`; el worker y su gestor están
 en `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`. La IA heredada se
-conserva separada en `src/ia/heredado/` y su infraestructura de worker y gestor
-en `src/interfaz/heredado/`; solo la interfaz heredada de `App.vue` la usa de
-forma transitoria hasta `jv-9`. El dominio de `jv-8` consume la IA 6×6 nueva a
-través de `buscarMovimiento`, y el motor puro de ajedrez 6×6 está implementado
-en `src/motor/` desde `jv-6`.
+conserva aislada en `src/ia/heredado/` y su infraestructura heredada en
+`src/interfaz/heredado/` para `jv-10`; la interfaz nueva de `jv-9` no las
+consume. El dominio de `jv-8` consume la IA 6×6 nueva a través de
+`buscarMovimiento`, la interfaz de `jv-9` integra el worker y el gestor en
+`App.vue`, y el motor puro de ajedrez 6×6 está implementado en `src/motor/`
+desde `jv-6`.
 
 La IA consume el mismo motor puro de ajedrez 6×6 descrito en
 [`motor.md`](motor.md) y cumple el reglamento y el catálogo de
@@ -153,9 +154,15 @@ Implementación en `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`:
 - La ausencia de fuente disponible se trata como respuesta no disponible
   (`null`) sin romper la interfaz.
 
-La prueba real se hizo con `node:worker_threads`, no en navegador. No se probó
-el adaptador `Worker` del navegador/DOM ni la integración en `App.vue`; esas
-comprobaciones corresponden a `jv-9`.
+La prueba real de `jv-7` se hizo con `node:worker_threads`, no en navegador.
+En `jv-9`, `App.vue` integra `crearGestorIa` con una fuente que crea
+`new Worker(new URL("./ia.worker.ts", import.meta.url), { type: "module" })`
+cuando existe `Worker`, y usa un respaldo asíncrono con la misma IA cuando no
+existe (por ejemplo, en jsdom). El gestor atiende la jugada de la máquina y la
+sugerencia; el aviso usa el dominio. La sesión real de Chromium headless
+registrada en [`verificacion.md`](verificacion.md) verificó una jugada de la
+máquina y una sugerencia mediante el `Worker` real (`b6-c4` y `Sugerencia:
+d1-e2`); quedan pendientes otros flujos y navegadores.
 
 ## 6. Medición y evaluación
 
@@ -203,8 +210,11 @@ afirmar equilibrio de variantes ni superioridad de niveles. Las fases 20/100/
 - La evaluación es heurística y no sustituye al motor de reglas.
 - No hay libro de aperturas ni tabla de finales.
 - La búsqueda no incluye quietud ni tabla de transposición en esta fase.
-- La integración en la interfaz y el adaptador de worker del navegador quedan
-  pendientes de `jv-9`; las pruebas de `jv-7` son en Node.
+- La integración en `App.vue` está implementada en `jv-9` y cubierta en jsdom
+  con el respaldo asíncrono; la sesión real de Chromium headless verificó una
+  jugada de la máquina y una sugerencia con el `Worker` real, pero no se ha
+  verificado en otros navegadores ni en todos los flujos. Las pruebas de `jv-7`
+  son en Node.
 
 ## 8. Pruebas implementadas y pendientes
 
@@ -225,9 +235,13 @@ Implementadas en `jv-7` y en verde (`npm test`: 22 ficheros y 332 pruebas):
   100 ms después no hubo respuestas tardías), y estado y parámetros inválidos
   respondidos como error con recuperación.
 
-Pendientes de verificación en `jv-9`: adaptador de `Worker` del navegador/DOM,
-integración en `App.vue` y verificación en navegador. Las fases experimentales
-20/100/1000 del plan no se han ejecutado.
+Implementado en `jv-9`: `App.vue` integra el gestor y el worker (fuente
+`Worker` real con respaldo asíncrono en entornos sin `Worker`) para la jugada de
+la máquina y la sugerencia; las pruebas de interfaz en jsdom están en verde. La
+sesión real de Chromium headless registrada en
+[`verificacion.md`](verificacion.md) verificó el `Worker` real con una jugada de
+la máquina y una sugerencia; quedan pendientes otros flujos y navegadores. Las
+fases experimentales 20/100/1000 del plan no se han ejecutado.
 
 ## 9. Referencias
 

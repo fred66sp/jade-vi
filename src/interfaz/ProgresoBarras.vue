@@ -57,9 +57,9 @@ export default defineComponent({
 
 <style scoped>
 .barras {
-  --lat-claro: var(--c4-laton-claro);
-  --lat-medio: var(--c4-laton-medio);
-  --lat-oscuro: var(--c4-laton-oscuro);
+  --lat-claro: color-mix(in srgb, var(--jv-gold) 72%, white);
+  --lat-medio: var(--jv-gold);
+  --lat-oscuro: color-mix(in srgb, var(--jv-gold) 55%, black);
   display: grid;
   gap: 12px;
 }
@@ -70,8 +70,8 @@ export default defineComponent({
   gap: 6px 12px;
 }
 .barra-etiqueta {
-  color: var(--c4-texto-suave);
-  font-family: var(--c4-fuente);
+  color: var(--jv-text-soft);
+  font-family: var(--jv-font);
   font-size: 14.5px;
   letter-spacing: 0.01em;
   line-height: 1.35;
@@ -91,7 +91,7 @@ export default defineComponent({
     ),
     linear-gradient(180deg, var(--lat-claro), var(--lat-medio) 46%, var(--lat-oscuro));
   border: 1px solid color-mix(in srgb, var(--lat-oscuro) 82%, black);
-  border-radius: var(--c4-radio-s);
+  border-radius: var(--jv-radius-s);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--lat-oscuro) 35%, transparent);
@@ -101,17 +101,17 @@ export default defineComponent({
   height: 100%;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c4-acento) 76%, white),
-    var(--c4-acento) 52%,
-    color-mix(in srgb, var(--c4-acento) 68%, black)
+    color-mix(in srgb, var(--jv-accent-jade) 76%, white),
+    var(--jv-accent-jade) 52%,
+    color-mix(in srgb, var(--jv-accent-jade) 68%, black)
   );
   border-radius: 1px;
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
-  transition: width var(--c4-dur-progreso) var(--c4-curva);
+  transition: width var(--jv-dur-progreso) var(--jv-curva);
 }
 .barra-valor {
-  color: var(--c4-texto);
-  font-family: var(--c4-fuente-mono);
+  color: var(--jv-text);
+  font-family: var(--jv-font-mono);
   font-size: 14.5px;
   font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
@@ -120,7 +120,7 @@ export default defineComponent({
 }
 .barra-detalle {
   grid-column: 2 / -1;
-  color: var(--c4-texto-tenue);
+  color: var(--jv-text-tenue);
   font-size: 13.5px;
   line-height: 1.4;
 }

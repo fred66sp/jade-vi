@@ -1,8 +1,8 @@
 <script lang="ts">
-/** Vitrina compacta de condecoraciones del duelo, con el mismo estado que Progreso. */
+/** Vitrina compacta de condecoraciones, con el mismo estado que Progreso. */
 import { defineComponent, type PropType } from "vue";
-import type { Logro } from "../progresion/heredado/index.ts";
-import { type FormaMedalla, IMAGEN_MEDALLA_LISTA } from "./MedallaLogro.vue";
+import type { Logro } from "../progresion/index.ts";
+import { type FormaMedalla, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
 import { t } from "./textos.ts";
 
 export interface LogroVitrina {
@@ -33,7 +33,7 @@ export default defineComponent({
   },
   methods: {
     imagen(forma: FormaMedalla): string {
-      return IMAGEN_MEDALLA_LISTA[forma];
+      return IMAGEN_MEDALLA[forma];
     },
     estado(logro: LogroVitrina): string {
       return t(logro.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -88,7 +88,7 @@ export default defineComponent({
                 aria-hidden="true"
                 draggable="false"
                 width="192"
-                height="230"
+                height="192"
                 loading="lazy"
                 decoding="async"
               >
@@ -130,27 +130,32 @@ export default defineComponent({
 .vitrina {
   container-name: vitrina;
   container-type: inline-size;
-  --c4-foco: #fff0c4;
-  --c4-acento-3: #d9b46a;
   position: relative;
   isolation: isolate;
   width: 86%;
   max-width: 602px;
-  margin: clamp(22px, 2.6vw, 34px) auto clamp(28px, 3.8vw, 46px);
+  margin: clamp(20px, 2.4vw, 32px) auto clamp(26px, 3.4vw, 42px);
   padding: clamp(10px, 1.5vw, 14px) clamp(14px, 2.4vw, 24px) clamp(12px, 1.8vw, 16px);
-  color: #f9edce;
+  color: var(--jv-text);
   background:
-    var(--c4-grano), radial-gradient(ellipse at 50% 0%, rgba(126, 186, 172, 0.2), transparent 58%),
-    linear-gradient(166deg, #1e504d 0%, #133a39 46%, #0b2728 100%);
+    var(--jv-grano),
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--jv-accent-jade) 16%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      166deg,
+      color-mix(in srgb, var(--jv-surface-2) 92%, var(--jv-accent-jade)),
+      var(--jv-surface)
+    );
   background-blend-mode: soft-light, normal, normal;
-  border: 1px solid rgba(201, 162, 92, 0.8);
-  border-radius: var(--c4-radio-m);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 62%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 233, 180, 0.22),
-    inset 0 0 22px rgba(0, 0, 0, 0.38),
-    inset 0 0 0 4px #123635,
-    inset 0 0 0 5px rgba(201, 162, 92, 0.42),
-    0 20px 46px -26px rgba(0, 0, 0, 0.75);
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 26%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--jv-lacquer) 38%, transparent),
+    var(--jv-shadow-soft);
 }
 .vitrina::before,
 .vitrina::after {
@@ -159,21 +164,19 @@ export default defineComponent({
   z-index: 0;
   width: 17px;
   height: 17px;
-  background: url("/art/esquina.svg") center / contain no-repeat;
+  background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.72;
-  filter: drop-shadow(0 1px 1px rgba(58, 34, 18, 0.28));
+  opacity: 0.75;
 }
 .vitrina::before {
-  top: 4px;
-  left: 4px;
+  top: 5px;
+  left: 5px;
 }
 .vitrina::after {
-  right: 4px;
-  bottom: 4px;
+  right: 5px;
+  bottom: 5px;
   transform: rotate(180deg);
 }
-
 .vitrina-cabecera {
   position: relative;
   z-index: 1;
@@ -198,37 +201,35 @@ export default defineComponent({
   content: "";
   flex: 0 1 clamp(14px, 8cqi, 48px);
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201, 162, 92, 0.7));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--jv-gold) 72%, transparent));
 }
 .vitrina-titulo-fila::after {
-  background: linear-gradient(90deg, rgba(201, 162, 92, 0.7), transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--jv-gold) 72%, transparent), transparent);
 }
 .vitrina-subtitulo {
   margin: 0;
-  color: #e7d3a8;
-  font-family: var(--c4-fuente);
+  color: var(--jv-text-soft);
+  font-family: var(--jv-font);
   font-size: 13.5px;
   font-style: italic;
-  line-height: 1.4;
   letter-spacing: 0.01em;
+  line-height: 1.4;
 }
 .vitrina-titulo {
-  color: #f2ddb0;
-  font-family: var(--c4-fuente-titulo);
-  font-size: 11.5px;
+  color: var(--jv-gold);
+  font-family: var(--jv-font-title);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.14em;
   line-height: 1.3;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
   text-transform: uppercase;
 }
 .vitrina-contador {
-  color: #e2bd72;
-  font-family: var(--c4-fuente-mono);
+  color: var(--jv-text);
+  font-family: var(--jv-font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
   white-space: nowrap;
 }
 .vitrina-sr {
@@ -242,7 +243,6 @@ export default defineComponent({
   white-space: nowrap;
   border: 0;
 }
-
 .vitrina-medallas {
   --vitrina-medalla: clamp(52px, 18cqi, 88px);
   --vitrina-sep-x: clamp(6px, 2.4cqi, 14px);
@@ -271,7 +271,7 @@ export default defineComponent({
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--c4-radio-m);
+  border-radius: var(--jv-radius-m);
   background: transparent;
   appearance: none;
   color: inherit;
@@ -279,7 +279,7 @@ export default defineComponent({
   cursor: help;
 }
 .vitrina-ficha:focus-visible {
-  outline: 2px solid var(--c4-foco);
+  outline: 2px solid var(--jv-focus);
   outline-offset: 3px;
 }
 .vitrina-medalla {
@@ -288,7 +288,7 @@ export default defineComponent({
   place-items: center;
   width: var(--vitrina-medalla);
   max-width: 100%;
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 1 / 1;
 }
 .vitrina-imagen {
   position: relative;
@@ -296,10 +296,11 @@ export default defineComponent({
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: contain;
 }
 .vitrina-logro.bloqueada .vitrina-imagen {
-  filter: grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9);
+  filter: grayscale(0.72) sepia(0.42) saturate(0.55) brightness(0.8) contrast(0.9);
   opacity: 0.78;
 }
 .vitrina-halo {
@@ -309,18 +310,18 @@ export default defineComponent({
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--c4-acento-3) 55%, #fff2c2) 0%,
-    color-mix(in srgb, var(--c4-acento-3) 50%, transparent) 42%,
+    color-mix(in srgb, var(--jv-gold) 55%, white) 0%,
+    color-mix(in srgb, var(--jv-gold) 50%, transparent) 42%,
     transparent 72%
   );
   opacity: 0;
   pointer-events: none;
 }
 .vitrina-logro.resplandor .vitrina-halo {
-  animation: resplandor-vitrina var(--c4-dur-celebracion) var(--c4-curva) 1;
+  animation: resplandor-vitrina var(--jv-dur-celebracion) var(--jv-curva) 1;
 }
 .vitrina-logro.desbloqueada.resplandor .vitrina-imagen {
-  animation: brillo-vitrina var(--c4-dur-celebracion) var(--c4-curva) 1;
+  animation: brillo-vitrina var(--jv-dur-celebracion) var(--jv-curva) 1;
 }
 @keyframes resplandor-vitrina {
   0% {
@@ -342,10 +343,9 @@ export default defineComponent({
     filter: drop-shadow(0 0 0 transparent);
   }
   32% {
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c4-acento-3) 85%, #fff3c4));
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--jv-gold) 85%, white));
   }
 }
-
 .candado {
   position: absolute;
   top: 0;
@@ -354,11 +354,11 @@ export default defineComponent({
   width: clamp(14px, 3.4cqi, 19px);
   height: clamp(14px, 3.4cqi, 19px);
   padding: 2px;
-  border: 1px solid rgba(201, 162, 92, 0.9);
+  border: 1px solid var(--jv-border-strong);
   border-radius: 50%;
-  color: #2a1b10;
-  background: #e8d2a0;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color: var(--jv-text);
+  background: color-mix(in srgb, var(--jv-surface) 90%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--jv-lacquer) 50%, transparent);
 }
 .candado-arco {
   fill: none;
@@ -370,15 +370,14 @@ export default defineComponent({
   fill: currentColor;
 }
 .candado-hoja {
-  fill: #e8d2a0;
+  fill: var(--jv-surface);
 }
 .candado-garganta {
   fill: none;
-  stroke: #e8d2a0;
+  stroke: var(--jv-surface);
   stroke-linecap: round;
   stroke-width: 1.6;
 }
-
 .vitrina-tooltip {
   position: absolute;
   bottom: calc(100% + 10px);
@@ -389,23 +388,19 @@ export default defineComponent({
   width: max-content;
   max-width: min(210px, 62vw);
   padding: 8px 10px 9px;
-  color: var(--c4-papel-tinta);
-  background:
-    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo-alto), transparent 62%),
-    linear-gradient(180deg, var(--c4-papel-grad-1), var(--c4-papel-grad-2) 60%, var(--c4-papel-grad-3));
-  border: 1px solid var(--c4-papel-borde);
-  border-radius: var(--c4-radio-m);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 55%, transparent),
-    0 6px 14px -8px rgba(20, 10, 4, 0.7);
+  color: var(--jv-text);
+  background: var(--jv-surface-2);
+  border: 1px solid var(--jv-border-strong);
+  border-radius: var(--jv-radius-m);
+  box-shadow: var(--jv-shadow-soft);
   text-align: left;
   transform: translateX(-50%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity var(--c4-dur-micro) var(--c4-curva),
-    visibility var(--c4-dur-micro) var(--c4-curva);
+    opacity var(--jv-dur-micro) var(--jv-curva),
+    visibility var(--jv-dur-micro) var(--jv-curva);
 }
 .vitrina-tooltip::after {
   content: "";
@@ -414,9 +409,9 @@ export default defineComponent({
   left: 50%;
   width: 8px;
   height: 8px;
-  background: var(--c4-papel-grad-3);
-  border-right: 1px solid var(--c4-papel-borde);
-  border-bottom: 1px solid var(--c4-papel-borde);
+  background: var(--jv-surface-2);
+  border-right: 1px solid var(--jv-border-strong);
+  border-bottom: 1px solid var(--jv-border-strong);
   transform: translateX(-50%) rotate(45deg);
 }
 .vitrina-logro:hover .vitrina-tooltip,
@@ -425,15 +420,15 @@ export default defineComponent({
   visibility: visible;
 }
 .vitrina-tooltip-nombre {
-  color: var(--c4-papel-tinta);
-  font-family: var(--c4-fuente-titulo);
+  color: var(--jv-text);
+  font-family: var(--jv-font-title);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.25;
 }
 .vitrina-tooltip-descripcion {
-  color: var(--c4-papel-tinta-suave);
+  color: var(--jv-text-soft);
   font-size: 12.5px;
   line-height: 1.4;
 }
@@ -446,20 +441,19 @@ export default defineComponent({
   font-size: 11.5px;
 }
 .vitrina-tooltip-estado {
-  color: var(--c4-papel-acento);
+  color: var(--jv-accent-jade);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 .vitrina-tooltip-estado.bloqueada {
-  color: var(--c4-papel-tinta-tenue);
+  color: var(--jv-text-tenue);
 }
 .vitrina-tooltip-progreso {
-  color: var(--c4-papel-tinta-tenue);
-  font-family: var(--c4-fuente-mono);
+  color: var(--jv-text-tenue);
+  font-family: var(--jv-font-mono);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
-
 .vitrina-logro:nth-child(4n + 1) .vitrina-tooltip {
   left: 0;
   transform: none;
@@ -476,8 +470,6 @@ export default defineComponent({
   left: auto;
   right: 32px;
 }
-
-/* El ancho real de la vitrina decide la rejilla: 2x4, 4x2 (base) u 8x1. */
 @container vitrina (width < 350px) {
   .vitrina-medallas {
     --vitrina-medalla: clamp(56px, 30cqi, 92px);

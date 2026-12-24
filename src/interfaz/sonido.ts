@@ -5,7 +5,7 @@
  */
 
 export type EventoSonido =
-  "ficha" | "maquina" | "victoria" | "derrota" | "empate" | "deshacer" | "recompensa";
+  "jugada" | "maquina" | "captura" | "jaque" | "victoria" | "derrota" | "tablas" | "deshacer" | "recompensa";
 
 interface ParametroAudio {
   value: number;
@@ -83,7 +83,7 @@ function emitir(contexto: ContextoAudio, tono: Tono): void {
 
 function tonosDe(evento: EventoSonido, ahora: number): readonly Tono[] {
   switch (evento) {
-    case "ficha":
+    case "jugada":
       return [
         { frecuencia: 196, inicio: ahora, duracion: 0.09, volumen: 0.16, tipo: "triangle" },
         { frecuencia: 392, inicio: ahora + 0.015, duracion: 0.07, volumen: 0.08 },
@@ -92,6 +92,16 @@ function tonosDe(evento: EventoSonido, ahora: number): readonly Tono[] {
       return [
         { frecuencia: 155, inicio: ahora, duracion: 0.1, volumen: 0.15, tipo: "triangle" },
         { frecuencia: 311, inicio: ahora + 0.015, duracion: 0.08, volumen: 0.07 },
+      ];
+    case "captura":
+      return [
+        { frecuencia: 146.83, inicio: ahora, duracion: 0.08, volumen: 0.18, tipo: "square" },
+        { frecuencia: 110, inicio: ahora + 0.04, duracion: 0.12, volumen: 0.14, tipo: "triangle" },
+      ];
+    case "jaque":
+      return [
+        { frecuencia: 659.25, inicio: ahora, duracion: 0.12, volumen: 0.16, tipo: "triangle" },
+        { frecuencia: 880, inicio: ahora + 0.1, duracion: 0.16, volumen: 0.14 },
       ];
     case "victoria":
       return [
@@ -118,7 +128,7 @@ function tonosDe(evento: EventoSonido, ahora: number): readonly Tono[] {
         duracion: 0.24,
         volumen: 0.16,
       }));
-    case "empate":
+    case "tablas":
       return [
         { frecuencia: 440, inicio: ahora, duracion: 0.16, volumen: 0.14 },
         { frecuencia: 440, inicio: ahora + 0.2, duracion: 0.2, volumen: 0.14 },

@@ -1,31 +1,31 @@
 <script lang="ts">
-/** Condecoración de logro con ilustración local optimizada a WebP. */
+/** Condecoración de logro con ilustración original de Jade VI. */
 import { defineComponent, type PropType } from "vue";
+import type { Logro } from "../progresion/index.ts";
 import { t } from "./textos.ts";
 
-export type FormaMedalla =
-  "estrella" | "engranajes" | "torre" | "cristal" | "copa" | "rayo" | "corona" | "tres_estrellas";
+export type FormaMedalla = "rey" | "caballo" | "torre" | "alfil" | "dama" | "peon" | "loto" | "montana";
 
 export const IMAGEN_MEDALLA: Readonly<Record<FormaMedalla, string>> = {
-  estrella: "/art/medalla-primera-victoria.webp",
-  engranajes: "/art/medalla-en-racha.webp",
-  torre: "/art/medalla-rival-domado.webp",
-  cristal: "/art/medalla-cabeza-fria.webp",
-  copa: "/art/medalla-maestro-de-la-maquina.webp",
-  rayo: "/art/medalla-a-pulso.webp",
-  corona: "/art/medalla-veterano.webp",
-  tres_estrellas: "/art/medalla-serie-ganada.webp",
+  rey: "/art/jade-vi/medalla-primera-victoria.webp",
+  caballo: "/art/jade-vi/medalla-racha-tres.webp",
+  torre: "/art/jade-vi/medalla-victoria-facil.webp",
+  alfil: "/art/jade-vi/medalla-victoria-dificil.webp",
+  dama: "/art/jade-vi/medalla-victoria-experto.webp",
+  peon: "/art/jade-vi/medalla-victoria-sin-ayudas.webp",
+  loto: "/art/jade-vi/medalla-diez-partidas.webp",
+  montana: "/art/jade-vi/medalla-serie-ganada.webp",
 };
 
-export const IMAGEN_MEDALLA_LISTA: Readonly<Record<FormaMedalla, string>> = {
-  estrella: "/art/medalla-primera-victoria-lista.webp",
-  engranajes: "/art/medalla-en-racha-lista.webp",
-  torre: "/art/medalla-rival-domado-lista.webp",
-  cristal: "/art/medalla-cabeza-fria-lista.webp",
-  copa: "/art/medalla-maestro-de-la-maquina-lista.webp",
-  rayo: "/art/medalla-a-pulso-lista.webp",
-  corona: "/art/medalla-veterano-lista.webp",
-  tres_estrellas: "/art/medalla-serie-ganada-lista.webp",
+export const FORMA_LOGRO: Readonly<Record<Logro, FormaMedalla>> = {
+  primera_victoria: "rey",
+  racha_tres: "caballo",
+  victoria_facil: "torre",
+  victoria_dificil: "alfil",
+  victoria_experto: "dama",
+  victoria_sin_ayudas: "peon",
+  diez_partidas: "loto",
+  serie_ganada: "montana",
 };
 
 export default defineComponent({
@@ -39,7 +39,7 @@ export default defineComponent({
   },
   computed: {
     imagen(): string {
-      return IMAGEN_MEDALLA_LISTA[this.forma];
+      return IMAGEN_MEDALLA[this.forma];
     },
     estado(): string {
       return t(this.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -58,7 +58,9 @@ export default defineComponent({
         aria-hidden="true"
         draggable="false"
         width="192"
-        height="230"
+        height="192"
+        loading="lazy"
+        decoding="async"
       >
       <svg v-if="!desbloqueado" class="candado" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path class="candado-arco" d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
@@ -83,38 +85,29 @@ export default defineComponent({
   position: relative;
   display: flex;
   flex-direction: column;
-  text-align: center;
   align-items: center;
   gap: 6px;
   height: 100%;
   min-width: 0;
   padding: 14px 12px;
-  color: var(--c4-texto);
+  text-align: center;
+  color: var(--jv-text);
   background:
-    radial-gradient(
-      circle at 50% 0%,
-      color-mix(in srgb, var(--c4-acento-3) 10%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--c4-superficie) 93%, var(--c4-acento-3)),
-      var(--c4-superficie)
-    );
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-l);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--jv-gold) 10%, transparent), transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--jv-surface) 94%, var(--jv-gold)), var(--jv-surface));
+  border: 1px solid var(--jv-border);
+  border-radius: var(--jv-radius-l);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
 }
 .medalla.desbloqueada {
-  border-color: color-mix(in srgb, var(--c4-acento-3) 48%, var(--c4-borde));
+  border-color: color-mix(in srgb, var(--jv-gold) 52%, var(--jv-border));
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--c4-acento-3) 16%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 18%, transparent),
     inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
 }
 .medalla.bloqueada {
-  color: var(--c4-texto-suave);
-  background: color-mix(in srgb, var(--c4-superficie) 72%, var(--c4-fondo));
-  border-color: var(--c4-borde);
+  color: var(--jv-text-soft);
+  background: color-mix(in srgb, var(--jv-surface) 74%, var(--jv-bg));
   border-style: dashed;
 }
 .medalla-figura {
@@ -125,25 +118,27 @@ export default defineComponent({
 .medalla-imagen {
   display: block;
   width: 96px;
-  height: auto;
-  aspect-ratio: 5 / 6;
+  height: 96px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 50%;
 }
 .bloqueada .medalla-imagen {
-  filter: grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9);
+  filter: grayscale(0.72) sepia(0.42) saturate(0.55) brightness(0.8) contrast(0.9);
   opacity: 0.78;
 }
 .candado {
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 0;
+  left: 0;
   width: 22px;
   height: 22px;
   box-sizing: border-box;
   padding: 3px;
-  border: 1px solid var(--c4-borde-fuerte);
+  border: 1px solid var(--jv-border-strong);
   border-radius: 50%;
-  color: var(--c4-texto);
-  background: color-mix(in srgb, var(--c4-superficie) 88%, transparent);
+  color: var(--jv-text);
+  background: color-mix(in srgb, var(--jv-surface) 88%, transparent);
 }
 .candado-arco {
   fill: none;
@@ -155,11 +150,11 @@ export default defineComponent({
   fill: currentColor;
 }
 .candado-hoja {
-  fill: var(--c4-superficie);
+  fill: var(--jv-surface);
 }
 .candado-garganta {
   fill: none;
-  stroke: var(--c4-superficie);
+  stroke: var(--jv-surface);
   stroke-width: 1.6;
   stroke-linecap: round;
 }
@@ -168,8 +163,8 @@ export default defineComponent({
 }
 .medalla-nombre {
   margin: 0 0 2px;
-  color: var(--c4-texto);
-  font-family: var(--c4-fuente-titulo);
+  color: var(--jv-text);
+  font-family: var(--jv-font-title);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -177,32 +172,32 @@ export default defineComponent({
 }
 .medalla-descripcion {
   margin: 0 0 6px;
-  color: var(--c4-texto-suave);
+  color: var(--jv-text-soft);
   font-size: 14px;
   line-height: 1.48;
 }
 .medalla-pie {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px 10px;
   margin: 0;
   font-size: 13px;
 }
 .medalla-estado {
-  color: var(--c4-acento);
-  font-weight: 600;
+  color: var(--jv-accent-jade);
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 .bloqueada .medalla-nombre {
-  color: var(--c4-texto-suave);
+  color: var(--jv-text-soft);
 }
 .bloqueada .medalla-estado {
-  color: var(--c4-texto-tenue);
+  color: var(--jv-text-tenue);
 }
 .medalla-progreso {
-  color: var(--c4-texto-tenue);
-  font-family: var(--c4-fuente-mono);
+  color: var(--jv-text-tenue);
+  font-family: var(--jv-font-mono);
   font-variant-numeric: lining-nums tabular-nums;
 }
 </style>

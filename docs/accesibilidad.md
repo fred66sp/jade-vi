@@ -1,10 +1,12 @@
 # Accesibilidad de Jade VI
 
 Especificación de accesibilidad de Jade VI, con referencia **WCAG 2.2 AA**.
-Este documento fija los requisitos de la interfaz futura; no describe
-verificaciones ejecutadas. La implementación de Jade VI todavía no ha comenzado
-(`jv-6` a `jv-9`) y la verificación sobre la interfaz montada está pendiente
-(`jv-9` y rondas de verificación).
+Este documento fija los requisitos y describe la implementación de la interfaz
+de Jade VI (`jv-9`) en `src/interfaz/`; no declara conformidad WCAG verificada.
+La verificación sobre el render final, el lector de pantalla y el dispositivo
+táctil real queda por completar. Algunas comprobaciones reales de navegador
+(teclado básico del tablero, ausencia de desbordamiento horizontal y recarga
+offline) se registran en [`verificacion.md`](verificacion.md).
 
 La referencia de producto y reglas es
 [`rules-and-variants.md`](rules-and-variants.md); el sistema visual y los
@@ -88,7 +90,26 @@ exista.
 - El documento declara `lang="es"`.
 - La interfaz se ofrece en castellano como único idioma.
 
-## 8. Pendiente de verificación
+## 8. Implementación y verificación
+
+Implementado en `src/interfaz/` (`jv-9`): enlace de salto y `aria-current` en
+`App.vue`, `lang="es"` en `index.html`; tablero de 36 botones con flechas,
+`Enter`/`Espacio`, `Escape` y diálogo de promoción con foco atrapado en
+`TableroAjedrez.vue`; diálogos modales con `role="dialog"`, `aria-modal`,
+`aria-labelledby`, cierre con `Escape`, foco atrapado con `Tab`, retorno del
+foco al control de origen y fondo inerte (`inert` en cabecera, navegación, pie
+y arena) en `App.vue`; región
+`aria-live="polite"` para anuncios; piezas, casillas, logros y estados con texto
+o símbolo además del color; `prefers-reduced-motion` en `tema.css` y los
+componentes; sonido opcional que no construye `AudioContext` si está desactivado.
+El detalle de tokens y componentes está en [`DESIGN.md`](DESIGN.md).
+
+En la sesión real de Chromium headless registrada en
+[`verificacion.md`](verificacion.md) (sección 6.6) se observó teclado real en el
+tablero: foco en `d2`, `Enter` seleccionó (1 selección y 1 casilla legal),
+flecha arriba movió el foco a `d3` y `Escape` limpió la selección. El contraste
+se calculó sobre los tokens de `tema.css`; esa medición no sustituye la medición
+sobre el render final.
 
 Queda pendiente de verificación sobre la interfaz implementada de Jade VI:
 
@@ -97,10 +118,13 @@ Queda pendiente de verificación sobre la interfaz implementada de Jade VI:
   promociones y diálogos;
 - uso en dispositivo táctil real;
 - medición de contraste con herramienta sobre el render final en ambos temas;
-- comprobación de `prefers-reduced-motion` y del sonido desactivado;
-- auditoría WCAG 2.2 AA completa.
+- comprobación de `prefers-reduced-motion` y del sonido desactivado en
+  navegador;
+- revisión responsive real en todas las vistas y otros navegadores;
+- auditoría WCAG 2.2 AA completa y aceptación visual del PO.
 
-Ninguna de estas comprobaciones se declara ejecutada en este documento.
+Ninguna de estas comprobaciones pendientes se declara ejecutada en este
+documento.
 
 ## 9. Referencias
 

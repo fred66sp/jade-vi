@@ -1,59 +1,48 @@
 /*
- * CONNECT IV — service worker. Offline tras la primera carga: en `install` se
- * precargan las rutas fijas, el arte predeterminado y los assets construidos que
- * referencia el index.html del build; el resto del arte (cielos alternativos y
- * medallas grandes) se cachea bajo demanda en el primer uso. Las navegaciones van primero a la red
- * (un build nuevo llega sin esperar al SW) y caen al índice cacheado sin red;
- * los assets con hash son inmutables y se sirven cache-first. Las búsquedas
- * ignoran `Vary` para que el offline no quede en blanco con servidores que
- * emiten `Vary: Origin`. Sin backend ni servicios externos.
+ * Jade VI — service worker. Offline tras la primera carga: en `install` se
+ * precargan las rutas fijas, el arte original de Jade VI y los assets
+ * construidos que referencia el index.html del build. Las navegaciones van
+ * primero a la red (un build nuevo llega sin esperar al SW) y caen al índice
+ * cacheado sin red; los assets con hash son inmutables y se sirven
+ * cache-first. Las búsquedas ignoran `Vary` para que el offline no quede en
+ * blanco. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v22";
+const CACHE = "jade-vi-v1";
 const FIJOS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
   "/fonts/inconsolata-var.woff2",
-  "/fonts/alegreya-latin.woff2",
-  "/fonts/cinzel-latin.woff2",
-  "/art/sky-original.webp",
-  "/art/cartela.webp",
-  "/art/esquina.svg",
-  "/art/filigrana.svg",
-  "/art/separador.svg",
-  "/art/personaje-0-original.webp",
-  "/art/personaje-1-original.webp",
-  "/art/personaje-2-original.webp",
-  "/art/personaje-3-original.webp",
-  "/art/personaje-4-original.webp",
-  "/art/grain.webp",
-  "/art/footer-original.webp",
-  "/art/parlor-original.avif",
-  "/art/study-original.avif",
-  "/art/study-light-original.avif",
-  "/art/study-sunset-original.avif",
-  "/art/study-dark-original.avif",
-  "/art/parlor-variant-original.avif",
-  "/art/academia-dia-original.avif",
-  "/art/academia-noche-original.avif",
-  "/art/academia-libro-centro-original.webp",
-  "/art/academia-libro-doble-amenaza-original.webp",
-  "/art/academia-libro-amenazas-superpuestas-original.webp",
-  "/art/academia-libro-paridad-original.webp",
-  "/art/rival-0-original.webp",
-  "/art/rival-1-original.webp",
-  "/art/rival-2-original.webp",
-  "/art/rival-3-original.webp",
-  "/art/rival-4-original.webp",
-  "/art/medalla-primera-victoria-lista.webp",
-  "/art/medalla-en-racha-lista.webp",
-  "/art/medalla-rival-domado-lista.webp",
-  "/art/medalla-cabeza-fria-lista.webp",
-  "/art/medalla-maestro-de-la-maquina-lista.webp",
-  "/art/medalla-a-pulso-lista.webp",
-  "/art/medalla-veterano-lista.webp",
-  "/art/medalla-serie-ganada-lista.webp",
+  "/art/jade-vi/sky.webp",
+  "/art/jade-vi/cartela.webp",
+  "/art/jade-vi/footer.webp",
+  "/art/jade-vi/separador.svg",
+  "/art/jade-vi/esquina.svg",
+  "/art/jade-vi/filigrana.svg",
+  "/art/jade-vi/celosia.svg",
+  "/art/jade-vi/personaje-0.webp",
+  "/art/jade-vi/personaje-1.webp",
+  "/art/jade-vi/personaje-2.webp",
+  "/art/jade-vi/personaje-3.webp",
+  "/art/jade-vi/personaje-4.webp",
+  "/art/jade-vi/rival-0.webp",
+  "/art/jade-vi/rival-1.webp",
+  "/art/jade-vi/rival-2.webp",
+  "/art/jade-vi/rival-3.webp",
+  "/art/jade-vi/rival-4.webp",
+  "/art/jade-vi/academia-tablero-y-piezas.webp",
+  "/art/jade-vi/academia-desarrollo-y-centro.webp",
+  "/art/jade-vi/academia-jaque-y-jaque-mate.webp",
+  "/art/jade-vi/academia-promocion-y-finales.webp",
+  "/art/jade-vi/medalla-primera-victoria.webp",
+  "/art/jade-vi/medalla-racha-tres.webp",
+  "/art/jade-vi/medalla-victoria-facil.webp",
+  "/art/jade-vi/medalla-victoria-dificil.webp",
+  "/art/jade-vi/medalla-victoria-experto.webp",
+  "/art/jade-vi/medalla-victoria-sin-ayudas.webp",
+  "/art/jade-vi/medalla-diez-partidas.webp",
+  "/art/jade-vi/medalla-serie-ganada.webp",
 ];
 
 self.addEventListener("install", (evento) => {
@@ -61,9 +50,26 @@ self.addEventListener("install", (evento) => {
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(FIJOS);
-      // Los assets llevan hash: se descubren leyendo el index.html construido.
+      // Los assets llevan hash: se descubren leyendo el index.html construido y
+      // recorriendo las importaciones de los chunks JS (worker de la IA incluido).
       const html = await (await fetch("/index.html")).text();
       const assets = new Set(html.match(/\/assets\/[^"'()\s]+/g) ?? []);
+      const pendientes = [...assets].filter((url) => url.endsWith(".js"));
+      for (let i = 0; i < pendientes.length && assets.size < 64; i += 1) {
+        const url = pendientes[i];
+        if (!url) continue;
+        try {
+          const texto = await (await fetch(url)).text();
+          for (const coincidencia of texto.matchAll(/(?:\.\/|\/assets\/)([A-Za-z0-9._-]+\.(?:js|css))/g)) {
+            const ruta = `/assets/${coincidencia[1]}`;
+            if (assets.has(ruta)) continue;
+            assets.add(ruta);
+            if (ruta.endsWith(".js")) pendientes.push(ruta);
+          }
+        } catch {
+          // Si un chunk no se puede leer, se intentará cachear bajo demanda.
+        }
+      }
       await Promise.all([...assets].map((url) => cache.add(url).catch(() => undefined)));
       await self.skipWaiting();
     })(),

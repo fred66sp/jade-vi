@@ -18,16 +18,31 @@ Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
 - El dominio, la persistencia, la progresión y la Academia están implementados
   en `jv-8` en `src/dominio/`, `src/persistencia/`, `src/progresion/` y
   `src/academia/`, con su contrato en [`domain.md`](domain.md).
-- La interfaz de Jade VI sigue pendiente (`jv-9`). Las capas heredadas de
-  CONNECT IV se conservan aisladas en `src/motor/heredado/`,
-  `src/ia/heredado/`, `src/interfaz/heredado/` y `src/*/heredado/` de dominio,
-  persistencia, progresión y Academia; solo las consume la interfaz heredada
-  hasta su sustitución en `jv-9`.
+- La interfaz de Jade VI está implementada en `jv-9` en `src/interfaz/`
+  (`App.vue`, `TableroAjedrez.vue`, `PreparacionPartida.vue`, `Academia.vue`,
+  `VistaProgreso.vue`, `cierre.ts`, `formato.ts`, `textos.ts`, `tema.css`,
+  `sonido.ts`, `almacen-local.ts`, `ia-gestor.ts` e `ia.worker.ts`, entre
+  otros componentes y pruebas), junto con la PWA (`index.html`,
+  `public/manifest.webmanifest`, `public/sw.js` y `public/favicon.svg`) y el
+  arte recortado y optimizado en `public/art/jade-vi/` (inventario en
+  [`art-inventory.md`](art-inventory.md)). La interfaz nueva consume motor, IA,
+  dominio, persistencia, progresión y Academia nuevos; `TableroConnect.vue` fue
+  eliminado.
+- Las capas heredadas de CONNECT IV se conservan aisladas en
+  `src/motor/heredado/`, `src/ia/heredado/`, `src/interfaz/heredado/` y
+  `src/*/heredado/` de dominio, persistencia, progresión y Academia, y el arte
+  de `public/art/` raíz se conserva aislado, para `jv-10`; la interfaz nueva ya
+  no los consume.
 - Que la puerta esté en verde acredita el motor, la IA, el dominio, la
-  persistencia, la progresión, la Academia y la guarda de arquitectura en Node,
-  y la no regresión de las suites heredadas; no acredita la interfaz de Jade VI
-  ni la verificación en navegador. La aceptación del PO de `jv-7` se registró;
-  la de `jv-8` queda pendiente.
+  persistencia, la progresión, la Academia, la interfaz en jsdom, la PWA
+  estática y la guarda de arquitectura en Node, y la no regresión de las suites
+  heredadas. Además, una sesión puntual real con `playwright-cli` en Chromium
+  headless (sección 6.6) verificó carga, partida con `Worker` real, sugerencia,
+  recarga, service worker y una recarga offline, algunos anchos y teclado básico
+  del tablero. No acreditan aceptación visual del PO, contraste sobre el render
+  final, lectores de pantalla, dispositivo táctil real, otros navegadores ni
+  conformidad WCAG. La aceptación del PO de `jv-7` se registró; las de `jv-8` y
+  `jv-9` quedan pendientes.
 
 ## 2. Línea base de la puerta en la base heredada
 
@@ -87,10 +102,10 @@ Cobertura del motor:
   jaque mate y ahogado, triple repetición, 100 medios movimientos, posición
   muerta conservadora, precedencia y motivos, inmutabilidad terminal, abandono,
   inmutabilidad de variante, pureza y arquitectura.
-- CA-16: catálogo y derivación en el motor; previsualizaciones en la interfaz
-  pendientes de `jv-9`.
-- CA-18: primer turno de las blancas en el motor; elección de color en dominio
-  e interfaz, pendiente de `jv-8` y `jv-9`.
+- CA-16: catálogo y derivación en el motor; las previsualizaciones en la
+  interfaz correspondían a `jv-9`.
+- CA-18: primer turno de las blancas en el motor; la elección de color en
+  dominio e interfaz correspondía a `jv-8` y `jv-9`.
 - CA-19: el motor aporta serialización, clave de posición, registro de
   apariciones y validación de estado; la persistencia efectiva corresponde a
   `jv-8`. CA-19 no se declara satisfecho.
@@ -214,9 +229,9 @@ Cobertura de CA en `jv-7`:
   muta el estado recibido.
 - CA-19 queda satisfecho por la persistencia implementada en `jv-8` (sección
   5); CA-16 (previsualizaciones derivadas del catálogo en la interfaz) y la
-  parte visual de CA-18 siguen pendientes de `jv-9`. La parte de dominio de
-  CA-18 (la elección de color no altera que las blancas comienzan) está
-  satisfecha en `jv-8`.
+  parte visual de CA-18 correspondían a `jv-9`. La parte de dominio de CA-18
+  (la elección de color no altera que las blancas comienzan) está satisfecha en
+  `jv-8`.
 
 Límites de esta verificación:
 
@@ -225,14 +240,14 @@ Límites de esta verificación:
   afirmar equilibrio de variantes ni superioridad de niveles;
 - las fases 20/100/1000 del plan experimental no se han ejecutado;
 - no se probó el adaptador `Worker` del navegador/DOM ni la integración en
-  `App.vue`; corresponde a `jv-9`;
+  `App.vue`; correspondía a `jv-9`;
 - la verificación independiente delegada quedó parcial: el subagente `verify`
   denegó el uso de shell y en la revisión se retiraron herramientas. El
   orquestador absorbió y corrigió los hallazgos (manejador `onerror` en el
   gestor, retirada de la bandera `iterativa` (siempre verdadera) y de `omiteBloqueo`, y pruebas
   nuevas de mate corto/retraso de derrota y de frontera de nivel/semilla). Todas
   las ejecuciones de la puerta las realizó el orquestador;
-- queda pendiente la aceptación del PO de `jv-7`.
+- la aceptación del PO de `jv-7` se registró con posterioridad.
 
 ## 5. Verificación de dominio, persistencia, progresión y Academia (`jv-8`)
 
@@ -336,18 +351,185 @@ Límites de esta verificación:
   corregidos y re-verificados por el orquestador.
 - No se ha verificado en navegador la interfaz de Jade VI, el adaptador de
   Worker del navegador, la persistencia real en `localStorage`/PWA ni la
-  presentación visual de la Academia; corresponde a `jv-9`.
+  presentación visual de la Academia; correspondía a `jv-9`.
 - No se ha implementado migración de partidas de CONNECT IV a Jade VI.
 - El catálogo de ocho logros no se amplió ni se añadieron condiciones
   específicas por variante; la variante queda en el historial y en las
   estadísticas por variante. La secuencia de cierre de ronda de la serie y el
-  registro único de la partida terminal son responsabilidad de la interfaz de
+  registro único de la partida terminal correspondían a la interfaz de
   `jv-9` (documentado en [`domain.md`](domain.md)).
 - `sugerirMovimiento` es síncrono y usa el presupuesto de nodos del nivel con
   reloj constante; en niveles altos puede bloquear el hilo si se llama desde la
   interfaz, que puede usar la ruta del worker si lo necesita.
 
-## 6. Verificación documental de esta fase
+## 6. Verificación de la interfaz, la PWA y el arte (`jv-9`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-24 sobre la interfaz y la PWA
+implementadas. Resultados observados:
+
+| Comando | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 30 ficheros y 401 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 42 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 82 módulos transformados, salida 0 |
+
+La puerta se ejecutó en Node con pruebas de interfaz en jsdom y comprobaciones
+estáticas de la PWA. Además se ejecutó una sesión real de navegador con
+`playwright-cli` en Chromium headless sobre `preview` local
+(`http://127.0.0.1:4173`), con perfil en memoria, cuyos resultados se recogen en
+la sección 6.6. No se declara aceptación visual del PO, medición de contraste
+sobre el render final, lector de pantalla, dispositivo táctil real ni otros
+navegadores.
+
+### 6.1 Composición de las pruebas de interfaz y PWA
+
+Pruebas de interfaz y PWA de `jv-9` en verde:
+
+| Fichero | Pruebas |
+|---|---:|
+| `src/interfaz/App.test.ts` | 27 |
+| `src/interfaz/TableroAjedrez.test.ts` | 11 |
+| `src/interfaz/Academia.test.ts` | 10 |
+| `src/interfaz/PreparacionPartida.test.ts` | 6 |
+| `src/interfaz/VistaProgreso.test.ts` | 9 |
+| `src/interfaz/componentes.test.ts` | 17 |
+| `src/interfaz/cierre.test.ts` | 9 |
+| `src/interfaz/formato.test.ts` | 3 |
+| `src/interfaz/textos.test.ts` | 9 |
+| `src/interfaz/tema.test.ts` | 6 |
+| `src/interfaz/sonido.test.ts` | 3 |
+| `src/pwa.test.ts` | 7 |
+
+El total de 401 pruebas en 30 ficheros incluye además las suites de motor, IA,
+dominio, persistencia, progresión, Academia, arquitectura y heredados. Las
+pruebas de interfaz cubren, entre otros, vistas y navegación, tablero y teclado,
+promoción y diálogos, partida y coordinación con la IA, descarte de sugerencia
+obsoleta si se juega antes de que responda, recuperación tras recargar, cierre
+idempotente de partida y serie, Academia, Progreso, temas, sonido, textos y la
+PWA estática. `TableroConnect.vue` y su prueba fueron eliminados.
+
+### 6.2 Contraste calculado sobre tokens
+
+Medición calculada sobre los tokens de `src/interfaz/tema.css`, **no sobre el
+render final**. El token `--jv-gold` claro se fijó en `#7a5518` para alcanzar AA
+sobre `--jv-bg`. Ratios observados:
+
+| Par | Oscuro | Claro |
+|---|---:|---:|
+| `text/bg` | 15,46 | 12,97 |
+| `text/surface` | 13,85 | 14,51 |
+| `text-soft/surface` | 8,57 | 7,79 |
+| `accent-jade/surface` | 8,62 | 5,41 |
+| `accent-jade/bg` | — | 4,83 |
+| `accent-cinnabar/surface` | 5,72 | 5,85 |
+| `gold/surface` | 8,37 | 6,16 |
+| `gold/bg` | — | 5,50 |
+| `focus/surface` | 10,85 | 7,33 |
+| `defeat/surface` | 7,78 | 7,95 |
+
+Queda pendiente la medición de contraste sobre el render final en ambos temas.
+
+### 6.3 Arte y PWA
+
+- Arte original recortado y optimizado en `public/art/jade-vi/` a partir de las
+  hojas fuente, que se conservan intactas: cabecera, cartela, pie, personajes
+  en orden `PERSONAJES_HUMANOS`, rivales en orden `NIVELES_IA`, cuatro portadas
+  de Academia, ocho medallas, cuatro ornamentos SVG y `public/favicon.svg`
+  propio. Origen, dimensiones y peso real en
+  [`art-inventory.md`](art-inventory.md). El recorte se hizo como prerrequisito
+  de `jv-9`; `jv-5` sigue abierta en el tablero.
+- `index.html`, `public/manifest.webmanifest` y `public/sw.js` actualizados con
+  identidad Jade VI, caché `jade-vi-v1`, precarga de los recursos nuevos y sin
+  referencias a CONNECT IV ni al arte de `public/art/` raíz. `src/pwa.test.ts`
+  está en verde.
+- Las capas heredadas en `src/*/heredado/` y `src/interfaz/heredado/`, y el arte
+  de `public/art/` raíz, se conservan aislados para `jv-10`; la interfaz nueva
+  no los consume.
+
+### 6.4 Cierre idempotente
+
+`src/interfaz/cierre.ts` concentra el cierre idempotente de una partida
+terminada: avance de serie una vez por ronda reconocible en el id, registro de
+historial idempotente por `partidaId`, desbloqueo de solo logros nuevos y
+conservación o borrado de la instantánea. `src/interfaz/cierre.test.ts` (9
+pruebas) está en verde, incluidos reintentos tras fallo de escritura y
+recuperación de una partida terminal tras recargar.
+
+### 6.5 Límites de esta verificación
+
+- Las pruebas de interfaz usan jsdom y el respaldo asíncrono sin `Worker`; la
+  sesión de navegador de la sección 6.6 cubrió un recorrido concreto en Chromium
+  headless, no una suite exhaustiva ni otros navegadores.
+- El contraste se calculó sobre tokens de `tema.css`, no sobre el render final.
+- La aceptación visual es del PO y no se declara aceptada; la aceptación del PO
+  de `jv-8` y `jv-9` queda pendiente.
+- El arte recortado no se ha verificado como aceptación visual del PO y `jv-5`
+  sigue abierta en el tablero.
+
+### 6.6 Verificación en navegador con `playwright-cli`
+
+Sesión real ejecutada tras la puerta, con `playwright-cli` en Chromium headless
+sobre `http://127.0.0.1:4173`, origen local y perfil en memoria. Observado:
+
+- Carga inicial con título `Jade VI — Ajedrez 6×6`, 0 mensajes de consola
+  (0 errores y 0 avisos), 22 peticiones estáticas todas 200 al mismo origen y
+  ninguna externa.
+- Partida real: clic en `e2-e3` y la máquina respondió `b6-c4` mediante el
+  `Web Worker` real; historial con 2 movimientos y sin errores. La sugerencia
+  real por worker devolvió `Sugerencia: d1-e2`.
+- Tras recargar apareció `Continuar partida Imperial · Normal · Clásica · Tú` y,
+  al continuar, se recuperó el historial `e2-e3 / b6-c4`.
+- Service worker activo (`activated`) y caché `jade-vi-v1` con 37 recursos. Con
+  red offline y recarga, la aplicación sirvió título, `h1` y 36 botones desde la
+  caché.
+- Sin desbordamiento horizontal (`scrollWidth === innerWidth`) en Inicio a 1440,
+  1024, 768, 390 y 320 px, y en Jugar a 320 px (tablero de 288 px) y 390 px
+  (tablero de 358 px).
+- Teclado real en el tablero: foco en `d2`, `Enter` seleccionó (1 selección y 1
+  casilla legal), flecha arriba movió el foco a `d3` y `Escape` limpió la
+  selección.
+
+No verificado en esta sesión: medición de contraste sobre el render final,
+lectores de pantalla, dispositivo táctil real, aceptación visual del PO ni otros
+navegadores. Los artefactos de la sesión de navegador se borraron
+(`.playwright-cli` eliminado) y el servidor `preview` se detuvo. Esta sesión no
+constituye aceptación visual ni conformidad WCAG verificada.
+
+### 6.7 Revisión independiente y correcciones
+
+El orquestador lanzó una revisión independiente de solo lectura (`review`,
+encargo `ea758ccbf364`), que devolvió `partial`: contrastó el núcleo (legalidad,
+IA y worker, cierre, Academia, progreso, PWA e identidad y accesibilidad en
+código) y dejó sin leer parte de la documentación y componentes secundarios.
+Sus tres hallazgos reales se corrigieron y se volvieron a verificar:
+
+- **Precache del worker**: `public/sw.js` descubría solo los assets
+  referenciados en `index.html`; el chunk `ia.worker-*.js` y el chunk dinámico
+  de la IA no entraban en la caché de instalación. Se corrigió el `install`
+  para recorrer las importaciones de los chunks JS y precachear también el
+  worker y el chunk de la IA; `src/pwa.test.ts` cubre la lógica nueva. En una
+  segunda sesión de Chromium headless con perfil nuevo, la caché
+  `jade-vi-v1` incluyó 38 recursos (incluidos `ia.worker-*.js` e `ia-*.js`) y,
+  con red offline, la partida respondió a `e2-e3` con `b6-c4` sin error de
+  máquina y con 0 mensajes de consola.
+- **Foco modal**: el `inert` cubría solo `.arena` y los diálogos de `App.vue`
+  no atrapaban `Tab`. Se añadió `inert` a cabecera, navegación, pie y enlace de
+  salto mientras hay modal, trampa de `Tab` dentro del diálogo y retorno del
+  foco al control de origen; `App.test.ts` lo acredita.
+- **Respuestas tardías**: se añadieron tokens de solicitud en `App.vue` para
+  que retornos tempranos de la máquina o de una sugerencia obsoleta no dejen
+  banderas de cálculo pendientes ni clobberen una petición nueva; la prueba de
+  sugerencia obsoleta descartada sigue en verde.
+
+La revisión no volvió a ejecutar la puerta ni leyó `tema.css`, `textos.ts`,
+`formato.ts`, `MedallaLogro.vue`, `VitrinaLogros.vue`, `Icono.vue`,
+`Progreso*.vue`, la instantánea de persistencia ni el catálogo de Academia; esos
+puntos siguen cubiertos por la puerta y la sesión de navegador descritas arriba,
+no por la revisión independiente. La aceptación visual y la medición sobre
+render final siguen pendientes del PO.
+
+## 7. Verificación documental de esta fase
 
 Comprobaciones de documentación ejecutadas en esta fase de `jv-8`:
 
@@ -356,14 +538,14 @@ Comprobaciones de documentación ejecutadas en esta fase de `jv-8`:
 - coherencia de enlaces entre `domain.md`, `motor.md`, `ia.md`, `PRD.md`,
   `DESIGN.md`, `verificacion.md`, `AGENTS.md` y `README.md`;
 - actualización de `PRD.md`, `AGENTS.md`, `README.md`, `ia.md`, `motor.md` y
-  `verificacion.md` para distinguir lo implementado en `jv-8` de lo pendiente en
-  `jv-9` y de los heredados aislados;
+  `verificacion.md` para distinguir lo implementado en `jv-8` de lo que
+  correspondía a `jv-9` y de los heredados aislados;
 - ausencia de referencias a código heredado como capa activa en las capas nuevas
   y en la documentación de producto.
 
 Esta verificación documental no acredita comportamiento implementado.
 
-## 7. Cobertura de la IA y fases experimentales pendientes
+## 8. Cobertura de la IA y fases experimentales pendientes
 
 La verificación de `jv-7` cubre legalidad, promoción autorizada, terminales,
 presupuestos, cancelación con worker real en Node, determinismo con semilla y no
@@ -371,54 +553,79 @@ mutación del estado.
 
 Queda pendiente:
 
-- adaptador de `Worker` del navegador/DOM e integración en `App.vue` (`jv-9`);
-- verificación en navegador de la interfaz y de la IA integrada (`jv-9`);
+- `Worker` real en otros navegadores y comportamiento del respaldo asíncrono
+  fuera de jsdom; la integración en `App.vue` está implementada en `jv-9` y una
+  jugada y una sugerencia se verificaron con el Worker real en Chromium headless;
+- verificación en navegador de la interfaz y de la IA integrada en el resto de
+  flujos y navegadores;
 - ejecución de las fases progresivas de 20, 100 y 1000 partidas de
   [`variant-evaluation-plan.md`](variant-evaluation-plan.md), con diversidad de
   aperturas, dependencia de partidas emparejadas e intervalos cuando proceda;
 - cualquier afirmación de equilibrio de variantes o superioridad de niveles,
   prohibida sin muestra e intervalos conforme al plan.
 
-## 8. Plan de verificación de interfaz
+## 9. Plan de verificación de interfaz
 
-Cuando exista la interfaz de Jade VI (`jv-9` y rondas de verificación):
+La interfaz de Jade VI ya está implementada (`jv-9`) y la sesión de navegador
+de la sección 6.6 cubrió un recorrido inicial (carga, partida real, worker,
+sugerencia, recarga, service worker y offline, anchos de Inicio y de Jugar a
+320 y 390 px, y teclado básico en el tablero). Queda pendiente de ejecución
+completa:
 
-- comprobación en Chromium con Playwright;
+- comprobación en Chromium con Playwright como suite automatizada y otros
+  navegadores;
 - ambos temas aprobados (claro y oscuro);
-- anchos de 1440, 1024, 768, 390 y 320 px;
-- `prefers-reduced-motion` y sonido desactivado;
-- navegación completa por teclado, foco visible, tablero de 36 casillas,
-  promoción y diálogos;
-- medición de contraste AA;
-- PWA offline y funcionamiento sin red;
-- accesibilidad según [`accesibilidad.md`](accesibilidad.md).
+- revisión de anchos de 1440, 1024, 768, 390 y 320 px en todas las vistas;
+- `prefers-reduced-motion` y sonido desactivado en navegador;
+- navegación completa por teclado, foco visible, promoción y diálogos en el
+  render real;
+- medición de contraste AA sobre el render final;
+- verificación PWA offline ampliada y funcionamiento sin red en otros flujos;
+- accesibilidad completa según [`accesibilidad.md`](accesibilidad.md), con
+  lector de pantalla y dispositivo táctil real.
 
-## 9. Lo que no está verificado
+## 10. Lo que no está verificado
 
 - El motor puro 6×6 está verificado en la parte de CA-01 a CA-18 indicada en la
   sección 3; CA-19 queda satisfecho por la persistencia de `jv-8` (sección 5).
   CA-16 (previsualizaciones derivadas en interfaz) y la parte visual de CA-18
-  quedan pendientes de `jv-9`.
+  tienen implementación y pruebas unitarias en `jv-9`; su verificación en
+  navegador queda por completar.
 - La IA 6×6 está verificada en Node en `jv-7`; CA-20 está satisfecho para la
-  IA. No se ha probado el adaptador `Worker` del navegador/DOM ni la integración
-  en la interfaz de Jade VI (`jv-9`).
+  IA. La integración en `App.vue` está implementada y probada en jsdom en
+  `jv-9`; la sesión real de Chromium headless verificó una jugada y una
+  sugerencia con el `Worker` real, pero no otros flujos ni otros navegadores.
 - El dominio, la persistencia, la progresión y la Academia de Jade VI están
-  implementados y verificados en Node en `jv-8`; no se ha verificado su uso
-  desde la interfaz real, el almacenamiento real del navegador ni la PWA.
-- No se ha realizado verificación visual, de accesibilidad ni offline de la
-  interfaz de Jade VI.
+  implementados y verificados en Node en `jv-8`; la interfaz nueva los consume.
+  La sesión real de Chromium headless recuperó la partida tras recargar y
+  comprobó una recarga offline desde caché, pero no se ha verificado la
+  persistencia real persistente del perfil, los datos corruptos en navegador, la
+  Academia ni el Progreso en el render real, ni la PWA en otros flujos o
+  navegadores.
+- La interfaz de Jade VI está implementada en `jv-9` y cubierta por la puerta en
+  jsdom; la sesión real de Chromium headless de la sección 6.6 verificó carga,
+  partida con `Worker` real, sugerencia, recarga, service worker y offline,
+  algunos anchos y teclado básico del tablero. Quedan pendientes la verificación
+  del render real en ambos temas y todas las vistas, el movimiento reducido y el
+  sonido desactivado en navegador, el lector de pantalla, el dispositivo táctil
+  real, otros navegadores, la accesibilidad completa y la aceptación visual del
+  PO.
+- El contraste se calculó sobre tokens de `tema.css`; la medición sobre el
+  render final en ambos temas queda pendiente.
+- El arte recortado en `public/art/jade-vi/` se midió en dimensiones y peso;
+  no se ha verificado visualmente en navegador y `jv-5` sigue abierta en el
+  tablero.
 - La verificación independiente delegada de `jv-8` quedó parcial por denegación
   de herramientas del entorno; la ejecución de la puerta la realizó el
   orquestador y la limitación está declarada en la sección 5. Las fases
   experimentales 20/100/1000 del plan no se han ejecutado; el piloto de 18
   partidas es exploratorio y no permite afirmar equilibrio ni superioridad.
-- La verificación documental no mide el contraste, el comportamiento ni el
-  rendimiento del producto pendiente.
 - Los resultados de la base heredada no se trasladan como evidencia de Jade VI,
   salvo que sus suites siguen pasando como no regresión de la puerta.
-- La aceptación del PO de `jv-8` queda pendiente.
+- Las aceptaciones del PO de `jv-8` y `jv-9` quedan pendientes; la de `jv-7`
+  se registró.
 
-## 10. Fuentes y referencias
+## 11. Fuentes y referencias
 
 - Reglamento y catálogo: [`rules-and-variants.md`](rules-and-variants.md).
 - Plan de evaluación: [`variant-evaluation-plan.md`](variant-evaluation-plan.md).

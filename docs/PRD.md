@@ -5,8 +5,11 @@
 > la evaluación experimental se rige por
 > [`variant-evaluation-plan.md`](variant-evaluation-plan.md). Este PRD no
 > declara resultados de pruebas: el motor puro 6×6 está implementado en `jv-6`,
-> la IA 6×6 en `jv-7`, y dominio, persistencia, progresión y Academia en `jv-8`;
-> la interfaz sigue pendiente (`jv-9`).
+> la IA 6×6 en `jv-7`, dominio, persistencia, progresión y Academia en `jv-8`,
+> y la interfaz de Jade VI en `jv-9`; existe una sesión real puntual en
+> Chromium headless registrada en [`verificacion.md`](verificacion.md), pero
+> quedan pendientes el contraste sobre el render final, el lector de pantalla,
+> el dispositivo táctil real, otros navegadores y la aceptación del PO.
 
 ## 1. Metadatos
 
@@ -15,19 +18,28 @@
 | Nombre | Jade VI — Ajedrez 6×6 |
 | Descripción | Juego de ajedrez 6×6 para navegador, local, sin registro, sin servidor, sin cuentas, sin red ni telemetría, inspirado en los palacios de la China imperial |
 | Versión | 0.1.0 |
-| Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA 6×6 implementada en `jv-7` (núcleo, niveles, worker y gestor); dominio, persistencia, progresión y Academia implementados en `jv-8`; interfaz pendiente (`jv-9`); aceptación del PO pendiente |
+| Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA 6×6 implementada en `jv-7` (núcleo, niveles, worker y gestor); dominio, persistencia, progresión y Academia implementados en `jv-8`; interfaz de Jade VI implementada en `jv-9`; puerta técnica en verde en Node y sesión real puntual en Chromium headless registrada en [`verificacion.md`](verificacion.md); queda por verificar el contraste sobre render final, el lector de pantalla, el táctil real, otros navegadores y la aceptación del PO |
 | Fecha | 2026-12-24 |
 | Idioma | Castellano (español de España), interfaz monolingüe |
 | Fuentes canónicas | [`rules-and-variants.md`](rules-and-variants.md), [`variant-evaluation-plan.md`](variant-evaluation-plan.md), [`DESIGN.md`](DESIGN.md), [`motor.md`](motor.md), [`ia.md`](ia.md), [`accesibilidad.md`](accesibilidad.md), [`verificacion.md`](verificacion.md) |
 
 Nota de estado: el motor puro 6×6 está implementado en `src/motor/` (`jv-6`), la
-IA 6×6 en `src/ia/` con worker y gestor en `src/interfaz/` (`jv-7`), y el
+IA 6×6 en `src/ia/` con worker y gestor en `src/interfaz/` (`jv-7`), el
 dominio, la persistencia, la progresión y la Academia en `src/dominio/`,
 `src/persistencia/`, `src/progresion/` y `src/academia/` (`jv-8`; contrato en
-[`dominio.md`](domain.md)). La interfaz heredada de CONNECT IV sigue usando
-las capas antiguas aisladas en `src/*/heredado/` y `src/interfaz/heredado/`
-hasta su sustitución en `jv-9`. Este documento describe el producto Jade VI y no
-afirma que las capacidades pendientes de `jv-9` existan ya en el código.
+[`dominio.md`](domain.md)), y la interfaz de Jade VI en `src/interfaz/`
+(`jv-9`), que consume las capas nuevas. El cierre idempotente de partida
+(serie, historial, logros e instantánea) vive en `src/interfaz/cierre.ts`.
+Las capas antiguas aisladas en `src/*/heredado/` y `src/interfaz/heredado/`, y
+el arte de `public/art/` raíz, se conservan para `jv-10`; la interfaz nueva ya
+no los consume. El arte servido se recortó y optimizó en `public/art/jade-vi/`
+como prerrequisito de `jv-9`; `jv-5` sigue abierta en el tablero. Este documento
+describe el producto Jade VI; la puerta técnica en Node está en verde y se
+ejecutó una sesión real puntual en Chromium headless (carga, partida con Worker
+real, sugerencia, recarga, service worker y recarga offline, algunos anchos y
+teclado básico del tablero; detalle en [`verificacion.md`](verificacion.md)).
+Quedan pendientes la medición de contraste sobre el render final, el lector de
+pantalla, el dispositivo táctil real, otros navegadores y la aceptación del PO.
 
 ## 2. Visión, problema y propuesta de valor
 
@@ -242,9 +254,10 @@ satisfecho por la persistencia versionada de `jv-8` (claves `jade-vi.`,
 instantánea compacta reconstruida de forma determinista con el motor, rechazo
 de datos corruptos o incompatibles). CA-18 queda satisfecho en el dominio: la
 elección de color no altera que las blancas comienzan. CA-16 (previsualizaciones
-derivadas del catálogo en la interfaz) y la parte visual de CA-18 siguen
-pendientes de `jv-9`. La aceptación del PO de `jv-7` se registró; la de `jv-8`
-queda pendiente.
+derivadas del catálogo en la interfaz) y la parte visual de CA-18 están
+implementadas con pruebas unitarias en `jv-9`; su verificación en navegador
+completa queda pendiente. La aceptación del PO de `jv-7` se registró; las de
+`jv-8` y `jv-9` quedan pendientes.
 
 ## 5. Modos de juego
 
@@ -256,8 +269,11 @@ queda pendiente.
 | Entrenamiento | Permite deshacer la última jugada humana y lo posterior, reconstruye la posición desde el historial, devuelve el turno a la persona y contabiliza el deshacer. |
 
 Ayudas de dominio: sugerencia determinista, aviso de jaque o amenaza, o
-captura inmediata, y contabilización de ayudas. Estas ayudas son requisito del
-producto y no se declaran implementadas.
+captura inmediata, y contabilización de ayudas. Están implementadas en el
+dominio (`jv-8`) y en la interfaz (`jv-9`: sugerencia mediante el gestor de la
+IA, aviso desde el dominio y contadores visibles); la sesión real de navegador
+registrada en [`verificacion.md`](verificacion.md) cubrió la sugerencia por
+Worker; la verificación completa en navegador queda pendiente.
 
 ## 6. Niveles de IA
 
@@ -292,8 +308,12 @@ temporal real los nodos y la profundidad pueden variar según la máquina y la
 carga. Las mediciones de `jv-7` son exploratorias (benchmark de 90 mediciones y
 piloto de 18 partidas dependientes) y no permiten afirmar equilibrio de
 variantes ni superioridad de niveles; las fases 20/100/1000 del plan no se han
-ejecutado. La integración en la interfaz y el adaptador de worker del navegador
-quedan pendientes de `jv-9`. La IA se rige además por CA-20.
+ejecutado. La integración en `App.vue` con gestor y worker está implementada en
+`jv-9`, con respaldo asíncrono en entornos sin `Worker`; la sesión real de
+Chromium headless registrada en [`verificacion.md`](verificacion.md) verificó
+una jugada de la máquina y una sugerencia mediante el Worker real. Quedan
+pendientes otros flujos, navegadores y la aceptación del PO. La IA se rige
+además por CA-20.
 
 ## 7. Capacidades transversales
 
@@ -317,8 +337,9 @@ variante, nivel y modo, y actividad de 14 días), historial paginado y filtrable
 y ocho logros objetivos evaluados solo desde el historial real y persistidos una
 vez, con evaluación de la variante cuando corresponda. La vitrina de
 condecoraciones muestra los honores obtenidos. La lógica y la persistencia de
-estas piezas están implementadas en `jv-8`; la presentación visual corresponde a
-`jv-9`.
+estas piezas están implementadas en `jv-8` y su presentación visual en
+`VistaProgreso.vue` y `VitrinaLogros.vue` en `jv-9`; la verificación visual
+completa en navegador queda pendiente.
 
 ### 7.3 Persistencia y privacidad
 
@@ -326,7 +347,9 @@ La persistencia usa un almacén local versionado con validación por forma y
 descarte aislado de registros corruptos o incompatibles, con claves propias de
 Jade VI de prefijo `jade-vi.` (instantánea, preferencias, historial y logros),
 implementadas en `jv-8` con registro versionado, validación por forma y descarte
-aislado. La instantánea y la persistencia deben
+aislado. La interfaz nueva accede al almacén del navegador solo a través de
+`src/interfaz/almacen-local.ts` y cierra cada partida de forma idempotente en
+`src/interfaz/cierre.ts`. La instantánea y la persistencia deben
 conservar o reconstruir de forma determinista, al reanudar, la variante, la
 disposición, el bando a mover, el contador de medios movimientos, el registro
 de apariciones de posiciones, el resultado y el motivo de terminación si la
@@ -340,8 +363,14 @@ Objetivo WCAG 2.2 AA: textos de anuncios accesibles, foco visible, navegación
 completa por teclado, no depender solo del color (piezas con forma/símbolo y
 texto; casillas legales y capturas con marcas y texto), diálogos modales
 accesibles, respeto de `prefers-reduced-motion`, objetivos táctiles y
-`lang="es"`. El detalle vive en [`accesibilidad.md`](accesibilidad.md). No se
-declara conformidad verificada.
+`lang="es"`. La interfaz de `jv-9` implementa el tablero por teclado, los
+diálogos modales, la región `aria-live`, el foco visible y
+`prefers-reduced-motion`; el detalle vive en [`accesibilidad.md`](accesibilidad.md).
+La sesión real de Chromium headless registrada en
+[`verificacion.md`](verificacion.md) cubrió teclado básico del tablero y
+ausencia de desbordamiento en algunos anchos; la verificación con lector de
+pantalla, en dispositivo táctil, sobre el render final y la auditoría WCAG
+completa quedan pendientes, y no se declara conformidad verificada.
 
 ### 7.5 Idioma
 
@@ -355,7 +384,9 @@ según la convención del proyecto.
 Efectos sintetizados con Web Audio, sin ficheros externos, opcionales y con
 creación perezosa del contexto. Eventos adaptados: jugada, captura, jaque,
 victoria, derrota, tablas, deshacer y recompensa. El producto no falla si no
-hay Web Audio.
+hay Web Audio. Está implementado en `src/interfaz/sonido.ts` (`jv-9`), con
+creación perezosa del contexto y sin construir audio si está desactivado; su
+verificación en navegador real queda pendiente.
 
 ### 7.7 Identidad, arte y PWA
 
@@ -366,15 +397,22 @@ fotografía ni render 3D. Dos temas equivalentes: claro «palacio de día» y
 oscuro «sala de laca». PWA offline cache-first con manifest, service worker,
 icono y recursos locales, sin CDN ni descargas externas en ejecución.
 
-Las fuentes de arte disponibles están en `public/art/jade-vi/`:
-`sky-original.png`, `source/cartela.png` (emblema `JADE VI / AJEDREZ 6×6`),
-`source/footer-original.png`, `source/personajes-sheet.png`,
-`source/rivales-sheet.png` y `source/academia-medallas-sheet.png`. Son fuentes
-de arte; jv-5 las recortará y optimizará a WebP en `public/art/jade-vi/` y
-todavía no están conectadas a la interfaz. El arte de la base heredada en
-`public/art/` raíz se conserva hasta que la nueva interfaz deje de referenciarlo
-(jv-10); no se mezcla ni se sobrescribe. La dirección visual y los criterios de
-interfaz están en [`DESIGN.md`](DESIGN.md).
+El arte servido está en `public/art/jade-vi/`: cabecera (`sky.webp`), cartela,
+pie, personajes (`personaje-0..4.webp` en orden `PERSONAJES_HUMANOS`), rivales
+(`rival-0..4.webp` en orden `NIVELES_IA`), portadas de Academia, medallas de
+logro y ornamentos SVG, más el icono propio `public/favicon.svg`; el origen,
+las dimensiones y el peso real están en [`art-inventory.md`](art-inventory.md).
+Las hojas fuente (`sky-original.png` y `source/*`) se conservan intactas. El
+recorte y la optimización se realizaron como prerrequisito de `jv-9`; `jv-5`
+sigue abierta en el tablero. La PWA (`index.html`, `manifest.webmanifest` y
+`sw.js`) está actualizada con identidad Jade VI, caché `jade-vi-v1` y precarga
+de los recursos nuevos, sin referencias a CONNECT IV ni al arte de
+`public/art/` raíz. Ese arte heredado se conserva aislado para `jv-10`. La
+sesión real de Chromium headless registrada en [`verificacion.md`](verificacion.md)
+comprobó el service worker activo, la caché `jade-vi-v1` con 37 recursos y una
+recarga offline servida desde caché; la verificación visual completa, otros
+navegadores y la aceptación visual del PO quedan pendientes. La dirección
+visual y los criterios de interfaz están en [`DESIGN.md`](DESIGN.md).
 
 ### 7.8 Academia
 
@@ -382,8 +420,10 @@ Cuatro lecciones tácticas de ajedrez 6×6 con demostración guiada y ejercicio
 interactivo. Los contenidos y la lógica de validación de `jv-8` cubren el
 tablero y las piezas, el desarrollo y el centro, el jaque y el jaque mate, y la
 promoción y los finales, con posiciones y soluciones validadas contra el motor;
-la presentación visual corresponde a `jv-9`. El estado de demostración y
-ejercicio vive solo en memoria local, sin persistir progreso académico. Los
+la presentación visual está implementada en `src/interfaz/Academia.vue` en
+`jv-9`. El estado de demostración y ejercicio vive solo en memoria local, sin
+persistir progreso académico; la verificación visual completa en navegador
+queda pendiente. Los
 ejercicios tienen en cuenta la variante: usan `imperial`, `caballeria` y
 `los-alamos`, y en esta última la promoción no admite alfil.
 
@@ -418,38 +458,39 @@ promoción, variante e historial.
 
 ## 8. Requisitos funcionales
 
-El motor puro 6×6 está implementado en `jv-6`, la IA 6×6 en `jv-7` y el
-dominio, la persistencia, la progresión y la Academia en `jv-8`; su
-verificación se registra en [`verificacion.md`](verificacion.md) y su contrato
-en [`motor.md`](motor.md), [`ia.md`](ia.md) y [`dominio.md`](domain.md). Las
-capacidades de interfaz pendientes se declaran como tales en la columna de
-estado, sin trazas a código heredado.
+El motor puro 6×6 está implementado en `jv-6`, la IA 6×6 en `jv-7`, el dominio,
+la persistencia, la progresión y la Academia en `jv-8`, y la interfaz de Jade
+VI en `jv-9`; su verificación se registra en
+[`verificacion.md`](verificacion.md) y su contrato en
+[`motor.md`](motor.md), [`ia.md`](ia.md) y [`dominio.md`](domain.md). Las
+capacidades con verificación pendiente en navegador se declaran como tales en
+la columna de estado, sin trazas a código heredado.
 
 | ID | Requisito | Estado | Traza |
 |---|---|---|---|
 | RF-01 | Motor puro de ajedrez 6×6 con reglamento común y demostración de CA-01 a CA-20. | Implementado en `jv-6` (motor; CA-01 a CA-18 en su parte); CA-20 satisfecho por la IA en `jv-7`; CA-19 satisfecho por la persistencia en `jv-8` | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md), [`dominio.md`](domain.md), [`verificacion.md`](verificacion.md) |
-| RF-02 | Catálogo declarativo, tipado e inmutable con las tres variantes y sus posiciones exactas. | Implementado en `jv-6` (motor); previsualizaciones derivadas en interfaz pendientes (`jv-9`) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
+| RF-02 | Catálogo declarativo, tipado e inmutable con las tres variantes y sus posiciones exactas. | Implementado en `jv-6` (motor); previsualizaciones derivadas del catálogo implementadas en la interfaz en `jv-9` (`PreparacionPartida.vue`) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md), [`DESIGN.md`](DESIGN.md) |
 | RF-03 | Tablero plano e inmutable de 36 celdas con índice `(rango - 1) * 6 + archivo`. | Implementado en `jv-6` (motor) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
 | RF-04 | Aplicación de RJ-01 a RJ-20, precedencia de motivos y estado terminal inmutable. | Implementado en `jv-6` (motor) | [`rules-and-variants.md`](rules-and-variants.md), [`motor.md`](motor.md) |
 | RF-05 | Detección de posición muerta con alcance conservador y alcance expuesto. | Implementado en `jv-6` (motor, alcance conservador) | [`rules-and-variants.md`](rules-and-variants.md), [`dead-position-study.md`](dead-position-study.md), [`motor.md`](motor.md) |
-| RF-06 | Selección de variante en configuración, preparación, preferencias, estado, historial y persistencia. | Implementado en `jv-8` en dominio, preferencias, instantánea, historial y estadísticas; selector visual pendiente en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
-| RF-07 | Selección de blancas, negras o aleatorio sin alterar que las blancas comienzan. | Implementado en `jv-8` en dominio y preferencias (blancas comienzan siempre); selector visual pendiente en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md) |
-| RF-08 | Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento con deshacer. | Implementado en `jv-8` en dominio (modos, serie y deshacer); integración visual pendiente en `jv-9` | Sección 5 de este PRD, [`dominio.md`](domain.md) |
-| RF-09 | Ayudas de dominio: sugerencia determinista, aviso de jaque/amenaza o captura inmediata y contabilización. | Implementado en `jv-8` en dominio (sugerencia, aviso y contadores); integración visual pendiente en `jv-9` | Sección 5 de este PRD, [`dominio.md`](domain.md), [`ia.md`](ia.md) |
-| RF-10 | IA local de cinco niveles en Web Worker con garantías de legalidad, promoción, presupuesto, cancelación y determinismo. | Implementado en `jv-7` (núcleo en `src/ia/`, worker y gestor en `src/interfaz/`; pruebas en Node; adaptador de navegador e integración en la interfaz pendientes en `jv-9`) | [`ia.md`](ia.md), [`verificacion.md`](verificacion.md), [`rules-and-variants.md`](rules-and-variants.md), CA-20 |
-| RF-11 | Cinco personalidades y cinco rivales con arte local; personalidad solo estética. | Pendiente (jv-5, jv-9) | [`DESIGN.md`](DESIGN.md) |
-| RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual pendiente en `jv-9` | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
-| RF-13 | Historial de partidas terminadas, estadísticas globales y por variante, filtros y paginación. | Implementado en `jv-8` (historial idempotente, estadísticas globales y por variante/nivel/modo, filtros y paginación); interfaz pendiente en `jv-9` | Sección 7.2, [`dominio.md`](domain.md) |
-| RF-14 | Ocho logros objetivos evaluados desde historial real, persistidos una vez y con variante cuando corresponda. | Implementado en `jv-8` (ocho logros existentes sin ampliar, persistidos y con estado conseguido/no conseguido); interfaz pendiente en `jv-9` | Sección 7.2, [`dominio.md`](domain.md) |
+| RF-06 | Selección de variante en configuración, preparación, preferencias, estado, historial y persistencia. | Implementado en `jv-8` en dominio, preferencias, instantánea, historial y estadísticas; selector visual implementado en `jv-9` en configuración y preparación (`PreparacionPartida.vue`) | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
+| RF-07 | Selección de blancas, negras o aleatorio sin alterar que las blancas comienzan. | Implementado en `jv-8` en dominio y preferencias (blancas comienzan siempre); selector visual implementado en `jv-9` (`PreparacionPartida.vue`) | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md) |
+| RF-08 | Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento con deshacer. | Implementado en `jv-8` en dominio (modos, serie y deshacer); modos, serie y deshacer integrados en la interfaz en `jv-9` (`App.vue`), con pruebas unitarias y recorrido real parcial en Chromium headless; queda por completar la verificación en navegador | Sección 5 de este PRD, [`dominio.md`](domain.md) |
+| RF-09 | Ayudas de dominio: sugerencia determinista, aviso de jaque/amenaza o captura inmediata y contabilización. | Implementado en `jv-8` en dominio (sugerencia, aviso y contadores); integración en la interfaz en `jv-9` (sugerencia por el gestor de la IA, aviso y contadores); la sesión real de Chromium headless cubrió la sugerencia por worker; queda por completar la verificación en navegador | Sección 5 de este PRD, [`dominio.md`](domain.md), [`ia.md`](ia.md) |
+| RF-10 | IA local de cinco niveles en Web Worker con garantías de legalidad, promoción, presupuesto, cancelación y determinismo. | Implementado en `jv-7` (núcleo en `src/ia/`, worker y gestor en `src/interfaz/`; pruebas en Node); worker y gestor integrados en `App.vue` en `jv-9` con fuente `Worker` real y respaldo asíncrono sin `Worker`; jugada y sugerencia verificadas con Worker real en Chromium headless; quedan por verificar otros flujos, navegadores y la aceptación del PO | [`ia.md`](ia.md), [`verificacion.md`](verificacion.md), [`rules-and-variants.md`](rules-and-variants.md), CA-20 |
+| RF-11 | Cinco personalidades y cinco rivales con arte local; personalidad solo estética. | Implementado en `jv-9`: personalidades y rivales en la interfaz con arte recortado en `public/art/jade-vi/`; personalidad solo estética; recorte hecho como prerrequisito de `jv-9` con `jv-5` abierta en el tablero; quedan por completar la verificación visual y la aceptación del PO | [`DESIGN.md`](DESIGN.md), [`art-inventory.md`](art-inventory.md) |
+| RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual en `src/interfaz/Academia.vue` en `jv-9`; queda por completar la verificación visual en navegador | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
+| RF-13 | Historial de partidas terminadas, estadísticas globales y por variante, filtros y paginación. | Implementado en `jv-8` (historial idempotente, estadísticas globales y por variante/nivel/modo, filtros y paginación); visualización en `VistaProgreso.vue` en `jv-9`; queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |
+| RF-14 | Ocho logros objetivos evaluados desde historial real, persistidos una vez y con variante cuando corresponda. | Implementado en `jv-8` (ocho logros existentes sin ampliar, persistidos y con estado conseguido/no conseguido); vitrina y detalle en `jv-9` (`VitrinaLogros.vue`, `MedallaLogro.vue`); queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |
 | RF-15 | Persistencia local versionada con claves `jade-vi.`, validación por forma y descarte aislado. | Implementado en `jv-8`; sin migración de claves `connect4.*` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), CA-19 |
 | RF-16 | Instantánea reanudable con variante, disposición, turno, contador, apariciones, resultado, motivo y versión. | Implementado en `jv-8`: forma compacta reconstruida de forma determinista con el motor | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), CA-19 |
-| RF-17 | Interfaz accesible WCAG 2.2 AA objetivo, teclado, foco, anuncios y `prefers-reduced-motion`. | Pendiente (jv-9) | [`accesibilidad.md`](accesibilidad.md), [`DESIGN.md`](DESIGN.md) |
-| RF-18 | Interfaz monolingüe en castellano con diccionario único y tipado. | Pendiente (jv-9) | `src/interfaz/textos.ts` previsto |
-| RF-19 | Sonido sintetizado con Web Audio, opcional y con degradación sin fallo. | Pendiente (jv-9) | Sección 7.6 |
-| RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Documentado; pendiente (jv-9) | [`DESIGN.md`](DESIGN.md) |
-| RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Pendiente (jv-9) | Sección 7.7, [`verificacion.md`](verificacion.md) |
-| RF-22 | Portada de diez bloques en orden y vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Pendiente (jv-9) | [`DESIGN.md`](DESIGN.md), sección 7.9 |
-| RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Implementado en `jv-8` en estadísticas por variante, Academia por variante y variante en el historial evaluado por los logros; previsualizaciones derivadas del catálogo pendientes en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
+| RF-17 | Interfaz accesible WCAG 2.2 AA objetivo, teclado, foco, anuncios y `prefers-reduced-motion`. | Implementado en `jv-9`: tablero por teclado, diálogos modales, región `aria-live`, foco visible y `prefers-reduced-motion`; la sesión real de Chromium headless verificó teclado básico del tablero; queda por completar la verificación en navegador, con lector de pantalla y en táctil real | [`accesibilidad.md`](accesibilidad.md), [`DESIGN.md`](DESIGN.md) |
+| RF-18 | Interfaz monolingüe en castellano con diccionario único y tipado. | Implementado en `jv-9` en `src/interfaz/textos.ts`; pruebas unitarias en verde; queda por completar la verificación visual en navegador | [`verificacion.md`](verificacion.md) |
+| RF-19 | Sonido sintetizado con Web Audio, opcional y con degradación sin fallo. | Implementado en `jv-9` en `src/interfaz/sonido.ts` (Web Audio sintetizado, creación perezosa y sin contexto si está desactivado); queda por verificar en navegador real | Sección 7.6, [`verificacion.md`](verificacion.md) |
+| RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Implementado en `jv-9`: tokens en `src/interfaz/tema.css`, dos temas equivalentes y arte local; contraste calculado sobre tokens (no sobre render final) en [`verificacion.md`](verificacion.md); quedan por completar la verificación visual y la medición sobre render final | [`DESIGN.md`](DESIGN.md), [`verificacion.md`](verificacion.md) |
+| RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Implementado en `jv-9`: `index.html`, `manifest.webmanifest`, `sw.js` con caché `jade-vi-v1` y precarga de recursos nuevos, y `public/favicon.svg`; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo, caché de 37 recursos y una recarga offline; quedan por verificar otros flujos y navegadores | Sección 7.7, [`verificacion.md`](verificacion.md) |
+| RF-22 | Portada de diez bloques en orden y vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Implementado en `jv-9` en `src/interfaz/App.vue` con portada de diez bloques y las cinco vistas; la sesión real de Chromium headless cubrió Inicio y Jugar y anchos parciales; queda por completar la verificación visual | [`DESIGN.md`](DESIGN.md), sección 7.9 |
+| RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Implementado en `jv-8` en estadísticas por variante, Academia por variante y variante en el historial evaluado por los logros; previsualizaciones derivadas del catálogo implementadas en la interfaz en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
 
 ## 9. Requisitos no funcionales
 
@@ -465,7 +506,7 @@ estado, sin trazas a código heredado.
 | RNF-08 | Integridad de datos | Registros corruptos o incompatibles se descartan de forma aislada sin alterar el resto; datos externos inválidos se rechazan. | CA-19, [`rules-and-variants.md`](rules-and-variants.md) |
 | RNF-09 | Degradación del sonido | Si no hay Web Audio, la aplicación sigue funcionando sin error. | Sección 7.6 |
 | RNF-10 | Evidencia experimental | No se afirma equilibrio ni superioridad de variantes sin muestra e intervalos conforme al plan progresivo. | [`variant-evaluation-plan.md`](variant-evaluation-plan.md) |
-| RNF-11 | Verificación honesta | Lo no verificado o no implementado se declara pendiente; verificaciones en navegador y contraste se registran en `docs/verificacion.md` en jv-9. | [`verificacion.md`](verificacion.md) |
+| RNF-11 | Verificación honesta | Lo no verificado o no implementado se declara abierto; el contraste calculado sobre tokens, la puerta de `jv-9` y la sesión real puntual en Chromium headless se registran en `docs/verificacion.md`; quedan por completar la medición sobre render final, la verificación visual y la aceptación del PO. | [`verificacion.md`](verificacion.md) |
 
 ## 10. Criterios de aceptación medibles
 
@@ -474,12 +515,12 @@ estado, sin trazas a código heredado.
 | AC-01 | La documentación vigente de producto identifica Jade VI — Ajedrez 6×6, no describe otro juego ni su estética, y recoge la especificación normativa aprobada. | Revisión de este PRD, [`DESIGN.md`](DESIGN.md) y [`rules-and-variants.md`](rules-and-variants.md). |
 | AC-02 | El catálogo contiene las tres variantes `imperial`, `caballeria` y `los-alamos`, con `imperial` predeterminada, filas principales y promociones autorizadas exactas y posiciones iniciales exactas. | Prueba unitaria del catálogo (CA-01, CA-16). |
 | AC-03 | El motor cumple RJ-01 a RJ-20 y demuestra los criterios CA-01 a CA-20, incluidos precedencia de motivos y posición muerta conservadora. | Batería de pruebas del motor y guarda de arquitectura (CA-01 a CA-18); registro en [`verificacion.md`](verificacion.md). |
-| AC-04 | Los cuatro modos de juego, las ayudas y el deshacer de entrenamiento se comportan según la sección 5. | Lógica de dominio con pruebas en `jv-8`; integración de interfaz pendiente en `jv-9`. |
-| AC-05 | La IA de cinco niveles cumple legalidad, promoción autorizada, respeto de terminales y variante, presupuestos, cancelación con descarte y determinismo con semilla. | Implementado en `jv-7` en Node con CA-20 satisfecho; adaptador de navegador e integración en la interfaz pendientes en `jv-9`; aceptación del PO pendiente. Pruebas de IA y registro en [`verificacion.md`](verificacion.md). |
-| AC-06 | La persistencia versionada conserva o reconstruye de forma determinista el estado reglamentario, usa claves `jade-vi.` y descarta registros corruptos o incompatibles de forma aislada. | Implementado en `jv-8`; pruebas de ida y vuelta, reconstrucción y datos inválidos (CA-19) en verde. |
-| AC-07 | La Academia imparte cuatro lecciones con demostración y ejercicio, sin persistir progreso académico. | Contenidos y lógica con pruebas en `jv-8`; presentación visual y estado en memoria pendientes en `jv-9`. |
-| AC-08 | El historial, las estadísticas globales y por variante y los ocho logros se derivan solo de partidas reales y no inventan ceros ni datos. | Implementado y probado en `jv-8`; visualización pendiente en `jv-9`. |
-| AC-09 | La interfaz cumple los objetivos de accesibilidad de la sección 7.4 y la dirección visual de [`DESIGN.md`](DESIGN.md). | Verificación en navegador y registro en [`verificacion.md`](verificacion.md); pendiente en jv-9. |
-| AC-10 | La PWA funciona offline cache-first con recursos locales y sin peticiones externas en ejecución. | Verificación en navegador; pendiente en jv-9, a registrar en [`verificacion.md`](verificacion.md). |
+| AC-04 | Los cuatro modos de juego, las ayudas y el deshacer de entrenamiento se comportan según la sección 5. | Lógica de dominio con pruebas en `jv-8` e integración en la interfaz en `jv-9` (`App.vue`, `PreparacionPartida.vue`); pruebas unitarias en verde; la sesión real de Chromium headless cubrió una partida y una sugerencia; queda por completar la verificación en navegador. |
+| AC-05 | La IA de cinco niveles cumple legalidad, promoción autorizada, respeto de terminales y variante, presupuestos, cancelación con descarte y determinismo con semilla. | Implementado en `jv-7` en Node con CA-20 satisfecho; worker y gestor integrados en `App.vue` en `jv-9`; la sesión real de Chromium headless verificó jugada y sugerencia con Worker real; quedan por verificar otros flujos, navegadores y la aceptación del PO. Pruebas de IA y registro en [`verificacion.md`](verificacion.md). |
+| AC-06 | La persistencia versionada conserva o reconstruye de forma determinista el estado reglamentario, usa claves `jade-vi.` y descarta registros corruptos o incompatibles de forma aislada. | Implementado en `jv-8`; pruebas de ida y vuelta, reconstrucción y datos inválidos (CA-19) en verde; consumo desde la interfaz en `jv-9`; la sesión real de Chromium headless recuperó la partida tras recargar; queda por verificar la persistencia real persistente y los registros corruptos en navegador. |
+| AC-07 | La Academia imparte cuatro lecciones con demostración y ejercicio, sin persistir progreso académico. | Contenidos y lógica con pruebas en `jv-8`; presentación y estado en memoria en `src/interfaz/Academia.vue` en `jv-9`; queda por completar la verificación visual en navegador. |
+| AC-08 | El historial, las estadísticas globales y por variante y los ocho logros se derivan solo de partidas reales y no inventan ceros ni datos. | Implementado y probado en `jv-8`; visualización en `VistaProgreso.vue` y `VitrinaLogros.vue` en `jv-9`; queda por completar la verificación visual en navegador. |
+| AC-09 | La interfaz cumple los objetivos de accesibilidad de la sección 7.4 y la dirección visual de [`DESIGN.md`](DESIGN.md). | Implementado en `jv-9` (tablero por teclado, diálogos modales, `aria-live`, foco visible y `prefers-reduced-motion`); contraste calculado sobre tokens en [`verificacion.md`](verificacion.md); la sesión real de Chromium headless verificó teclado básico del tablero y ausencia de desbordamiento en algunos anchos; quedan por verificar el lector de pantalla, el táctil real, el contraste sobre render final, otros navegadores y la aceptación visual del PO. |
+| AC-10 | La PWA funciona offline cache-first con recursos locales y sin peticiones externas en ejecución. | Implementado en `jv-9` con manifest, service worker `jade-vi-v1` y recursos locales; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo, 22 peticiones locales sin externas y recarga offline con título, h1 y 36 botones desde caché; quedan por verificar otros flujos y navegadores. |
 | AC-11 | No se declara equilibrio ni superioridad de ninguna variante sin evidencia experimental conforme a fases, muestra e intervalos de [`variant-evaluation-plan.md`](variant-evaluation-plan.md). | Revisión documental y de informes; las afirmaciones de equilibrio quedan prohibidas sin datos ejecutados. |
 | AC-12 | Toda capacidad no implementada o no verificada se declara pendiente; no se presentan resultados de pruebas no ejecutados. | Revisión de este PRD, [`DESIGN.md`](DESIGN.md) y [`verificacion.md`](verificacion.md). |

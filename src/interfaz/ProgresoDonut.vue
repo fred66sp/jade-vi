@@ -38,7 +38,7 @@ export default defineComponent({
       const tramos = [
         { clave: "victorias", valor: this.victorias },
         { clave: "derrotas", valor: this.derrotas },
-        { clave: "empates", valor: this.empates },
+        { clave: "tablas", valor: this.empates },
       ].filter((tramo) => tramo.valor > 0);
       let acumulado = 0;
       return tramos.map((tramo) => {
@@ -54,7 +54,7 @@ export default defineComponent({
       });
     },
     descripcion(): string {
-      return `${this.etiqueta}: ${this.victorias} victorias, ${this.derrotas} derrotas, ${this.empates} empates, ${this.porcentaje}% de victorias`;
+      return `${this.etiqueta}: ${this.victorias} victorias, ${this.derrotas} derrotas, ${this.empates} tablas, ${this.porcentaje}% de victorias`;
     },
     radio(): number {
       return RADIO;
@@ -71,9 +71,9 @@ export default defineComponent({
   },
   methods: {
     colorArco(clave: string): string {
-      if (clave === "victorias") return "var(--c4-acento)";
-      if (clave === "derrotas") return "var(--c4-peligro)";
-      return "var(--c4-acento-3)";
+      if (clave === "victorias") return "var(--jv-accent-jade)";
+      if (clave === "derrotas") return "var(--jv-defeat)";
+      return "var(--jv-gold)";
     },
   },
 });
@@ -135,9 +135,9 @@ export default defineComponent({
 
 <style scoped>
 .donut {
-  --lat-claro: var(--c4-laton-claro);
-  --lat-medio: var(--c4-laton-medio);
-  --lat-oscuro: var(--c4-laton-oscuro);
+  --lat-claro: color-mix(in srgb, var(--jv-gold) 72%, white);
+  --lat-medio: var(--jv-gold);
+  --lat-oscuro: color-mix(in srgb, var(--jv-gold) 55%, black);
   display: block;
   width: 100%;
   max-width: 164px;
@@ -154,10 +154,10 @@ export default defineComponent({
   stop-color: var(--lat-oscuro);
 }
 .centro-claro {
-  stop-color: var(--c4-superficie);
+  stop-color: var(--jv-surface);
 }
 .centro-oscuro {
-  stop-color: var(--c4-superficie-2);
+  stop-color: var(--jv-surface-2);
 }
 .donut-cerco-exterior {
   fill: none;
@@ -165,7 +165,7 @@ export default defineComponent({
 }
 .donut-cerco {
   fill: none;
-  stroke: color-mix(in srgb, var(--c4-borde-fuerte) 70%, var(--lat-oscuro));
+  stroke: color-mix(in srgb, var(--jv-border-strong) 70%, var(--lat-oscuro));
   stroke-width: 0.8;
 }
 .donut-marca {
@@ -175,12 +175,12 @@ export default defineComponent({
 }
 .donut-pista {
   fill: none;
-  stroke: color-mix(in srgb, var(--c4-acento) 20%, var(--c4-superficie-2));
+  stroke: color-mix(in srgb, var(--jv-accent-jade) 20%, var(--jv-surface-2));
   stroke-width: 12.5;
 }
 .donut-arco {
   stroke-linecap: butt;
-  transition: stroke-dasharray var(--c4-dur-progreso) var(--c4-curva);
+  transition: stroke-dasharray var(--jv-dur-progreso) var(--jv-curva);
 }
 .arco-victorias {
   filter: none;
@@ -195,13 +195,13 @@ export default defineComponent({
 }
 .donut-filete {
   fill: none;
-  stroke: color-mix(in srgb, var(--c4-borde-fuerte) 70%, var(--lat-oscuro));
+  stroke: color-mix(in srgb, var(--jv-border-strong) 70%, var(--lat-oscuro));
   stroke-width: 0.7;
   opacity: 0.7;
 }
 .donut-total {
-  fill: var(--c4-texto);
-  font-family: var(--c4-fuente-titulo);
+  fill: var(--jv-text);
+  font-family: var(--jv-font-title);
   font-size: 25px;
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
@@ -213,8 +213,8 @@ export default defineComponent({
   opacity: 0.55;
 }
 .donut-porcentaje {
-  fill: var(--c4-texto-suave);
-  font-family: var(--c4-fuente-mono);
+  fill: var(--jv-text-soft);
+  font-family: var(--jv-font-mono);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.02em;

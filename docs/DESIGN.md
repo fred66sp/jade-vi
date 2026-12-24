@@ -1,11 +1,14 @@
 # DESIGN — Sistema visual de ajedrez 6×6
 
-Sistema visual del producto. Este documento fija la dirección, los roles de color
-propuestos, la tipografía, la forma, los componentes y los criterios de
-calidad; no afirma que existan tokens ni componentes implementados. Los tokens
-definitivos se implementarán en `src/interfaz/tema.css` en jv-9. La fuente
-normativa de reglas y variantes es [`rules-and-variants.md`](rules-and-variants.md)
-y los requisitos de producto están en [`PRD.md`](PRD.md).
+Sistema visual del producto. Este documento fija la dirección, los roles de
+color, la tipografía, la forma, los componentes y los criterios de calidad. Los
+tokens están implementados en `src/interfaz/tema.css` y los componentes en
+`src/interfaz/` (`jv-9`); hay una sesión real puntual en Chromium headless
+registrada en [`verificacion.md`](verificacion.md), pero la verificación visual
+completa en navegador, la medición de contraste sobre el render final y la
+aceptación visual del PO quedan pendientes. La fuente normativa de reglas y variantes es
+[`rules-and-variants.md`](rules-and-variants.md) y los requisitos de producto
+están en [`PRD.md`](PRD.md).
 
 ## 1. Concepto y principios
 
@@ -24,51 +27,61 @@ y los requisitos de producto están en [`PRD.md`](PRD.md).
 - **Lenguaje de interfaz**: la interfaz habla de piezas, casillas, movimientos,
   capturas, turnos, jaque, jaque mate, tablas, promoción, variante e historial.
 - **Trazabilidad**: los cambios de contrato visual se documentan aquí y se
-  verifican en navegador cuando exista implementación; las comprobaciones
-  visuales del producto están pendientes en jv-9.
+  verifican en navegador; la implementación de `jv-9` está cubierta por pruebas
+  unitarias, medición de contraste sobre tokens y una sesión real puntual en
+  Chromium headless, pero la revisión visual completa en navegador y la
+  aceptación visual siguen pendientes y la aceptación visual es del PO.
 
 ## 2. Color
 
-Los nombres `--jv-*` son propuestas de tokens semánticos para jv-9. Los valores
-hexadecimales son la dirección aprobada; la medición formal de contraste y la
-fijación de los tokens se realizarán en jv-9. Todo texto y estado debe cumplir
-WCAG 2.2 AA en ambos temas; ninguna medición se declara en este documento.
+Los tokens `--jv-*` están fijados en `src/interfaz/tema.css` (`jv-9`) y se
+repiten entre el tema claro por `prefers-color-scheme` y por
+`data-theme="light"`; `tema.test.ts` comprueba que ambos bloques no divergen.
+Los tokens completos de tablero, piezas, duraciones, sombras y textura viven en
+ese fichero. El contraste se ha calculado sobre los tokens de `tema.css`, no
+sobre el render final (detalle en [`verificacion.md`](verificacion.md)).
 
 ### 2.1 Tema claro «palacio de día»
 
-| Token propuesto | Valor | Uso |
+| Token | Valor | Uso |
 |---|---|---|
 | `--jv-bg` | `#f2e8d5` | Fondo general |
 | `--jv-bg-2` | `#e7d8bd` | Fondo secundario y bandas |
 | `--jv-surface` | `#fbf5e8` | Superficie de paneles y tarjetas |
 | `--jv-surface-2` | `#efe1c8` | Superficie secundaria y controles |
+| `--jv-surface-3` | `#e4d2b3` | Tercera superficie de apoyo |
 | `--jv-text` | `#2a211b` | Texto principal |
 | `--jv-text-soft` | `#5a4a3d` | Texto secundario y metadatos |
+| `--jv-text-tenue` | `#6e5c4c` | Texto tenue |
 | `--jv-border` | `#b79b73` | Bordes y separadores |
+| `--jv-border-strong` | `#8e6f45` | Bordes reforzados |
 | `--jv-accent-jade` | `#2f6f63` | Acento jade principal |
 | `--jv-accent-cinnabar` | `#a83a2a` | Acento cinabrio y sellos |
-| `--jv-gold` | `#8a6420` | oro envejecido y filetes |
-| `--jv-lacquer` | `#1c1816` | laca negra en piezas y contraste |
+| `--jv-gold` | `#7a5518` | Oro envejecido y filetes; fijado para alcanzar AA sobre `--jv-bg` |
+| `--jv-lacquer` | `#1c1816` | Laca negra en piezas y contraste |
 | `--jv-focus` | `#1f5a50` | Anillo de foco visible |
-| `--jv-victory` | `#8a6420` | Estado semántico de victoria |
-| `--jv-defeat` | `#9b2f2f` | Estado semántico de derrota |
+| `--jv-victory` | `#6f4f16` | Estado semántico de victoria |
+| `--jv-defeat` | `#8f2323` | Estado semántico de derrota |
 | `--jv-draw` | `#5a4a3d` | Estado semántico de tablas |
 
 ### 2.2 Tema oscuro «sala de laca»
 
-| Token propuesto | Valor | Uso |
+| Token | Valor | Uso |
 |---|---|---|
 | `--jv-bg` | `#141110` | Fondo general |
 | `--jv-bg-2` | `#1d1815` | Fondo secundario y bandas |
 | `--jv-surface` | `#221c18` | Superficie de paneles y tarjetas |
 | `--jv-surface-2` | `#2d2520` | Superficie secundaria y controles |
+| `--jv-surface-3` | `#3a2f27` | Tercera superficie de apoyo |
 | `--jv-text` | `#f2e8d5` | Texto principal |
 | `--jv-text-soft` | `#c7b79d` | Texto secundario y metadatos |
+| `--jv-text-tenue` | `#a8977f` | Texto tenue |
 | `--jv-border` | `#6b5a45` | Bordes y separadores |
+| `--jv-border-strong` | `#917858` | Bordes reforzados |
 | `--jv-accent-jade` | `#7fc7b6` | Acento celadón principal |
 | `--jv-accent-cinnabar` | `#e07a63` | Acento cinabrio y sellos |
-| `--jv-gold` | `#d6b26a` | oro envejecido y filetes |
-| `--jv-lacquer` | `#0f0d0c` | laca negra en fondos y piezas |
+| `--jv-gold` | `#d6b26a` | Oro envejecido y filetes |
+| `--jv-lacquer` | `#0f0d0c` | Laca negra en fondos y piezas |
 | `--jv-focus` | `#9bdccf` | Anillo de foco visible |
 | `--jv-victory` | `#d6b26a` | Estado semántico de victoria |
 | `--jv-defeat` | `#ef9b87` | Estado semántico de derrota |
@@ -87,8 +100,12 @@ WCAG 2.2 AA en ambos temas; ninguna medición se declara en este documento.
 - El selector de variantes usa un acento distinto por variante (`imperial`,
   `caballeria`, `los-alamos`) sin depender solo del color: combina nombre,
   fila principal y previsualización derivada del catálogo real.
-- El contraste de texto principal, texto suave, foco y estados se medirá sobre
-  la implementación en jv-9; este documento no adelanta mediciones.
+- El contraste calculado sobre los tokens de `tema.css` (no sobre el render
+  final) se registra en [`verificacion.md`](verificacion.md): en oscuro,
+  `text/bg` 15,46 y `text-soft/surface` 8,57; en claro, `text/bg` 12,97 y
+  `text-soft/surface` 7,79. El token `--jv-gold` claro se fijó en `#7a5518`
+  para alcanzar AA sobre `--jv-bg` (5,50). La medición sobre el render final en
+  ambos temas queda pendiente.
 
 ## 3. Tipografía
 
@@ -119,8 +136,14 @@ WCAG 2.2 AA en ambos temas; ninguna medición se declara en este documento.
 
 ## 5. Componentes
 
-Los componentes se implementarán en jv-9 y consumirán los tokens definitivos de
-`src/interfaz/tema.css`. Ninguno se declara existente.
+Los componentes están implementados en `src/interfaz/` (`jv-9`) y consumen los
+tokens de `tema.css`: `App.vue`, `TableroAjedrez.vue`, `PreparacionPartida.vue`,
+`Academia.vue`, `VistaProgreso.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
+`Icono.vue`, `ProgresoActividad.vue`, `ProgresoBarras.vue`, `ProgresoDonut.vue`
+y `ProgresoLinea.vue`. Las pruebas unitarias están en verde; la sesión real
+puntual en Chromium headless está registrada en
+[`verificacion.md`](verificacion.md), pero la verificación visual completa en
+navegador y la aceptación visual del PO quedan pendientes.
 
 ### 5.1 Tablero y piezas
 
@@ -134,6 +157,9 @@ Los componentes se implementarán en jv-9 y consumirán los tokens definitivos d
   catálogo real, sin opciones ajenas a la variante.
 - Orientación del tablero al lado del jugador humano si elige negras.
 - Historial de movimientos con notación legible y desplazamiento contenido.
+- Implementado en `TableroAjedrez.vue`: botones de casilla con navegación por
+  flechas, `Enter`/`Espacio` y `Escape`, diálogo modal de promoción con foco
+  atrapado y modo de solo lectura para vistas previas y ejercicios.
 
 ### 5.2 Controles de partida y configuración
 
@@ -142,12 +168,14 @@ Los componentes se implementarán en jv-9 y consumirán los tokens definitivos d
 - Selector de color/figura: blancas, negras o aleatorio; la interfaz explica que
   las blancas comienzan siempre.
 - Controles de juego en el hero: iniciar o continuar según el modo, elegir modo
-  y abrir configuración; los detalles concretos se fijan en jv-9 sin cambiar
-  los requisitos.
+  y abrir configuración.
 - Botones y controles con estados normal, hover, activo, deshabilitado y foco
   visible; áreas táctiles suficientes y etiquetas accesibles.
 - Diálogos accesibles de resultado, confirmación, desbloqueo de logro y
   promoción, con gestión de foco y cierre por teclado.
+- Implementado en `PreparacionPartida.vue` y `App.vue`: variantes con
+  previsualización real del catálogo, color, personaje, nivel, ayudas, modos y
+  controles de partida, ayuda, deshacer y abandono.
 
 ### 5.3 Secciones de la portada
 
@@ -166,6 +194,10 @@ Los componentes se implementarán en jv-9 y consumirán los tokens definitivos d
 - Vitrina de honores y progreso con logros y medallas.
 - Footer ilustrado.
 
+La portada de diez bloques y las cinco vistas están implementadas en `App.vue`;
+la sesión real puntual cubrió la carga de Inicio y Jugar, pero la verificación
+visual completa en navegador queda pendiente.
+
 ### 5.4 Iconografía, ornamentos y gráficos
 
 - Iconografía y ornamentos locales, de trazo editorial coherente con gouache,
@@ -175,30 +207,50 @@ Los componentes se implementarán en jv-9 y consumirán los tokens definitivos d
 - Medallas y condecoraciones con forma reconocible y etiqueta textual; las
   imágenes se sirven en formatos locales optimizados.
 
-### 5.5 Inventario de arte fuente
+Implementado con `Icono.vue`, `MedallaLogro.vue`, `VitrinaLogros.vue`, los
+componentes `Progreso*.vue` y los ornamentos SVG de `public/art/jade-vi/`.
 
-Fuentes de arte disponibles en `public/art/jade-vi/`:
+### 5.5 Inventario de arte
 
-- `sky-original.png`: cabecera panorámica.
-- `source/cartela.png`: emblema de la marca con «Ajedrez 6×6».
-- `source/footer-original.png`: composición para el pie ilustrado.
-- `source/personajes-sheet.png`: hoja de cinco personalidades.
-- `source/rivales-sheet.png`: hoja de cinco rivales.
-- `source/academia-medallas-sheet.png`: cuatro cubiertas de Academia y ocho
-  medallas.
+El arte original recortado y optimizado que sirve la interfaz está en
+`public/art/jade-vi/`:
 
-Estas fuentes no están conectadas a la interfaz. jv-5 las recortará y
-optimizará a WebP en `public/art/jade-vi/`; jv-9 las integrará en la interfaz.
-El arte heredado de `public/art/` raíz se conserva hasta que la nueva interfaz
-deje de referenciarlo (jv-10) y no se mezcla ni se sobrescribe. El icono y los
-recursos de la PWA serán locales.
+- `sky.webp`, `cartela.webp` y `footer.webp`: cabecera, emblema y pie ilustrado.
+- `personaje-0.webp` a `personaje-4.webp`: personalidades en orden
+  `PERSONAJES_HUMANOS`.
+- `rival-0.webp` a `rival-4.webp`: rivales en orden `NIVELES_IA`.
+- `academia-tablero-y-piezas.webp`, `academia-desarrollo-y-centro.webp`,
+  `academia-jaque-y-jaque-mate.webp` y `academia-promocion-y-finales.webp`:
+  portadas de los cuatro libros de Academia.
+- `medalla-primera-victoria.webp`, `medalla-racha-tres.webp`,
+  `medalla-victoria-facil.webp`, `medalla-victoria-dificil.webp`,
+  `medalla-victoria-experto.webp`, `medalla-victoria-sin-ayudas.webp`,
+  `medalla-diez-partidas.webp` y `medalla-serie-ganada.webp`: medallas de los
+  ocho logros (rey, caballo, torre, alfil, dama, peón, loto y montaña).
+- `separador.svg`, `esquina.svg`, `filigrana.svg` y `celosia.svg`: ornamentos
+  vectoriales locales.
+- Icono propio en `public/favicon.svg`.
+
+Las hojas fuente se conservan intactas: `sky-original.png` y `source/cartela.png`,
+`source/footer-original.png`, `source/personajes-sheet.png`,
+`source/rivales-sheet.png` y `source/academia-medallas-sheet.png`. El recorte y
+la optimización se realizaron como prerrequisito de `jv-9`; `jv-5` sigue
+abierta en el tablero. El origen, las dimensiones y el peso real de cada recurso
+servido están en [`art-inventory.md`](art-inventory.md). El arte heredado de
+`public/art/` raíz se conserva aislado para `jv-10` y no se mezcla ni se
+sobrescribe.
 
 ### 5.6 PWA e interfaz
 
-- Manifest, service worker cache-first, icono local y recursos propios; sin
-  CDN ni descargas externas en ejecución.
-- Instalación y funcionamiento offline sujetos a verificación en jv-9 y
-  registro en [`verificacion.md`](verificacion.md).
+- `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
+  Jade VI, caché `jade-vi-v1`, precarga de los recursos nuevos y sin
+  referencias a CONNECT IV ni al arte de `public/art/` raíz; icono local
+  `public/favicon.svg`.
+- Service worker cache-first, sin CDN ni descargas externas en ejecución.
+- Implementado en `jv-9` y cubierto por pruebas unitarias de la PWA; la sesión
+  real de Chromium headless verificó el service worker activo, la caché
+  `jade-vi-v1` con 37 recursos y una recarga offline servida desde caché. La
+  instalación y otros flujos offline en navegadores quedan pendientes.
 
 ## 6. Movimiento
 
@@ -211,7 +263,9 @@ recursos de la PWA serán locales.
 - Microinteracciones en focos, selección y controles.
 - Todo el movimiento se anula con `prefers-reduced-motion`; sin animación, los
   cambios de estado siguen siendo visibles y comprensibles. Nada decorativo
-  compite con el tablero.
+  compite con el tablero. El respeto de `prefers-reduced-motion` está
+  implementado en `tema.css` y en los componentes; su comportamiento real en
+  navegador queda pendiente de verificación.
 
 ## 7. Responsive y estructura
 
@@ -272,11 +326,14 @@ recursos de la PWA serán locales.
 - El arte es local y proviene de `public/art/jade-vi/`; no hay fuentes,
   imágenes ni recursos externos ni descargas en ejecución.
 - El diseño es responsive sin desbordamiento horizontal en 1440, 1024, 768, 390
-  y 320 px.
+  y 320 px; la sesión real de Chromium headless comprobó Inicio a 1440, 1024,
+  768, 390 y 320 px y Jugar a 320 y 390 px sin desbordamiento horizontal. Queda
+  pendiente la revisión del resto de vistas y anchos en navegador.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.
-- La medición formal de contraste, la inspección visual en navegador, la
-  revisión responsive y de accesibilidad del producto están pendientes en jv-9 y
-  deben registrarse en [`verificacion.md`](verificacion.md). Este documento no
+- El contraste calculado sobre los tokens de `tema.css` está registrado en
+  [`verificacion.md`](verificacion.md); no sustituye la medición sobre el render
+  final. La revisión visual completa, responsive y de accesibilidad en
+  navegador y la aceptación visual del PO quedan pendientes. Este documento no
   declara verificaciones no ejecutadas.

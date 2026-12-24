@@ -3,13 +3,13 @@
  * interfaz para que ningún módulo puro toque el mecanismo concreto. Si el
  * almacenamiento no está disponible, se usa memoria y la partida sigue.
  */
-import type { Almacen } from "../persistencia/heredado/index.ts";
+import type { Almacen } from "../persistencia/index.ts";
 
 export function crearAlmacenLocal(): Almacen | null {
   try {
     if (typeof window === "undefined") return null;
     const fisico = window.localStorage;
-    const prueba = "connect4.prueba";
+    const prueba = "jade-vi.prueba";
     fisico.setItem(prueba, "1");
     fisico.removeItem(prueba);
     return {

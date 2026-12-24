@@ -1,5 +1,5 @@
 <script lang="ts">
-/** Iconografía victoriana de 24 px: siluetas grabadas con huecos y color heredado. */
+/** Iconografía local de 24 px de Jade VI: trazo editorial y color del texto. */
 import { defineComponent, type PropType } from "vue";
 
 export type NombreIcono =

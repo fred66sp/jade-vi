@@ -146,22 +146,22 @@ export default defineComponent({
 
 <style scoped>
 .actividad {
-  --lat-claro: var(--c4-laton-claro);
-  --lat-medio: var(--c4-laton-medio);
-  --lat-oscuro: var(--c4-laton-oscuro);
+  --lat-claro: color-mix(in srgb, var(--jv-gold) 72%, white);
+  --lat-medio: var(--jv-gold);
+  --lat-oscuro: color-mix(in srgb, var(--jv-gold) 55%, black);
   display: block;
   width: 100%;
   height: auto;
 }
 .guia {
-  stroke: var(--c4-borde);
+  stroke: var(--jv-border);
   stroke-width: 0.8;
   stroke-dasharray: 2 3;
   opacity: 0.6;
 }
 .casilla {
-  fill: color-mix(in srgb, var(--c4-superficie-2) 74%, var(--c4-superficie));
-  stroke: var(--c4-borde-fuerte);
+  fill: color-mix(in srgb, var(--jv-surface-2) 74%, var(--jv-surface));
+  stroke: var(--jv-border-strong);
   stroke-width: 0.9;
 }
 .casilla-filete {
@@ -171,18 +171,18 @@ export default defineComponent({
   opacity: 0.55;
 }
 .barra-actividad {
-  stroke: color-mix(in srgb, var(--c4-borde-fuerte) 68%, var(--lat-oscuro));
+  stroke: color-mix(in srgb, var(--jv-border-strong) 68%, var(--lat-oscuro));
   stroke-width: 0.8;
-  transition: opacity var(--c4-dur-progreso) var(--c4-curva);
+  transition: opacity var(--jv-dur-progreso) var(--jv-curva);
 }
 .parada-alta {
-  stop-color: color-mix(in srgb, var(--c4-acento) 80%, white);
+  stop-color: color-mix(in srgb, var(--jv-accent-jade) 80%, white);
 }
 .parada-baja {
-  stop-color: color-mix(in srgb, var(--c4-acento) 66%, black);
+  stop-color: color-mix(in srgb, var(--jv-accent-jade) 66%, black);
 }
 .eje {
-  stroke: var(--c4-borde-fuerte);
+  stroke: var(--jv-border-strong);
   stroke-width: 1.3;
 }
 .nivel {

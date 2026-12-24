@@ -7,11 +7,14 @@ motor está descrito en [`motor.md`](motor.md) y la IA en [`ia.md`](ia.md). Este
 documento describe las capas consumidoras y no reproduce el reglamento ni
 sustituye sus pruebas.
 
-La interfaz de Jade VI corresponde a `jv-9`. Hasta entonces, la interfaz
-heredada de CONNECT IV y sus pruebas consumen las implementaciones antiguas
-aisladas en `src/dominio/heredado/`, `src/persistencia/heredado/`,
+La interfaz de Jade VI implementada en `jv-9` en `src/interfaz/` consume estas
+capas nuevas a través de `App.vue`, `PreparacionPartida.vue`, `VistaProgreso.vue`
+y `Academia.vue`; el cierre idempotente de partida vive en
+`src/interfaz/cierre.ts`. Las implementaciones antiguas aisladas en
+`src/dominio/heredado/`, `src/persistencia/heredado/`,
 `src/progresion/heredado/`, `src/academia/heredado/`, `src/motor/heredado/`,
-`src/ia/heredado/` y `src/interfaz/heredado/`.
+`src/ia/heredado/` y `src/interfaz/heredado/` se conservan para `jv-10`; la
+interfaz nueva no las consume.
 
 ## 1. Frontera y pureza
 
@@ -20,7 +23,8 @@ aisladas en `src/dominio/heredado/`, `src/persistencia/heredado/`,
 - El dominio consume el motor (`src/motor/`) y el contrato de búsqueda de la IA
   (`src/ia/`). La Academia consume solo el motor. La persistencia recibe un
   puerto de almacenamiento inyectado; solo `src/interfaz/almacen-local.ts` toca
-  el almacenamiento del navegador.
+  el almacenamiento del navegador. La interfaz nueva (`src/interfaz/`) orquesta
+  estas capas y el cierre idempotente de partida está en `src/interfaz/cierre.ts`.
 - Ninguna capa nueva duplica reglas de movimiento, promoción, detección de
   terminales ni búsqueda: la legalidad la decide el motor y la jugada de la IA
   la propone `src/ia/`.
@@ -148,10 +152,15 @@ como ronda jugada y no suman victoria.
     `false` si no es válida o el almacén no pudo escribir; no sobrescribe datos
     con un registro inválido. Las escrituras equivalentes de historial y logros también validan antes
     de escribir.
-  - Al recuperar una partida terminal en `jv-9` no debe volver a registrarse ni
-    contabilizarse la ronda de la serie: la interfaz debe cerrar cada partida y
-    cada ronda una sola vez; el historial y los logros son idempotentes por
-    `partidaId`.
+  - La interfaz nueva cierra cada partida y cada ronda una sola vez mediante
+    `cerrarPartidaEnAlmacen` en `src/interfaz/cierre.ts`: avanza la serie una
+    sola vez por ronda reconocible en el id (`-rN`), registra el historial de
+    forma idempotente por `partidaId`, desbloquea solo logros nuevos y conserva
+    la instantánea mientras la serie siga abierta o el cierre esté incompleto; si
+    historial y logros se guardaron y la serie terminó, borra la instantánea. Si
+    el almacén falla, la instantánea terminal se conserva para reintentar el
+    cierre al recargar. Repetir el cierre sobre la misma partida no duplica
+    historial, logros ni avance de serie.
 - Los datos de partidas terminadas, estadísticas y logros se guardan en
   `jade-vi.historial` y `jade-vi.logros` mediante los módulos de progresión.
 
@@ -214,21 +223,27 @@ como ronda jugada y no suman victoria.
      `N` es legal pero lleva a posición muerta y `B` no existe en la variante.
 - Todas las posiciones, pasos de demostración y soluciones están validadas
   contra el motor en `src/academia/academia.test.ts`; la presentación visual
-  corresponde a `jv-9`.
+  está implementada en `src/interfaz/Academia.vue` en `jv-9`.
 
-## 6. Estado para `jv-9`
+## 6. Integración en la interfaz (`jv-9`)
 
-`jv-9` consume las APIs anteriores para construir la interfaz: crear partidas
-con variante, color y personaje; aplicar movimientos del humano y de la IA
-pasando siempre por el dominio; gestionar turnos, ayuda, abandono y deshacer de
-entrenamiento; guardar y recuperar instantánea compacta; registrar partidas
-una sola vez en el historial; mostrar estadísticas globales y por variante,
-estado de los ocho logros y las cuatro lecciones de Academia. Las comprobaciones
-en navegador (integración visual, Web Worker real, PWA y accesibilidad) quedan
-pendientes para `jv-9`.
+La interfaz de Jade VI implementada en `src/interfaz/` consume las APIs
+anteriores: crear partidas con variante, color y personaje; aplicar movimientos
+del humano y de la IA pasando siempre por el dominio; gestionar turnos, ayuda,
+abandono y deshacer de entrenamiento; guardar y recuperar instantánea compacta;
+cerrar partidas de forma idempotente en `src/interfaz/cierre.ts`; mostrar
+estadísticas globales y por variante, estado de los ocho logros y las cuatro
+lecciones de Academia. La persistencia del navegador se concentra en
+`src/interfaz/almacen-local.ts`. La sesión real puntual en Chromium headless
+registrada en [`verificacion.md`](verificacion.md) comprobó partida con Worker
+real, sugerencia, recarga con recuperación de la partida y cierre en navegador;
+las comprobaciones completas en navegador (integración visual, `localStorage`
+real persistente, PWA en otros flujos y accesibilidad) quedan pendientes y no se
+declaran verificadas.
 
 ## 7. Verificación
 
 La batería de `jv-8` cubre dominio, persistencia, progresión, Academia y la
-guarda de arquitectura; el detalle de comandos, resultados y límites está en
-[`verificacion.md`](verificacion.md).
+guarda de arquitectura; `jv-9` añade pruebas de interfaz, cierre idempotente,
+formato, temas, textos, sonido y PWA. El detalle de comandos, resultados y
+límites está en [`verificacion.md`](verificacion.md).

@@ -61,33 +61,33 @@ function contextoFalso(registro: Registro): ContextoAudio {
   };
 }
 
+const EVENTOS: readonly EventoSonido[] = [
+  "jugada",
+  "maquina",
+  "captura",
+  "jaque",
+  "victoria",
+  "derrota",
+  "tablas",
+  "deshacer",
+  "recompensa",
+];
+
 describe("reproductor de sonido", () => {
   it("desactivado no construye contexto ni reproduce", () => {
     const crear = vi.fn(() => null);
     const reproductor = crearReproductorSonido({ activo: () => false, crearContexto: crear });
-    for (const evento of ["ficha", "victoria", "recompensa"] as EventoSonido[]) {
-      reproductor.reproducir(evento);
-    }
+    for (const evento of EVENTOS) reproductor.reproducir(evento);
     expect(crear).not.toHaveBeenCalled();
   });
 
-  it("crea el contexto una sola vez y emite tonos breves", () => {
+  it("crea el contexto una sola vez y emite tonos breves para cada evento", () => {
     const registro: Registro = { osciladores: [], ganancias: 0 };
     const crear = vi.fn(() => contextoFalso(registro));
     const reproductor = crearReproductorSonido({ activo: () => true, crearContexto: crear });
-    for (const evento of [
-      "ficha",
-      "maquina",
-      "victoria",
-      "derrota",
-      "empate",
-      "deshacer",
-      "recompensa",
-    ] as EventoSonido[]) {
-      reproductor.reproducir(evento);
-    }
+    for (const evento of EVENTOS) reproductor.reproducir(evento);
     expect(crear).toHaveBeenCalledTimes(1);
-    expect(registro.osciladores.length).toBeGreaterThan(6);
+    expect(registro.osciladores.length).toBeGreaterThan(EVENTOS.length);
     for (const oscilador of registro.osciladores) {
       expect(oscilador.fin - oscilador.inicio).toBeLessThanOrEqual(MAXIMA_DURACION_TONO_SEGUNDOS);
       expect(oscilador.frecuencia).toBeGreaterThan(0);

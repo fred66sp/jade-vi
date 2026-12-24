@@ -1,7 +1,6 @@
 /**
- * PWA y despliegue: manifiesto válido, service worker cache-first sin recursos
- * externos e índice que enlaza el manifiesto. La presencia de estos ficheros
- * en `dist/` se comprueba tras `npm run build`.
+ * PWA de Jade VI: manifiesto, service worker cache-first sin recursos externos,
+ * índice con identidad Jade VI y arte original precargado.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -21,34 +20,45 @@ const serviceWorker = readFileSync("public/sw.js", "utf8");
 const indice = readFileSync("index.html", "utf8");
 
 describe("manifiesto de la aplicación", () => {
-  it("declara identidad, arranque, colores e icono del logotipo", () => {
-    expect(manifest.name).toBe("CONNECT IV — El arte de la estrategia");
-    expect(manifest.short_name).toBe("CONNECT IV");
+  it("declara la identidad Jade VI, arranque, colores e icono propio", () => {
+    expect(manifest.name).toBe("Jade VI — Ajedrez 6×6");
+    expect(manifest.short_name).toBe("Jade VI");
     expect(indice).toContain(`<title>${manifest.name}</title>`);
     expect(manifest.start_url).toBe("/");
     expect(manifest.display).toBe("standalone");
-    expect(manifest.background_color).toBe("#17110d");
-    expect(manifest.theme_color).toBe("#17110d");
+    expect(manifest.background_color).toBe("#141110");
+    expect(manifest.theme_color).toBe("#141110");
     expect(manifest.icons).toEqual([
       { src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ]);
   });
 
-  it("el índice enlaza el manifiesto y declara el mismo color de tema", () => {
+  it("el índice enlaza el manifiesto, declara los colores de tema y no conserva CONNECT IV", () => {
     expect(indice).toContain('<link rel="manifest" href="/manifest.webmanifest">');
     expect(indice).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
     expect(indice).toContain(
-      '<meta name="theme-color" content="#f5ead1" media="(prefers-color-scheme: light)">',
+      '<meta name="theme-color" content="#f2e8d5" media="(prefers-color-scheme: light)">',
     );
     expect(indice).toContain(`<meta name="theme-color" content="${manifest.theme_color}">`);
+    expect(indice).toContain('application-name" content="Jade VI"');
+    for (const fuente of [
+      indice,
+      serviceWorker,
+      JSON.stringify(manifest),
+      readFileSync("public/favicon.svg", "utf8"),
+    ]) {
+      expect(fuente).not.toMatch(/connect\s*iv|conecta\s*4|connect4|connect-iv|gabinete victoriano/i);
+    }
   });
 });
 
 describe("service worker", () => {
-  it("precarga el shell, los assets construidos y aplica cache-first", () => {
+  it("precarga el shell, los assets construidos (incluidos chunks JS y worker) y aplica cache-first", () => {
     expect(serviceWorker).toContain('addEventListener("install"');
     expect(serviceWorker).toContain('"/index.html"');
     expect(serviceWorker).toContain("html.match");
+    expect(serviceWorker).toContain("assets.add");
+    expect(serviceWorker).toContain("pendientes");
     expect(serviceWorker).toContain("cache.add(url)");
     expect(serviceWorker).toContain("cache.match(request, { ignoreVary: true })");
     expect(serviceWorker).toContain("cache.put(request");
@@ -72,87 +82,44 @@ describe("service worker", () => {
     expect(serviceWorker).not.toMatch(/https?:\/\//);
   });
 
-  it("precarga el marcador y las ilustraciones locales del gabinete", () => {
+  it("precarga el marcador y los recursos originales de Jade VI sin el arte heredado", () => {
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v1"');
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
-    const arte = ["sky-original", "grain", "footer-original"];
-    for (const nombre of arte) {
-      const ruta = `/art/${nombre}.webp`;
-      expect(serviceWorker).toContain(`"${ruta}"`);
-      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
-    }
-    expect(serviceWorker).not.toContain("/art/human-original.webp");
-    for (let indice = 0; indice < 5; indice++) {
-      const ruta = `/art/personaje-${indice}-original.webp`;
-      expect(serviceWorker).toContain(`"${ruta}"`);
-      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
-    }
-    for (const escena of [
-      "parlor-original",
-      "study-original",
-      "study-light-original",
-      "study-sunset-original",
-      "study-dark-original",
-      "parlor-variant-original",
-      "academia-dia-original",
-      "academia-noche-original",
-    ]) {
-      const avif = `/art/${escena}.avif`;
-      expect(serviceWorker).toContain(`"${avif}"`);
-      expect(serviceWorker).not.toContain(`"/art/${escena}.webp"`);
-      expect(readFileSync(`public${avif}`, "utf8").slice(4, 12)).toBe("ftypavif");
-    }
-    for (const escena of [
-      "parlor-original",
-      "study-original",
-      "study-light-original",
-      "study-sunset-original",
-      "study-dark-original",
-      "parlor-variant-original",
-      "academia-dia-original",
-      "academia-noche-original",
-    ]) {
-      expect(readFileSync(`public/art/${escena}.webp`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
-    }
-    for (const cielo of ["sky-coast", "sky-valley", "sky-alpine"]) {
-      expect(serviceWorker).not.toContain(`"/art/${cielo}.webp"`);
-    }
-    expect(serviceWorker).toContain('"/art/cartela.webp"');
-    expect(serviceWorker).toContain('"/art/esquina.svg"');
-    expect(serviceWorker).toContain('"/art/filigrana.svg"');
-    expect(serviceWorker).toContain('"/art/separador.svg"');
-    for (let nivel = 0; nivel < 5; nivel++) {
-      const ruta = `/art/rival-${nivel}-original.webp`;
-      expect(serviceWorker).toContain(`"${ruta}"`);
-      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
-    }
-  });
 
-  it("precarga las cuatro portadas de la Academia como WebP con transparencia", () => {
-    for (const libro of ["centro", "doble-amenaza", "amenazas-superpuestas", "paridad"]) {
-      const ruta = `/art/academia-libro-${libro}-original.webp`;
-      expect(serviceWorker).toContain(`"${ruta}"`);
-      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
-    }
-  });
-
-  it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v22"');
-    const medallas = [
-      "primera-victoria",
-      "en-racha",
-      "rival-domado",
-      "cabeza-fria",
-      "maestro-de-la-maquina",
-      "a-pulso",
-      "veterano",
-      "serie-ganada",
+    const webp = [
+      "sky",
+      "cartela",
+      "footer",
+      ...[0, 1, 2, 3, 4].map((i) => `personaje-${i}`),
+      ...[0, 1, 2, 3, 4].map((i) => `rival-${i}`),
+      "academia-tablero-y-piezas",
+      "academia-desarrollo-y-centro",
+      "academia-jaque-y-jaque-mate",
+      "academia-promocion-y-finales",
+      "medalla-primera-victoria",
+      "medalla-racha-tres",
+      "medalla-victoria-facil",
+      "medalla-victoria-dificil",
+      "medalla-victoria-experto",
+      "medalla-victoria-sin-ayudas",
+      "medalla-diez-partidas",
+      "medalla-serie-ganada",
     ];
-    for (const nombre of medallas) {
-      const grande = `/art/medalla-${nombre}.webp`;
-      const lista = `/art/medalla-${nombre}-lista.webp`;
-      expect(serviceWorker).not.toContain(`"${grande}"`);
-      expect(serviceWorker).toContain(`"${lista}"`);
-      expect(readFileSync(`public${lista}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    for (const nombre of webp) {
+      const ruta = `/art/jade-vi/${nombre}.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      const bytes = readFileSync(`public${ruta}`, "utf8");
+      expect(bytes.slice(0, 4)).toBe("RIFF");
+      expect(bytes.slice(8, 12)).toBe("WEBP");
+      expect(bytes.length).toBeLessThan(900_000);
     }
+    for (const ornamento of ["separador", "esquina", "filigrana", "celosia"]) {
+      expect(serviceWorker).toContain(`"/art/jade-vi/${ornamento}.svg"`);
+      expect(readFileSync(`public/art/jade-vi/${ornamento}.svg`, "utf8")).toContain("<svg");
+    }
+    expect(serviceWorker).not.toContain("/art/sky-original");
+    expect(serviceWorker).not.toContain("/art/study-");
+    expect(serviceWorker).not.toContain("/art/parlor-");
+    expect(serviceWorker).not.toContain("/art/medalla-");
   });
 });

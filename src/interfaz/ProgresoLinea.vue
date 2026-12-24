@@ -167,50 +167,50 @@ export default defineComponent({
 }
 .marco {
   fill: none;
-  stroke: var(--c4-borde-fuerte);
+  stroke: var(--jv-border-strong);
   stroke-width: 0.8;
   opacity: 0.5;
 }
 .rejilla {
-  stroke: var(--c4-borde);
+  stroke: var(--jv-border);
   stroke-width: 0.8;
   stroke-dasharray: 2 3;
   opacity: 0.65;
 }
 .eje {
-  stroke: var(--c4-borde-fuerte);
+  stroke: var(--jv-border-strong);
   stroke-width: 1.3;
 }
 .marca-eje {
-  stroke: var(--c4-borde-fuerte);
+  stroke: var(--jv-border-strong);
   stroke-width: 1.2;
   opacity: 0.8;
 }
 .parada-acento {
-  stop-color: var(--c4-acento);
+  stop-color: var(--jv-accent-jade);
   stop-opacity: 0.26;
 }
 .parada-cobre {
-  stop-color: var(--c4-acento-2);
+  stop-color: var(--jv-accent-cinnabar);
   stop-opacity: 0.02;
 }
 .trazo-halo {
-  stroke: var(--c4-acento-2);
+  stroke: var(--jv-accent-cinnabar);
   stroke-width: 6.5;
   opacity: 0.16;
 }
 .trazo {
-  stroke: var(--c4-acento-2);
+  stroke: var(--jv-accent-cinnabar);
   stroke-width: 2.4;
 }
 .punto-halo {
-  fill: var(--c4-acento-2);
+  fill: var(--jv-accent-cinnabar);
   opacity: 0.2;
 }
 .punto,
 .punto-linea {
-  fill: var(--c4-acento-2);
-  stroke: var(--c4-superficie);
+  fill: var(--jv-accent-cinnabar);
+  stroke: var(--jv-surface);
   stroke-width: 1;
 }
 .punto {

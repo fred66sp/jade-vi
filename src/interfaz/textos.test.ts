@@ -1,6 +1,7 @@
 /**
- * Textos de la interfaz: un único diccionario castellano, ninguna entrada
- * vacía y la interpolación solo sustituye los campos conocidos.
+ * Textos de la interfaz: un único diccionario castellano de Jade VI, ninguna
+ * entrada vacía, identidad propia y la interpolación solo sustituye los campos
+ * conocidos.
  */
 import { describe, expect, it } from "vitest";
 import { LOGROS } from "../progresion/logros.ts";
@@ -10,7 +11,7 @@ const claves = Object.keys(TEXTOS).sort();
 
 describe("diccionario", () => {
   it("declara las claves del castellano sin duplicados", () => {
-    expect(claves.length).toBeGreaterThan(100);
+    expect(claves.length).toBeGreaterThan(140);
     expect(new Set(claves).size).toBe(claves.length);
   });
 
@@ -28,74 +29,50 @@ describe("diccionario", () => {
     }
   });
 
-  it("conserva el castellano y la identidad CONNECT IV", () => {
-    expect(TEXTOS["marca.nombre"]).toBe("CONNECT IV");
-    expect(TEXTOS["marca.lema"]).toBe("El arte de la estrategia");
-    expect(TEXTOS["inicio.capitulo"]).toBe("Capítulo I · El gabinete de estrategia");
-    expect(TEXTOS["inicio.titulo"]).toBe("El arte de anticiparse al adversario.");
-    expect(TEXTOS["inicio.descripcion"]).toBe(
-      "Elige tu personalidad, desafía a cinco adversarios, perfecciona tu estrategia en la Academia y conquista tus propias condecoraciones.",
-    );
-    expect(TEXTOS["inicio.indicadores"]).toBe("El gabinete en cifras");
+  it("conserva el castellano y la identidad Jade VI sin conceptos de Connect 4", () => {
+    expect(TEXTOS["marca.nombre"]).toBe("JADE VI");
+    expect(TEXTOS["marca.lema"]).toBe("Ajedrez 6×6");
+    expect(TEXTOS["inicio.capitulo"]).toBe("Capítulo I · El palacio de jade");
+    expect(TEXTOS["inicio.indicadores"]).toBe("El palacio en cifras");
     expect(TEXTOS["inicio.indicador.personalidades"]).toBe("Personalidades");
     expect(TEXTOS["inicio.indicador.adversarios"]).toBe("Adversarios");
     expect(TEXTOS["inicio.indicador.modos"]).toBe("Modos");
     expect(TEXTOS["inicio.indicador.tratados"]).toBe("Tratados");
     expect(TEXTOS["inicio.indicador.condecoraciones"]).toBe("Condecoraciones");
-    expect(TEXTOS["inicio.protagonistasTitulo"]).toBe("Los protagonistas del duelo");
-    expect(TEXTOS["inicio.personalidadAccion"]).toBe("Elegir personaje.");
-    expect(TEXTOS["inicio.adversariosAccion"]).toBe("Elegir adversario.");
-    expect(TEXTOS["inicio.academiaTitulo"]).toBe("El conocimiento es tu ventaja.");
-    expect(TEXTOS["inicio.academiaAccion"]).toBe("Entrar en la Academia.");
-    expect(TEXTOS["inicio.vitrinaTitulo"]).toBe("La vitrina de honores.");
-    expect(TEXTOS["inicio.vitrinaSubtitulo"]).toBe("Cada victoria escribe una página de tu historia.");
-    expect(t("inicio.vitrinaContador", { n: 0, total: 8 })).toBe("0 de 8 condecoraciones conseguidas.");
-    expect(TEXTOS["inicio.vitrinaAccion"]).toBe("Consultar mi progreso.");
     expect(TEXTOS["nivel.experto"]).toBe("Experto");
-    const clavesEscena = [
-      "nav.principal",
-      "inicio.capitulo",
-      "inicio.protagonistasTitulo",
-      "inicio.personalidadTitulo",
-      "inicio.personalidadDesc",
-      "inicio.adversariosTitulo",
-      "inicio.adversariosDesc",
-      "inicio.seleccionado",
-      "inicio.academiaEtiqueta",
-      "inicio.academiaTitulo",
-      "inicio.academiaDesc",
-      "inicio.academiaAccion",
-      "inicio.vitrinaTitulo",
-      "inicio.vitrinaSubtitulo",
-      "inicio.vitrinaContador",
-      "inicio.vitrinaAccion",
-      "config.capitulo",
-      "config.personaje",
-      "config.personajeElegido",
-      "config.rivalElegido",
-      "retrato.personaje",
-      "retrato.rival",
-      "juego.duelo",
-      "juego.desafiante",
-      "juego.adversario",
-      "juego.acciones",
-      "juego.fichasHumano",
-      "juego.fichasMaquina",
-      "progreso.capitulo",
-    ] as const;
-    for (const clave of clavesEscena) {
-      expect(TEXTOS[clave], clave).toBeTruthy();
-    }
+    expect(t("inicio.vitrinaContador", { n: 0, total: 8 })).toBe("0 de 8 condecoraciones conseguidas.");
     expect(t("retrato.rival", { rival: "Experto" })).toBe("Retrato de Experto");
     expect(t("retrato.personaje", { personaje: "El Capitán" })).toBe("Retrato de El Capitán");
+    const todo = Object.values(TEXTOS).join("\n");
+    expect(todo).not.toMatch(/connect\s*iv|conecta\s*4|connect4|gabinete victoriano|pergamino/i);
+    expect(todo).not.toMatch(/\bcolumna\b|\bficha\b|\bfichas\b/i);
   });
 
-  it("declara los cinco personajes humanos con nombre y descripción", () => {
+  it("declara las tres variantes, los cinco personajes y los cinco niveles", () => {
     const diccionario = TEXTOS as Record<string, string>;
-    const personajes = ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"];
-    for (const personaje of personajes) {
+    for (const clave of [
+      "config.variante.desc.imperial",
+      "config.variante.desc.caballeria",
+      "config.variante.desc.los-alamos",
+      "config.color.blancas",
+      "config.color.negras",
+      "config.color.aleatorio",
+      "juego.promocionElige",
+      "academia.practicarLoAprendido",
+      "progreso.porVariante",
+      "tablero.casillaPieza",
+      "motivo.jaque_mate",
+    ] as const) {
+      expect(diccionario[clave], clave).toBeTruthy();
+    }
+    for (const personaje of ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"]) {
       expect(diccionario[`personaje.${personaje}`]).toBeTruthy();
       expect(diccionario[`personaje.${personaje}.desc`]).toBeTruthy();
+    }
+    for (const nivel of ["principiante", "facil", "normal", "dificil", "experto"]) {
+      expect(diccionario[`nivel.${nivel}`]).toBeTruthy();
+      expect(diccionario[`nivel.${nivel}.desc`]).toBeTruthy();
+      expect(diccionario[`rival.${nivel}`]).toBeTruthy();
     }
     expect(diccionario["config.personaje"]).toBe("Tu personaje");
   });
@@ -103,7 +80,9 @@ describe("diccionario", () => {
 
 describe("interpolación", () => {
   it("sustituye los campos indicados", () => {
-    expect(interpolar("Columna {n}: {fichas} fichas", { n: 3, fichas: 2 })).toBe("Columna 3: 2 fichas");
+    expect(interpolar("Casilla {casilla}: {pieza}", { casilla: "d4", pieza: "Peón" })).toBe(
+      "Casilla d4: Peón",
+    );
   });
 
   it("deja visible un campo desconocido en vez de romper", () => {
@@ -115,7 +94,10 @@ describe("interpolación", () => {
   });
 
   it("t devuelve el texto y permite interpolar", () => {
-    expect(t("juego.tuTurno")).toBe("Tu turno");
-    expect(t("juego.columna", { n: 2, fichas: 1 })).toBe("Columna 2: 1 fichas");
+    expect(t("juego.turnoTu")).toBe("Tu turno");
+    expect(t("juego.serieRonda", { n: 2 })).toBe("Ronda 2 de 3");
+    expect(t("tablero.casillaPieza", { casilla: "d4", pieza: "Dama", bando: "blancas" })).toBe(
+      "d4, Dama blancas",
+    );
   });
 });

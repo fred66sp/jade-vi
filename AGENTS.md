@@ -9,11 +9,13 @@ contradecirla. El motor puro de ajedrez 6×6 está implementado en `src/motor/`
 `src/interfaz/` (`jv-7`). El dominio, la persistencia, la progresión y la
 Academia están implementados en `src/dominio/`, `src/persistencia/`,
 `src/progresion/` y `src/academia/` (`jv-8`); su contrato está en
-[`docs/domain.md`](docs/domain.md). La interfaz de Jade VI sigue pendiente
-(`jv-9`); hasta sustituirla, la interfaz heredada consume las implementaciones
-antiguas aisladas en `src/dominio/heredado/`, `src/persistencia/heredado/`,
+[`docs/domain.md`](docs/domain.md). La interfaz de Jade VI está implementada en
+`src/interfaz/` (`jv-9`) y consume las capas nuevas; el cierre idempotente de
+partida vive en `src/interfaz/cierre.ts`. Las implementaciones antiguas
+aisladas en `src/dominio/heredado/`, `src/persistencia/heredado/`,
 `src/progresion/heredado/`, `src/academia/heredado/`, `src/motor/heredado/`,
-`src/ia/heredado/` y `src/interfaz/heredado/` de forma transitoria.
+`src/ia/heredado/` y `src/interfaz/heredado/`, y el arte de `public/art/`
+raíz, se conservan para `jv-10`; la interfaz nueva ya no los consume.
 
 ## Qué se busca → dónde vive
 
@@ -30,6 +32,7 @@ antiguas aisladas en `src/dominio/heredado/`, `src/persistencia/heredado/`,
 | Contrato del motor puro 6×6 | [`docs/motor.md`](docs/motor.md) |
 | Contrato de la IA rival implementada | [`docs/ia.md`](docs/ia.md) |
 | Contrato de dominio, persistencia, progresión y Academia | [`docs/domain.md`](docs/domain.md) |
+| Inventario del arte servido (origen, dimensiones y peso) | [`docs/art-inventory.md`](docs/art-inventory.md) |
 | Accesibilidad y verificación | [`docs/accesibilidad.md`](docs/accesibilidad.md), [`docs/verificacion.md`](docs/verificacion.md) |
 | Trabajo del repositorio: crear, mover, bloquear y cerrar tareas | [`.tasks-ai/AGENTS.md`](.tasks-ai/AGENTS.md) |
 | Etiquetas: tipos, estructura, ámbito y catálogo | [`.tasks-ai/CONTRATO_ETIQUETAS.md`](.tasks-ai/CONTRATO_ETIQUETAS.md) |
@@ -51,10 +54,16 @@ antiguas aisladas en `src/dominio/heredado/`, `src/persistencia/heredado/`,
   `src/ia/` (salvo `heredado/`), con su worker y gestor en `src/interfaz/`
   (salvo `heredado/`), y dominio, persistencia, progresión y Academia en
   `src/dominio/`, `src/persistencia/`, `src/progresion/` y `src/academia/`
-  (salvo `heredado/`). La IA consume solo `src/motor/` y la Academia solo el
-  motor y módulos propios. Las capas heredadas viven aisladas en sus
-  subcarpetas `heredado/` y solo las consume la interfaz heredada hasta su
-  sustitución en `jv-9`.
+  (salvo `heredado/`). La interfaz nueva vive en `src/interfaz/` (salvo
+  `heredado/`) y consume esas capas; el cierre idempotente de partida está en
+  `src/interfaz/cierre.ts`. La IA consume solo `src/motor/` y la Academia solo
+  el motor y módulos propios. Las capas heredadas viven aisladas en sus
+  subcarpetas `heredado/` y se conservan para `jv-10`; la interfaz nueva no las
+  consume.
+- El arte servido de Jade VI vive en `public/art/jade-vi/`; las hojas fuente
+  intactas están en esa carpeta y en `source/`, y el inventario en
+  `docs/art-inventory.md`. El arte heredado de `public/art/` raíz queda
+  aislado para `jv-10`.
 - La persistencia usa claves propias con prefijo `jade-vi.` y sin servicios
   externos.
 - Conventional commits; sin atribuciones a IA.
