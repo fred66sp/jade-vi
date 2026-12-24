@@ -20,11 +20,13 @@ export function esPiezaValida(valor: unknown): valor is Pieza {
 }
 
 export function esTableroForma(valor: unknown): valor is Tablero {
-  return (
-    Array.isArray(valor) &&
-    valor.length === 36 &&
-    valor.every((celda) => celda === null || esPiezaValida(celda))
-  );
+  if (!Array.isArray(valor) || valor.length !== 36) return false;
+  for (let casilla = 0; casilla < 36; casilla += 1) {
+    if (!Object.hasOwn(valor, casilla)) return false;
+    const celda: unknown = valor[casilla];
+    if (celda !== null && !esPiezaValida(celda)) return false;
+  }
+  return true;
 }
 
 export function indiceDeCasilla(casilla: string): number | null {

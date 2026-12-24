@@ -250,16 +250,36 @@ function generarMovimientosLegales(varianteId: VarianteId, tablero: Tablero, tur
   return movimientos;
 }
 
+function existeMovimientoLegal(varianteId: VarianteId, tablero: Tablero, turno: Bando): boolean {
+  const variante = varianteDe(varianteId);
+  for (let desde = 0; desde < 36; desde += 1) {
+    const pieza = tablero[desde] ?? null;
+    if (pieza === null || pieza.bando !== turno) continue;
+    for (const objetivo of objetivosPseudo(tablero, turno, desde)) {
+      if (objetivo.esPromocion) {
+        for (const promocion of variante.promociones) {
+          const nuevo = simularMovimiento(tablero, desde, objetivo.hasta, turno, promocion);
+          if (reySeguro(nuevo, turno)) return true;
+        }
+      } else {
+        const nuevo = simularMovimiento(tablero, desde, objetivo.hasta, turno, pieza.tipo);
+        if (reySeguro(nuevo, turno)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 interface AnalisisPosicion {
   readonly enJaque: boolean;
-  readonly legales: Movimiento[];
+  readonly hayMovimientosLegales: boolean;
 }
 
 function analizarPosicion(variante: VarianteId, tablero: Tablero, turno: Bando): AnalisisPosicion {
   const rey = indiceRey(tablero, turno);
   const enJaque = rey !== null && estaCasillaAtacada(tablero, rey, contrario(turno));
-  const legales = generarMovimientosLegales(variante, tablero, turno);
-  return { enJaque, legales };
+  const hayMovimientosLegales = existeMovimientoLegal(variante, tablero, turno);
+  return { enJaque, hayMovimientosLegales };
 }
 
 export function crearEstadoInicial(variante: VarianteId = VARIANTE_PREDETERMINADA): EstadoPartida {
@@ -386,12 +406,12 @@ export function estaEnJaque(estado: EstadoPartida): boolean {
 
 export function esJaqueMate(estado: EstadoPartida): boolean {
   const analisis = analizarPosicion(estado.variante, estado.tablero, estado.turno);
-  return analisis.enJaque && analisis.legales.length === 0;
+  return analisis.enJaque && !analisis.hayMovimientosLegales;
 }
 
 export function esAhogado(estado: EstadoPartida): boolean {
   const analisis = analizarPosicion(estado.variante, estado.tablero, estado.turno);
-  return !analisis.enJaque && analisis.legales.length === 0;
+  return !analisis.enJaque && !analisis.hayMovimientosLegales;
 }
 
 function colorCasilla(casilla: number): number {
@@ -444,10 +464,8 @@ export function esPosicionMuerta(tablero: Tablero): boolean {
 
 export function evaluarTerminacion(estado: EstadoPartida): Terminacion | null {
   const analisis = analizarPosicion(estado.variante, estado.tablero, estado.turno);
-  if (analisis.enJaque && analisis.legales.length === 0) {
-    return { resultado: contrario(estado.turno), motivo: "jaque_mate" };
-  }
-  if (!analisis.enJaque && analisis.legales.length === 0) {
+  if (!analisis.hayMovimientosLegales) {
+    if (analisis.enJaque) return { resultado: contrario(estado.turno), motivo: "jaque_mate" };
     return { resultado: "tablas", motivo: "ahogado" };
   }
   if (esPosicionMuerta(estado.tablero)) {

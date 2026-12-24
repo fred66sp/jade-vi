@@ -1,11 +1,11 @@
 # Verificación de Jade VI
 
 Estado de verificación honesto de Jade VI. Fecha de este estado: 2026-12-24.
-Entorno: Linux, Node v26.13.1, npm 11.20.0.
+Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
 
 ## 1. Estado general
 
-- La documentación de producto y diseño está consolidada en esta fase (`jv-4`):
+- La documentación de producto y diseño está consolidada:
   [`rules-and-variants.md`](rules-and-variants.md),
   [`variant-evaluation-plan.md`](variant-evaluation-plan.md),
   [`dead-position-study.md`](dead-position-study.md), [`PRD.md`](PRD.md),
@@ -14,13 +14,20 @@ Entorno: Linux, Node v26.13.1, npm 11.20.0.
 - El motor puro de ajedrez 6×6 está implementado y verificado en `jv-6` en
   `src/motor/` (`index.ts`, `tipos.ts`, `catalogo.ts`, `posicion.ts`,
   `ataques.ts`, `reglas.ts`).
-- La IA, el dominio, la persistencia, la progresión, la Academia y la interfaz
-  de Jade VI siguen pendientes y corresponden a `jv-7` a `jv-9`. El código
-  heredado del resto de capas es Connect IV: sus consumidores solo cambiaron la
-  importación a `src/motor/heredado/`, separación transitoria hasta que se
-  sustituyan esas capas.
-- Que la puerta esté en verde acredita el motor y la guarda de arquitectura de
-  `jv-6`, no el producto completo ni las capas pendientes.
+- La IA 6×6 está implementada en `jv-7`: núcleo en `src/ia/` (`azar.ts`,
+  `niveles.ts`, `evaluacion.ts`, `busqueda.ts`, `index.ts`) y worker y gestor en
+  `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`. La IA heredada se
+  conserva separada en `src/ia/heredado/` y su infraestructura en
+  `src/interfaz/heredado/`; `App.vue` y `src/dominio/partida.ts` siguen usando
+  la IA heredada de forma transitoria.
+- El dominio, la persistencia, la progresión, la Academia y la interfaz de Jade
+  VI siguen pendientes y corresponden a `jv-8` y `jv-9`. El código heredado del
+  resto de capas es Connect IV: sus consumidores solo cambiaron la importación a
+  `src/motor/heredado/`, separación transitoria hasta que se sustituyan esas
+  capas.
+- Que la puerta esté en verde acredita el motor, su guarda de arquitectura y la
+  IA de `jv-7` en Node, no el producto completo ni las capas pendientes. La
+  aceptación del PO de `jv-7` queda pendiente.
 
 ## 2. Línea base de la puerta en la base heredada
 
@@ -88,7 +95,7 @@ Cobertura del motor:
   apariciones y validación de estado; la persistencia efectiva corresponde a
   `jv-8`. CA-19 no se declara satisfecho.
 - CA-20: el motor aporta el contrato de movimientos legales y promociones; la
-  IA corresponde a `jv-7`. CA-20 no se declara satisfecho.
+  IA se implementa en `jv-7`.
 
 Las pruebas de partidas completas recorren las tres variantes con las semillas
 1, 42 y 2026, hasta 60 plies, comprobando invariantes: un rey por bando, reyes
@@ -106,12 +113,126 @@ Límites de esta verificación:
   posiciones muertas posicionales no probadas ni hace búsqueda general de
   alcanzabilidad;
 - las pruebas nuevas no cubren consumidores futuros ni sustituyen la verificación
-  de IA, dominio, persistencia o interfaz;
+  de dominio, persistencia o interfaz;
 - no se ha ejecutado verificación visual, de accesibilidad ni offline de la
   interfaz de Jade VI;
 - queda pendiente la aceptación del PO de `jv-6`.
 
-## 4. Verificación documental de esta fase
+## 4. Verificación de la IA y de los cambios del motor (`jv-7`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-24. Resultados observados:
+
+| Comando | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 22 ficheros y 332 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 45 avisos y 2 informativos preexistentes, salida 0 |
+| `npm run build` | correcto, 84 módulos transformados, salida 0 |
+| `node docs/evidence/perft-6x6.mjs` | en verde, salida 0 |
+| `node docs/evidence/motor-throughput-6x6.mjs` | en verde, salida 0 |
+| `node docs/evidence/ai-benchmark-6x6.mjs` | ejecutado; 90 mediciones (45 deterministas y 45 temporales) en 3 variantes × 3 fases × 5 niveles |
+| `node docs/evidence/ai-pilot-6x6.mjs` | ejecutado; 18 partidas emparejadas por colores: 16 reglamentarias (todas `jaque_mate`) y 2 interrumpidas por límite experimental |
+
+Composición de las 332 pruebas respecto a las 291 del motor:
+
+- 24 pruebas nuevas de la IA en `src/ia/ia.test.ts` (legalidad, promoción
+  autorizada, mate inmediato y retraso de derrota, determinismo con semilla,
+  presupuestos y cancelación, evaluación simétrica, ausencia de mutación y
+  comportamiento por nivel);
+- 10 pruebas del gestor en `src/interfaz/ia-gestor.test.ts` y 4 del worker real
+  con `node:worker_threads` en `src/interfaz/ia.worker.test.ts`;
+- 3 pruebas nuevas en `src/motor/jade.test.ts` (ahora 51);
+- las 14 pruebas de la IA heredada en `src/ia/heredado/` y las 5 del gestor
+  heredado en `src/interfaz/heredado/` siguen pasando como no regresión de la
+  puerta.
+
+Cambios del motor verificados en `jv-7`:
+
+- `esTableroForma` exige las 36 posiciones propias (`Object.hasOwn`) y rechaza
+  tableros dispersos; hay regresión con `crearEstadoDesdePosicion`,
+  `validarEstadoExterno` y `esPosicionMuerta`.
+- Las pruebas de equivalencia de `casillasAtacadas` y `estaCasillaAtacada`
+  cubren 7 posiciones representativas y partidas deterministas (semillas 1 y 42,
+  24 plies) de las tres variantes.
+- Benchmark reproducible `docs/evidence/motor-throughput-6x6.mjs`: la
+  comprobación interna de existencia de jugada legal con salida temprana, usada
+  por `evaluarTerminacion`, `esJaqueMate` y `esAhogado`, no cambia API ni
+  semántica. En medio juego, `aplicarMovimiento` pasó de 12–15 µs/op a
+  ~4,6–5,1 µs/op y perft de profundidad 3 de ~2,1–2,5 ms a 1,3–1,9 ms. Perft se
+  conserva exacto: `imperial` 8/64/668/7022, `caballeria` 9/81/921/10557,
+  `los-alamos` 10/100/1212/14332.
+
+Perfiles de la IA fijados y medidos en `jv-7` (detalle en [`ia.md`](ia.md)):
+
+| Nivel | Profundidad | Nodos | Tiempo (ms) | `azar` | `omiteVictoria` |
+|---|---:|---:|---:|---:|---:|
+| `principiante` | 1 | 500 | 100 | 0,55 | 0,5 |
+| `facil` | 2 | 2 000 | 300 | 0,2 | 0 |
+| `normal` | 3 | 10 000 | 800 | 0 | 0 |
+| `dificil` | 4 | 30 000 | 1 500 | 0 | 0 |
+| `experto` | 5 | 80 000 | 2 500 | 0 | 0 |
+
+Todos usan profundización iterativa desde profundidad 1, sin esperas
+artificiales. El campo `omiteBloqueo` se retiró: duplicaba el error aleatorio sin
+comprobar la amenaza; en la revisión de perfiles sobre 500 semillas el error
+deliberado fue del 86,4 % en `principiante` y del 47,6 % en `facil` antes del
+ajuste, y del 56,6 % y 19,4 % después, con 0 en `normal`, `dificil` y `experto`.
+
+Evidencia de la IA:
+
+- `ai-benchmark-6x6.mjs`: 90 mediciones (45 deterministas con presupuesto de
+  nodos y reloj inyectado 0, y 45 temporales con `presupuestoMs` del perfil y
+  reloj real) en 3 variantes × 3 fases (apertura, medio juego de 20 plies con
+  semilla 1 y final `3rk1/6/2p3/6/3N2/4K1 w`) × 5 niveles. Resultados
+  deterministas por nivel: `principiante` 8–17 nodos y profundidad 0 con
+  `error_deliberado` salvo casos sin error; `facil` 39–81 nodos y profundidad 2;
+  `normal` 184–317 y profundidad 3; `dificil` 549–2671 y profundidad 4;
+  `experto` 2084–10805 y profundidad 5. Mediana de nodos/s: ~94–116 mil en modo
+  determinista y ~97–147 mil en modo temporal. En las posiciones medidas del
+  benchmark no hubo cortes por tiempo en modo temporal; el agotamiento temporal
+  se prueba con reloj inyectado.
+- `ai-pilot-6x6.mjs`: 18 partidas emparejadas por colores (3 variantes × 3
+  emparejamientos × 2 colores; sobrescritura común de 800 nodos,
+  `presupuestoMs` infinito, semilla base 2026 y límite de 120 plies): 16
+  reglamentarias (todas `jaque_mate`) y 2 interrumpidas por el límite
+  experimental (`los-alamos`, `normal_vs_dificil`; no contadas como tablas), 7
+  victorias blancas, 9 negras, 0 tablas, 0 ilegalidades, 0 excepciones y 0
+  jugadas nulas. Duración mediana 186,7 ms, plies mediana 43,5, nodos/s mediana
+  86 718 y p95 por jugada 13,4 ms (tiempos variables según máquina y carga); anomalías `partida_larga=3` y
+  `bucle_repeticion=2`; 59 errores deliberados (5,8 % de plies).
+- Cancelación y worker real con `node:worker_threads` (no navegador): sin
+  cancelar, la búsqueda intensiva tardó 1183 ms y visitó 42 156 nodos; a los
+  50 ms seguía ocupada y sin respuesta; cancelar resolvió `null` en 0,244 ms,
+  terminó el worker y 100 ms después no hubo respuestas tardías. Un estado de
+  fixture no persistible se rechaza en la frontera; estado y parámetros
+  inválidos se responden como error y el gestor se recupera.
+
+Cobertura de CA en `jv-7`:
+
+- CA-20 queda satisfecho para la IA: solo propone jugadas legales, elige
+  promoción autorizada, es determinista con semilla y presupuesto de nodos, y no
+  muta el estado recibido.
+- CA-19 sigue pendiente de `jv-8`.
+- CA-16 (previsualizaciones derivadas del catálogo en la interfaz) y CA-18
+  (elección de color en dominio e interfaz) siguen pendientes de `jv-9`.
+
+Límites de esta verificación:
+
+- el piloto es exploratorio: 18 partidas dependientes, sobrescritura de 800
+  nodos, tres emparejamientos y sin `principiante` ni `experto`; no permite
+  afirmar equilibrio de variantes ni superioridad de niveles;
+- las fases 20/100/1000 del plan experimental no se han ejecutado;
+- no se probó el adaptador `Worker` del navegador/DOM ni la integración en
+  `App.vue`; corresponde a `jv-9`;
+- la verificación independiente delegada quedó parcial: el subagente `verify`
+  denegó el uso de shell y en la revisión se retiraron herramientas. El
+  orquestador absorbió y corrigió los hallazgos (manejador `onerror` en el
+  gestor, retirada de la bandera `iterativa` (siempre verdadera) y de `omiteBloqueo`, y pruebas
+  nuevas de mate corto/retraso de derrota y de frontera de nivel/semilla). Todas
+  las ejecuciones de la puerta las realizó el orquestador;
+- queda pendiente la aceptación del PO de `jv-7`.
+
+## 5. Verificación documental de esta fase
 
 Comprobaciones de documentación ejecutadas en esta fase:
 
@@ -123,26 +244,30 @@ Comprobaciones de documentación ejecutadas en esta fase:
   en la fuente normativa, y referencia a ellos desde los contratos;
 - coherencia de enlaces entre `rules-and-variants.md`,
   `variant-evaluation-plan.md`, `dead-position-study.md`, `motor.md`, `ia.md`,
-  `accesibilidad.md`, `verificacion.md`, `PRD.md` y `DESIGN.md`.
+  `accesibilidad.md`, `verificacion.md`, `PRD.md` y `DESIGN.md`;
+- actualización de `ia.md`, `motor.md`, `verificacion.md`, `PRD.md`, `AGENTS.md`
+  y `README.md` para distinguir lo implementado en `jv-6` y `jv-7` de lo
+  pendiente en `jv-8` y `jv-9`.
 
 Esta verificación documental no acredita comportamiento implementado.
 
-## 5. Plan de verificación de la IA
+## 6. Cobertura de la IA y fases experimentales pendientes
 
-Cuando se implemente la IA en `jv-7`:
+La verificación de `jv-7` cubre legalidad, promoción autorizada, terminales,
+presupuestos, cancelación con worker real en Node, determinismo con semilla y no
+mutación del estado.
 
-- legalidad de todas las jugadas propuestas en partidas completas de las tres
-  variantes;
-- elección de promoción autorizada y rechazo de piezas no autorizadas;
-- jaque mate inmediato cuando corresponde;
-- presupuestos de nodos y tiempo;
-- determinismo con semilla inyectada y ausencia de mutación del estado;
-- cancelación y descarte de respuestas obsoletas en Web Worker;
-- diferencias de comportamiento observable entre los cinco niveles;
-- evaluación experimental según [`variant-evaluation-plan.md`](variant-evaluation-plan.md),
-  con fases progresivas y sin afirmar equilibrio sin evidencia.
+Queda pendiente:
 
-## 6. Plan de verificación de dominio, persistencia, progresión y Academia
+- adaptador de `Worker` del navegador/DOM e integración en `App.vue` (`jv-9`);
+- verificación en navegador de la interfaz y de la IA integrada (`jv-9`);
+- ejecución de las fases progresivas de 20, 100 y 1000 partidas de
+  [`variant-evaluation-plan.md`](variant-evaluation-plan.md), con diversidad de
+  aperturas, dependencia de partidas emparejadas e intervalos cuando proceda;
+- cualquier afirmación de equilibrio de variantes o superioridad de niveles,
+  prohibida sin muestra e intervalos conforme al plan.
+
+## 7. Plan de verificación de dominio, persistencia, progresión y Academia
 
 Cuando se implementen en `jv-8` y tareas asociadas:
 
@@ -158,7 +283,7 @@ Cuando se implementen en `jv-8` y tareas asociadas:
   logros coherentes con la variante y con el ajedrez 6×6;
 - ausencia de mezcla con los datos de la base heredada.
 
-## 7. Plan de verificación de interfaz
+## 8. Plan de verificación de interfaz
 
 Cuando exista la interfaz de Jade VI (`jv-9` y rondas de verificación):
 
@@ -172,26 +297,40 @@ Cuando exista la interfaz de Jade VI (`jv-9` y rondas de verificación):
 - PWA offline y funcionamiento sin red;
 - accesibilidad según [`accesibilidad.md`](accesibilidad.md).
 
-## 8. Lo que no está verificado
+## 9. Lo que no está verificado
 
 - El motor puro 6×6 está implementado y verificado en la parte de CA-01 a CA-18
-  indicada en la sección 3; CA-19 y CA-20 no están satisfechos.
-- No existen implementaciones ni pruebas de la IA, el dominio, la persistencia,
-  la progresión, la Academia ni la interfaz de Jade VI.
+  indicada en la sección 3; CA-19 no está satisfecho y corresponde a `jv-8`;
+  CA-16 (previsualizaciones) y CA-18 (dominio e interfaz) quedan pendientes de
+  `jv-9`.
+- La IA 6×6 está implementada y verificada en Node en `jv-7`; CA-20 está
+  satisfecho para la IA. No se ha probado el adaptador `Worker` del
+  navegador/DOM ni la integración en `App.vue` (`jv-9`).
+- Las fases experimentales 20/100/1000 del plan no se han ejecutado; el piloto
+  de 18 partidas es exploratorio y no permite afirmar equilibrio ni
+  superioridad.
+- No existen implementaciones ni pruebas de dominio, persistencia, progresión,
+  Academia e interfaz de Jade VI.
 - No se ha realizado verificación visual, de accesibilidad ni offline de la
   interfaz de Jade VI.
+- La verificación independiente delegada quedó parcial y las ejecuciones de la
+  puerta las realizó el orquestador; queda pendiente la aceptación del PO.
 - La verificación documental no mide el contraste, el comportamiento ni el
   rendimiento del producto pendiente.
 - Los resultados de la base heredada no se trasladan como evidencia de Jade VI,
   salvo que sus suites siguen pasando como no regresión de la puerta.
 
-## 9. Referencias
+## 10. Fuentes y referencias
 
 - Reglamento y catálogo: [`rules-and-variants.md`](rules-and-variants.md).
 - Plan de evaluación: [`variant-evaluation-plan.md`](variant-evaluation-plan.md).
 - Estudio de posición muerta: [`dead-position-study.md`](dead-position-study.md)
   y [`evidence/dead-position-6x6.mjs`](evidence/dead-position-6x6.mjs).
 - Evidencia de perft: [`evidence/perft-6x6.mjs`](evidence/perft-6x6.mjs).
+- Evidencia de rendimiento del motor:
+  [`evidence/motor-throughput-6x6.mjs`](evidence/motor-throughput-6x6.mjs).
+- Evidencia de la IA: [`evidence/ai-benchmark-6x6.mjs`](evidence/ai-benchmark-6x6.mjs)
+  y [`evidence/ai-pilot-6x6.mjs`](evidence/ai-pilot-6x6.mjs).
 - Motor: [`motor.md`](motor.md). IA: [`ia.md`](ia.md).
 - Accesibilidad: [`accesibilidad.md`](accesibilidad.md).
 - Producto y diseño: [`PRD.md`](PRD.md) y [`DESIGN.md`](DESIGN.md).

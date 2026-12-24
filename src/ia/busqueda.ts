@@ -1,26 +1,36 @@
 /**
- * Búsqueda de la IA (docs/ia.md): negamax con poda alfa-beta, presupuesto
- * explícito de nodos y tiempo, cancelación cooperativa y desempates
- * deterministas. El tablero nunca se muta: cada jugada crea uno nuevo.
+ * Búsqueda de la IA rival de Jade VI (docs/ia.md): negamax con poda alfa-beta,
+ * profundización iterativa en los niveles configurados, ordenación táctica,
+ * presupuestos de nodos y tiempo, cancelación cooperativa y desempate
+ * determinista. Consume exclusivamente el motor de `src/motor/` y no muta el
+ * estado recibido.
  *
- * Garantías:
- * - G1: devuelve siempre una columna legal mientras exista alguna.
- * - G2: una victoria inmediata se juega salvo error deliberado configurado.
- * - G3: respeta `presupuestoNodos` y consulta el reloj de forma acotada.
- * - G4: con la señal cancelada termina pronto y conserva un movimiento legal.
- * - G5: mismo tablero, nivel y azar inyectado → mismo movimiento.
+ * Decisiones justificadas:
+ * - Negamax en lugar de Minimax: misma evaluación con signo desde el bando que
+ *   mueve y menos ramas de código simétricas.
+ * - Sin tabla de transposición en esta fase: exigiría clave con repetición y
+ *   contador de medios movimientos y no hay evidencia de que su coste compense.
+ * - Sin búsqueda de quietud de serie: el experimento táctico de jv-7 sobre 4
+ *   posiciones mostró utilidad solo a profundidad 1 (evita Rxa5 envenenado) y
+ *   un coste de 1,6×–2,2× nodos sin cambiar jugadas a profundidad 2–3; se omite
+ *   en esta fase para mantener presupuestos y código simples.
+ *
+ * Reproducibilidad: con azar inyectado (p. ej. `azarConSemilla`) y presupuesto
+ * de nodos, sin que el reloj limite (`ahora` constante o `presupuestoMs`
+ * infinito), dos búsquedas idénticas devuelven el mismo movimiento, nodos,
+ * profundidad y valor. Con límite temporal real los nodos y la profundidad
+ * completada pueden variar según la máquina y la carga.
  */
 import {
-  columnaGanadora,
-  columnasDisponibles,
-  estadoTrasJugada,
-  type Jugador,
-  lineaGanadora,
-  otroJugador,
-  soltar,
-  type Tablero,
-} from "../motor/heredado/index.ts";
-import { evaluar } from "./evaluacion.ts";
+  aplicarMovimiento,
+  type Bando,
+  type EstadoPartida,
+  type Movimiento,
+  movimientosLegales,
+  type Pieza,
+  type Terminacion,
+} from "../motor/index.ts";
+import { evaluar, VALOR_PIEZA } from "./evaluacion.ts";
 import { type NivelIa, type PerfilNivel, perfilDe } from "./niveles.ts";
 
 /** Señal cooperativa de cancelación; la activa quien posee la búsqueda. */
@@ -34,221 +44,402 @@ export interface OpcionesBusqueda {
   readonly azar?: () => number;
   /** Reloj inyectable (pruebas); por defecto `Date.now`. */
   readonly ahora?: () => number;
+  /** Sobrescribe el presupuesto de nodos del perfil. */
+  readonly presupuestoNodos?: number;
+  /** Sobrescribe el presupuesto temporal (ms) del perfil. */
+  readonly presupuestoMs?: number;
 }
+
+export type MotivoFinBusqueda =
+  | "completada"
+  | "presupuesto_nodos"
+  | "presupuesto_tiempo"
+  | "cancelada"
+  | "terminal"
+  | "sin_jugadas"
+  | "error_deliberado";
 
 export interface ResultadoBusqueda {
-  readonly columna: number | null;
+  readonly movimiento: Movimiento | null;
   readonly nodos: number;
   readonly profundidad: number;
-  readonly abortada: boolean;
+  readonly tiempoMs: number;
+  readonly motivoFin: MotivoFinBusqueda;
+  readonly valor: number | null;
 }
 
-const GANANCIA = 1_000_000;
+/** Puntuación de jaque mate; se resta la distancia en plies para preferir mates rápidos. */
+export const PUNTUACION_MATE = 1_000_000;
+
+const INFINITO = Number.POSITIVE_INFINITY;
 const CHECK_RELOJ = 512;
+const UMBRAL_MATE = PUNTUACION_MATE - 1_000;
+const PRIORIDAD_PREFERIDA = 1_000_000_000;
+
+type MotivoAborto = "cancelada" | "presupuesto_nodos" | "presupuesto_tiempo";
 
 interface Contexto {
   nodos: number;
-  abortada: boolean;
+  abortado: boolean;
+  motivoAborto: MotivoAborto | null;
   readonly presupuestoNodos: number;
   readonly presupuestoMs: number;
   readonly inicio: number;
   readonly ahora: () => number;
-  readonly senal?: SenalCancelacion;
+  readonly senal: SenalCancelacion | undefined;
 }
 
-function sinPresupuesto(ctx: Contexto): boolean {
-  if (ctx.senal?.cancelado) return true;
-  if (ctx.nodos >= ctx.presupuestoNodos) return true;
-  return ctx.nodos % CHECK_RELOJ === 0 && ctx.ahora() - ctx.inicio >= ctx.presupuestoMs;
-}
-
-/** Columnas legales ordenadas: ganar, bloquear y centro primero. */
-function ordenarColumnas(tablero: Tablero, jugador: Jugador): readonly number[] {
-  const prioridad = new Map<number, number>();
-  for (const columna of columnasDisponibles(tablero)) {
-    let valor = 1;
-    const propia = soltar(tablero, columna, jugador);
-    if (propia && lineaGanadora(propia.tablero, propia.fila, columna, jugador)) valor = 3;
-    else {
-      const rival = soltar(tablero, columna, otroJugador(jugador));
-      if (rival && lineaGanadora(rival.tablero, rival.fila, columna, otroJugador(jugador))) valor = 2;
-    }
-    prioridad.set(columna, valor);
-  }
-  return [...prioridad.keys()].sort(
-    (a, b) => (prioridad.get(b) ?? 0) - (prioridad.get(a) ?? 0) || Math.abs(a - 3) - Math.abs(b - 3) || a - b,
-  );
-}
-
-/** Negamax con poda alfa-beta; devuelve la puntuación desde la vista de `jugador`. */
-function negamax(
-  tablero: Tablero,
-  profundidad: number,
-  alfa: number,
-  beta: number,
-  jugador: Jugador,
-  ctx: Contexto,
-  distancia: number,
-): number {
-  ctx.nodos += 1;
-  if (sinPresupuesto(ctx)) {
-    ctx.abortada = true;
-    return 0;
-  }
-  const columnas = columnasDisponibles(tablero);
-  if (columnas.length === 0) return 0;
-  if (profundidad === 0) return evaluar(tablero, jugador);
-
-  let mejor = -Number.POSITIVE_INFINITY;
-  const poda = beta;
-  for (const columna of ordenarColumnas(tablero, jugador)) {
-    const jugada = soltar(tablero, columna, jugador);
-    if (!jugada) continue;
-    const estado = estadoTrasJugada(jugada.tablero, jugada.fila, columna, jugador);
-    let valor: number;
-    if (estado.tipo === "victoria") valor = GANANCIA - distancia;
-    else if (estado.tipo === "empate") valor = 0;
-    else
-      valor = -negamax(
-        jugada.tablero,
-        profundidad - 1,
-        -poda,
-        -alfa,
-        otroJugador(jugador),
-        ctx,
-        distancia + 1,
-      );
-    if (valor > mejor) mejor = valor;
-    if (mejor > alfa) alfa = mejor;
-    if (alfa >= poda) break;
-  }
-  return mejor === -Number.POSITIVE_INFINITY ? 0 : mejor;
-}
-
-interface MejorDeProfundidad {
-  readonly columna: number;
+interface ResultadoIteracion {
+  readonly movimiento: Movimiento | null;
   readonly valor: number;
   readonly completa: boolean;
 }
 
+function abortar(ctx: Contexto, motivo: MotivoAborto): void {
+  if (ctx.abortado) return;
+  ctx.abortado = true;
+  ctx.motivoAborto = motivo;
+}
+
+/** Comprueba cancelación y presupuesto de nodos en cada nodo y reloj cada `CHECK_RELOJ`. */
+function entrarNodo(ctx: Contexto): boolean {
+  if (ctx.abortado) return false;
+  if (ctx.senal?.cancelado === true) {
+    abortar(ctx, "cancelada");
+    return false;
+  }
+  if (ctx.nodos >= ctx.presupuestoNodos) {
+    abortar(ctx, "presupuesto_nodos");
+    return false;
+  }
+  ctx.nodos += 1;
+  if (ctx.nodos === 1 || ctx.nodos % CHECK_RELOJ === 0) {
+    if (ctx.ahora() - ctx.inicio >= ctx.presupuestoMs) {
+      abortar(ctx, "presupuesto_tiempo");
+      return false;
+    }
+  }
+  return true;
+}
+
+function mismoMovimiento(a: Movimiento, b: Movimiento): boolean {
+  return a.desde === b.desde && a.hasta === b.hasta && a.promocion === b.promocion;
+}
+
+function prioridadMovimiento(estado: EstadoPartida, movimiento: Movimiento): number {
+  const pieza: Pieza | null = estado.tablero[movimiento.desde] ?? null;
+  const objetivo: Pieza | null = estado.tablero[movimiento.hasta] ?? null;
+  let prioridad = 0;
+  if (objetivo !== null) {
+    prioridad += (VALOR_PIEZA[objetivo.tipo] ?? 0) * 10 - (pieza ? (VALOR_PIEZA[pieza.tipo] ?? 0) : 0);
+  }
+  if (movimiento.promocion !== null) {
+    prioridad += (VALOR_PIEZA[movimiento.promocion] ?? 0) * 10;
+  }
+  return prioridad;
+}
+
+/** Capturas y promociones primero; la jugada preferida del paso anterior, delante; empate por índice legal. */
+function ordenarMovimientos(
+  estado: EstadoPartida,
+  legales: readonly Movimiento[],
+  preferida: Movimiento | null,
+): Movimiento[] {
+  return legales
+    .map((movimiento, indice) => ({
+      movimiento,
+      indice,
+      prioridad:
+        (preferida !== null && mismoMovimiento(movimiento, preferida) ? PRIORIDAD_PREFERIDA : 0) +
+        prioridadMovimiento(estado, movimiento),
+    }))
+    .sort((a, b) => b.prioridad - a.prioridad || a.indice - b.indice)
+    .map((entrada) => entrada.movimiento);
+}
+
+function valorTerminacion(terminacion: Terminacion, turno: Bando, ply: number): number {
+  if (terminacion.resultado === "tablas") return 0;
+  const valor = PUNTUACION_MATE - ply;
+  return terminacion.resultado === turno ? valor : -valor;
+}
+
+function negamax(
+  estado: EstadoPartida,
+  profundidad: number,
+  alfa: number,
+  beta: number,
+  ctx: Contexto,
+  ply: number,
+): number {
+  if (!entrarNodo(ctx)) return 0;
+  if (estado.terminacion !== null) return valorTerminacion(estado.terminacion, estado.turno, ply);
+  if (profundidad <= 0) return evaluar(estado.tablero, estado.turno);
+
+  const legales = movimientosLegales(estado);
+  if (legales.length === 0) return 0;
+  const ordenados = ordenarMovimientos(estado, legales, null);
+
+  let mejor = -INFINITO;
+  for (const movimiento of ordenados) {
+    if (ctx.abortado) break;
+    const resultado = aplicarMovimiento(estado, movimiento);
+    if (!resultado.ok) continue;
+    const valor = -negamax(resultado.estado, profundidad - 1, -beta, -alfa, ctx, ply + 1);
+    if (ctx.abortado) break;
+    if (valor > mejor) mejor = valor;
+    if (mejor > alfa) alfa = mejor;
+    if (alfa >= beta) break;
+  }
+  return mejor === -INFINITO ? 0 : mejor;
+}
+
 function buscarRaiz(
-  tablero: Tablero,
-  jugador: Jugador,
+  estado: EstadoPartida,
+  legales: readonly Movimiento[],
   profundidad: number,
   ctx: Contexto,
-): MejorDeProfundidad {
-  let mejorColumna = -1;
-  let mejorValor = -Number.POSITIVE_INFINITY;
-  let alfa = -Number.POSITIVE_INFINITY;
-  for (const columna of ordenarColumnas(tablero, jugador)) {
-    const jugada = soltar(tablero, columna, jugador);
-    if (!jugada) continue;
-    const estado = estadoTrasJugada(jugada.tablero, jugada.fila, columna, jugador);
-    const valor =
-      estado.tipo === "victoria"
-        ? GANANCIA
-        : estado.tipo === "empate"
-          ? 0
-          : -negamax(
-              jugada.tablero,
-              profundidad - 1,
-              -Number.POSITIVE_INFINITY,
-              -alfa,
-              otroJugador(jugador),
-              ctx,
-              1,
-            );
-    // Estricto: a igual valor gana la primera columna del orden (centro primero).
+  preferida: Movimiento | null,
+): ResultadoIteracion {
+  let mejorMovimiento: Movimiento | null = null;
+  let mejorValor = -INFINITO;
+  let alfa = -INFINITO;
+  for (const movimiento of ordenarMovimientos(estado, legales, preferida)) {
+    if (ctx.abortado) break;
+    const resultado = aplicarMovimiento(estado, movimiento);
+    if (!resultado.ok) continue;
+    const valor = -negamax(resultado.estado, profundidad - 1, -INFINITO, -alfa, ctx, 1);
+    if (ctx.abortado) break;
     if (valor > mejorValor) {
       mejorValor = valor;
-      mejorColumna = columna;
+      mejorMovimiento = movimiento;
     }
     if (valor > alfa) alfa = valor;
-    if (ctx.abortada) break;
   }
-  return { columna: mejorColumna, valor: mejorValor, completa: !ctx.abortada };
+  return {
+    movimiento: mejorMovimiento,
+    valor: mejorValor === -INFINITO ? 0 : mejorValor,
+    completa: !ctx.abortado && mejorMovimiento !== null,
+  };
+}
+
+function resultadoCancelado(ctx: Contexto, profundidad: number, tiempoMs: number): ResultadoBusqueda {
+  return {
+    movimiento: null,
+    nodos: ctx.nodos,
+    profundidad,
+    tiempoMs,
+    motivoFin: "cancelada",
+    valor: null,
+  };
+}
+
+function resultadoRespaldo(
+  movimiento: Movimiento,
+  ctx: Contexto,
+  motivoFin: MotivoFinBusqueda,
+  tiempoMs: number,
+): ResultadoBusqueda {
+  return {
+    movimiento,
+    nodos: ctx.nodos,
+    profundidad: 0,
+    tiempoMs,
+    motivoFin,
+    valor: null,
+  };
+}
+
+function motivoDeAborto(ctx: Contexto): MotivoFinBusqueda {
+  const motivo = ctx.motivoAborto ?? "presupuesto_nodos";
+  return motivo;
+}
+
+function jugadaAleatoria(legales: readonly Movimiento[], azar: () => number): Movimiento | null {
+  if (legales.length === 0) return null;
+  const indice = Math.min(legales.length - 1, Math.max(0, Math.floor(azar() * legales.length)));
+  return legales[indice] ?? legales[0] ?? null;
+}
+
+function buscarMatesInmediatos(
+  estado: EstadoPartida,
+  legales: readonly Movimiento[],
+  ctx: Contexto,
+): Movimiento[] | null {
+  const mates: Movimiento[] = [];
+  for (const movimiento of legales) {
+    if (!entrarNodo(ctx)) return null;
+    const resultado = aplicarMovimiento(estado, movimiento);
+    if (!resultado.ok) continue;
+    const terminacion = resultado.estado.terminacion;
+    if (
+      terminacion !== null &&
+      terminacion.motivo === "jaque_mate" &&
+      terminacion.resultado === estado.turno
+    ) {
+      mates.push(movimiento);
+    }
+  }
+  return mates;
 }
 
 /**
- * Elige columna para `jugador` en `nivel`. Nunca devuelve una columna ilegal ni
- * muta el tablero; `null` solo con el tablero lleno.
+ * Busca una jugada para el bando a mover en `estado` según `nivel`.
+ * Devuelve `movimiento: null` solo en partida terminal, sin jugadas legales
+ * (motivo `terminal`/`sin_jugadas`), cancelación (`cancelada`) o si no hay
+ * jugada legal; con presupuesto agotado antes de completar la primera
+ * iteración devuelve una jugada legal de respaldo y el motivo de presupuesto.
  */
 export function buscarMovimiento(
-  tablero: Tablero,
-  jugador: Jugador,
+  estado: EstadoPartida,
   nivel: NivelIa,
   opciones: OpcionesBusqueda = {},
 ): ResultadoBusqueda {
   const perfil: PerfilNivel = perfilDe(nivel);
-  const azar = opciones.azar ?? Math.random;
-  const legales = columnasDisponibles(tablero);
-  if (legales.length === 0) return { columna: null, nodos: 0, profundidad: 0, abortada: false };
-
-  // G4: cancelada antes de empezar, se devuelve una legal sin calcular nada.
-  if (opciones.senal?.cancelado) {
-    return { columna: legales[0] ?? null, nodos: 0, profundidad: 0, abortada: true };
+  if (estado.terminacion !== null) {
+    return {
+      movimiento: null,
+      nodos: 0,
+      profundidad: 0,
+      tiempoMs: 0,
+      motivoFin: "terminal",
+      valor: null,
+    };
+  }
+  const legales = movimientosLegales(estado);
+  if (legales.length === 0) {
+    return {
+      movimiento: null,
+      nodos: 0,
+      profundidad: 0,
+      tiempoMs: 0,
+      motivoFin: "sin_jugadas",
+      valor: null,
+    };
+  }
+  if (opciones.senal?.cancelado === true) {
+    return {
+      movimiento: null,
+      nodos: 0,
+      profundidad: 0,
+      tiempoMs: 0,
+      motivoFin: "cancelada",
+      valor: null,
+    };
   }
 
+  const azar = opciones.azar ?? Math.random;
+  const ahora = opciones.ahora ?? Date.now;
+  const inicio = ahora();
   const ctx: Contexto = {
     nodos: 0,
-    abortada: false,
-    presupuestoNodos: perfil.presupuestoNodos,
-    presupuestoMs: perfil.presupuestoMs,
-    inicio: (opciones.ahora ?? Date.now)(),
-    ahora: opciones.ahora ?? Date.now,
-    ...(opciones.senal ? { senal: opciones.senal } : {}),
+    abortado: false,
+    motivoAborto: null,
+    presupuestoNodos: Math.max(0, Math.floor(opciones.presupuestoNodos ?? perfil.presupuestoNodos)),
+    presupuestoMs: Math.max(0, opciones.presupuestoMs ?? perfil.presupuestoMs),
+    inicio,
+    ahora,
+    senal: opciones.senal,
   };
-
-  // G2: victoria inmediata; el principiante puede dejarla pasar a propósito.
-  const victoria = columnaGanadora(tablero, jugador);
-  if (victoria !== null && !(perfil.omiteVictoria > 0 && azar() < perfil.omiteVictoria)) {
-    return { columna: victoria, nodos: 0, profundidad: 0, abortada: false };
+  const tiempo = (): number => Math.max(0, ahora() - inicio);
+  const respaldo = ordenarMovimientos(estado, legales, null)[0] ?? legales[0];
+  if (respaldo === undefined) {
+    return {
+      movimiento: null,
+      nodos: 0,
+      profundidad: 0,
+      tiempoMs: 0,
+      motivoFin: "sin_jugadas",
+      valor: null,
+    };
   }
 
-  // Bloqueo inmediato: solo el bloqueo directo, no una búsqueda completa.
-  const amenaza = columnaGanadora(tablero, otroJugador(jugador));
-  if (amenaza !== null && !(perfil.omiteBloqueo > 0 && azar() < perfil.omiteBloqueo)) {
-    return { columna: amenaza, nodos: 0, profundidad: 0, abortada: false };
+  if (ctx.presupuestoNodos <= 0) {
+    return resultadoRespaldo(respaldo, ctx, "presupuesto_nodos", tiempo());
+  }
+  if (ctx.presupuestoMs <= 0) {
+    return resultadoRespaldo(respaldo, ctx, "presupuesto_tiempo", tiempo());
   }
 
-  // Error deliberado de los niveles bajos: una jugada legal al azar.
-  if (perfil.azar > 0 && azar() < perfil.azar) {
-    const indice = Math.min(legales.length - 1, Math.floor(azar() * legales.length));
-    return { columna: legales[indice] ?? legales[0] ?? null, nodos: 0, profundidad: 0, abortada: false };
+  // Decisión táctica previa: jaque mate inmediato (salvo error configurado).
+  const mates = buscarMatesInmediatos(estado, legales, ctx);
+  if (mates === null) {
+    const motivo = motivoDeAborto(ctx);
+    if (motivo === "cancelada") return resultadoCancelado(ctx, 0, tiempo());
+    return resultadoRespaldo(respaldo, ctx, motivo, tiempo());
   }
-
-  let columna = legales[0] ?? null;
-  let profundidad = 0;
-  if (perfil.iterativa) {
-    for (let d = 1; d <= perfil.profundidad; d += 1) {
-      const resultado = buscarRaiz(tablero, jugador, d, ctx);
-      if (!resultado.completa) break;
-      columna = resultado.columna >= 0 ? resultado.columna : columna;
-      profundidad = d;
-      if (resultado.valor >= GANANCIA - perfil.profundidad) break;
+  if (mates.length > 0) {
+    const omite = perfil.omiteVictoria > 0 && azar() < perfil.omiteVictoria;
+    if (!omite) {
+      const movimiento = mates[0] ?? respaldo;
+      return {
+        movimiento,
+        nodos: ctx.nodos,
+        profundidad: 1,
+        tiempoMs: tiempo(),
+        motivoFin: "completada",
+        valor: PUNTUACION_MATE - 1,
+      };
     }
-  } else {
-    const resultado = buscarRaiz(tablero, jugador, perfil.profundidad, ctx);
-    columna = resultado.columna >= 0 ? resultado.columna : columna;
-    profundidad = perfil.profundidad;
+    const noMates = legales.filter((legal) => !mates.some((mate) => mismoMovimiento(legal, mate)));
+    const candidatos = noMates.length > 0 ? noMates : legales;
+    return {
+      movimiento: jugadaAleatoria(candidatos, azar) ?? respaldo,
+      nodos: ctx.nodos,
+      profundidad: 0,
+      tiempoMs: tiempo(),
+      motivoFin: "error_deliberado",
+      valor: null,
+    };
   }
 
-  // Blindaje de G1: si algo saliera fuera de rango, una columna legal.
-  const legal = columna !== null && legales.includes(columna);
+  // Errores controlados de niveles bajos, siempre con el azar inyectado.
+  if (perfil.azar > 0 && azar() < perfil.azar) {
+    return {
+      movimiento: jugadaAleatoria(legales, azar) ?? respaldo,
+      nodos: ctx.nodos,
+      profundidad: 0,
+      tiempoMs: tiempo(),
+      motivoFin: "error_deliberado",
+      valor: null,
+    };
+  }
+
+  let mejorMovimiento = respaldo;
+  let mejorValor: number | null = null;
+  let profundidadCompletada = 0;
+  let motivoFin: MotivoFinBusqueda = "completada";
+  for (let profundidad = 1; profundidad <= perfil.profundidad; profundidad += 1) {
+    const iteracion = buscarRaiz(estado, legales, profundidad, ctx, mejorMovimiento);
+    if (ctx.abortado || !iteracion.completa) {
+      motivoFin = motivoDeAborto(ctx);
+      if (motivoFin === "cancelada") {
+        return resultadoCancelado(ctx, profundidadCompletada, tiempo());
+      }
+      break;
+    }
+    if (iteracion.movimiento !== null) {
+      mejorMovimiento = iteracion.movimiento;
+      mejorValor = iteracion.valor;
+      profundidadCompletada = profundidad;
+    }
+    if (iteracion.valor > UMBRAL_MATE) break;
+  }
+
   return {
-    columna: legal ? columna : (legales[0] ?? null),
+    movimiento: mejorMovimiento,
     nodos: ctx.nodos,
-    profundidad,
-    abortada: ctx.abortada,
+    profundidad: profundidadCompletada,
+    tiempoMs: tiempo(),
+    motivoFin,
+    valor: mejorValor,
   };
 }
 
-/** Atajo: solo la columna elegida. */
+/** Atajo: devuelve solo la jugada elegida (o `null` si no procede). */
 export function elegirMovimiento(
-  tablero: Tablero,
-  jugador: Jugador,
+  estado: EstadoPartida,
   nivel: NivelIa,
   opciones: OpcionesBusqueda = {},
-): number | null {
-  return buscarMovimiento(tablero, jugador, nivel, opciones).columna;
+): Movimiento | null {
+  return buscarMovimiento(estado, nivel, opciones).movimiento;
 }

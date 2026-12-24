@@ -27,11 +27,13 @@ reglas, prevalece `rules-and-variants.md`.
 - El motor se prueba en Node sin navegador.
 
 El motor Connect 4 heredado se conserva sin cambios en `src/motor/heredado/`.
-Los consumidores heredados (dominio, IA, academia, persistencia e interfaz) solo
+Los consumidores heredados (dominio, academia, persistencia e interfaz) solo
 cambiaron la ruta de importación a `../motor/heredado/index.ts` y siguen siendo
-Connect IV hasta `jv-7`, `jv-8` y `jv-9`. No es un adaptador ni una segunda
-implementación de Jade VI: es una separación transitoria para no romper la
-puerta de verificación mientras se sustituyen las capas.
+Connect IV hasta `jv-8` y `jv-9`. La IA 6×6 implementada en `jv-7` ya consume el
+motor nuevo y su base heredada se conserva separada en `src/ia/heredado/` y
+`src/interfaz/heredado/`. No es un adaptador ni una segunda implementación de
+Jade VI: es una separación transitoria para no romper la puerta de verificación
+mientras se sustituyen las capas.
 
 ## 2. Representación del tablero
 
@@ -304,10 +306,12 @@ la parte correspondiente al motor se cubren CA-01 a CA-18:
 - CA-18: el primer turno de las blancas está en el motor; la elección de color
   corresponde al dominio y a la interfaz.
 
-CA-19 y CA-20 no quedan satisfechos por el motor: el motor aporta la
+CA-19 y CA-20 no quedan satisfechos por el motor por sí solo: el motor aporta la
 serialización, la clave de posición, el registro de apariciones y la validación
 de estado para la persistencia de `jv-8`, y el contrato de movimientos legales y
-promociones para la IA de `jv-7`.
+promociones para la IA. CA-20 queda satisfecho por la IA implementada en `jv-7`
+(ver [`ia.md`](ia.md) y [`verificacion.md`](verificacion.md)); CA-19 sigue
+pendiente de `jv-8`.
 
 ## 12. Pruebas sin navegador y guarda de arquitectura
 
@@ -322,19 +326,43 @@ promociones para la IA de `jv-7`.
   sus jugadas desde el reglamento. Con profundidad 4 observa: `imperial`
   d1=8, d2=64, d3=668, d4=7022; `caballeria` d1=9, d2=81, d3=921, d4=10557;
   `los-alamos` d1=10, d2=100, d3=1212, d4=14332.
+- La evidencia de rendimiento del motor está en
+  [`evidence/motor-throughput-6x6.mjs`](evidence/motor-throughput-6x6.mjs), que
+  importa `src/motor/index.ts` y mide perft de profundidad 3 y coste de
+  enumeración y aplicación de jugadas en apertura, medio juego y final de las
+  tres variantes.
 - La guarda de arquitectura de `src/arquitectura.test.ts` comprueba que el
   motor nuevo solo importa módulos relativos del propio motor, no importa
   `heredado`, no usa APIs de navegador, reloj, red ni azar global, y que las
   variantes solo aparecen como datos en el catálogo, sin motores paralelos.
 - Las pruebas y la evidencia no cubren las capas futuras ni sustituyen la
-  verificación de la IA, el dominio, la persistencia o la interfaz.
+  verificación del dominio, la persistencia o la interfaz.
+
+### 12.1 Cambios de robustez y rendimiento en `jv-7`
+
+Aunque el contrato público y la semántica del motor no cambian, `jv-7` añadió
+tres mejoras verificadas:
+
+- `esTableroForma` exige las 36 posiciones propias (`Object.hasOwn`) y rechaza
+  tableros dispersos; hay regresión con `crearEstadoDesdePosicion`,
+  `validarEstadoExterno` y `esPosicionMuerta`.
+- Las pruebas de equivalencia de `casillasAtacadas` y `estaCasillaAtacada`
+  cubren 7 posiciones representativas y partidas deterministas (semillas 1 y
+  42, 24 plies) de las tres variantes.
+- Se añadió una comprobación interna de existencia de jugada legal con salida
+  temprana, usada por `evaluarTerminacion`, `esJaqueMate` y `esAhogado`, sin
+  cambiar API ni semántica. En medio juego, `aplicarMovimiento` pasó de
+  12–15 µs/op a ~4,6–5,1 µs/op y perft de profundidad 3 de ~2,1–2,5 ms a
+  1,3–1,9 ms. Perft se conserva exacto: `imperial` 8/64/668/7022, `caballeria`
+  9/81/921/10557, `los-alamos` 10/100/1212/14332.
 
 ## 13. Complejidad
 
 - El tablero tiene 36 celdas fijas; las consultas sobre celdas y la aplicación
   de una jugada tienen coste acotado por el tamaño constante del tablero.
 - La generación de jugadas legales y la detección de jaque recorren como máximo
-  las 36 celdas y las direcciones de cada pieza.
+  las 36 celdas y las direcciones de cada pieza. Las consultas de existencia de
+  jugada legal tienen salida temprana.
 - La validación de una jugada comprueba la legalidad y el ataque sin depender
   del historial completo; la triple repetición se resuelve sobre la clave de
   posición y el registro de apariciones.
@@ -348,6 +376,7 @@ promociones para la IA de `jv-7`.
 - Plan de evaluación experimental: [`variant-evaluation-plan.md`](variant-evaluation-plan.md).
 - Estudio de posición muerta: [`dead-position-study.md`](dead-position-study.md).
 - Evidencia de perft: [`evidence/perft-6x6.mjs`](evidence/perft-6x6.mjs).
+- Evidencia de rendimiento: [`evidence/motor-throughput-6x6.mjs`](evidence/motor-throughput-6x6.mjs).
 - Contrato de la IA: [`ia.md`](ia.md).
 - Producto y diseño: [`PRD.md`](PRD.md) y [`DESIGN.md`](DESIGN.md), en lo que no
   contradigan `rules-and-variants.md`.

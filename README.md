@@ -13,10 +13,12 @@ de ajedrez 6×6. La interfaz se ofrece en castellano.
 
 La documentación de producto, diseño, reglamento y verificación está
 consolidada. El motor puro de ajedrez 6×6 está implementado y verificado en
-`jv-6`. La IA, el dominio, la persistencia, la progresión, la Academia y la
-interfaz siguen pendientes y corresponden a `jv-7` a `jv-9`; hasta entonces, los
-consumidores heredados usan `src/motor/heredado/` de forma transitoria. El
-producto completo no debe presentarse como terminado.
+`jv-6`, y la IA 6×6 en `jv-7` (núcleo en `src/ia/`, worker y gestor en
+`src/interfaz/`). El dominio, la persistencia, la progresión, la Academia y la
+interfaz siguen pendientes y corresponden a `jv-8` y `jv-9`; hasta entonces, los
+consumidores heredados usan `src/motor/heredado/`, `src/ia/heredado/` y
+`src/interfaz/heredado/` de forma transitoria. El producto completo no debe
+presentarse como terminado.
 
 ## Arranque
 
@@ -45,13 +47,14 @@ Requiere Node 22 o superior (probado con Node 26).
 | Carpeta | Responsabilidad actual o prevista |
 |---|---|
 | `src/motor/` | Motor puro de ajedrez 6×6 implementado en `jv-6`: tablero de 36 celdas, variantes, legalidad, promoción, jaque, mate, ahogado y tablas |
-| `src/motor/heredado/` | Motor Connect IV heredado conservado sin cambios; sus consumidores lo usan de forma transitoria hasta `jv-7` a `jv-9` |
-| `src/ia/` | IA rival local de cinco niveles, ejecutada en Web Worker (prevista en `jv-7`; hoy contiene la base heredada) |
+| `src/motor/heredado/` | Motor Connect IV heredado conservado sin cambios; sus consumidores lo usan de forma transitoria hasta `jv-8` y `jv-9` |
+| `src/ia/` | IA rival local de cinco niveles implementada en `jv-7`: negamax con alfa-beta, evaluación 6×6 simétrica, perfiles y azar con semilla |
+| `src/ia/heredado/` | IA heredada separada sin cambios; `App.vue` y `src/dominio/partida.ts` la usan de forma transitoria hasta `jv-8` y `jv-9` |
+| `src/interfaz/` | Interfaz Vue (Options API), tablero, textos en castellano, temas, PWA y assets; incluye el worker y gestor de la IA 6×6 (`ia.worker.ts`, `ia-gestor.ts`) y su infraestructura heredada en `src/interfaz/heredado/` |
 | `src/dominio/` | Ciclo de partida, modos, turnos, resultado y motivo de terminación (hoy sobre la base heredada) |
 | `src/persistencia/` | Almacén local versionado con claves `jade-vi.` y validación de datos (previsto en `jv-8`; hoy contiene la base heredada) |
 | `src/progresion/` | Historial, estadísticas globales y por variante, y logros |
 | `src/academia/` | Lecciones y ejercicios de ajedrez 6×6 coherentes con la variante |
-| `src/interfaz/` | Interfaz Vue (Options API), tablero, textos en castellano, temas, PWA y assets |
 | `public/art/jade-vi/` | Arte fuente de Jade VI: cabecera, cartela, pie, personajes, rivales, Academia y medallas; pendiente de recorte y optimización a WebP en `jv-5` |
 | `docs/` | Producto, diseño, reglamento de variantes, plan de evaluación, estudio de posición muerta, motor, IA, accesibilidad y verificación |
 
@@ -63,7 +66,8 @@ Requiere Node 22 o superior (probado con Node 26).
 - [`docs/rules-and-variants.md`](docs/rules-and-variants.md) — reglamento común RJ-01 a RJ-20, catálogo de variantes y criterios CA-01 a CA-20.
 - [`docs/variant-evaluation-plan.md`](docs/variant-evaluation-plan.md) — plan experimental progresivo.
 - [`docs/dead-position-study.md`](docs/dead-position-study.md) — evidencia reproducible de posición muerta.
-- [`docs/motor.md`](docs/motor.md) y [`docs/ia.md`](docs/ia.md) — contrato del motor implementado y contrato de la IA.
+- [`docs/motor.md`](docs/motor.md) y [`docs/ia.md`](docs/ia.md) — contrato del motor implementado y contrato de la IA implementada.
+- [`docs/evidence/`](docs/evidence/) — evidencia reproducible de posición muerta, perft, rendimiento del motor, benchmark de la IA y pilotaje exploratorio.
 - [`docs/accesibilidad.md`](docs/accesibilidad.md) y [`docs/verificacion.md`](docs/verificacion.md) — accesibilidad y estado de verificación.
 - [`docs/decisions/`](docs/decisions/) — ADR exportados del registro del proyecto.
 

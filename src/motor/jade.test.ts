@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { estaCasillaAtacada } from "./ataques.ts";
 import {
   ALCANCE_POSICION_MUERTA,
   abandonar,
   aplicarMovimiento,
+  type Celda,
   casillaDeIndice,
   casillasAtacadas,
   clavePosicion,
@@ -75,6 +77,35 @@ function destinos(movs: readonly Movimiento[], desde: string): string[] {
 function contarPiezas(tablero: Tablero, tipo: string, bando?: "blancas" | "negras"): number {
   return tablero.filter((c) => c !== null && c.tipo === tipo && (bando === undefined || c.bando === bando))
     .length;
+}
+
+function prng(semilla: number): () => number {
+  let estado = semilla >>> 0;
+  return () => {
+    estado = (estado + 0x6d2b79f5) >>> 0;
+    let t = estado;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function comprobarEquivalenciaAtaques(tablero: Tablero, contexto = ""): void {
+  for (const bando of ["blancas", "negras"] as const) {
+    const esperadas: number[] = [];
+    for (let casilla = 0; casilla < 36; casilla += 1) {
+      if (estaCasillaAtacada(tablero, casilla, bando)) esperadas.push(casilla);
+    }
+    expect(casillasAtacadas(tablero, bando), `${contexto} ${bando}`).toEqual(esperadas);
+  }
+}
+
+function tableroConHueco(tablero: Tablero, hueco: number): Celda[] {
+  const resultado: Celda[] = new Array<Celda>(36);
+  for (let casilla = 0; casilla < 36; casilla += 1) {
+    if (casilla !== hueco) resultado[casilla] = tablero[casilla] ?? null;
+  }
+  return resultado;
 }
 
 describe("CA-01 y CA-16: catálogo y posiciones iniciales", () => {
@@ -410,6 +441,41 @@ describe("CA-06: promoción", () => {
 });
 
 describe("CA-07 y ataques FIDE 3.1.3", () => {
+  it("casillasAtacadas y estaCasillaAtacada coinciden en posiciones representativas", () => {
+    const posiciones = [
+      "k5/r5/3K2/6/6/R5 w", // torre clavada
+      "k5/2r3/3P2/6/6/4K1 w", // peón y torre
+      "k5/2PPP1/2PNP1/2PPP1/6/4K1 w", // peones y caballo
+      "k2r2/3P2/3R2/6/6/4K1 w", // deslizantes bloqueados
+      "k5/6/3B2/6/2Q3/4K1 w", // alfil y dama
+      "k5/6/3K2/6/6/1R4 w", // reyes y torre
+      "6/6/2k3/6/2K3/R5 w", // reyes separados y torre
+    ];
+    for (const posicion of posiciones) {
+      comprobarEquivalenciaAtaques(estadoDesde("imperial", posicion).tablero, posicion);
+    }
+  });
+
+  it("casillasAtacadas y estaCasillaAtacada coinciden en partidas deterministas de las tres variantes", () => {
+    for (const variante of VARIANTES_IDS) {
+      for (const semilla of [1, 42]) {
+        const rng = prng(semilla);
+        let estado = crearEstadoInicial(variante);
+        comprobarEquivalenciaAtaques(estado.tablero, `${variante} semilla ${semilla} ply 0`);
+        for (let ply = 0; ply < 24 && estado.terminacion === null; ply += 1) {
+          const legales = movimientosLegales(estado);
+          const jugada = legales[Math.floor(rng() * legales.length)];
+          if (jugada === undefined) throw new Error(`Sin jugada legal en ${variante}, semilla ${semilla}`);
+          const resultado = aplicarMovimiento(estado, jugada);
+          expect(resultado.ok, `${variante} semilla ${semilla} ply ${ply + 1}`).toBe(true);
+          if (!resultado.ok) break;
+          estado = resultado.estado;
+          comprobarEquivalenciaAtaques(estado.tablero, `${variante} semilla ${semilla} ply ${ply + 1}`);
+        }
+      }
+    }
+  });
+
   it("pieza clavada ataca: fixture k5/r5/3K2/6/6/R5 w", () => {
     const estado = estadoDesde("imperial", "k5/r5/3K2/6/6/R5 w");
     const atacadas = casillasAtacadas(estado.tablero, "negras");
@@ -1039,6 +1105,24 @@ describe("serialización, parseo y validación de posición", () => {
       expect(desdeObjeto?.mediosMovimientos).toBe(12);
       expect(desdeObjeto?.turno).toBe("blancas");
     }
+  });
+});
+
+describe("hallazgo 8.1: forma de tablero sin huecos dispersos", () => {
+  it("rechaza tableros dispersos en las validaciones públicas", () => {
+    const inicial = crearEstadoInicial("imperial");
+    const disperso = tableroConHueco(inicial.tablero, indice("a1"));
+    expect(crearEstadoDesdePosicion("imperial", { tablero: disperso, turno: "blancas" })).toBeNull();
+    const serializado = JSON.parse(JSON.stringify(inicial)) as Record<string, unknown>;
+    expect(validarEstadoExterno({ ...serializado, tablero: disperso })).toBeNull();
+
+    const muerta = estadoDesde("imperial", "5k/6/6/6/6/K5 w");
+    expect(esPosicionMuerta(muerta.tablero)).toBe(true);
+    expect(esPosicionMuerta(tableroConHueco(muerta.tablero, indice("b1")))).toBe(false);
+
+    const todoHuecos: Celda[] = new Array<Celda>(36);
+    expect(crearEstadoDesdePosicion("imperial", { tablero: todoHuecos, turno: "blancas" })).toBeNull();
+    expect(esPosicionMuerta(todoHuecos)).toBe(false);
   });
 });
 

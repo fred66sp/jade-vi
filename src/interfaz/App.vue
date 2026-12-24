@@ -68,8 +68,8 @@ import {
 } from "../progresion/index.ts";
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
+import { crearGestorIa, type FuenteIa, type GestorIa } from "./heredado/ia-gestor.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
-import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import MedallaLogro, { type FormaMedalla, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
@@ -139,7 +139,7 @@ function esperar(ms: number): Promise<void> {
 function crearFuenteNavegador(): FuenteIa {
   if (typeof Worker !== "undefined") {
     try {
-      const worker = new Worker(new URL("./ia.worker.ts", import.meta.url), { type: "module" });
+      const worker = new Worker(new URL("./heredado/ia.worker.ts", import.meta.url), { type: "module" });
       return worker as unknown as FuenteIa;
     } catch {
       // Entornos sin soporte real de workers: se usa el cálculo directo.
@@ -150,7 +150,7 @@ function crearFuenteNavegador(): FuenteIa {
     postMessage: (peticion) => {
       queueMicrotask(async () => {
         // Import diferido: la IA no viaja en el bundle inicial si hay Worker.
-        const { buscarMovimiento } = await import("../ia/index.ts");
+        const { buscarMovimiento } = await import("../ia/heredado/index.ts");
         const { columna } = buscarMovimiento(peticion.tablero, peticion.jugador, peticion.nivel);
         fuente.onmessage?.({ data: { id: peticion.id, columna } });
       });

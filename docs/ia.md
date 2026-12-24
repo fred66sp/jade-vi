@@ -1,10 +1,13 @@
 # IA rival de Jade VI
 
-Contrato de diseño de la IA rival de Jade VI. **No es documentación de código
-implementado**: la IA todavía no ha comenzado y corresponde a la tarea `jv-7`;
-el motor puro de ajedrez 6×6 ya está implementado en `jv-6` en `src/motor/`. El
-código actual de `src/ia/` pertenece a la base heredada y no es la IA de Jade
-VI.
+Contrato y estado real de la IA rival de Jade VI. El núcleo de ajedrez 6×6
+está implementado en `src/ia/` (`azar.ts`, `niveles.ts`, `evaluacion.ts`,
+`busqueda.ts` e `index.ts`) desde la tarea `jv-7`; el worker y su gestor están
+en `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`. La IA heredada se
+conserva separada en `src/ia/heredado/` y su infraestructura de worker y gestor
+en `src/interfaz/heredado/`; `App.vue` y `src/dominio/partida.ts` siguen usando
+la IA heredada de forma transitoria hasta `jv-8` y `jv-9`. El motor puro de
+ajedrez 6×6 está implementado en `src/motor/` desde `jv-6`.
 
 La IA consume el mismo motor puro de ajedrez 6×6 descrito en
 [`motor.md`](motor.md) y cumple el reglamento y el catálogo de
@@ -14,120 +17,223 @@ La IA consume el mismo motor puro de ajedrez 6×6 descrito en
 
 - La IA es local: no usa LLM, modelos externos, red ni servicios de terceros.
 - Propone únicamente jugadas legales según el motor, para la variante de la
-  partida. No genera ni modifica reglas.
+  partida. No genera ni modifica reglas ni duplica un segundo motor.
 - Elige una pieza de promoción autorizada por la variante cuando la jugada lo
   exige (`Q`, `R`, `B`, `N` en `imperial` y `caballeria`; `Q`, `R`, `N` en
   `los-alamos`).
 - No modifica el estado que recibe.
-- Su comportamiento es determinista con el azar inyectado.
+- Su comportamiento es determinista con el azar inyectado y un presupuesto de
+  nodos sin límite temporal.
 - El nivel `experto` no se declara invencible.
 
 ## 2. Niveles y comportamiento observable
 
-Cinco niveles con comportamiento observable diferenciado:
+Cinco niveles con comportamiento observable diferenciado y parámetros fijados
+y medidos en `jv-7`:
+
+| Nivel | Profundidad máxima | Nodos máximos | Tiempo máximo (ms) | `azar` | `omiteVictoria` |
+|---|---:|---:|---:|---:|---:|
+| `principiante` | 1 | 500 | 100 | 0,55 | 0,5 |
+| `facil` | 2 | 2 000 | 300 | 0,2 | 0 |
+| `normal` | 3 | 10 000 | 800 | 0 | 0 |
+| `dificil` | 4 | 30 000 | 1 500 | 0 | 0 |
+| `experto` | 5 | 80 000 | 2 500 | 0 | 0 |
+
+Todos los niveles usan profundización iterativa desde profundidad 1 y no
+introducen esperas artificiales. Los presupuestos de nodos y tiempo son topes:
+en las posiciones medidas del benchmark las profundidades 2 a 5 se completaron
+sin agotar el presupuesto temporal.
+
+El campo `omiteBloqueo` se retiró del contrato: duplicaba el error aleatorio sin
+comprobar la amenaza. En la revisión de perfiles, sobre 500 semillas, el error
+deliberado observado antes del ajuste fue del 86,4 % en `principiante` y del
+47,6 % en `facil`; tras el ajuste quedó en 56,6 % y 19,4 % respectivamente, y en
+0 en `normal`, `dificil` y `experto`.
 
 | Nivel | Comportamiento observable |
 |---|---|
-| `principiante` | Comete errores visibles; puede dejar pasar tácticas inmediatas. |
-| `facil` | A veces falla; no siempre ve la mejor jugada. |
-| `normal` | No regala tácticas elementales. |
-| `dificil` | Castiga descuidos con más profundidad de búsqueda. |
+| `principiante` | Comete errores visibles y puede dejar pasar tácticas inmediatas; error aleatorio configurado. |
+| `facil` | A veces falla; error aleatorio menor y profundidad 2. |
+| `normal` | No regala tácticas elementales; profundidad 3 sin error aleatorio. |
+| `dificil` | Castiga descuidos con más profundidad de búsqueda; profundidad 4. |
 | `experto` | Búsqueda más profunda con profundización iterativa y mayor presupuesto; puede seguir siendo derrotado. |
 
-Los parámetros concretos de profundidad, azar, umbrales de error y presupuestos
-de nodos y tiempo no están fijados en este contrato: se fijan y se miden en
-`jv-7` y con el plan experimental de
-[`variant-evaluation-plan.md`](variant-evaluation-plan.md). El diseño debe
-permitir que los cinco niveles se diferencien por comportamiento observable y
-no solo por etiqueta.
+Los valores concretos de cada perfil viven en `src/ia/niveles.ts` y se
+acreditan en [`verificacion.md`](verificacion.md). Las mediciones
+exploratorias no permiten afirmar superioridad estadística de un nivel sobre
+otro.
 
 ## 3. Garantías G1–G5
 
-| ID | Garantía | Cumplimiento previsto |
+| ID | Garantía | Cumplimiento implementado |
 |---|---|---|
-| G1 | La jugada devuelta es siempre legal según el motor. | La IA consulta la generación legal del motor y valida la jugada antes de devolverla; nunca propone una jugada ilegal. |
-| G2 | Elige una promoción autorizada por la variante y juega el jaque mate inmediato cuando corresponde. | La promoción se toma del catálogo de la variante; si existe una jugada de jaque mate inmediato, la búsqueda la reconoce y la devuelve, salvo error explícito configurado en el nivel que corresponda. |
-| G3 | Respeta el presupuesto de nodos y de tiempo. | La búsqueda comprueba el presupuesto de nodos en cada nodo y el reloj de forma acotada; al agotarse devuelve la mejor jugada disponible dentro del presupuesto. |
-| G4 | Cancela pronto y descarta respuestas obsoletas. | La señal de cancelación se comprueba durante la búsqueda; una respuesta de una petición anterior o cancelada se descarta y no se aplica a la partida. |
-| G5 | Es determinista con el azar inyectado. | Toda la aleatoriedad entra por una fuente de azar inyectada; el desempate entre jugadas de igual valor es determinista. |
+| G1 | La jugada devuelta es siempre legal según el motor. | La IA consulta `movimientosLegales` del motor y aplica las transiciones con `aplicarMovimiento`; nunca propone una jugada ilegal. |
+| G2 | Elige una promoción autorizada por la variante y juega el jaque mate inmediato cuando corresponde. | La promoción se toma de las jugadas legales del motor; si existe un jaque mate inmediato, la decisión táctica previa lo devuelve salvo error explícito configurado en el nivel. |
+| G3 | Respeta el presupuesto de nodos y de tiempo. | La búsqueda comprueba nodos y cancelación en cada nodo y el reloj cada 512 nodos; al agotarse antes de completar la primera iteración devuelve una jugada legal de respaldo, salvo cancelación o estado terminal. |
+| G4 | Cancela pronto y descarta respuestas obsoletas. | La cancelación se comprueba en cada nodo; el gestor termina la fuente y descarta respuestas tardías por identificador y por identidad de fuente; la cancelación devuelve `movimiento: null` y motivo `cancelada`. |
+| G5 | Es determinista con el azar inyectado. | La aleatoriedad entra por una fuente inyectable (`azar` o `azarConSemilla`, mulberry32); el worker inyecta siempre `azarConSemilla(semilla)` y, sin inyección, el núcleo usa `Math.random` por defecto. Con semilla y presupuesto de nodos sin límite temporal la búsqueda es reproducible; el desempate entre jugadas de igual valor es determinista. |
 
-## 4. Algoritmo previsto
+Con límite temporal real, los nodos y la profundidad completada pueden variar
+según la máquina y la carga.
 
-La implementación prevista en `jv-7` sigue este diseño:
+## 4. Algoritmo implementado
+
+La implementación de `src/ia/` sigue este diseño:
 
 - **Negamax con poda alfa-beta** sobre el árbol de jugadas legales del motor.
-- **Evaluación** basada en material, posición y seguridad del rey, y movilidad.
-- **Ordenación de movimientos** para mejorar la poda (jugadas tácticas y
-  capturas primero, con desempate determinista).
-- **Profundización iterativa**, con presupuesto de nodos y de tiempo, en los
-  niveles que la requieran y especialmente en `experto`.
-- **Decisiones tácticas previas**: jaque mate inmediato y bloqueo de amenazas
-  inmediatas cuando el nivel lo permita.
-- **Desempate determinista** y azar limitado a la fuente inyectada.
+  Se justifica frente a Minimax por usar la misma evaluación con signo desde el
+  bando que mueve y menos ramas simétricas de código.
+- **Profundización iterativa siempre desde profundidad 1** hasta la profundidad
+  máxima del perfil, con ordenación de capturas y promociones (MVV-LVA) y de la
+  mejor jugada previa, con desempate determinista por índice legal.
+- **Valores de mate con distancia** (`PUNTUACION_MATE - ply`) para preferir
+  mates rápidos y retrasar las derrotas.
+- **Terminales** mediante `estado.terminacion` y las transiciones del motor:
+  jaque mate, ahogado, posición muerta, triple repetición, cien medios
+  movimientos y abandono.
+- **Decisión táctica previa**: jaque mate inmediato, salvo el error configurado
+  en el nivel.
+- **Resultado instrumentado**: `movimiento`, `nodos`, `profundidad`, `tiempoMs`,
+  `motivoFin` y `valor`. Si el presupuesto se agota antes de completar la
+  primera iteración se devuelve una jugada legal de respaldo, salvo cancelación
+  o estado terminal; la cancelación devuelve `movimiento: null` y motivo
+  `cancelada`.
+- **Presupuestos configurables**: perfiles de `niveles.ts` y sobrescrituras de
+  nodos y tiempo en `OpcionesBusqueda`. El reloj y el azar son inyectables
+  (`ahora`, `azar`); por defecto se usan `Date.now` y `Math.random`, y el worker
+  inyecta `azarConSemilla(semilla)`.
 
-La búsqueda se apoya siempre en el motor para enumerar jugadas legales y
-detectar jaque, jaque mate, ahogado y terminación; la evaluación heurística no
-sustituye al motor.
+### 4.1 Evaluación
+
+La evaluación estática está centralizada en `src/ia/evaluacion.ts` y es
+simétrica por construcción:
+
+- valores de pieza `P=100`, `N=300`, `B=320`, `R=480`, `Q=880`, `K=0`;
+- tablas posicionales 6×6 generadas por fórmulas (no copiadas de 8×8), con
+  centro, avance y seguridad del rey;
+- estructura de peones: dobles `-12`, aislados `-10`;
+- peones pasados: `15 + 15` por avance;
+- pareja de alfiles: `+20`;
+- movilidad omitida por su coste.
+
+La antisimetría y la simetría bajo intercambio de colores y espejo vertical
+están probadas en `src/ia/ia.test.ts`.
+
+### 4.2 Decisiones de esta fase
+
+- **Sin búsqueda de quietud de serie**: se evaluó con un experimento táctico de
+  4 posiciones; mostró utilidad solo a profundidad 1 (evitaba una captura
+  envenenada) y un coste de 1,6× a 2,2× nodos sin cambiar jugadas a
+  profundidad 2–3. Se decide no incluirla en esta fase.
+- **Sin tabla de transposición**: se omite en esta fase. Si se incorporara,
+  debería respetar la repetición y el contador de medios movimientos en la
+  clave.
 
 ## 5. Ejecución en Web Worker y respuestas obsoletas
 
-- El cálculo se ejecuta en un Web Worker para no bloquear el hilo de la
+Implementación en `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`:
+
+- El cálculo se ejecuta en un worker aislado para no bloquear el hilo de la
   interfaz.
-- La interfaz envía al Worker la petición con la identificación de la petición,
-  el estado de la partida y el nivel.
-- Un gestor de peticiones asigna un identificador creciente a cada petición,
-  cancela la anterior al pedir una nueva, termina la fuente de cálculo y aplica
-  únicamente la respuesta cuyo identificador coincide con la petición pendiente.
-- Las respuestas tardías de una petición cancelada se descartan y no modifican
-  la partida.
-- La ausencia de Worker disponible se trata como respuesta no disponible sin
-  romper la interfaz.
+- El protocolo está tipado con `PeticionIa` (`tipo: "buscar"`, `id` creciente,
+  estado clonado a objeto plano, `nivel`, `semilla` —por defecto el `id`— y
+  presupuestos opcionales) y `RespuestaIa` (`resultado` o `error`).
+- El gestor asigna un identificador creciente a cada petición. Al pedir de nuevo
+  cancela terminando la fuente y crea una fuente limpia; no confía en un mensaje
+  cooperativo a un worker ocupado. Resuelve `null` la petición anterior,
+  descarta respuestas tardías por `id` y por identidad de fuente, gestiona
+  errores de mensaje y de fuente (`onerror`), libera recursos con
+  `cancelar`/`terminar` y permite recuperarse tras un error. `terminar()` cierra
+  el gestor.
+- El worker valida la frontera con `validarEstadoExterno`, `esNivelIa`, la
+  semilla y los presupuestos; usa `azarConSemilla`; responde resultado o error
+  sin tumbar el worker. Un estado de fixture no persistible se rechaza en la
+  frontera.
+- La ausencia de fuente disponible se trata como respuesta no disponible
+  (`null`) sin romper la interfaz.
+
+La prueba real se hizo con `node:worker_threads`, no en navegador. No se probó
+el adaptador `Worker` del navegador/DOM ni la integración en `App.vue`; esas
+comprobaciones corresponden a `jv-9`.
 
 ## 6. Medición y evaluación
 
-La evaluación de la IA sigue el plan reproducible de
-[`variant-evaluation-plan.md`](variant-evaluation-plan.md):
+La evaluación experimental se rige por
+[`variant-evaluation-plan.md`](variant-evaluation-plan.md). En `jv-7` se
+ejecutaron dos scripts reproducibles y exploratorios, no las fases completas de
+20, 100 y 1000 partidas:
 
-- fases progresivas de 20, 100 y 1000 partidas por variante y nivel;
-- semillas reproducibles y diversidad efectiva de aperturas;
-- emparejamiento de colores y presupuesto comparable;
-- distinción explícita entre fase exploratoria y fase confirmatoria;
-- sin afirmar equilibrio ni superioridad de ninguna variante o nivel sin muestra
-  e intervalos de confianza.
+- `node docs/evidence/ai-benchmark-6x6.mjs`: 90 mediciones (45 deterministas
+  con presupuesto de nodos y reloj inyectado 0, y 45 temporales con
+  `presupuestoMs` del perfil y reloj real) sobre 3 variantes × 3 fases
+  (apertura, medio juego de 20 plies con semilla 1 y final
+  `3rk1/6/2p3/6/3N2/4K1 w`) × 5 niveles. Resultados deterministas por nivel:
+  `principiante` 8–17 nodos y profundidad 0 con `error_deliberado` salvo casos
+  sin error; `facil` 39–81 nodos y profundidad 2; `normal` 184–317 y
+  profundidad 3; `dificil` 549–2671 y profundidad 4; `experto` 2084–10805 y
+  profundidad 5. Mediana de nodos/s: ~94–116 mil en modo determinista y
+  ~97–147 mil en modo temporal. En las posiciones medidas no hubo cortes por
+  tiempo en modo temporal; el agotamiento temporal se prueba con reloj
+  inyectado.
+- `node docs/evidence/ai-pilot-6x6.mjs`: 18 partidas emparejadas por color
+  (3 variantes × 3 emparejamientos × 2 colores; sobrescritura común de 800
+  nodos, `presupuestoMs` infinito, semilla base 2026 y límite de 120 plies).
+  Se obtuvieron 16 partidas reglamentarias (todas `jaque_mate`) y 2
+  interrumpidas por el límite experimental (`los-alamos`, `normal_vs_dificil`;
+  no contadas como tablas), 7 victorias blancas, 9 negras, 0 tablas, 0
+  ilegalidades, 0 excepciones y 0 jugadas nulas; duración mediana 186,7 ms,
+  plies mediana 43,5, nodos/s mediana 86 718 y p95 por jugada 13,4 ms (los tiempos
+  de pared y nodos/s varían con la máquina y la carga); 59
+  errores deliberados (5,8 % de plies) y anomalías `partida_larga=3` y
+  `bucle_repeticion=2`.
 
-Las métricas de evaluación incluyen apertura, equilibrio, duración, finales y
-rendimiento (nodos por segundo, tiempo por jugada, cumplimiento de presupuestos,
-cancelaciones y respuestas descartadas).
+El piloto es exploratorio: 18 partidas dependientes, sobrescritura de 800
+nodos, tres emparejamientos y sin `principiante` ni `experto`. No permite
+afirmar equilibrio de variantes ni superioridad de niveles. Las fases 20/100/
+1000 del plan no se han ejecutado.
 
 ## 7. Límites conocidos
 
 - Ningún nivel es invencible; `experto` es una búsqueda acotada por
   profundidad y presupuesto, no un solucionador perfecto.
 - El presupuesto de nodos y tiempo puede impedir ver secuencias más profundas;
-  al agotarse se conserva la mejor jugada encontrada.
+  al agotarse se conserva la mejor jugada encontrada o una jugada legal de
+  respaldo si no se completó la primera iteración.
 - La evaluación es heurística y no sustituye al motor de reglas.
 - No hay libro de aperturas ni tabla de finales.
-- Los parámetros concretos de cada nivel están pendientes de fijación y medición
-  en `jv-7`; este documento no declara valores ni resultados.
+- La búsqueda no incluye quietud ni tabla de transposición en esta fase.
+- La integración en la interfaz y el adaptador de worker del navegador quedan
+  pendientes de `jv-9`; las pruebas de `jv-7` son en Node.
 
-## 8. Pruebas previstas
+## 8. Pruebas implementadas y pendientes
 
-Cuando exista la implementación (`jv-7`), la batería prevista incluye:
+Implementadas en `jv-7` y en verde (`npm test`: 22 ficheros y 332 pruebas):
 
-- legalidad de las jugadas propuestas en partidas completas de las tres
-  variantes;
-- elección de promoción autorizada y rechazo de piezas no autorizadas;
-- jaque mate inmediato cuando corresponde;
-- determinismo con semilla inyectada y ausencia de mutación del estado;
-- respeto de presupuestos de nodos y tiempo;
-- cancelación y descarte de respuestas obsoletas;
-- diferencias de comportamiento observable entre niveles.
+- `src/ia/ia.test.ts` (24 pruebas): legalidad, promoción autorizada,
+  jaque mate inmediato y retraso de derrota, determinismo con semilla,
+  presupuestos y cancelación, evaluación simétrica, ausencia de mutación del
+  estado y comportamiento por nivel.
+- `src/interfaz/ia-gestor.test.ts` (10 pruebas): emparejamiento por
+  identificador, cancelación por terminación de fuente, descarte de respuestas
+  obsoletas o malformadas, recuperación tras error, clonado plano del estado
+  reactivo, semilla y presupuestos.
+- `src/interfaz/ia.worker.test.ts` (4 pruebas con `node:worker_threads`):
+  búsqueda normal legal dentro de presupuesto, cancelación durante búsqueda
+  intensiva (sin cancelar: 1183 ms y 42156 nodos; a los 50 ms seguía ocupada y
+  sin respuesta; cancelar resolvió `null` en 0,244 ms, terminó el worker y
+  100 ms después no hubo respuestas tardías), y estado y parámetros inválidos
+  respondidos como error con recuperación.
 
-Estas pruebas no se han ejecutado todavía y no se presentan como resultados.
+Pendientes de verificación en `jv-9`: adaptador de `Worker` del navegador/DOM,
+integración en `App.vue` y verificación en navegador. Las fases experimentales
+20/100/1000 del plan no se han ejecutado.
 
 ## 9. Referencias
 
 - Reglamento y catálogo: [`rules-and-variants.md`](rules-and-variants.md).
 - Contrato del motor: [`motor.md`](motor.md).
 - Plan experimental: [`variant-evaluation-plan.md`](variant-evaluation-plan.md).
+- Verificación y evidencia: [`verificacion.md`](verificacion.md),
+  [`evidence/ai-benchmark-6x6.mjs`](evidence/ai-benchmark-6x6.mjs) y
+  [`evidence/ai-pilot-6x6.mjs`](evidence/ai-pilot-6x6.mjs).
 - Estudio de posición muerta: [`dead-position-study.md`](dead-position-study.md).

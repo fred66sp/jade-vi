@@ -5,9 +5,12 @@ inspirado en los palacios de la China imperial. La fuente normativa del
 reglamento y del catálogo de variantes es
 [`docs/rules-and-variants.md`](docs/rules-and-variants.md): la prosa no puede
 contradecirla. El motor puro de ajedrez 6×6 está implementado en `src/motor/`
-(`jv-6`). La IA, el dominio, la persistencia, la Academia y la interfaz siguen
-pendientes (`jv-7` a `jv-9`); hasta sustituirlos, los consumidores heredados
-usan `src/motor/heredado/` (Connect IV) de forma transitoria.
+(`jv-6`). La IA 6×6 está implementada en `src/ia/` con worker y gestor en
+`src/interfaz/` (`jv-7`); su IA heredada se conserva separada en
+`src/ia/heredado/` y `src/interfaz/heredado/`. El dominio, la persistencia, la
+progresión, la Academia y la interfaz siguen pendientes (`jv-8` y `jv-9`);
+hasta sustituirlos, los consumidores heredados usan `src/motor/heredado/`,
+`src/ia/heredado/` y `src/interfaz/heredado/` de forma transitoria.
 
 ## Qué se busca → dónde vive
 
@@ -19,8 +22,10 @@ usan `src/motor/heredado/` (Connect IV) de forma transitoria.
 | Plan de evaluación experimental de variantes | [`docs/variant-evaluation-plan.md`](docs/variant-evaluation-plan.md) |
 | Estudio y evidencia de posición muerta | [`docs/dead-position-study.md`](docs/dead-position-study.md) y [`docs/evidence/dead-position-6x6.mjs`](docs/evidence/dead-position-6x6.mjs) |
 | Evidencia independiente de perft 6×6 | [`docs/evidence/perft-6x6.mjs`](docs/evidence/perft-6x6.mjs) |
+| Evidencia de rendimiento del motor 6×6 | [`docs/evidence/motor-throughput-6x6.mjs`](docs/evidence/motor-throughput-6x6.mjs) |
+| Evidencia de rendimiento y pilotaje de la IA 6×6 | [`docs/evidence/ai-benchmark-6x6.mjs`](docs/evidence/ai-benchmark-6x6.mjs) y [`docs/evidence/ai-pilot-6x6.mjs`](docs/evidence/ai-pilot-6x6.mjs) |
 | Contrato del motor puro 6×6 | [`docs/motor.md`](docs/motor.md) |
-| Contrato de la IA rival | [`docs/ia.md`](docs/ia.md) |
+| Contrato de la IA rival implementada | [`docs/ia.md`](docs/ia.md) |
 | Accesibilidad y verificación | [`docs/accesibilidad.md`](docs/accesibilidad.md), [`docs/verificacion.md`](docs/verificacion.md) |
 | Trabajo del repositorio: crear, mover, bloquear y cerrar tareas | [`.tasks-ai/AGENTS.md`](.tasks-ai/AGENTS.md) |
 | Etiquetas: tipos, estructura, ámbito y catálogo | [`.tasks-ai/CONTRATO_ETIQUETAS.md`](.tasks-ai/CONTRATO_ETIQUETAS.md) |
@@ -38,9 +43,11 @@ usan `src/motor/heredado/` (Connect IV) de forma transitoria.
   `los-alamos`) y una única implementación de las reglas comunes; las
   diferencias se expresan solo como datos del catálogo.
 - El motor y la IA deben poder probarse sin navegador.
-- El motor nuevo vive en `src/motor/` (salvo `heredado/`); los consumidores
-  heredados importan de `src/motor/heredado/` hasta su sustitución en `jv-7` a
-  `jv-9`.
+- El motor nuevo vive en `src/motor/` (salvo `heredado/`) y la IA nueva en
+  `src/ia/` (salvo `heredado/`), con su worker y gestor en `src/interfaz/`
+  (salvo `heredado/`); la IA consume solo `src/motor/`. Los consumidores
+  heredados importan de `src/motor/heredado/` y de la IA heredada hasta su
+  sustitución en `jv-8` y `jv-9`.
 - La persistencia usa claves propias con prefijo `jade-vi.` y sin servicios
   externos.
 - Conventional commits; sin atribuciones a IA.

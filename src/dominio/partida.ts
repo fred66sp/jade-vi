@@ -9,7 +9,7 @@
  * - D3: el tablero se deriva del historial de movimientos (deshacer lo reconstruye).
  * - D4: el estado se expresa desde el punto de vista del humano.
  */
-import { elegirMovimiento, type NivelIa } from "../ia/index.ts";
+import { elegirMovimiento, type NivelIa } from "../ia/heredado/index.ts";
 import {
   columnaAmenaza,
   columnaGanadora,
