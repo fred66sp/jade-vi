@@ -34,13 +34,51 @@ function declaraciones(texto: string): Map<string, string> {
   return mapa;
 }
 
+const NUEVOS_TOKENS = [
+  "--jv-jade-panel-1",
+  "--jv-jade-panel-2",
+  "--jv-jade-panel-3",
+  "--jv-jade-panel-text",
+  "--jv-jade-panel-text-soft",
+  "--jv-paper-1",
+  "--jv-paper-2",
+  "--jv-wood",
+  "--jv-wood-deep",
+  "--jv-gold-bright",
+  "--jv-gold-deep",
+  "--jv-escena-duelo",
+  "--jv-cielo-filtro",
+];
+
+function luminancia(hex: string): number {
+  const canales = [1, 3, 5].map((inicio) => parseInt(hex.slice(inicio, inicio + 2), 16) / 255);
+  const lineal = canales.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * (lineal[0] ?? 0) + 0.7152 * (lineal[1] ?? 0) + 0.0722 * (lineal[2] ?? 0);
+}
+
+function color(tema: Map<string, string>, clave: string): string {
+  const valor = tema.get(clave);
+  expect(valor, clave).toBeTruthy();
+  return valor ?? "";
+}
+
+function contraste(a: string, b: string): number {
+  const la = luminancia(a);
+  const lb = luminancia(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
 describe("tema", () => {
   it("el bloque claro de la media query coincide con el forzado por atributo", () => {
     const porMedia = declaraciones(bloque(':root:not([data-theme="dark"])'));
     const porAtributo = declaraciones(bloque('[data-theme="light"]'));
-    expect(porMedia.size).toBeGreaterThan(35);
+    expect(porMedia.size).toBeGreaterThan(45);
     expect([...porMedia.keys()].sort()).toEqual([...porAtributo.keys()].sort());
     for (const [clave, valor] of porMedia) expect(porAtributo.get(clave), clave).toBe(valor);
+    for (const token of NUEVOS_TOKENS) {
+      expect(porMedia.get(token), token).toBeTruthy();
+      expect(porAtributo.get(token), token).toBe(porMedia.get(token));
+    }
   });
 
   it("define los dos temas equivalentes de Jade VI", () => {
@@ -64,6 +102,61 @@ describe("tema", () => {
   it("no conserva tokens ni conceptos de CONNECT IV", () => {
     expect(css).not.toContain("--c4-");
     expect(css).not.toMatch(/CONNECT IV|gabinete de aceite|victoriano/i);
+  });
+
+  it("declara las fuentes locales y la jerarquía tipográfica", () => {
+    const caras = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1] ?? "");
+    const cara = (familia: string) =>
+      caras.find((texto) => texto.includes(`font-family: "${familia}"`)) ?? "";
+
+    const alegreya = cara("Alegreya");
+    expect(alegreya).toContain("font-weight: 400 900");
+    expect(alegreya).toContain("font-style: normal");
+    expect(alegreya).toContain("font-display: swap");
+    expect(alegreya).toContain('url("/fonts/alegreya-latin.woff2")');
+
+    const cinzel = cara("Cinzel");
+    expect(cinzel).toContain("font-weight: 400 900");
+    expect(cinzel).toContain("font-style: normal");
+    expect(cinzel).toContain("font-display: swap");
+    expect(cinzel).toContain('url("/fonts/cinzel-latin.woff2")');
+
+    const oscuro = declaraciones(bloque(":root {"));
+    expect(oscuro.get("--jv-font")).toContain('"Alegreya"');
+    expect(oscuro.get("--jv-font-title")).toContain('"Cinzel"');
+    expect(oscuro.get("--jv-font-mono")).toContain('"Inconsolata"');
+    expect(css).toContain("h1,\nh2,\nh3");
+  });
+
+  it("declara los tokens de materiales, escena y filtro en ambos temas", () => {
+    const oscuro = declaraciones(bloque(":root {"));
+    const claro = declaraciones(bloque('[data-theme="light"]'));
+    for (const token of NUEVOS_TOKENS) {
+      expect(oscuro.get(token), `oscuro ${token}`).toBeTruthy();
+      expect(claro.get(token), `claro ${token}`).toBeTruthy();
+    }
+    expect(oscuro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-noche.svg")');
+    expect(claro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-dia.svg")');
+    expect(oscuro.get("--jv-cielo-filtro")).toContain("brightness(0.68)");
+    expect(claro.get("--jv-cielo-filtro")).toBe("saturate(0.96) brightness(0.98)");
+  });
+
+  it("mantiene contraste AA en texto, superficies y paneles jade de ambos temas", () => {
+    for (const tema of [declaraciones(bloque(":root {")), declaraciones(bloque('[data-theme="light"]'))]) {
+      expect(contraste(color(tema, "--jv-text"), color(tema, "--jv-bg"))).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(color(tema, "--jv-text-soft"), color(tema, "--jv-surface"))).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(
+        contraste(color(tema, "--jv-accent-jade-ink"), color(tema, "--jv-accent-jade")),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contraste(color(tema, "--jv-jade-panel-text"), color(tema, "--jv-jade-panel-1")),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contraste(color(tema, "--jv-jade-panel-text-soft"), color(tema, "--jv-jade-panel-1")),
+      ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("declara la tipografía mono local y las superficies de papel y laca", () => {

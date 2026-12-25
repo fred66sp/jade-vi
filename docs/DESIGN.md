@@ -3,10 +3,14 @@
 Sistema visual del producto. Este documento fija la dirección, los roles de
 color, la tipografía, la forma, los componentes y los criterios de calidad. Los
 tokens están implementados en `src/interfaz/tema.css` y los componentes en
-`src/interfaz/` (`jv-9`); hay una sesión real puntual en Chromium headless
-registrada en [`verificacion.md`](verificacion.md), pero la verificación visual
-completa en navegador, la medición de contraste sobre el render final y la
-aceptación visual del PO quedan pendientes. La fuente normativa de reglas y variantes es
+`src/interfaz/`. La evolución artística «El Palacio de Jade» se encuentra en
+curso: esta primera entrega incorpora el sistema tipográfico y material, la
+cabecera dinámica, la navegación, el pie y la primera composición de la Cámara
+de Estrategia; el traslado del lenguaje aprobado a la portada, la configuración,
+la Academia y el Progreso queda pendiente de la aceptación visual del PO. La
+verificación visual completa en navegador, la medición de contraste sobre el
+render final y la aceptación visual del PO quedan pendientes. La fuente
+normativa de reglas y variantes es
 [`rules-and-variants.md`](rules-and-variants.md) y los requisitos de producto
 están en [`PRD.md`](PRD.md).
 
@@ -109,30 +113,42 @@ sobre el render final (detalle en [`verificacion.md`](verificacion.md)).
 
 ## 3. Tipografía
 
-- **Prosa e interfaz**: familia serif del sistema, legible y disponible sin
-  descargas; jerarquía por tamaño, peso y espaciado.
+- **Prosa e interfaz**: Alegreya local bajo licencia OFL
+  (`public/fonts/alegreya-latin.woff2` y `OFL-Alegreya.txt`), con tamaño base
+  de 16 px e interlineado cómodo para lectura sostenida; jerarquía por tamaño,
+  peso y espaciado.
+- **Títulos y etiquetas de sección**: Cinzel local bajo licencia OFL
+  (`public/fonts/cinzel-latin.woff2` y `OFL-Cinzel.txt`), con tracking contenido
+  y sin sustituir la jerarquía por decoración.
 - **Coordenadas, notación e historial**: Inconsolata local bajo licencia OFL,
   disponible en `public/fonts/` (con `OFL-Inconsolata.txt` y
   `inconsolata-var.woff2`), para coordenadas de casilla, notación de jugadas,
   contadores y listas de movimientos.
 - Sin fuentes externas ni CDN. Los textos de interfaz mantienen tamaño y
-  contraste legibles en ambos temas y en los anchos soportados.
+  contraste legibles en ambos temas y en los anchos soportados; los tokens
+  `--jv-font`, `--jv-font-title` y `--jv-font-mono` son la fuente única.
 
 ## 4. Forma y profundidad
 
-- **Papel de arroz**: fondos y superficies con textura contenida que evoque
-  papel, sin ruido que reduzca la legibilidad.
-- **Paneles de laca**: contenedores principales con laca negra o tonos de
-  superficie del tema, según corresponda, y perfiles sobrios.
-- **Filetes de oro envejecido**: bordes y separadores finos que marcan
-  jerarquía, sin saturar.
-- **Acentos de jade y celadón**: foco, selección, confirmaciones y detalles
-  activos.
-- **Sellos de cinabrio**: marcas de identidad, insignias y acentos puntuales.
-- **Motivos de celosía y nubes**: patrones de apoyo en cabeceras, pies y
-  separadores, con baja densidad y sin invadir el tablero.
-- **Esquinas y sombras contenidas**: radios moderados, profundidad ligera y
-  sin materiales ajenos a la dirección de palacios de la China imperial.
+- **Jade imperial y celadón**: superficies principales de paneles y barras de
+  navegación; en el tema claro aportan contraste cálido sobre el pergamino y
+  en el oscuro se hunden en laca y jade profundo con iluminación localizada.
+- **Laca oscura y madera**: fondos, marcos y superficies de profundidad; los
+  tokens `--jv-jade-panel-1..3`, `--jv-wood` y `--jv-wood-deep` fijan la
+  gradación material sin depender de un filtro global sobre el tema claro.
+- **Papel de arroz, marfil y pergamino**: fondos y superficies de lectura con
+  textura contenida, sin ruido que reduzca la legibilidad
+  (`--jv-paper-1`, `--jv-paper-2`, `--jv-bg`, `--jv-surface`).
+- **Filetes de oro envejecido**: bordes, separadores y remates finos que marcan
+  jerarquía sin saturar (`--jv-gold`, `--jv-gold-bright`, `--jv-gold-deep`).
+- **Acentos de jade y cinabrio**: foco, selección, confirmaciones, sellos y
+  acentos puntuales.
+- **Motivos de celosía y nubes**: patrones de apoyo en cabeceras, pies,
+  vitrinas y separadores, con baja densidad y sin invadir el tablero.
+- **Esquinas y sombras contenidas**: radios moderados, profundidad en dos
+  niveles y sin materiales ajenos a la dirección de palacios de la China
+  imperial. El tema oscuro tiene paleta, escenas nocturnas y paneles propios;
+  no es un filtro de oscurecimiento del tema claro.
 
 ## 5. Componentes
 
@@ -177,7 +193,33 @@ navegador y la aceptación visual del PO quedan pendientes.
   previsualización real del catálogo, color, personaje, nivel, ayudas, modos y
   controles de partida, ayuda, deshacer y abandono.
 
-### 5.3 Secciones de la portada
+### 5.3 Primera entrega artística: cabecera, navegación, pie y Cámara de Estrategia
+
+- **Cabecera dinámica**: cabecera panorámica de altura contenida con cinco
+  paisajes provisionales (`public/art/jade-vi/cabeceras/*.svg`), uno elegido al
+  azar al iniciar la aplicación. Pulsar la cabecera navega a Inicio y cambia de
+  paisaje sin repetir el actual. El emblema es independiente y transparente
+  (`emblema.webp`), sin halo rectangular, y la lógica de rotación no depende
+  del recurso concreto para facilitar su sustitución por ilustraciones
+  definitivas.
+- **Navegación y controles**: barra de jade oscuro con detalles dorados donde
+  conviven los cinco destinos, el sonido y la apariencia; el foco y los estados
+  activos mantienen contraste en ambos temas.
+- **Pie**: ilustración local integrada con el tema mediante degradado y fundido
+  superior, sin bloques ajenos a la página.
+- **Cámara de Estrategia**: escena ambiental imperial anclada a la parte
+  superior de la vista con altura controlada y fundido inferior
+  (`--jv-escena-duelo`, día y noche). El tablero funcional queda en el centro,
+  flanqueado por los paneles de personajes en jade; los controles de juego se
+  agrupan en el panel del adversario, el historial se integra bajo el
+  personaje y la vitrina de condecoraciones se sitúa bajo el tablero. El
+  tablero sigue siendo un componente SVG funcional, no una imagen rasterizada.
+- **Alcance de la primera entrega**: la portada conserva su estructura de diez
+  bloques y el resto de vistas mantienen su composición actual a la espera de
+  la aceptación visual del PO; el lenguaje aprobado se trasladará después a
+  portada, configuración, Academia y Progreso.
+
+### 5.4 Secciones de la portada
 
 - Cabecera panorámica con marca central y emblema de la marca con «Ajedrez 6×6».
 - Navegación principal con Inicio, Jugar/Duelo, Academia, Progreso y
@@ -195,10 +237,10 @@ navegador y la aceptación visual del PO quedan pendientes.
 - Footer ilustrado.
 
 La portada de diez bloques y las cinco vistas están implementadas en `App.vue`;
-la sesión real puntual cubrió la carga de Inicio y Jugar, pero la verificación
-visual completa en navegador queda pendiente.
+su recomposición artística completa queda pendiente de la aceptación visual de
+la primera entrega y de los recursos definitivos.
 
-### 5.4 Iconografía, ornamentos y gráficos
+### 5.5 Iconografía, ornamentos y gráficos
 
 - Iconografía y ornamentos locales, de trazo editorial coherente con gouache,
   tinta y textura de papel; sin iconos externos.
@@ -210,12 +252,15 @@ visual completa en navegador queda pendiente.
 Implementado con `Icono.vue`, `MedallaLogro.vue`, `VitrinaLogros.vue`, los
 componentes `Progreso*.vue` y los ornamentos SVG de `public/art/jade-vi/`.
 
-### 5.5 Inventario de arte
+### 5.6 Inventario de arte
 
 El arte original recortado y optimizado que sirve la interfaz está en
 `public/art/jade-vi/`:
 
-- `sky.webp`, `cartela.webp` y `footer.webp`: cabecera, emblema y pie ilustrado.
+- `sky.webp`, `cartela.webp`, `emblema.webp` y `footer.webp`: cabecera previa,
+  emblema original, emblema transparente y pie ilustrado. La cabecera dinámica
+  usa los cinco paisajes provisionales de `cabeceras/*.svg` y conserva
+  `sky.webp` y `cartela.webp` como arte existente de mayor calidad.
 - `personaje-0.webp` a `personaje-4.webp`: personalidades en orden
   `PERSONAJES_HUMANOS`.
 - `rival-0.webp` a `rival-4.webp`: rivales en orden `NIVELES_IA`.
@@ -229,25 +274,32 @@ El arte original recortado y optimizado que sirve la interfaz está en
   ocho logros (rey, caballo, torre, alfil, dama, peón, loto y montaña).
 - `separador.svg`, `esquina.svg`, `filigrana.svg` y `celosia.svg`: ornamentos
   vectoriales locales.
+- `cabeceras/*.svg`, `escenas/*.svg` y `ornamentos/*.svg`: recursos
+  provisionales de exploración procedentes del paquete de composición; las
+  escenas de la Cámara de Estrategia (día y noche) ya se consumen y el resto
+  queda preparado para las siguientes pantallas.
 - Icono propio en `public/favicon.svg`.
 
 Las hojas fuente se conservan intactas: `sky-original.png` y `source/cartela.png`,
 `source/footer-original.png`, `source/personajes-sheet.png`,
 `source/rivales-sheet.png` y `source/academia-medallas-sheet.png`. El recorte y
 la optimización se realizaron en `jv-5` y se conectaron a la interfaz en `jv-9`.
-El origen, las dimensiones y el peso real de cada recurso servido están en
-[`art-inventory.md`](art-inventory.md).
+El origen, las dimensiones, el peso real, la clasificación y las solicitudes de
+recursos definitivos están en [`art-inventory.md`](art-inventory.md).
 
-### 5.6 PWA e interfaz
+### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v1`, precarga de los recursos nuevos y sin recursos
-  externos; icono local `public/favicon.svg`.
+  Jade VI, caché `jade-vi-v2`, precarga de las fuentes locales, el emblema, los
+  paisajes, la escena de la Cámara de Estrategia y el arte existente, sin
+  recursos externos; icono local `public/favicon.svg`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
-- Implementado en `jv-9` y cubierto por pruebas unitarias de la PWA; la sesión
-  real de Chromium headless verificó el service worker activo, la caché
-  `jade-vi-v1` con 37 recursos y una recarga offline servida desde caché. La
-  instalación y otros flujos offline en navegadores quedan pendientes.
+- La sesión real de Chromium headless de `jv-9` verificó el service worker y la
+  recarga offline sobre la caché anterior; la primera entrega artística amplía
+  la precarga y está cubierta por las pruebas unitarias de la PWA y por la
+  comprobación de navegador registrada en
+  [`verificacion.md`](verificacion.md). La instalación y otros flujos offline en
+  navegadores quedan pendientes.
 
 ## 6. Movimiento
 
@@ -323,9 +375,10 @@ El origen, las dimensiones y el peso real de cada recurso servido están en
 - El arte es local y proviene de `public/art/jade-vi/`; no hay fuentes,
   imágenes ni recursos externos ni descargas en ejecución.
 - El diseño es responsive sin desbordamiento horizontal en 1440, 1024, 768, 390
-  y 320 px; la sesión real de Chromium headless comprobó Inicio a 1440, 1024,
-  768, 390 y 320 px y Jugar a 320 y 390 px sin desbordamiento horizontal. Queda
-  pendiente la revisión del resto de vistas y anchos en navegador.
+  y 320 px; la primera entrega artística comprueba la cabecera, la navegación, el
+  pie y la Cámara de Estrategia en ambos temas y anchos representativos. Queda
+  pendiente la revisión completa del resto de vistas y de su recomposición
+  artística tras la aceptación visual del PO.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.

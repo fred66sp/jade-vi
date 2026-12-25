@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarMovimientoHumano } from "../dominio/index.ts";
 import { indiceDeCasilla } from "../motor/index.ts";
 import App, {
+  CIELOS_CABECERA,
   DURACION_CELEBRACION_MS,
   DURACION_RESPLANDOR_MS,
   RETRATO_PERSONAJE,
@@ -135,11 +136,13 @@ describe("portada de Jade VI", () => {
   it("muestra marca, navegación, título, variante y las cinco cifras reales", () => {
     sembrarPreferencias();
     const app = montar();
-    expect(app.get(".marca-imagen").attributes("src")).toBe("/art/jade-vi/cartela.webp");
+    expect(app.get(".marca-imagen").attributes("src")).toBe("/art/jade-vi/emblema.webp");
     expect(app.get(".marca-imagen").attributes("alt")).toContain("Jade VI");
     expect(app.get(".marca-imagen").attributes("fetchpriority")).toBe("high");
     expect(app.get(".marca-imagen").attributes("decoding")).toBe("async");
-    expect(app.get(".cabecera-sky").attributes("src")).toBe("/art/jade-vi/sky.webp");
+    expect(CIELOS_CABECERA).toHaveLength(5);
+    expect(new Set(CIELOS_CABECERA).size).toBe(5);
+    expect(CIELOS_CABECERA).toContain(app.get(".cabecera-sky").attributes("src"));
     expect(app.get(".pie-arte").attributes("src")).toBe("/art/jade-vi/footer.webp");
     expect(app.get(".pie-arte").attributes("width")).toBe("1600");
     expect(app.get(".pie-arte").attributes("height")).toBe("533");
@@ -259,6 +262,22 @@ describe("portada de Jade VI", () => {
     expect(app.get(".hero-variante").text()).toContain("Experto");
   });
 
+  it("pulsar la cabecera navega a Inicio y cambia el paisaje sin repetir el actual", async () => {
+    sembrarPreferencias();
+    const app = montar();
+    const inicial = app.get(".cabecera-sky").attributes("src");
+    await irA(app, "Academia");
+    expect(app.find("#titulo-academia").exists()).toBe(true);
+    await app.get(".marca").trigger("click");
+    expect(app.find("#titulo-inicio").exists()).toBe(true);
+    const siguiente = app.get(".cabecera-sky").attributes("src");
+    expect(CIELOS_CABECERA).toContain(siguiente);
+    expect(siguiente).not.toBe(inicial);
+    await app.get(".marca").trigger("click");
+    const tercero = app.get(".cabecera-sky").attributes("src");
+    expect(tercero).not.toBe(siguiente);
+  });
+
   it("alterna sonido y apariencia y los guarda en preferencias", async () => {
     sembrarPreferencias();
     const app = montar();
@@ -285,6 +304,7 @@ describe("portada de Jade VI", () => {
     expect(app.findAll(".nav-boton")[2]?.attributes("aria-current")).toBe("page");
     await irA(app, "Progreso");
     expect(app.get("#titulo-progreso").text()).toBe("Tu progreso");
+    expect(app.get(".vista-progreso").classes()).toContain("contenedor");
     await irA(app, "Configuración");
     expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
     expect(app.find(".preparacion").exists()).toBe(true);
@@ -363,6 +383,7 @@ describe("partida contra la máquina", () => {
     await asentar();
     expect(app.get(".historial-lista").findAll("li")).toHaveLength(2);
     expect(app.get(".panel-jugador.humano .estado").text()).toBe("Tu turno");
+    expect(app.get(".arena .vitrina").findAll(".vitrina-logro")).toHaveLength(8);
   });
 
   it("la sugerencia se calcula en el gestor, se muestra y contabiliza la ayuda", async () => {

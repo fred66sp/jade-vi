@@ -20,6 +20,7 @@ const TEXTOS_ES = {
   "nav.progreso": "Progreso",
   "nav.sonido": "Sonido",
   "nav.apariencia": "Cambiar apariencia",
+  "nav.inicioCabecera": "Ir a Inicio y cambiar el paisaje",
 
   "inicio.capitulo": "Capítulo I · El palacio de jade",
   "inicio.indicadores": "El palacio en cifras",

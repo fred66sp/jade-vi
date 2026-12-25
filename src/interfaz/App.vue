@@ -86,7 +86,13 @@ type Confirmacion = "nueva" | "abandono" | null;
 
 export const DURACION_CELEBRACION_MS = 1600;
 export const DURACION_RESPLANDOR_MS = 1100;
-export const CIELOS_CABECERA = ["/art/jade-vi/sky.webp"] as const;
+export const CIELOS_CABECERA = [
+  "/art/jade-vi/cabeceras/palacio-imperial.svg",
+  "/art/jade-vi/cabeceras/montanas-de-jade.svg",
+  "/art/jade-vi/cabeceras/jardines-imperiales.svg",
+  "/art/jade-vi/cabeceras/gran-muralla.svg",
+  "/art/jade-vi/cabeceras/reino-atardecer.svg",
+] as const;
 
 export const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
   estratega: "/art/jade-vi/personaje-0.webp",
@@ -174,7 +180,8 @@ export default defineComponent({
   data() {
     return {
       vista: "inicio" as Vista,
-      cielo: CIELOS_CABECERA[0],
+      cielo: (CIELOS_CABECERA[Math.floor(Math.random() * CIELOS_CABECERA.length)] ??
+        CIELOS_CABECERA[0]) as string,
       apariencia: "" as Apariencia,
       sonidoActivo: true,
       nivel: "normal" as NivelIa,
@@ -618,6 +625,15 @@ export default defineComponent({
       }
       if (vista === "progreso") this.hoy = new Date().toISOString().slice(0, 10);
       this.vista = vista;
+    },
+    rotarCielo(): void {
+      const cielos: readonly string[] = CIELOS_CABECERA;
+      const actual = cielos.indexOf(this.cielo);
+      this.cielo = cielos[(actual + 1) % cielos.length] ?? cielos[0] ?? "";
+    },
+    irAInicio(): void {
+      this.rotarCielo();
+      this.cambiarVista("inicio");
     },
     irAPreparar(): void {
       this.cambiarVista("configuracion");
@@ -1293,64 +1309,77 @@ export default defineComponent({
     }}</a>
 
     <header class="cabecera" :inert="modal !== null ? 'true' : undefined">
-      <img
-        class="cabecera-sky"
-        :src="cielo"
-        alt=""
-        aria-hidden="true"
-        width="1920"
-        height="640"
-        fetchpriority="high"
-        decoding="async"
-      >
-      <div class="cabecera-interior contenedor">
-        <div class="cabecera-acciones">
-          <button
-            class="boton-icono"
-            type="button"
-            :aria-label="texto('nav.sonido')"
-            :aria-pressed="sonidoActivo"
-            @click="alternarSonido"
-          >
-            <Icono :nombre="sonidoActivo ? 'sonido' : 'silencio'" />
-          </button>
-          <button
-            class="boton-icono"
-            type="button"
-            :aria-label="texto('nav.apariencia')"
-            @click="ciclarApariencia"
-          >
-            <Icono :nombre="apariencia === 'light' ? 'claro' : apariencia === 'dark' ? 'oscuro' : 'claro'" />
-          </button>
-        </div>
+      <button class="marca" type="button" @click="irAInicio">
         <img
-          class="marca-imagen"
-          src="/art/jade-vi/cartela.webp"
-          :alt="texto('marca.cartela')"
-          width="1100"
-          height="417"
+          class="marca-sky cabecera-sky"
+          :src="cielo"
+          alt=""
+          aria-hidden="true"
+          width="1920"
+          height="640"
           fetchpriority="high"
           decoding="async"
         >
+        <span class="marca-cartela">
+          <img
+            class="marca-imagen"
+            src="/art/jade-vi/emblema.webp"
+            :alt="texto('marca.cartela')"
+            width="1100"
+            height="417"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </span>
+        <span class="sr-only">{{ texto("nav.inicioCabecera") }}</span>
+      </button>
+
+      <div class="cabecera-barra">
+        <div class="cabecera-barra-interior contenedor">
+          <nav
+            class="navegacion"
+            :aria-label="texto('nav.principal')"
+            :inert="modal !== null ? 'true' : undefined"
+          >
+            <div class="navegacion-interior">
+              <button
+                v-for="item in navegacion"
+                :key="item.vista"
+                class="nav-boton"
+                :class="{ activo: vista === item.vista }"
+                type="button"
+                :aria-current="vista === item.vista ? 'page' : undefined"
+                @click="cambiarVista(item.vista)"
+              >
+                <Icono :nombre="item.icono" />
+                <span>{{ texto(item.clave) }}</span>
+              </button>
+            </div>
+          </nav>
+          <div class="cabecera-acciones">
+            <button
+              class="boton-icono"
+              type="button"
+              :aria-label="texto('nav.sonido')"
+              :aria-pressed="sonidoActivo"
+              @click="alternarSonido"
+            >
+              <Icono :nombre="sonidoActivo ? 'sonido' : 'silencio'" />
+            </button>
+            <button
+              class="boton-icono"
+              type="button"
+              :aria-label="texto('nav.apariencia')"
+              @click="ciclarApariencia"
+            >
+              <Icono
+                :nombre="apariencia === 'light' ? 'claro' : apariencia === 'dark' ? 'oscuro' : 'claro'"
+              />
+            </button>
+          </div>
+        </div>
       </div>
     </header>
-
-    <nav class="navegacion" :aria-label="texto('nav.principal')" :inert="modal !== null ? 'true' : undefined">
-      <div class="navegacion-interior contenedor">
-        <button
-          v-for="item in navegacion"
-          :key="item.vista"
-          class="nav-boton"
-          :class="{ activo: vista === item.vista }"
-          type="button"
-          :aria-current="vista === item.vista ? 'page' : undefined"
-          @click="cambiarVista(item.vista)"
-        >
-          <Icono :nombre="item.icono" />
-          <span>{{ texto(item.clave) }}</span>
-        </button>
-      </div>
-    </nav>
 
     <p v-if="almacenLleno" class="aviso-almacen contenedor" role="status">
       {{ texto("general.noGuardado") }}
@@ -1580,176 +1609,202 @@ export default defineComponent({
       <!-- Vista Progreso -->
       <VistaProgreso
         v-else-if="vista === 'progreso'"
+        class="contenedor"
         :historial="historial"
         :logros="logros"
         :hoy="hoy"
         @jugar="irAPreparar"
       />
 
-      <!-- Vista Jugar / Duelo -->
-      <section v-else class="vista-juego contenedor" aria-labelledby="titulo-juego">
-        <div class="arena" :inert="modal !== null ? 'true' : undefined">
-          <header class="arena-cabecera">
-            <p class="etiqueta">{{ texto("juego.duelo") }}</p>
-            <h1 id="titulo-juego">{{ texto("juego.duelo") }}</h1>
-            <div v-if="partida" class="arena-chips">
-              <span class="chip">{{ nombreVariante(partida.estado.variante) }}</span>
-              <span class="chip">{{ nombreModo(partida.modo) }}</span>
-              <span class="chip">{{ nombreNivel(partida.nivel) }}</span>
-              <span class="chip">{{ texto("juego.color") }}: {{ nombreBando(partida.colorHumano) }}</span>
-            </div>
-          </header>
-
-          <div class="arena-disposicion">
-            <aside v-if="partida" class="panel-jugador humano panel">
-              <img
-                class="retrato"
-                :src="retratoHumano"
-                :alt="texto('retrato.personaje', { personaje: nombreHumano })"
-                width="360"
-                height="360"
-              >
-              <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
-              <p class="estado">{{ estadoTexto }}</p>
-              <dl class="jugador-datos">
-                <div>
-                  <dt>{{ texto("juego.tiempo") }}</dt>
-                  <dd>{{ formatearDuracion(duracionTranscurrida()) }}</dd>
-                </div>
-                <div>
-                  <dt>{{ texto("juego.movimientos") }}</dt>
-                  <dd>{{ partida.estado.historial.length }}</dd>
-                </div>
-                <div>
-                  <dt>{{ texto("juego.ayudasUsadas") }}</dt>
-                  <dd>
-                    {{ partida.ayudas.sugerencias + partida.ayudas.avisos + partida.ayudas.deshaceres }}
-                  </dd>
-                </div>
-              </dl>
-            </aside>
-
-            <div class="mesa-juego">
-              <div class="estado-turno" :class="`turno-${colorTurno}`">
-                <span class="estado-punto" aria-hidden="true" />
-                <span>{{ estadoTexto }}</span>
-                <span v-if="enJaque" class="chip aviso-jaque">{{ texto("juego.enJaque") }}</span>
-                <span v-if="pensando" class="chip calculando">{{ texto("juego.calculando") }}</span>
+      <!-- Vista Jugar / Duelo: Cámara de Estrategia -->
+      <section v-else class="vista-juego" aria-labelledby="titulo-juego">
+        <div class="vista-juego-escena" aria-hidden="true" />
+        <div class="contenedor">
+          <div class="arena" :inert="modal !== null ? 'true' : undefined">
+            <header class="arena-cabecera">
+              <div class="arena-titulo">
+                <p class="etiqueta">{{ texto("juego.duelo") }}</p>
+                <h1 id="titulo-juego">{{ texto("juego.duelo") }}</h1>
               </div>
-              <p v-if="errorMaquina" class="error-ia panel" role="alert">
-                {{ texto("general.errorIa") }}
-                <button class="boton secundario" type="button" @click="reintentarMaquina">
-                  {{ texto("juego.reintentar") }}
-                </button>
-              </p>
-              <TableroAjedrez
-                v-if="partida"
-                :estado="partida.estado"
-                :orientacion="orientacion"
-                :ultimo-movimiento="ultimoMovimiento"
-                :deshabilitado="bloqueadoTablero"
-                animar
-                @mover="moverHumano"
-              />
-              <div v-if="partida" class="juego-acciones">
-                <button
-                  v-if="serie && serieCompleta && !resultadoAbierto"
-                  class="boton primario"
-                  type="button"
-                  @click="siguienteRonda"
-                >
-                  {{ texto("juego.otraPartida") }}
-                </button>
-                <button class="boton secundario" type="button" @click="solicitarNuevaPartida">
-                  {{ texto("juego.nuevaPartida") }}
-                </button>
-                <button class="boton secundario" type="button" @click="solicitarAbandono">
-                  {{ texto("juego.abandonar") }}
-                </button>
-                <button
-                  class="boton secundario"
-                  type="button"
-                  :disabled="!sugerirDisponible"
-                  @click="pedirSugerencia"
-                >
-                  {{ texto("juego.sugerir") }}
-                </button>
-                <button
-                  class="boton secundario"
-                  type="button"
-                  :disabled="!avisoDisponible"
-                  @click="pedirAviso"
-                >
-                  {{ texto("juego.aviso") }}
-                </button>
-                <button
-                  class="boton secundario"
-                  type="button"
-                  :disabled="!deshacerDisponible"
-                  @click="deshacer"
-                >
-                  {{ texto("juego.deshacer") }}
-                </button>
+              <div v-if="partida" class="arena-chips">
+                <span class="chip">{{ nombreVariante(partida.estado.variante) }}</span>
+                <span class="chip">{{ nombreModo(partida.modo) }}</span>
+                <span class="chip">{{ nombreNivel(partida.nivel) }}</span>
+                <span class="chip">{{ texto("juego.color") }}: {{ nombreBando(partida.colorHumano) }}</span>
               </div>
-              <p v-if="pensandoSugerencia" class="mensaje-ayuda panel" role="status">
-                {{ texto("juego.calculando") }}
-              </p>
-              <p v-else-if="mensajeAyuda" class="mensaje-ayuda panel" role="status">
-                {{ mensajeAyuda }}
-              </p>
-              <div v-if="partida && serie" class="serie panel">
-                <span class="etiqueta">{{ texto("juego.serieRonda", { n: rondaSerieMostrada }) }}</span>
-                <span>{{ texto("juego.serieMarcador", { a: serie.victorias, b: serie.derrotas }) }}</span>
-                <span v-if="serieTerminadaVista">{{ serieTerminadaVista }}</span>
-              </div>
-            </div>
+            </header>
 
-            <aside v-if="partida" class="panel-jugador rival panel">
-              <img
-                class="retrato"
-                :src="retratoRivalActual"
-                :alt="texto('retrato.rival', { rival: nombreRivalActual })"
-                width="360"
-                height="360"
-              >
-              <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
-              <p class="estado">{{ texto("juego.adversario") }} · {{ nombreNivel(partida.nivel) }}</p>
-              <div class="capturas">
-                <span class="etiqueta">{{ texto("juego.piezasCapturadas") }}</span>
-                <p v-if="capturas.blancas.length === 0 && capturas.negras.length === 0">
-                  {{ texto("juego.sinCapturas") }}
+            <div class="arena-disposicion">
+              <div class="arena-columna">
+                <aside v-if="partida" class="panel-jugador humano panel">
+                  <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
+                  <div class="retrato-marco">
+                    <img
+                      class="retrato"
+                      :src="retratoHumano"
+                      :alt="texto('retrato.personaje', { personaje: nombreHumano })"
+                      width="360"
+                      height="360"
+                    >
+                  </div>
+                  <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
+                  <p class="estado">{{ estadoTexto }}</p>
+                  <dl class="jugador-datos">
+                    <div>
+                      <dt>{{ texto("juego.tiempo") }}</dt>
+                      <dd>{{ formatearDuracion(duracionTranscurrida()) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ texto("juego.movimientos") }}</dt>
+                      <dd>{{ partida.estado.historial.length }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ texto("juego.ayudasUsadas") }}</dt>
+                      <dd>
+                        {{ partida.ayudas.sugerencias + partida.ayudas.avisos + partida.ayudas.deshaceres }}
+                      </dd>
+                    </div>
+                  </dl>
+                </aside>
+
+                <section v-if="partida" class="juego-historial panel" aria-labelledby="titulo-historial">
+                  <h2 id="titulo-historial" class="etiqueta">{{ texto("juego.historial") }}</h2>
+                  <p v-if="movimientosVista.length === 0">{{ texto("juego.historialVacio") }}</p>
+                  <ol v-else class="historial-lista">
+                    <li v-for="movimiento in movimientosVista" :key="movimiento.indice">
+                      <span class="historial-numero">{{ movimiento.indice }}.</span>
+                      <span class="historial-notacion">{{ movimiento.notacion }}</span>
+                    </li>
+                  </ol>
+                </section>
+              </div>
+
+              <div class="mesa-juego">
+                <div class="estado-turno" :class="`turno-${colorTurno}`">
+                  <span class="estado-punto" aria-hidden="true" />
+                  <span>{{ estadoTexto }}</span>
+                  <span v-if="enJaque" class="chip aviso-jaque">{{ texto("juego.enJaque") }}</span>
+                  <span v-if="pensando" class="chip calculando">{{ texto("juego.calculando") }}</span>
+                </div>
+                <p v-if="errorMaquina" class="error-ia panel" role="alert">
+                  {{ texto("general.errorIa") }}
+                  <button class="boton secundario" type="button" @click="reintentarMaquina">
+                    {{ texto("juego.reintentar") }}
+                  </button>
                 </p>
-                <div v-else>
-                  <p v-if="capturas.blancas.length > 0">
-                    {{ texto("juego.capturasBlancas") }}: {{ capturas.blancas.join(", ") }}
-                  </p>
-                  <p v-if="capturas.negras.length > 0">
-                    {{ texto("juego.capturasNegras") }}: {{ capturas.negras.join(", ") }}
-                  </p>
+                <div class="mesa-tablero">
+                  <TableroAjedrez
+                    v-if="partida"
+                    :estado="partida.estado"
+                    :orientacion="orientacion"
+                    :ultimo-movimiento="ultimoMovimiento"
+                    :deshabilitado="bloqueadoTablero"
+                    animar
+                    @mover="moverHumano"
+                  />
                 </div>
+                <p v-if="pensandoSugerencia" class="mensaje-ayuda panel" role="status">
+                  {{ texto("juego.calculando") }}
+                </p>
+                <p v-else-if="mensajeAyuda" class="mensaje-ayuda panel" role="status">
+                  {{ mensajeAyuda }}
+                </p>
+                <div v-if="partida && serie" class="serie panel">
+                  <span class="etiqueta">{{ texto("juego.serieRonda", { n: rondaSerieMostrada }) }}</span>
+                  <span>{{ texto("juego.serieMarcador", { a: serie.victorias, b: serie.derrotas }) }}</span>
+                  <span v-if="serieTerminadaVista">{{ serieTerminadaVista }}</span>
+                </div>
+                <VitrinaLogros
+                  v-if="partida"
+                  class="vitrina-arena"
+                  :logros="logrosVista"
+                  :desbloqueados="logrosDesbloqueados"
+                  :resaltados="logrosResaltados"
+                />
               </div>
-            </aside>
-          </div>
 
-          <section v-if="partida" class="juego-historial panel" aria-labelledby="titulo-historial">
-            <h2 id="titulo-historial" class="etiqueta">{{ texto("juego.historial") }}</h2>
-            <p v-if="movimientosVista.length === 0">{{ texto("juego.historialVacio") }}</p>
-            <ol v-else class="historial-lista">
-              <li v-for="movimiento in movimientosVista" :key="movimiento.indice">
-                <span class="historial-numero">{{ movimiento.indice }}.</span>
-                <span class="historial-notacion">{{ movimiento.notacion }}</span>
-              </li>
-            </ol>
-          </section>
+              <div class="arena-columna">
+                <aside v-if="partida" class="panel-jugador rival panel">
+                  <span class="etiqueta">{{ texto("juego.adversario") }}</span>
+                  <div class="retrato-marco">
+                    <img
+                      class="retrato"
+                      :src="retratoRivalActual"
+                      :alt="texto('retrato.rival', { rival: nombreRivalActual })"
+                      width="360"
+                      height="360"
+                    >
+                  </div>
+                  <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
+                  <p class="estado">{{ texto("juego.adversario") }} · {{ nombreNivel(partida.nivel) }}</p>
+                  <div class="capturas">
+                    <span class="etiqueta">{{ texto("juego.piezasCapturadas") }}</span>
+                    <p v-if="capturas.blancas.length === 0 && capturas.negras.length === 0">
+                      {{ texto("juego.sinCapturas") }}
+                    </p>
+                    <div v-else>
+                      <p v-if="capturas.blancas.length > 0">
+                        {{ texto("juego.capturasBlancas") }}: {{ capturas.blancas.join(", ") }}
+                      </p>
+                      <p v-if="capturas.negras.length > 0">
+                        {{ texto("juego.capturasNegras") }}: {{ capturas.negras.join(", ") }}
+                      </p>
+                    </div>
+                  </div>
+                  <h3 class="acciones-titulo etiqueta">{{ texto("juego.acciones") }}</h3>
+                  <div class="juego-acciones">
+                    <button
+                      v-if="serie && serieCompleta && !resultadoAbierto"
+                      class="boton primario"
+                      type="button"
+                      @click="siguienteRonda"
+                    >
+                      {{ texto("juego.otraPartida") }}
+                    </button>
+                    <button class="boton secundario" type="button" @click="solicitarNuevaPartida">
+                      {{ texto("juego.nuevaPartida") }}
+                    </button>
+                    <button class="boton secundario" type="button" @click="solicitarAbandono">
+                      {{ texto("juego.abandonar") }}
+                    </button>
+                    <button
+                      class="boton secundario"
+                      type="button"
+                      :disabled="!sugerirDisponible"
+                      @click="pedirSugerencia"
+                    >
+                      {{ texto("juego.sugerir") }}
+                    </button>
+                    <button
+                      class="boton secundario"
+                      type="button"
+                      :disabled="!avisoDisponible"
+                      @click="pedirAviso"
+                    >
+                      {{ texto("juego.aviso") }}
+                    </button>
+                    <button
+                      class="boton secundario"
+                      type="button"
+                      :disabled="!deshacerDisponible"
+                      @click="deshacer"
+                    >
+                      {{ texto("juego.deshacer") }}
+                    </button>
+                  </div>
+                </aside>
+              </div>
+            </div>
 
-          <div v-if="celebracionVictoria" class="celebracion-victoria" aria-hidden="true">
-            <span class="cartel-victoria">{{ texto("juego.victoria") }}</span>
-            <span
-              v-for="(particula, indice) in particulasVictoria"
-              :key="indice"
-              class="particula"
-              :style="particula"
-            />
+            <div v-if="celebracionVictoria" class="celebracion-victoria" aria-hidden="true">
+              <span class="cartel-victoria">{{ texto("juego.victoria") }}</span>
+              <span
+                v-for="(particula, indice) in particulasVictoria"
+                :key="indice"
+                class="particula"
+                :style="particula"
+              />
+            </div>
           </div>
         </div>
 
@@ -1897,95 +1952,209 @@ export default defineComponent({
 
 .cabecera {
   position: relative;
+  z-index: 20;
   overflow: hidden;
-  border-bottom: 1px solid var(--jv-border);
+  border-bottom: 1px solid var(--jv-gold);
   background: var(--jv-lacquer);
   color: var(--jv-ivory);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
 }
-.cabecera-sky {
+.marca {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--jv-jade-panel-2), var(--jv-jade-panel-3));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.marca-sky {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 45%;
-  opacity: 0.9;
+  object-position: center 46%;
+  opacity: 0.96;
+  filter: var(--jv-cielo-filtro);
+  transition: filter var(--jv-dur-tema) ease;
 }
-.cabecera::after {
+.marca::after {
   content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(15, 13, 12, 0.08), rgba(15, 13, 12, 0.62)),
-    radial-gradient(ellipse at 50% 42%, rgba(15, 13, 12, 0.06), rgba(15, 13, 12, 0.72));
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--jv-lacquer) 4%, transparent),
+      transparent 46%,
+      color-mix(in srgb, var(--jv-lacquer) 24%, transparent)
+    ),
+    radial-gradient(
+      ellipse 54% 76% at 50% 52%,
+      color-mix(in srgb, var(--jv-lacquer) 26%, transparent),
+      transparent 72%
+    );
 }
-.cabecera-interior {
+.marca-cartela {
   position: relative;
   z-index: 1;
-  display: flex;
-  min-height: 240px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 1.4rem 1rem 1.2rem;
-}
-.cabecera-acciones {
-  position: absolute;
-  top: 0.75rem;
-  right: 1rem;
-  display: flex;
-  gap: 0.5rem;
-}
-.cabecera-acciones .boton-icono {
-  border-color: color-mix(in srgb, var(--jv-gold) 55%, transparent);
-  background: color-mix(in srgb, var(--jv-lacquer) 62%, transparent);
-  color: var(--jv-ivory);
+  display: grid;
+  place-items: center;
+  width: min(410px, 64vw, 30vh);
+  aspect-ratio: 1100 / 417;
+  margin: 0 auto;
+  padding-block: clamp(0.65rem, 1.2vw, 1rem);
 }
 .marca-imagen {
   display: block;
-  width: min(620px, 82vw);
-  height: auto;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.42));
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.48));
+  transition: filter var(--jv-dur-micro) ease;
+}
+.marca:hover .marca-imagen,
+.marca:focus-visible .marca-imagen {
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.56)) brightness(1.04);
+}
+.marca:focus-visible {
+  outline: 3px solid var(--jv-focus);
+  outline-offset: -3px;
 }
 
+.cabecera-barra {
+  position: relative;
+  z-index: 2;
+  border-top: 2px solid var(--jv-gold);
+  background: linear-gradient(
+    100deg,
+    var(--jv-jade-panel-3),
+    var(--jv-jade-panel-1) 50%,
+    var(--jv-jade-panel-3)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.cabecera-barra-interior {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding-block: 5px;
+}
 .navegacion {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  border-bottom: 1px solid var(--jv-border);
-  background: color-mix(in srgb, var(--jv-bg) 90%, transparent);
-  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 62%, transparent);
+  border-radius: var(--jv-radius-m);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 46%),
+    color-mix(in srgb, var(--jv-lacquer) 24%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .navegacion-interior {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
-  overflow-x: auto;
-  padding-block: 0.35rem;
-  scrollbar-width: thin;
+  justify-content: center;
+  gap: 4px;
+  overflow: visible;
+}
+.cabecera-acciones {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cabecera-acciones .boton-icono {
+  width: 42px;
+  height: 42px;
+  border-color: color-mix(in srgb, var(--jv-gold) 75%, var(--jv-wood-deep));
+  background:
+    radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.18), transparent 62%),
+    linear-gradient(180deg, var(--jv-jade-panel-1), var(--jv-jade-panel-2) 52%, var(--jv-jade-panel-3));
+  color: var(--jv-gold-bright);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-jade-panel-3) 82%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--jv-gold) 34%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 4px rgba(0, 0, 0, 0.32);
+}
+.cabecera-acciones .boton-icono:hover {
+  border-color: var(--jv-gold-bright);
+  color: var(--jv-paper-1);
+  filter: brightness(1.08);
 }
 .nav-boton {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
-  min-height: 44px;
+  min-height: 40px;
   flex: 0 0 auto;
-  padding: 0.5rem 0.9rem;
+  padding: 0.4rem clamp(0.6rem, 1.5vw, 1.35rem);
   border: 1px solid transparent;
-  border-radius: var(--jv-radius-m);
-  background: transparent;
-  color: var(--jv-text-soft);
+  border-radius: var(--jv-radius-s);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.08), rgba(0, 0, 0, 0.12));
+  color: color-mix(in srgb, var(--jv-ivory) 84%, transparent);
   font-weight: 700;
+  font-size: 0.95rem;
   white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.42);
+  transition:
+    transform var(--jv-dur-micro) var(--jv-curva),
+    color var(--jv-dur-micro) var(--jv-curva),
+    background var(--jv-dur-micro) var(--jv-curva),
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva);
+}
+.nav-boton .icono {
+  width: 17px;
+  height: 17px;
 }
 .nav-boton:hover {
-  border-color: var(--jv-border);
-  color: var(--jv-text);
+  border-color: color-mix(in srgb, var(--jv-gold) 58%, transparent);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.16), rgba(0, 0, 0, 0.08));
+  color: var(--jv-ivory);
+  transform: translateY(-1px);
+}
+.nav-boton:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
 }
 .nav-boton.activo {
-  border-color: color-mix(in srgb, var(--jv-gold) 60%, var(--jv-border));
-  background: color-mix(in srgb, var(--jv-accent-jade) 16%, var(--jv-surface));
-  color: var(--jv-text);
+  border-color: var(--jv-gold-bright);
+  background:
+    radial-gradient(110% 80% at 50% 0%, rgba(255, 255, 255, 0.24), transparent 58%),
+    linear-gradient(
+      180deg,
+      var(--jv-jade-panel-1) 0%,
+      var(--jv-jade-panel-2) 44%,
+      var(--jv-jade-panel-3) 100%
+    );
+  color: var(--jv-paper-1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
+    inset 0 -8px 12px rgba(0, 0, 0, 0.26),
+    0 2px 0 rgba(0, 0, 0, 0.32);
+}
+.nav-boton:focus-visible {
+  outline: 2px solid var(--jv-gold-bright);
+  outline-offset: 2px;
 }
 
 .aviso-almacen {
@@ -2314,91 +2483,232 @@ p {
   color: var(--jv-text-soft);
 }
 
+.vista-juego {
+  position: relative;
+  isolation: isolate;
+  padding-block: 0.65rem 2.5rem;
+}
+.vista-juego-escena {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: min(78svh, 780px);
+  max-height: 780px;
+  pointer-events: none;
+  background: var(--jv-escena-duelo) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+}
+.vista-juego-escena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
+    var(--jv-bg) 100%
+  );
+}
+
 .arena {
   position: relative;
 }
 .arena-cabecera {
-  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.55rem 1.2rem;
+  margin-bottom: 0.9rem;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background: color-mix(in srgb, var(--jv-bg) 78%, transparent);
+  box-shadow: var(--jv-shadow-soft);
+  backdrop-filter: blur(7px);
+}
+.arena-titulo h1 {
+  margin: 0.1rem 0 0;
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+  line-height: 1.08;
+}
+.arena-titulo .etiqueta {
+  margin: 0;
 }
 .arena-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 .arena-disposicion {
   display: grid;
-  grid-template-columns: minmax(160px, 210px) minmax(0, 560px) minmax(160px, 210px);
+  grid-template-columns: minmax(190px, 232px) minmax(0, 580px) minmax(190px, 232px);
   justify-content: center;
   align-items: start;
-  gap: 1rem;
+  gap: clamp(0.75rem, 1.5vw, 1.15rem);
 }
-.panel-jugador {
+.arena-columna {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.panel-jugador.panel {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.9rem;
+  gap: 0.4rem;
+  padding: 0.95rem 0.8rem;
+  color: var(--jv-jade-panel-text);
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.12), transparent 58%),
+    linear-gradient(
+      165deg,
+      var(--jv-jade-panel-1) 0%,
+      var(--jv-jade-panel-2) 52%,
+      var(--jv-jade-panel-3) 100%
+    );
+  background-blend-mode: soft-light, normal, normal;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 32%, transparent),
+    inset 0 0 24px rgba(0, 0, 0, 0.3),
+    0 18px 42px -28px rgba(0, 0, 0, 0.78);
   text-align: center;
 }
-.panel-jugador .retrato {
-  width: 92px;
-  height: 92px;
+.panel-jugador .etiqueta {
+  margin: 0;
+  color: var(--jv-gold-bright);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+}
+.retrato-marco {
+  padding: 4px;
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--jv-gold) 65%, var(--jv-border));
+  background: conic-gradient(
+    from 210deg,
+    var(--jv-gold-bright),
+    var(--jv-jade-panel-2),
+    var(--jv-gold-bright)
+  );
+  box-shadow: 0 9px 18px -12px rgba(0, 0, 0, 0.7);
+}
+.panel-jugador .retrato {
+  display: block;
+  width: clamp(96px, 8.2vw, 122px);
+  height: clamp(96px, 8.2vw, 122px);
+  border: 2px solid var(--jv-jade-panel-3);
+  border-radius: 50%;
+  background: var(--jv-jade-panel-3);
   object-fit: cover;
+  object-position: center 20%;
 }
 .jugador-nombre {
-  margin: 0.2rem 0 0;
-  font-size: 1.02rem;
+  margin: 0.15rem 0 0;
+  color: var(--jv-jade-panel-text);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.15;
 }
 .estado {
   margin: 0;
-  color: var(--jv-accent-jade);
-  font-size: 0.85rem;
+  color: var(--jv-gold-bright);
+  font-family: var(--jv-font-title);
+  font-size: 0.86rem;
   font-weight: 700;
+  line-height: 1.25;
 }
 .jugador-datos {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.2rem;
   width: 100%;
-  margin: 0.5rem 0 0;
+  margin: 0.45rem 0 0;
 }
 .jugador-datos > div {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 0.82rem;
-  border-top: 1px solid color-mix(in srgb, var(--jv-border) 55%, transparent);
-  padding-top: 0.25rem;
+  padding-top: 0.22rem;
+  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 42%, transparent);
+  font-size: 0.8rem;
 }
 .jugador-datos dt {
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
 }
 .jugador-datos dd {
   margin: 0;
+  color: var(--jv-jade-panel-text);
   font-family: var(--jv-font-mono);
 }
 .capturas {
   width: 100%;
-  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 42%, transparent);
+  color: var(--jv-jade-panel-text-soft);
   font-size: 0.78rem;
   text-align: left;
-  color: var(--jv-text-soft);
   overflow-wrap: anywhere;
+}
+.capturas .etiqueta {
+  color: var(--jv-gold-bright);
 }
 .capturas p {
   margin: 0.15rem 0;
 }
+.acciones-titulo {
+  margin: 0.45rem 0 0;
+  font-size: 0.68rem;
+}
+.juego-acciones {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+}
+.juego-acciones .boton {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.4rem 0.65rem;
+  border-color: color-mix(in srgb, var(--jv-gold) 58%, var(--jv-jade-panel-1));
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.1), rgba(0, 0, 0, 0.16));
+  color: var(--jv-jade-panel-text);
+  font-size: 0.84rem;
+}
+.juego-acciones .boton:hover:not(:disabled) {
+  border-color: var(--jv-gold-bright);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.18), rgba(0, 0, 0, 0.1));
+  color: var(--jv-paper-1);
+}
+.juego-acciones .boton.primario {
+  background: linear-gradient(180deg, var(--jv-gold-bright), var(--jv-gold) 55%, var(--jv-gold-deep));
+  color: var(--jv-gold-ink);
+}
 
 .mesa-juego {
   display: grid;
-  gap: 0.65rem;
+  gap: 0.55rem;
   min-width: 0;
-  justify-items: center;
+  justify-items: stretch;
 }
-.mesa-juego :deep(.tablero) {
+.mesa-tablero {
+  padding: clamp(0.4rem, 1vw, 0.75rem);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 58%, var(--jv-border));
+  border-radius: var(--jv-radius-xl);
+  background:
+    var(--jv-grano),
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--jv-accent-jade) 18%, transparent),
+      transparent 64%
+    ),
+    color-mix(in srgb, var(--jv-surface) 92%, transparent);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
+    var(--jv-shadow);
+}
+.mesa-tablero :deep(.tablero) {
   width: 100%;
   max-width: 560px;
+  margin-inline: auto;
 }
 .estado-turno {
   display: flex;
@@ -2407,10 +2717,13 @@ p {
   justify-content: center;
   gap: 0.45rem;
   width: 100%;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--jv-border);
+  padding: 0.45rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 52%, var(--jv-border));
   border-radius: var(--jv-radius-m);
-  background: var(--jv-surface);
+  background: color-mix(in srgb, var(--jv-bg) 80%, transparent);
+  box-shadow: var(--jv-shadow-soft);
+  backdrop-filter: blur(6px);
+  font-family: var(--jv-font-title);
   font-weight: 700;
 }
 .estado-punto {
@@ -2446,18 +2759,6 @@ p {
   color: var(--jv-text);
   font-size: 0.9rem;
 }
-.juego-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-}
-.juego-acciones .boton {
-  min-height: 40px;
-  padding: 0.45rem 0.8rem;
-  font-size: 0.88rem;
-}
 .mensaje-ayuda {
   width: 100%;
   margin: 0;
@@ -2474,27 +2775,36 @@ p {
   justify-content: center;
   gap: 0.35rem 0.9rem;
   width: 100%;
-  padding: 0.55rem 0.8rem;
-  font-size: 0.88rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.86rem;
+}
+.vitrina-arena {
+  width: 100%;
+  max-width: 100%;
+  margin: 0.15rem 0 0;
 }
 .juego-historial {
-  margin-top: 1.2rem;
-  padding: 0.9rem 1.1rem;
+  padding: 0.7rem 0.8rem;
 }
 .juego-historial h2 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.35rem;
+}
+.juego-historial p {
+  margin: 0;
+  color: var(--jv-text-soft);
+  font-size: 0.84rem;
 }
 .historial-lista {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 0.3rem 0.9rem;
-  max-height: 220px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.16rem;
+  max-height: 190px;
   margin: 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
   font-family: var(--jv-font-mono);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
 }
 .historial-lista li {
   display: flex;
@@ -2624,27 +2934,36 @@ p {
   position: relative;
   margin-top: auto;
   overflow: hidden;
-  border-top: 1px solid var(--jv-border);
-  background: var(--jv-lacquer);
+  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 68%, var(--jv-border));
+  background: linear-gradient(180deg, var(--jv-bg-2), var(--jv-wood-deep));
   color: var(--jv-ivory);
 }
 .pie-arte {
   display: block;
   width: 100%;
-  height: clamp(150px, 24vw, 260px);
+  height: clamp(150px, 22vw, 240px);
   object-fit: cover;
   object-position: center 62%;
-  opacity: 0.92;
+  opacity: 0.94;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
 }
 .pie-texto {
   position: absolute;
   inset: auto 0 0;
   padding: 0.7rem 1rem;
-  background: linear-gradient(180deg, transparent, rgba(15, 13, 12, 0.78));
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--jv-wood-deep) 82%, transparent) 55%,
+    color-mix(in srgb, var(--jv-wood-deep) 92%, transparent)
+  );
+  color: var(--jv-paper-1);
   text-align: center;
   font-size: 0.82rem;
 }
 .pie-marca {
+  color: var(--jv-gold-bright);
   font-family: var(--jv-font-title);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -2671,30 +2990,84 @@ p {
   .mesa-juego {
     order: -1;
   }
-  .panel-jugador {
+  .arena-columna {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .panel-jugador.panel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     text-align: left;
     column-gap: 0.8rem;
   }
-  .panel-jugador .retrato {
+  .panel-jugador .retrato-marco {
     grid-row: span 3;
   }
   .panel-jugador .estado,
   .jugador-datos,
-  .capturas {
+  .capturas,
+  .juego-acciones,
+  .acciones-titulo {
     grid-column: 2;
+  }
+  .juego-acciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .juego-acciones .boton:first-child:nth-last-child(1),
+  .juego-acciones .boton:first-child:nth-last-child(2),
+  .juego-acciones .boton:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .cabecera-barra-interior {
+    flex-direction: column;
+    gap: 6px;
+    padding-block: 6px;
+  }
+  .cabecera-acciones {
+    position: static;
+    order: -1;
+    justify-content: center;
+  }
+  .navegacion {
+    width: 100%;
+    justify-content: center;
+  }
+  .navegacion-interior {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .nav-boton {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0.32rem 0.2rem;
+    font-size: 0.68rem;
+  }
+  .nav-boton .icono {
+    width: 16px;
+    height: 16px;
   }
 }
 
 @media (max-width: 640px) {
-  .cabecera-interior {
-    min-height: 170px;
+  .marca-cartela {
+    width: min(330px, 76vw);
   }
-  .cabecera-acciones {
-    top: 0.4rem;
-    right: 0.5rem;
+  .cabecera-acciones .boton-icono {
+    width: 40px;
+    height: 40px;
+  }
+  .nav-boton {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.84rem;
+  }
+  .arena-cabecera {
+    padding: 0.55rem 0.7rem;
   }
   .hero-indicadores {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2710,8 +3083,11 @@ p {
   .inicio-tratados {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .panel-jugador {
+  .panel-jugador.panel {
     grid-template-columns: auto minmax(0, 1fr);
+  }
+  .juego-acciones {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -83,8 +83,27 @@ describe("service worker", () => {
   });
 
   it("precarga el marcador y los recursos originales de Jade VI sin el arte heredado", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v1"');
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v2"');
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
+    expect(serviceWorker).toContain("/fonts/alegreya-latin.woff2");
+    expect(serviceWorker).toContain("/fonts/cinzel-latin.woff2");
+    expect(serviceWorker).toContain('"/art/jade-vi/emblema.webp"');
+    const svgNuevos = [
+      "cabeceras/palacio-imperial.svg",
+      "cabeceras/montanas-de-jade.svg",
+      "cabeceras/jardines-imperiales.svg",
+      "cabeceras/gran-muralla.svg",
+      "cabeceras/reino-atardecer.svg",
+      "escenas/camara-estrategia-dia.svg",
+      "escenas/camara-estrategia-noche.svg",
+      "ornamentos/separador-nubes.svg",
+      "ornamentos/sello-cinabrio.svg",
+      "ornamentos/marco-laca.svg",
+    ];
+    for (const recurso of svgNuevos) {
+      expect(serviceWorker).toContain(`"/art/jade-vi/${recurso}"`);
+      expect(readFileSync(`public/art/jade-vi/${recurso}`, "utf8")).toContain("<svg");
+    }
 
     const webp = [
       "sky",

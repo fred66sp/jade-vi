@@ -7,13 +7,16 @@
  * cache-first. Las búsquedas ignoran `Vary` para que el offline no quede en
  * blanco. Sin backend ni servicios externos.
  */
-const CACHE = "jade-vi-v1";
+const CACHE = "jade-vi-v2";
 const FIJOS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
   "/fonts/inconsolata-var.woff2",
+  "/fonts/alegreya-latin.woff2",
+  "/fonts/cinzel-latin.woff2",
+  "/art/jade-vi/emblema.webp",
   "/art/jade-vi/sky.webp",
   "/art/jade-vi/cartela.webp",
   "/art/jade-vi/footer.webp",
@@ -21,6 +24,16 @@ const FIJOS = [
   "/art/jade-vi/esquina.svg",
   "/art/jade-vi/filigrana.svg",
   "/art/jade-vi/celosia.svg",
+  "/art/jade-vi/cabeceras/palacio-imperial.svg",
+  "/art/jade-vi/cabeceras/montanas-de-jade.svg",
+  "/art/jade-vi/cabeceras/jardines-imperiales.svg",
+  "/art/jade-vi/cabeceras/gran-muralla.svg",
+  "/art/jade-vi/cabeceras/reino-atardecer.svg",
+  "/art/jade-vi/escenas/camara-estrategia-dia.svg",
+  "/art/jade-vi/escenas/camara-estrategia-noche.svg",
+  "/art/jade-vi/ornamentos/separador-nubes.svg",
+  "/art/jade-vi/ornamentos/sello-cinabrio.svg",
+  "/art/jade-vi/ornamentos/marco-laca.svg",
   "/art/jade-vi/personaje-0.webp",
   "/art/jade-vi/personaje-1.webp",
   "/art/jade-vi/personaje-2.webp",

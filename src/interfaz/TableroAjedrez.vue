@@ -148,6 +148,9 @@ export default defineComponent({
     idGradienteMarco(): string {
       return `tablero-marco-${this.uid}`;
     },
+    idBrilloTablero(): string {
+      return `tablero-brillo-${this.uid}`;
+    },
     descripcion(): string {
       return t("tablero.descripcion", {
         variante: varianteDe(this.estado.variante).nombre,
@@ -448,6 +451,10 @@ export default defineComponent({
             <stop offset="50%" class="parada-marco-media" />
             <stop offset="100%" class="parada-marco-baja" />
           </linearGradient>
+          <radialGradient :id="idBrilloTablero" cx="50%" cy="38%" r="72%">
+            <stop offset="0%" class="parada-brillo-alta" />
+            <stop offset="100%" class="parada-brillo-baja" />
+          </radialGradient>
         </defs>
 
         <g aria-hidden="true">
@@ -462,6 +469,16 @@ export default defineComponent({
           />
           <rect class="marco-filete" x="12" y="12" width="576" height="576" rx="14" />
           <rect class="marco-filete-interior" x="46" y="46" width="508" height="508" rx="8" />
+          <g class="marco-ornamentos">
+            <path d="M24 44 V24 H44" />
+            <path d="M556 24 H576 V44" />
+            <path d="M576 556 V576 H556" />
+            <path d="M44 576 H24 V556" />
+            <path d="M28 48 V28 H48" />
+            <path d="M552 28 H572 V48" />
+            <path d="M572 552 V572 H552" />
+            <path d="M48 572 H28 V552" />
+          </g>
         </g>
 
         <g class="casillas" aria-hidden="true">
@@ -486,6 +503,18 @@ export default defineComponent({
             :data-indice="celda.indice"
           />
         </g>
+
+        <rect
+          class="tablero-luz"
+          x="46"
+          y="46"
+          width="508"
+          height="508"
+          rx="8"
+          :fill="`url(#${idBrilloTablero})`"
+          pointer-events="none"
+          aria-hidden="true"
+        />
 
         <g class="marcas" aria-hidden="true">
           <template v-for="celda in celdas" :key="`marca-${celda.indice}`">
@@ -715,6 +744,14 @@ export default defineComponent({
 .parada-marco-baja {
   stop-color: var(--jv-lacquer);
 }
+.parada-brillo-alta {
+  stop-color: var(--jv-gold-bright, var(--jv-gold));
+  stop-opacity: 0.26;
+}
+.parada-brillo-baja {
+  stop-color: var(--jv-gold-bright, var(--jv-gold));
+  stop-opacity: 0;
+}
 .marco-exterior {
   stroke: var(--jv-gold);
   stroke-width: 3;
@@ -728,11 +765,26 @@ export default defineComponent({
   fill: none;
   stroke: var(--jv-gold);
   stroke-width: 1.5;
-  opacity: 0.75;
+  opacity: 0.8;
+}
+.marco-ornamentos {
+  fill: none;
+  stroke: var(--jv-gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+}
+.marco-ornamentos path:nth-child(n + 5) {
+  opacity: 0.55;
+}
+.tablero-luz {
+  pointer-events: none;
+  mix-blend-mode: soft-light;
 }
 .casilla-svg {
-  stroke: var(--jv-board-frame);
-  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--jv-board-frame) 86%, var(--jv-gold));
+  stroke-width: 1.1;
 }
 .casilla-clara {
   fill: var(--jv-board-light);
@@ -774,10 +826,13 @@ export default defineComponent({
 .pieza {
   pointer-events: none;
 }
+.pieza-forma {
+  filter: drop-shadow(0 2px 1.4px rgba(0, 0, 0, 0.42));
+}
 .pieza-base,
 .pieza-cuerpo,
 .pieza-detalle {
-  stroke-width: 2.2;
+  stroke-width: 2.35;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -790,6 +845,12 @@ export default defineComponent({
 .pieza-negras .pieza-cuerpo {
   fill: var(--jv-piece-black);
   stroke: var(--jv-piece-black-stroke);
+}
+.pieza-blancas .pieza-base {
+  fill: color-mix(in srgb, var(--jv-piece-white) 86%, var(--jv-gold));
+}
+.pieza-negras .pieza-base {
+  fill: color-mix(in srgb, var(--jv-piece-black) 88%, var(--jv-jade-panel-1, var(--jv-lacquer)));
 }
 .pieza-brillo {
   fill: none;

@@ -712,3 +712,50 @@ Resultados observados:
 
 - La documentación de producto, contribución, despliegue y verificación se
   actualizó para describir el despliegue automático desde `main`.
+
+## 15. Primera entrega de la evolución artística (`jv-14`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-25 sobre la rama
+`style/artistic-evolution`. Alcance de la entrega: inventario y preparación de
+recursos gráficos, sistema tipográfico y material, cabecera dinámica,
+navegación, pie y primera composición de la Cámara de Estrategia. No se
+modificaron motor, reglas, IA, dominio, persistencia, estadística,
+condecoraciones ni validación de Academia.
+
+Resultados observados:
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 23 ficheros y 301 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 22 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 82 módulos transformados, salida 0 |
+| Sesión breve de `playwright-cli` en `http://localhost:5174/` | navegador Chromium headless, 1440 × 900 y 390 × 844, temas claro y oscuro; 0 errores de consola |
+
+Observaciones de la sesión de navegador:
+
+- La cabecera muestra un paisaje de los cinco provisionales y el emblema
+  transparente sin halo rectangular; la pulsación de la cabecera cambia el
+  paisaje y vuelve a Inicio (cubierto además por prueba unitaria).
+- La barra de navegación mantiene los cinco destinos visibles y legibles en
+  escritorio y en 390 px, con controles de sonido y apariencia integrados.
+- La Cámara de Estrategia muestra la escena ambiental anclada arriba, el
+  tablero funcional en el centro, los paneles de personajes en jade, el
+  historial bajo el personaje, los controles en el panel del adversario y la
+  vitrina de condecoraciones bajo el tablero en ambos temas; la versión móvil
+  apila las columnas sin desbordamiento horizontal observado.
+- Los recursos nuevos se sirven localmente y la caché de la PWA pasa a
+  `jade-vi-v2` con las fuentes locales, el emblema, los paisajes, la escena de
+  la Cámara de Estrategia y los ornamentos provisionales precargados.
+- Correcciones de la revisión visual del PO verificadas en navegador local: la
+  navegación no muestra barras de desplazamiento al pulsar sus botones, la
+  vista de Progreso queda alineada con el ancho general del producto mediante
+  el contenedor común y el hover de la cabecera no aplica zoom al paisaje ni
+  al emblema.
+
+Límites declarados: la aceptación visual corresponde al PO y no se ha
+declarado; el contraste sobre píxeles del render final y la revisión visual
+completa de portada, configuración, Academia y Progreso quedan pendientes; los
+SVG de cabeceras, escenas y ornamentos son provisionales de exploración. El
+paquete `docs/jade-vi-assets-web.zip` no se integra en la entrega y las
+capturas temporales de la sesión se eliminaron al cerrarla.
