@@ -869,3 +869,35 @@ la revisión estética de encuadres y texturas y la elaboración de los recursos
 solicitados en `art-inventory.md` quedan también pendientes. `vips` no está
 disponible en el entorno de ejecución usado para esta entrega; la conversión
 WebP se realizó con la codificación nativa de Chromium mediante canvas.
+
+## 18. Configuración de partida en dos columnas (`jv-20`)
+
+Ejecutada sobre la rama `style/artistic-evolution`. Alcance: recomposición de
+`PreparacionPartida.vue` en dos columnas de escritorio (opciones a la izquierda
+y resumen visual a la derecha con retratos seleccionados, previsualización real
+única del tablero de la variante elegida y ajustes agrupados), acento propio
+por variante, orientación de la previa según el color elegido, actualización de
+textos y pruebas asociadas; sin cambios en motor, IA, dominio, persistencia,
+estadísticas ni datos.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 24 ficheros y 307 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 21 avisos y 1 informativo preexistentes, salida 0 |
+| `npm run build` | correcto, 83 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Sesión técnica en Chromium headless | Configuración a 1440, 768, 390 y 320 px en temas claro y oscuro: dos columnas en escritorio y apilado natural en móvil; variante Caballería, color Negras, retratos y orientación del tablero actualizados; `scrollWidth` igual al ancho de ventana a 320 px; sin imágenes rotas ni peticiones fallidas |
+
+- La previa del tablero es un único `TableroAjedrez` derivado del catálogo real
+  de la variante elegida; el selector de variantes conserva nombre, fila
+  principal, promociones y chip de selección sin duplicar tableros.
+- `PreparacionPartida.test.ts` y `App.test.ts` se ajustaron para comprobar la
+  previa única, el cambio de estado y orientación al cambiar variante y color,
+  y el arranque de partida con los datos guardados.
+
+Límites declarados: la aceptación visual corresponde al PO y queda pendiente.
+La navegación de la cabecera recorta el último destino a 320 px por un
+comportamiento preexistente fuera del alcance de `jv-20`; queda para el
+refinamiento transversal (`jv-23`). La medición de contraste sobre píxeles del
+render final sigue pendiente.

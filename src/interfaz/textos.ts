@@ -125,6 +125,7 @@ const TEXTOS_ES = {
   "config.comienza.humano": "Tú",
   "config.comienza.maquina": "La máquina",
   "config.comienza.aleatorio": "Se sortea",
+  "config.ajustes": "Ajustes",
   "config.ayudas": "Ayudas de juego",
   "config.ayudasDesc": "Sugerencia de jugada y aviso de jaque, captura inmediata o mate en una.",
   "config.apariencia": "Apariencia",

@@ -366,10 +366,11 @@ describe("preparación de partida", () => {
     expect(variantes[1]?.text()).toContain("RNBQKN");
     expect(variantes[2]?.text()).toContain("RNQKNR");
     expect(variantes[2]?.text()).toContain("Sin alfiles");
-    for (const tarjeta of variantes) {
-      const tablero = tarjeta.get(".tablero.compacto");
-      expect(tablero.findAll("g.pieza")).toHaveLength(24);
-    }
+    const tablero = app.get(".preparacion .previa-tablero .tablero.compacto");
+    expect(tablero.findAll("g.pieza")).toHaveLength(24);
+    await app.get('input[name="variante"][value="caballeria"]').setValue(true);
+    expect(app.get(".preparacion .resumen-cabecera").text()).toContain("Caballería");
+    expect(app.get(".preparacion .previa-tablero .tablero.compacto").findAll("g.pieza")).toHaveLength(24);
     expect(app.get(".preparacion").text()).toContain(
       "Las blancas mueven siempre primero, elijas el color que elijas.",
     );

@@ -38,33 +38,43 @@ afterEach(() => {
 });
 
 describe("Preparación de partida", () => {
-  it("muestra las tres variantes del catálogo con fila, promociones y tablero inicial real", () => {
+  it("muestra las tres variantes del catálogo con fila, promociones y previa real única", () => {
     const app = montar();
     const variantes = Object.values(VARIANTES);
     expect(app.findAll('input[name="variante"]')).toHaveLength(variantes.length);
 
     const tableros = app.findAllComponents(TableroAjedrez);
-    expect(tableros).toHaveLength(variantes.length);
+    expect(tableros).toHaveLength(1);
+    expect(tableros[0]?.props("estado")).toEqual(crearEstadoInicial("imperial"));
+    expect(tableros[0]?.props("orientacion")).toBe("blancas");
+    expect(tableros[0]?.props("soloLectura")).toBe(true);
+    expect(tableros[0]?.props("compacto")).toBe(true);
 
-    variantes.forEach((variante, indice) => {
+    variantes.forEach((variante) => {
       const tarjeta = app.get(`[data-variante="${variante.id}"]`);
       expect(tarjeta.text()).toContain(variante.nombre);
       expect(tarjeta.text()).toContain(texto(`config.variante.desc.${variante.id}`));
       expect(tarjeta.text()).toContain(texto("config.variante.fila", { fila: variante.filaPrincipal }));
       const piezas = variante.promociones.map((pieza) => texto(`pieza.${pieza}`)).join(", ");
       expect(tarjeta.text()).toContain(texto("config.variante.promociones", { piezas }));
-
-      const tablero = tableros[indice];
-      expect(tablero?.props("estado")).toEqual(crearEstadoInicial(variante.id));
-      expect(tablero?.props("orientacion")).toBe("blancas");
-      expect(tablero?.props("soloLectura")).toBe(true);
-      expect(tablero?.props("compacto")).toBe(true);
+      expect(tarjeta.findComponent(TableroAjedrez).exists()).toBe(false);
     });
 
     const imperial = app.get('[data-variante="imperial"]');
     expect(imperial.classes()).toContain("seleccionada");
     expect(imperial.text()).toContain(t("inicio.seleccionado"));
     expect(app.get('[data-variante="caballeria"]').classes()).not.toContain("seleccionada");
+  });
+
+  it("actualiza la previa del tablero según la variante y el color elegidos", () => {
+    const app = montar({ variante: "caballeria", color: "negras" });
+    const tablero = app.getComponent(TableroAjedrez);
+    expect(tablero.props("estado")).toEqual(crearEstadoInicial("caballeria"));
+    expect(tablero.props("orientacion")).toBe("negras");
+    expect(app.get(".resumen-cabecera").text()).toContain(VARIANTES.caballeria.nombre);
+    expect(app.get(".previa-tablero").attributes("aria-label")).toBe(
+      texto("config.variante.previa", { nombre: VARIANTES.caballeria.nombre }),
+    );
   });
 
   it("emite cambiar con cada opción modificada sin mutar las preferencias", async () => {

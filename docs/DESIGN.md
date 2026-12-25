@@ -9,7 +9,8 @@ la navegación, el pie y la primera composición de la Cámara de Estrategia; la
 segunda entrega sustituye la tipografía por Niramit y KoHo y traslada el
 lenguaje aprobado a la portada; la integración v2 prepara y sustituye los
 recursos gráficos de cabecera, escenas, piezas, retratos, condecoraciones,
-texturas y separadores. El traslado a la configuración, la Academia y el
+texturas y separadores. La configuración de partida (`jv-20`) incorpora la
+composición en dos columnas con resumen visual; el traslado a la Academia y al
 Progreso queda pendiente de la aceptación visual del PO. La
 verificación visual completa en navegador, la medición de contraste sobre el
 render final y la aceptación visual del PO quedan pendientes. La fuente
@@ -199,6 +200,13 @@ navegador y la aceptación visual del PO quedan pendientes.
   visible; áreas táctiles suficientes y etiquetas accesibles.
 - Diálogos accesibles de resultado, confirmación, desbloqueo de logro y
   promoción, con gestión de foco y cierre por teclado.
+- La configuración (`jv-20`) se compone en dos columnas en escritorio: a la
+  izquierda las opciones de variante, color, modo, personaje, rival y ajustes,
+  y a la derecha un resumen visual con los retratos seleccionados, una única
+  previsualización real del tablero de la variante elegida (orientada al color
+  humano) y el resumen con «Empezar partida». El selector de variantes mantiene
+  nombre, fila principal, promociones y acento propio sin duplicar tableros; en
+  pantallas estrechas la composición se apila en una columna.
 - Implementado en `PreparacionPartida.vue` y `App.vue`: variantes con
   previsualización real del catálogo, color, personaje, nivel, ayudas, modos y
   controles de partida, ayuda, deshacer y abandono.
@@ -236,9 +244,10 @@ navegador y la aceptación visual del PO quedan pendientes.
   separadores `ornamentos/separador.webp` marcan el ritmo entre secciones. Las
   piezas del tablero son imágenes WebP dentro del SVG funcional; los retratos
   son tarjetas rectangulares enmarcadas y las condecoraciones usan su
-  ilustración propia por logro y estado. La configuración, la Academia como
-  vista y el Progreso mantienen su composición actual a la espera de la
-  aceptación visual del PO.
+  ilustración propia por logro y estado. La configuración de partida incorpora
+  la composición en dos columnas descrita en 5.2 (`jv-20`); la Academia como
+  vista y el Progreso mantienen su composición actual a la espera de su
+  recomposición y de la aceptación visual del PO.
 
 ### 5.4 Secciones de la portada
 
@@ -402,9 +411,10 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 - El diseño es responsive sin desbordamiento horizontal en 1440, 1024, 768, 390
   y 320 px; la primera entrega artística comprueba la cabecera, la navegación, el
   pie y la Cámara de Estrategia, y la segunda añade la portada y la tipografía
-  Niramit/KoHo, pendientes ambas de revisión visual en navegador. La
-  configuración, la Academia como vista y el Progreso esperan su recomposición
-  artística tras la aceptación visual del PO.
+  Niramit/KoHo, pendientes ambas de revisión visual en navegador. La Academia
+  como vista y el Progreso esperan su recomposición artística; la configuración
+  ya incorpora su composición en dos columnas. La aceptación visual del PO
+  queda pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.
