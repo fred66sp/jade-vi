@@ -54,8 +54,8 @@ se retiraron en `jv-10`.
   de partida está en `src/interfaz/cierre.ts`. La IA consume solo `src/motor/`
   y la Academia solo el motor y módulos propios.
 - El arte servido de Jade VI vive en `public/art/jade-vi/`; las hojas fuente
-  intactas están en esa carpeta y en `source/`, y el inventario en
-  `docs/art-inventory.md`.
+  intactas están fuera del directorio servido, en `docs/art-originals/`, y el
+  inventario en `docs/art-inventory.md`.
 - La persistencia usa claves propias con prefijo `jade-vi.` y sin servicios
   externos.
 - Conventional commits; sin atribuciones a IA.

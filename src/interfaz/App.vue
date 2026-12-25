@@ -69,11 +69,11 @@ import {
 } from "../progresion/index.ts";
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
+import { imagenCondecoracion, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
 import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
-import MedallaLogro, { FORMA_LOGRO, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
 import PreparacionPartida from "./PreparacionPartida.vue";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroAjedrez from "./TableroAjedrez.vue";
@@ -81,33 +81,27 @@ import { type ClaveTexto, t } from "./textos.ts";
 import VistaProgreso from "./VistaProgreso.vue";
 import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
 
+export { RETRATO_PERSONAJE, RETRATO_RIVAL };
+
 type Vista = "inicio" | "configuracion" | "juego" | "progreso" | "academia";
 type Confirmacion = "nueva" | "abandono" | null;
 
 export const DURACION_CELEBRACION_MS = 1600;
 export const DURACION_RESPLANDOR_MS = 1100;
 export const CIELOS_CABECERA = [
-  "/art/jade-vi/cabeceras/palacio-imperial.svg",
-  "/art/jade-vi/cabeceras/montanas-de-jade.svg",
-  "/art/jade-vi/cabeceras/jardines-imperiales.svg",
-  "/art/jade-vi/cabeceras/gran-muralla.svg",
-  "/art/jade-vi/cabeceras/reino-atardecer.svg",
+  "/art/jade-vi/cabeceras/palacio.webp",
+  "/art/jade-vi/cabeceras/palacio-nocturno.webp",
+  "/art/jade-vi/cabeceras/jardin-amanecer.webp",
+  "/art/jade-vi/cabeceras/jardin-ocaso.webp",
+  "/art/jade-vi/cabeceras/montanas.webp",
 ] as const;
 
-export const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
-  estratega: "/art/jade-vi/personaje-0.webp",
-  ingeniera: "/art/jade-vi/personaje-1.webp",
-  profesor: "/art/jade-vi/personaje-2.webp",
-  aristocrata: "/art/jade-vi/personaje-3.webp",
-  capitan: "/art/jade-vi/personaje-4.webp",
-};
-
-export const RETRATO_RIVAL: Readonly<Record<NivelIa, string>> = {
-  principiante: "/art/jade-vi/rival-0.webp",
-  facil: "/art/jade-vi/rival-1.webp",
-  normal: "/art/jade-vi/rival-2.webp",
-  dificil: "/art/jade-vi/rival-3.webp",
-  experto: "/art/jade-vi/rival-4.webp",
+const POSICION_CIELO: Readonly<Record<string, string>> = {
+  [CIELOS_CABECERA[0]]: "center 42%",
+  [CIELOS_CABECERA[1]]: "center 45%",
+  [CIELOS_CABECERA[2]]: "center 56%",
+  [CIELOS_CABECERA[3]]: "center 52%",
+  [CIELOS_CABECERA[4]]: "center 48%",
 };
 
 export const PORTADAS_ACADEMIA: Readonly<Record<string, string>> = {
@@ -171,7 +165,6 @@ export default defineComponent({
   components: {
     Academia,
     Icono,
-    MedallaLogro,
     PreparacionPartida,
     TableroAjedrez,
     VistaProgreso,
@@ -240,6 +233,9 @@ export default defineComponent({
         { vista: "progreso", icono: "progreso", clave: "nav.progreso" },
         { vista: "configuracion", icono: "configuracion", clave: "nav.configuracion" },
       ];
+    },
+    posicionCielo(): string {
+      return POSICION_CIELO[this.cielo] ?? "center 46%";
     },
     preferencias(): Preferencias {
       return {
@@ -432,7 +428,6 @@ export default defineComponent({
         nombre: this.texto(`logro.${estado.id}` as ClaveTexto),
         descripcion: this.texto(`logro.${estado.id}.desc` as ClaveTexto),
         desbloqueado: estado.conseguido,
-        forma: FORMA_LOGRO[estado.id],
         progresoTexto: this.texto("progreso.progresoLogro", {
           valor: Math.min(estado.valor, estado.meta),
           meta: estado.meta,
@@ -448,7 +443,7 @@ export default defineComponent({
       return {
         nombre: this.texto(`logro.${id}` as ClaveTexto),
         descripcion: this.texto(`logro.${id}.desc` as ClaveTexto),
-        imagen: IMAGEN_MEDALLA[FORMA_LOGRO[id]],
+        imagen: imagenCondecoracion(id, true),
       };
     },
     etiquetaReanudar(): string {
@@ -1313,6 +1308,7 @@ export default defineComponent({
         <img
           class="marca-sky cabecera-sky"
           :src="cielo"
+          :style="{ objectPosition: posicionCielo }"
           alt=""
           aria-hidden="true"
           width="1920"
@@ -1437,8 +1433,8 @@ export default defineComponent({
                   class="retrato hero-retrato"
                   :src="retratoPersonaje(personaje)"
                   :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personaje) })"
-                  width="360"
-                  height="360"
+                  width="434"
+                  height="362"
                   decoding="async"
                 >
               </span>
@@ -1455,8 +1451,8 @@ export default defineComponent({
                   class="retrato hero-retrato"
                   :src="retratoRival(nivel)"
                   :alt="texto('retrato.rival', { rival: nombreNivel(nivel) })"
-                  width="360"
-                  height="360"
+                  width="434"
+                  height="362"
                   decoding="async"
                 >
               </span>
@@ -1468,10 +1464,10 @@ export default defineComponent({
 
         <div class="separador-ornamental" aria-hidden="true">
           <img
-            :src="'/art/jade-vi/separador.svg'"
+            :src="'/art/jade-vi/ornamentos/separador.webp'"
             alt=""
-            width="320"
-            height="28"
+            width="256"
+            height="34"
             loading="lazy"
             decoding="async"
           >
@@ -1505,10 +1501,10 @@ export default defineComponent({
 
         <div class="separador-ornamental" aria-hidden="true">
           <img
-            :src="'/art/jade-vi/separador.svg'"
+            :src="'/art/jade-vi/ornamentos/separador.webp'"
             alt=""
-            width="320"
-            height="28"
+            width="256"
+            height="34"
             loading="lazy"
             decoding="async"
           >
@@ -1534,8 +1530,8 @@ export default defineComponent({
                     class="protagonista-retrato"
                     :src="retratoPersonaje(personajeItem)"
                     :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personajeItem) })"
-                    width="360"
-                    height="360"
+                    width="434"
+                    height="362"
                     loading="lazy"
                     decoding="async"
                   >
@@ -1573,8 +1569,8 @@ export default defineComponent({
                     class="protagonista-retrato"
                     :src="retratoRival(nivelItem)"
                     :alt="texto('retrato.rival', { rival: nombreNivel(nivelItem) })"
-                    width="360"
-                    height="360"
+                    width="434"
+                    height="362"
                     loading="lazy"
                     decoding="async"
                   >
@@ -1597,10 +1593,10 @@ export default defineComponent({
 
         <div class="separador-ornamental" aria-hidden="true">
           <img
-            :src="'/art/jade-vi/separador.svg'"
+            :src="'/art/jade-vi/ornamentos/separador.webp'"
             alt=""
-            width="320"
-            height="28"
+            width="256"
+            height="34"
             loading="lazy"
             decoding="async"
           >
@@ -1634,10 +1630,10 @@ export default defineComponent({
 
         <div class="separador-ornamental" aria-hidden="true">
           <img
-            :src="'/art/jade-vi/separador.svg'"
+            :src="'/art/jade-vi/ornamentos/separador.webp'"
             alt=""
-            width="320"
-            height="28"
+            width="256"
+            height="34"
             loading="lazy"
             decoding="async"
           >
@@ -1720,8 +1716,8 @@ export default defineComponent({
                       class="retrato"
                       :src="retratoHumano"
                       :alt="texto('retrato.personaje', { personaje: nombreHumano })"
-                      width="360"
-                      height="360"
+                      width="434"
+                      height="362"
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
@@ -1808,8 +1804,8 @@ export default defineComponent({
                       class="retrato"
                       :src="retratoRivalActual"
                       :alt="texto('retrato.rival', { rival: nombreRivalActual })"
-                      width="360"
-                      height="360"
+                      width="434"
+                      height="362"
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
@@ -1940,8 +1936,8 @@ export default defineComponent({
             :src="logroActualVista.imagen"
             alt=""
             aria-hidden="true"
-            width="220"
-            height="220"
+            width="128"
+            height="128"
           >
           <p>{{ logroActualVista.descripcion }}</p>
           <p class="etiqueta">{{ texto("desbloqueo.distincion") }}</p>
@@ -2109,6 +2105,7 @@ export default defineComponent({
 .cabecera-barra {
   position: relative;
   z-index: 2;
+  overflow: hidden;
   border-top: 2px solid var(--jv-gold);
   background: linear-gradient(
     100deg,
@@ -2118,8 +2115,18 @@ export default defineComponent({
   );
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
+.cabecera-barra::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--jv-textura-celosia) center / 96px repeat;
+  opacity: 0.16;
+  pointer-events: none;
+}
 .cabecera-barra-interior {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2288,14 +2295,17 @@ p {
 }
 .hero-escena {
   position: absolute;
-  inset: -0.75rem -0.75rem auto;
+  top: -1.5rem;
+  left: 50%;
   z-index: -1;
-  height: min(560px, 78vw);
+  width: 100vw;
+  height: clamp(400px, 44vw, 600px);
+  transform: translateX(-50%);
   pointer-events: none;
-  background: var(--jv-escena-portada) center top / cover no-repeat;
-  opacity: 0.42;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  background: var(--jv-escena-portada) center 36% / cover no-repeat;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
 }
 .hero-escena::after {
   content: "";
@@ -2448,27 +2458,18 @@ p {
   letter-spacing: 0.12em;
 }
 .hero-retrato-marco {
-  display: grid;
-  place-items: center;
-  padding: 3px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 210deg,
-    var(--jv-gold-bright),
-    var(--jv-jade-panel-2),
-    var(--jv-gold-bright)
-  );
+  display: block;
+  overflow: hidden;
+  border-radius: var(--jv-radius-m);
   box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.7);
 }
 .hero-retrato {
   display: block;
-  width: clamp(56px, 6.4vw, 92px);
-  height: clamp(56px, 6.4vw, 92px);
-  border: 2px solid var(--jv-jade-panel-3);
-  border-radius: 50%;
-  background: var(--jv-jade-panel-3);
+  width: clamp(72px, 7.4vw, 108px);
+  height: auto;
+  aspect-ratio: 434 / 362;
+  border-radius: var(--jv-radius-m);
   object-fit: cover;
-  object-position: center 20%;
 }
 .hero-personaje-nombre {
   margin: 0;
@@ -2498,8 +2499,9 @@ p {
       color-mix(in srgb, var(--jv-accent-jade) 16%, transparent),
       transparent 64%
     ),
+    var(--jv-textura-madera) center / 150px repeat,
     color-mix(in srgb, var(--jv-surface) 94%, transparent);
-  background-blend-mode: soft-light, normal, normal;
+  background-blend-mode: soft-light, normal, soft-light, normal;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
     var(--jv-shadow);
@@ -2525,9 +2527,9 @@ p {
 }
 .separador-ornamental img {
   display: block;
-  width: min(320px, 76%);
+  width: min(256px, 76%);
   height: auto;
-  opacity: 0.78;
+  opacity: 0.86;
 }
 
 .rejilla-modos {
@@ -2649,11 +2651,11 @@ p {
 }
 .protagonista-retrato {
   width: 100%;
-  max-width: 96px;
+  max-width: 108px;
   height: auto;
-  aspect-ratio: 1 / 1;
-  border: 2px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-jade-panel-3));
-  border-radius: 50%;
+  aspect-ratio: 434 / 362;
+  border-radius: var(--jv-radius-m);
+  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.8);
   object-fit: cover;
 }
 .protagonista-nombre {
@@ -2724,7 +2726,7 @@ p {
   z-index: -1;
   pointer-events: none;
   background: var(--jv-escena-biblioteca) center / cover no-repeat;
-  opacity: 0.3;
+  opacity: 0.4;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 66%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 66%, transparent 100%);
 }
@@ -2930,25 +2932,17 @@ p {
   letter-spacing: 0.16em;
 }
 .retrato-marco {
-  padding: 4px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 210deg,
-    var(--jv-gold-bright),
-    var(--jv-jade-panel-2),
-    var(--jv-gold-bright)
-  );
+  overflow: hidden;
+  border-radius: var(--jv-radius-m);
   box-shadow: 0 9px 18px -12px rgba(0, 0, 0, 0.7);
 }
 .panel-jugador .retrato {
   display: block;
-  width: clamp(96px, 8.2vw, 122px);
-  height: clamp(96px, 8.2vw, 122px);
-  border: 2px solid var(--jv-jade-panel-3);
-  border-radius: 50%;
-  background: var(--jv-jade-panel-3);
+  width: clamp(124px, 11vw, 168px);
+  height: auto;
+  aspect-ratio: 434 / 362;
+  border-radius: var(--jv-radius-m);
   object-fit: cover;
-  object-position: center 20%;
 }
 .jugador-nombre {
   margin: 0.15rem 0 0;
@@ -3046,8 +3040,9 @@ p {
       color-mix(in srgb, var(--jv-accent-jade) 18%, transparent),
       transparent 64%
     ),
+    var(--jv-textura-madera) center / 150px repeat,
     color-mix(in srgb, var(--jv-surface) 92%, transparent);
-  background-blend-mode: soft-light, normal, normal;
+  background-blend-mode: soft-light, normal, soft-light, normal;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
     var(--jv-shadow);
@@ -3410,8 +3405,8 @@ p {
     align-items: stretch;
   }
   .hero-retrato {
-    width: 60px;
-    height: 60px;
+    width: 86px;
+    height: auto;
   }
   .hero-personaje {
     padding: 0.5rem 0.3rem;

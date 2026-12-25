@@ -82,8 +82,18 @@ describe("TableroAjedrez", () => {
     for (const tipo of ["K", "Q", "R", "B", "N", "P"]) {
       expect(wrapper.findAll(`g.pieza[data-pieza="${tipo}"]`).length).toBeGreaterThan(0);
     }
-    expect(wrapper.findAll("g.pieza-blancas path.pieza-detalle")).toHaveLength(12);
-    expect(wrapper.findAll("g.pieza-negras circle.pieza-detalle")).toHaveLength(12);
+    const imagenes = wrapper.findAll("g.pieza image.pieza-imagen");
+    expect(imagenes).toHaveLength(24);
+    expect(wrapper.findAll("g.pieza-blancas image.pieza-imagen")).toHaveLength(12);
+    expect(wrapper.findAll("g.pieza-negras image.pieza-imagen")).toHaveLength(12);
+    const rutas = imagenes.map((imagen) => imagen.attributes("href"));
+    expect(rutas).toContain("/art/jade-vi/piezas/blancas-rey.webp");
+    expect(rutas).toContain("/art/jade-vi/piezas/negras-caballo.webp");
+    for (const ruta of rutas) {
+      expect(ruta).toMatch(
+        /^\/art\/jade-vi\/piezas\/(blancas|negras)-(rey|dama|torre|alfil|caballo|peon)\.webp$/,
+      );
+    }
 
     const botones = wrapper.findAll("button.boton-casilla");
     expect(botones).toHaveLength(36);
@@ -227,6 +237,11 @@ describe("TableroAjedrez", () => {
     ]);
     expect(wrapper.find('.opcion-promocion[data-promocion="B"]').exists()).toBe(false);
     expect(dialogo.text()).not.toContain("Alfil");
+    expect(wrapper.findAll(".opcion-promocion img").map((imagen) => imagen.attributes("src"))).toEqual([
+      "/art/jade-vi/piezas/blancas-dama.webp",
+      "/art/jade-vi/piezas/blancas-torre.webp",
+      "/art/jade-vi/piezas/blancas-caballo.webp",
+    ]);
     expect(
       wrapper.findAll("button.boton-casilla").every((boton) => boton.attributes("disabled") !== undefined),
     ).toBe(true);

@@ -49,6 +49,15 @@ const NUEVOS_TOKENS = [
   "--jv-escena-duelo",
   "--jv-escena-portada",
   "--jv-escena-biblioteca",
+  "--jv-escena-honores",
+  "--jv-textura-pergamino",
+  "--jv-textura-jade",
+  "--jv-textura-madera",
+  "--jv-textura-celosia",
+  "--jv-textura-ondas",
+  "--jv-textura-bambu",
+  "--jv-textura-cinabrio",
+  "--jv-textura-oro",
   "--jv-cielo-filtro",
 ];
 
@@ -139,16 +148,21 @@ describe("tema", () => {
       expect(oscuro.get(token), `oscuro ${token}`).toBeTruthy();
       expect(claro.get(token), `claro ${token}`).toBeTruthy();
     }
-    expect(oscuro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-noche.svg")');
-    expect(claro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-dia.svg")');
-    expect(oscuro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/palacio-noche.svg")');
-    expect(claro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/palacio-dia.svg")');
+    expect(oscuro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-noche.webp")');
+    expect(claro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-dia.webp")');
+    expect(oscuro.get("--jv-escena-portada")).toBe(
+      'url("/art/jade-vi/escenas/camara-estrategia-noche.webp")',
+    );
+    expect(claro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/camara-estrategia-dia.webp")');
     expect(oscuro.get("--jv-escena-biblioteca")).toBe(
-      'url("/art/jade-vi/escenas/biblioteca-imperial-noche.svg")',
+      'url("/art/jade-vi/escenas/biblioteca-imperial-noche.webp")',
     );
     expect(claro.get("--jv-escena-biblioteca")).toBe(
-      'url("/art/jade-vi/escenas/biblioteca-imperial-dia.svg")',
+      'url("/art/jade-vi/escenas/biblioteca-imperial-dia.webp")',
     );
+    expect(oscuro.get("--jv-escena-honores")).toBe('url("/art/jade-vi/escenas/sala-honores-noche.webp")');
+    expect(claro.get("--jv-escena-honores")).toBe('url("/art/jade-vi/escenas/sala-honores-dia.webp")');
+    expect(oscuro.get("--jv-textura-jade")).toBe('url("/art/jade-vi/texturas/jade.webp")');
     expect(oscuro.get("--jv-cielo-filtro")).toContain("brightness(0.68)");
     expect(claro.get("--jv-cielo-filtro")).toBe("saturate(0.96) brightness(0.98)");
   });

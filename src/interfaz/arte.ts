@@ -1,0 +1,38 @@
+/** Rutas únicas del arte servido de Jade VI consumido por la interfaz. */
+import type { PersonajeHumano } from "../dominio/index.ts";
+import type { NivelIa } from "../ia/index.ts";
+import type { Bando, TipoPieza } from "../motor/index.ts";
+import type { Logro } from "../progresion/index.ts";
+
+export const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
+  estratega: "/art/jade-vi/retratos/estratega.webp",
+  ingeniera: "/art/jade-vi/retratos/ingeniera.webp",
+  profesor: "/art/jade-vi/retratos/profesor.webp",
+  aristocrata: "/art/jade-vi/retratos/aristocrata.webp",
+  capitan: "/art/jade-vi/retratos/capitan.webp",
+};
+
+export const RETRATO_RIVAL: Readonly<Record<NivelIa, string>> = {
+  principiante: "/art/jade-vi/retratos/aprendiz.webp",
+  facil: "/art/jade-vi/retratos/erudito.webp",
+  normal: "/art/jade-vi/retratos/general.webp",
+  dificil: "/art/jade-vi/retratos/emperador.webp",
+  experto: "/art/jade-vi/retratos/emperatriz.webp",
+};
+
+const NOMBRE_PIEZA: Readonly<Record<TipoPieza, string>> = {
+  K: "rey",
+  Q: "dama",
+  R: "torre",
+  B: "alfil",
+  N: "caballo",
+  P: "peon",
+};
+
+export function imagenPieza(bando: Bando, tipo: TipoPieza): string {
+  return `/art/jade-vi/piezas/${bando}-${NOMBRE_PIEZA[tipo]}.webp`;
+}
+
+export function imagenCondecoracion(logro: Logro, desbloqueado: boolean): string {
+  return `/art/jade-vi/condecoraciones/${logro}${desbloqueado ? "" : "-bloqueada"}.webp`;
+}

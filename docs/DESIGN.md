@@ -7,8 +7,10 @@ tokens están implementados en `src/interfaz/tema.css` y los componentes en
 curso: la primera entrega incorpora el sistema material, la cabecera dinámica,
 la navegación, el pie y la primera composición de la Cámara de Estrategia; la
 segunda entrega sustituye la tipografía por Niramit y KoHo y traslada el
-lenguaje aprobado a la portada. El traslado a la configuración, la Academia y
-el Progreso queda pendiente de la aceptación visual del PO. La
+lenguaje aprobado a la portada; la integración v2 prepara y sustituye los
+recursos gráficos de cabecera, escenas, piezas, retratos, condecoraciones,
+texturas y separadores. El traslado a la configuración, la Academia y el
+Progreso queda pendiente de la aceptación visual del PO. La
 verificación visual completa en navegador, la medición de contraste sobre el
 render final y la aceptación visual del PO quedan pendientes. La fuente
 normativa de reglas y variantes es
@@ -43,9 +45,12 @@ Los tokens `--jv-*` están fijados en `src/interfaz/tema.css` (`jv-9`) y se
 repiten entre el tema claro por `prefers-color-scheme` y por
 `data-theme="light"`; `tema.test.ts` comprueba que ambos bloques no divergen.
 Los tokens completos de tablero, piezas, duraciones, sombras, textura y escenas
-ambientales (`--jv-escena-duelo`, `--jv-escena-portada` y
-`--jv-escena-biblioteca`, con variante de día y de noche en los dos bloques
-claros) viven en ese fichero. El contraste se ha calculado sobre los tokens de
+ambientales (`--jv-escena-duelo`, `--jv-escena-portada`,
+`--jv-escena-biblioteca` y `--jv-escena-honores`, con variante de día y de
+noche en los dos bloques claros), así como las texturas
+`--jv-textura-pergamino`, `--jv-textura-jade`, `--jv-textura-madera`,
+`--jv-textura-celosia`, `--jv-textura-ondas`, `--jv-textura-bambu`,
+`--jv-textura-cinabrio` y `--jv-textura-oro`, viven en ese fichero. El contraste se ha calculado sobre los tokens de
 `tema.css`, no sobre el render final (detalle en
 [`verificacion.md`](verificacion.md)).
 
@@ -201,12 +206,11 @@ navegador y la aceptación visual del PO quedan pendientes.
 ### 5.3 Primera entrega artística: cabecera, navegación, pie y Cámara de Estrategia
 
 - **Cabecera dinámica**: cabecera panorámica de altura contenida con cinco
-  paisajes provisionales (`public/art/jade-vi/cabeceras/*.svg`), uno elegido al
-  azar al iniciar la aplicación. Pulsar la cabecera navega a Inicio y cambia de
-  paisaje sin repetir el actual. El emblema es independiente y transparente
+  paisajes WebP (`public/art/jade-vi/cabeceras/*.webp`), uno elegido al azar al
+  iniciar la aplicación. Pulsar la cabecera navega a Inicio y cambia de paisaje
+  sin repetir el actual. El emblema es independiente y transparente
   (`emblema.webp`), sin halo rectangular, y la lógica de rotación no depende
-  del recurso concreto para facilitar su sustitución por ilustraciones
-  definitivas.
+  del recurso concreto; cada paisaje define su posición vertical de encuadre.
 - **Navegación y controles**: barra de jade oscuro con detalles dorados donde
   conviven los cinco destinos, el sonido y la apariencia; el foco y los estados
   activos mantienen contraste en ambos temas.
@@ -219,19 +223,22 @@ navegador y la aceptación visual del PO quedan pendientes.
   agrupan en el panel del adversario, el historial se integra bajo el
   personaje y la vitrina de condecoraciones se sitúa bajo el tablero. El
   tablero sigue siendo un componente SVG funcional, no una imagen rasterizada.
-- **Portada (`jv-19`)**: segunda entrega que traslada el lenguaje aprobado a
-  la vista de Inicio manteniendo sus diez bloques en orden. El hero usa las
-  escenas `palacio-dia.svg` y `palacio-noche.svg` como fondo ambiental con
-  fundido, un panel editorial para el titular, la descripción, las acciones y
-  los indicadores, y una composición central con el tablero funcional
-  flanqueado por los retratos del personaje y del rival seleccionados. Los
-  modos se presentan en una rejilla compacta, las personalidades y los
-  rivales ocupan dos paneles de jade equilibrados, la Academia usa la escena
-  `biblioteca-imperial-dia.svg`/`-noche.svg` con panel propio, la vitrina de
-  honores ocupa todo el ancho del contenedor (ocho columnas desde 900 px) y
-  cuatro separadores ornamentales locales marcan el ritmo entre secciones. La
-  configuración, la Academia como vista y el Progreso mantienen su composición
-  actual a la espera de la aceptación visual del PO.
+- **Portada (`jv-19`, recursos v2 en `jv-24`)**: mantiene sus diez bloques en
+  orden. El hero usa la escena de la Cámara de Estrategia
+  (`camara-estrategia-dia/noche.webp`) a ancho completo con fundido inferior,
+  un panel editorial para el titular, la descripción, las acciones y los
+  indicadores, y una composición central con el tablero funcional flanqueado
+  por los retratos v2 del personaje y del rival seleccionados. Los modos se
+  presentan en una rejilla compacta, las personalidades y los rivales ocupan
+  dos paneles de jade equilibrados, la Academia usa la escena
+  `biblioteca-imperial-dia/noche.webp` con panel propio, la vitrina de honores
+  ocupa todo el ancho del contenedor (ocho columnas desde 900 px) y cuatro
+  separadores `ornamentos/separador.webp` marcan el ritmo entre secciones. Las
+  piezas del tablero son imágenes WebP dentro del SVG funcional; los retratos
+  son tarjetas rectangulares enmarcadas y las condecoraciones usan su
+  ilustración propia por logro y estado. La configuración, la Academia como
+  vista y el Progreso mantienen su composición actual a la espera de la
+  aceptación visual del PO.
 
 ### 5.4 Secciones de la portada
 
@@ -265,51 +272,51 @@ quedan pendientes.
   imágenes se sirven en formatos locales optimizados.
 
 Implementado con `Icono.vue`, `MedallaLogro.vue`, `VitrinaLogros.vue`, los
-componentes `Progreso*.vue` y los ornamentos SVG de `public/art/jade-vi/`.
+componentes `Progreso*.vue`, el módulo de rutas `arte.ts` y los recursos de
+`public/art/jade-vi/`.
 
 ### 5.6 Inventario de arte
 
-El arte original recortado y optimizado que sirve la interfaz está en
+El arte servido y optimizado que consume la interfaz está en
 `public/art/jade-vi/`:
 
-- `sky.webp`, `cartela.webp`, `emblema.webp` y `footer.webp`: cabecera previa,
-  emblema original, emblema transparente y pie ilustrado. La cabecera dinámica
-  usa los cinco paisajes provisionales de `cabeceras/*.svg` y conserva
-  `sky.webp` y `cartela.webp` como arte existente de mayor calidad.
-- `personaje-0.webp` a `personaje-4.webp`: personalidades en orden
-  `PERSONAJES_HUMANOS`.
-- `rival-0.webp` a `rival-4.webp`: rivales en orden `NIVELES_IA`.
+- `emblema.webp` y `footer.webp`: emblema transparente y pie ilustrado.
+- `cabeceras/palacio.webp`, `palacio-nocturno.webp`, `jardin-amanecer.webp`,
+  `jardin-ocaso.webp` y `montanas.webp`: los cinco paisajes panorámicos de la
+  cabecera dinámica.
+- `escenas/camara-estrategia-dia/noche.webp`,
+  `escenas/biblioteca-imperial-dia/noche.webp` y
+  `escenas/sala-honores-dia/noche.webp`: escenas ambientales por vista.
+- `piezas/<bando>-<tipo>.webp`: las doce piezas normalizadas sobre un lienzo
+  común con transparencia.
+- `retratos/<nombre>.webp`: los cinco retratos de `PERSONAJES_HUMANOS` y los
+  cinco de `NIVELES_IA` (`aprendiz`, `erudito`, `general`, `emperador`,
+  `emperatriz`).
 - `academia-tablero-y-piezas.webp`, `academia-desarrollo-y-centro.webp`,
   `academia-jaque-y-jaque-mate.webp` y `academia-promocion-y-finales.webp`:
-  portadas de los cuatro libros de Academia.
-- `medalla-primera-victoria.webp`, `medalla-racha-tres.webp`,
-  `medalla-victoria-facil.webp`, `medalla-victoria-dificil.webp`,
-  `medalla-victoria-experto.webp`, `medalla-victoria-sin-ayudas.webp`,
-  `medalla-diez-partidas.webp` y `medalla-serie-ganada.webp`: medallas de los
-  ocho logros (rey, caballo, torre, alfil, dama, peón, loto y montaña).
-- `separador.svg`, `esquina.svg`, `filigrana.svg` y `celosia.svg`: ornamentos
-  vectoriales locales.
-- `cabeceras/*.svg`, `escenas/*.svg` y `ornamentos/*.svg`: recursos
-  provisionales de exploración procedentes del paquete de composición; ya se
-  consumen las escenas de la Cámara de Estrategia (día y noche), las de la
-  portada (`palacio-dia/noche.svg`) y las del bloque de Academia
-  (`biblioteca-imperial-dia/noche.svg`); `sala-honores` y los ornamentos
-  permanecen preparados para las siguientes pantallas.
+  portadas de los cuatro tratados de Academia.
+- `condecoraciones/<logro>.webp` y `<logro>-bloqueada.webp`: las dieciséis
+  ilustraciones de los ocho logros del dominio.
+- `ornamentos/separador.webp`, `cartela.webp`, `dragon.webp` y `borla.webp`;
+  `esquina.svg`, `filigrana.svg` y `celosia.svg`: ornamentos y motivos.
+- `texturas/pergamino.webp`, `jade.webp`, `madera.webp`, `celosia.webp`,
+  `ondas.webp`, `bambu.webp`, `cinabrio.webp` y `oro.webp`: muestras de
+  material expuestas mediante tokens.
 - Icono propio en `public/favicon.svg`.
 
-Las hojas fuente se conservan intactas: `sky-original.png` y `source/cartela.png`,
-`source/footer-original.png`, `source/personajes-sheet.png`,
-`source/rivales-sheet.png` y `source/academia-medallas-sheet.png`. El recorte y
-la optimización se realizaron en `jv-5` y se conectaron a la interfaz en `jv-9`.
-El origen, las dimensiones, el peso real, la clasificación y las solicitudes de
-recursos definitivos están en [`art-inventory.md`](art-inventory.md).
+Las hojas fuente originales se conservan fuera del directorio servido en
+`docs/art-originals/` (`sky-original.png` y `source/*`), y los paquetes
+entregados por el PO permanecen en `docs/`. El origen, las dimensiones, el peso
+real, las decisiones de descarte y las solicitudes pendientes están en
+[`art-inventory.md`](art-inventory.md).
 
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v3`, precarga de las fuentes locales Niramit y KoHo,
-  el emblema, los paisajes, las escenas de la Cámara de Estrategia, la portada
-  y la biblioteca, y el arte existente, sin recursos externos; icono local
+  Jade VI, caché `jade-vi-v4`, precarga de las fuentes locales Niramit y KoHo,
+  el emblema, el pie, los cinco paisajes, las seis escenas, las doce piezas,
+  los diez retratos, las dieciséis condecoraciones, las portadas de Academia,
+  los ornamentos y las texturas servidas, sin recursos externos; icono local
   `public/favicon.svg`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la

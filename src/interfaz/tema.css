@@ -128,9 +128,19 @@
   --jv-wood-deep: #332113;
   --jv-gold-bright: #f0d48e;
   --jv-gold-deep: #8c6b30;
-  --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-noche.svg");
-  --jv-escena-portada: url("/art/jade-vi/escenas/palacio-noche.svg");
-  --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-noche.svg");
+  --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-noche.webp");
+  --jv-escena-portada: url("/art/jade-vi/escenas/camara-estrategia-noche.webp");
+  --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-noche.webp");
+  --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-noche.webp");
+  --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
+  --jv-textura-jade: url("/art/jade-vi/texturas/jade.webp");
+  --jv-textura-madera: url("/art/jade-vi/texturas/madera.webp");
+  --jv-textura-celosia: url("/art/jade-vi/texturas/celosia.webp");
+  --jv-textura-ondas: url("/art/jade-vi/texturas/ondas.webp");
+  --jv-textura-bambu: url("/art/jade-vi/texturas/bambu.webp");
+  --jv-textura-cinabrio: url("/art/jade-vi/texturas/cinabrio.webp");
+  --jv-textura-oro: url("/art/jade-vi/texturas/oro.webp");
+  --jv-textura-panel: var(--jv-textura-jade);
   --jv-cielo-filtro: saturate(0.85) brightness(0.68) contrast(1.06);
 
   --jv-radius-s: 4px;
@@ -213,9 +223,19 @@
     --jv-wood-deep: #4a2f1b;
     --jv-gold-bright: #b98a2e;
     --jv-gold-deep: #5e4214;
-    --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.svg");
-    --jv-escena-portada: url("/art/jade-vi/escenas/palacio-dia.svg");
-    --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.svg");
+    --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
+    --jv-escena-portada: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
+    --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.webp");
+    --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-dia.webp");
+    --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
+    --jv-textura-jade: url("/art/jade-vi/texturas/jade.webp");
+    --jv-textura-madera: url("/art/jade-vi/texturas/madera.webp");
+    --jv-textura-celosia: url("/art/jade-vi/texturas/celosia.webp");
+    --jv-textura-ondas: url("/art/jade-vi/texturas/ondas.webp");
+    --jv-textura-bambu: url("/art/jade-vi/texturas/bambu.webp");
+    --jv-textura-cinabrio: url("/art/jade-vi/texturas/cinabrio.webp");
+    --jv-textura-oro: url("/art/jade-vi/texturas/oro.webp");
+    --jv-textura-panel: var(--jv-textura-pergamino);
     --jv-cielo-filtro: saturate(0.96) brightness(0.98);
 
     --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);
@@ -281,9 +301,19 @@
   --jv-wood-deep: #4a2f1b;
   --jv-gold-bright: #b98a2e;
   --jv-gold-deep: #5e4214;
-  --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.svg");
-  --jv-escena-portada: url("/art/jade-vi/escenas/palacio-dia.svg");
-  --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.svg");
+  --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
+  --jv-escena-portada: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
+  --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.webp");
+  --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-dia.webp");
+  --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
+  --jv-textura-jade: url("/art/jade-vi/texturas/jade.webp");
+  --jv-textura-madera: url("/art/jade-vi/texturas/madera.webp");
+  --jv-textura-celosia: url("/art/jade-vi/texturas/celosia.webp");
+  --jv-textura-ondas: url("/art/jade-vi/texturas/ondas.webp");
+  --jv-textura-bambu: url("/art/jade-vi/texturas/bambu.webp");
+  --jv-textura-cinabrio: url("/art/jade-vi/texturas/cinabrio.webp");
+  --jv-textura-oro: url("/art/jade-vi/texturas/oro.webp");
+  --jv-textura-panel: var(--jv-textura-pergamino);
   --jv-cielo-filtro: saturate(0.96) brightness(0.98);
 
   --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);

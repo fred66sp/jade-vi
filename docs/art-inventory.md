@@ -1,210 +1,296 @@
 # Inventario de arte servido de Jade VI
 
-Inventario de los recursos gráficos de Jade VI servidos desde
-`public/art/jade-vi/` y `public/favicon.svg`. El arte existente se recortó y
-optimizó en `jv-5` y se conectó a la interfaz en `jv-9`. En la épica artística
-(`jv-15`) se añadió `emblema.webp` y se extrajeron del paquete provisional
-`docs/jade-vi-assets-web.zip` los SVG geométricos de `cabeceras/`, `escenas/`
-y `ornamentos/`; `preview/catalogo.png` no se sirve. Las hojas fuente se
-conservan intactas y no se referencia arte ajeno.
+Inventario de los recursos gráficos servidos desde `public/art/jade-vi/` y
+`public/favicon.svg`. Las integraciones artísticas `jv-15`, `jv-19` y `jv-24`
+sustituyeron los recursos provisionales por los paquetes v2 entregados por el
+PO. El arte se sirve en local, sin recursos externos en ejecución.
 
-Las dimensiones de los rasterizados se verificaron sobre los ficheros servidos
-y en los SVG se usan los atributos `width`/`height` o su `viewBox`. El peso es
-el tamaño real en disco en bytes y kibibytes (1 KiB = 1024 bytes).
-
-Bajo `public/art/jade-vi/` hay 52 ficheros (19 509 327 bytes): 46 de arte
-servido (1 504 258 bytes) y 6 hojas fuente (18 005 069 bytes). Añadiendo
-`public/favicon.svg` (1 287 bytes), el inventario reúne 53 ficheros.
+Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
+sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
+en bytes y kibibytes (1 KiB = 1024 bytes). La conversión a WebP se realizó con
+la codificación WebP de Chromium (canvas) desde los PNG originales, sin
+reampliación artificial; las excepciones de normalización se indican en cada
+sección. La aceptación visual del PO queda pendiente para esta entrega.
 
 ## 1. Clasificación
 
-- **Disponible y utilizable**: arte existente de mayor calidad (los WebP
-  recortados de cabecera, cartela, pie, retratos, portadas, medallas y los
-  ornamentos vectoriales previos), `emblema.webp` y `public/favicon.svg`.
-  Puede servirse; queda pendiente la aceptación visual del PO.
-- **Disponible, necesita optimización**: ningún fichero servido se clasifica
-  hoy así con las mediciones actuales. Si el PO exige reducir peso, los
-  candidatos a revisar son `emblema.webp` (85,6 KiB) y los SVG provisionales.
-- **Provisional o exploratorio**: los 16 SVG nuevos extraídos del paquete
-  (`cabeceras/`, `escenas/` y `ornamentos/`). Aportan composición, geometría y
-  proporciones, no son ilustraciones definitivas y deben sustituirse o
-  aprobarse expresamente. Ya se consumen las escenas de la Cámara de
-  Estrategia, la portada (`palacio-dia/noche.svg`) y el bloque de Academia
-  (`biblioteca-imperial-dia/noche.svg`).
-- **Pendiente de creación**: los recursos definitivos de la sección 4.
-- **Heredado que debe sustituirse**: ninguno; los restos heredados de
-  CONNECT IV se retiraron en `jv-10`.
-
-`sky.webp`, `cartela.webp`, `footer.webp`, los retratos
-(`personaje-0..4.webp`, `rival-0..4.webp`), las portadas de Academia y las
-medallas de logro son arte existente de mayor calidad que el de los SVG
-provisionales y no deben sustituirse por estos.
+- **Disponible e integrado**: recursos v2 servidos y consumidos por la
+  interfaz (cabeceras, escenas, piezas, retratos, condecoraciones, emblema,
+  pie, separador, portadas de Academia y texturas aplicadas a tokens).
+- **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
+  tienen consumo visual directo (`ornamentos/cartela.webp`,
+  `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
+  `bambu`, `cinabrio` y `oro`). Quedan disponibles para las vistas posteriores
+  de la épica.
+- **Descartado**: portadas `jade-vi-tratados-v2.zip` y recortes de ornamentos
+  con bordes cortados; se detalla el motivo en la sección 4.
+- **Retirado del directorio servido**: los SVG provisionales de `cabeceras/`,
+  `escenas/` y `ornamentos/`, las medallas, retratos y paisajes sustituidos, y
+  los derivados `sky.webp` y `cartela.webp`. Las hojas fuente originales se
+  conservan fuera de `public/`.
 
 ## 2. Arte servido por función
 
-### 2.1 Cabecera, marca y pie
+### 2.1 Cabeceras panorámicas
 
-| Fichero | Origen | Uso | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `sky.webp` | `sky-original.png` | Cabecera panorámica existente | 1920 × 640 | 218 438 | 213,3 | Disponible y utilizable |
-| `cartela.webp` | `source/cartela.png` | Cartela de marca original | 1100 × 417 | 120 942 | 118,1 | Disponible y utilizable |
-| `emblema.webp` | Derivado de `cartela.webp` | Emblema transparente de marca para eliminar el halo rectangular | 1100 × 417 | 87 686 | 85,6 | Disponible y utilizable |
-| `footer.webp` | `source/footer-original.png` | Pie ilustrado existente | 1600 × 533 | 148 594 | 145,1 | Disponible y utilizable |
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `cabeceras/palacio.webp` | `docs/jade-vi-paisajes-v2.zip` → `paisajes/palacio.png` | Rotación de cabeceras; Inicio, duelo y resto de vistas | 1672 × 941 | WebP sin alfa | 418 120 | 408,3 | Disponible e integrado |
+| `cabeceras/palacio-nocturno.webp` | `docs/jade-vi-paisajes-v2.zip` → `paisajes/palacio-nocturno.png` | Rotación de cabeceras | 1672 × 941 | WebP sin alfa | 422 320 | 412,4 | Disponible e integrado |
+| `cabeceras/jardin-amanecer.webp` | `docs/jade-vi-paisajes-v2.zip` → `paisajes/jardin-amanecer.png` | Rotación de cabeceras | 1672 × 941 | WebP sin alfa | 449 022 | 438,5 | Disponible e integrado |
+| `cabeceras/jardin-ocaso.webp` | `docs/jade-vi-paisajes-v2.zip` → `paisajes/jardin-ocaso.png` | Rotación de cabeceras | 1672 × 941 | WebP sin alfa | 425 512 | 415,5 | Disponible e integrado |
+| `cabeceras/montanas.webp` | `docs/jade-vi-paisajes-v2.zip` → `paisajes/montanas.png` | Rotación de cabeceras | 1672 × 941 | WebP sin alfa | 392 830 | 383,6 | Disponible e integrado |
 
-### 2.2 Cabeceras provisionales
+Limitaciones: paisajes opacos en proporción 16:9; la cabecera los encuadra con
+`object-fit: cover` y una posición vertical por paisaje. En anchos estrechos el
+recorte puede ocultar parte de la arquitectura lateral; la aceptación visual
+del PO decidirá ajustes de encuadre.
 
-| Fichero | Origen | Uso | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `cabeceras/palacio-imperial.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de cabecera provisional | 1920 × 640 (`viewBox`) | 32 268 | 31,5 | Provisional o exploratorio |
-| `cabeceras/montanas-de-jade.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de cabecera provisional | 1920 × 640 (`viewBox`) | 25 326 | 24,7 | Provisional o exploratorio |
-| `cabeceras/jardines-imperiales.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de cabecera provisional | 1920 × 640 (`viewBox`) | 30 491 | 29,8 | Provisional o exploratorio |
-| `cabeceras/gran-muralla.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de cabecera provisional | 1920 × 640 (`viewBox`) | 23 049 | 22,5 | Provisional o exploratorio |
-| `cabeceras/reino-atardecer.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de cabecera provisional | 1920 × 640 (`viewBox`) | 32 379 | 31,6 | Provisional o exploratorio |
+### 2.2 Escenas ambientales
 
-### 2.3 Personalidades y rivales
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `escenas/camara-estrategia-dia.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-claro.png` | Escena diurna de la portada y del duelo (`--jv-escena-portada`, `--jv-escena-duelo`) | 1672 × 941 | WebP sin alfa | 347 020 | 338,9 | Disponible e integrado |
+| `escenas/camara-estrategia-noche.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-oscuro.png` | Escena nocturna de la portada y del duelo | 1672 × 941 | WebP sin alfa | 313 478 | 306,1 | Disponible e integrado |
+| `escenas/biblioteca-imperial-dia.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-claro.png` | Escena diurna del bloque de Academia en la portada y base de la vista Academia | 1672 × 941 | WebP sin alfa | 353 944 | 345,6 | Disponible e integrado |
+| `escenas/biblioteca-imperial-noche.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-oscuro.png` | Escena nocturna del bloque de Academia y de la vista Academia | 1672 × 941 | WebP sin alfa | 330 004 | 322,3 | Disponible e integrado |
+| `escenas/sala-honores-dia.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-claro.png` | Escena diurna prevista para Progreso (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 372 288 | 363,6 | Disponible; integrada en tokens, vista pendiente de `jv-22` |
+| `escenas/sala-honores-noche.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-oscuro.png` | Escena nocturna prevista para Progreso | 1672 × 941 | WebP sin alfa | 358 910 | 350,5 | Disponible; integrada en tokens, vista pendiente de `jv-22` |
 
-| Fichero | Origen | Orden | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `personaje-0.webp` | `source/personajes-sheet.png` | `PERSONAJES_HUMANOS`: `estratega` | 360 × 360 | 32 580 | 31,8 | Disponible y utilizable |
-| `personaje-1.webp` | `source/personajes-sheet.png` | `PERSONAJES_HUMANOS`: `ingeniera` | 360 × 360 | 32 570 | 31,8 | Disponible y utilizable |
-| `personaje-2.webp` | `source/personajes-sheet.png` | `PERSONAJES_HUMANOS`: `profesor` | 360 × 360 | 31 918 | 31,2 | Disponible y utilizable |
-| `personaje-3.webp` | `source/personajes-sheet.png` | `PERSONAJES_HUMANOS`: `aristocrata` | 360 × 360 | 33 580 | 32,8 | Disponible y utilizable |
-| `personaje-4.webp` | `source/personajes-sheet.png` | `PERSONAJES_HUMANOS`: `capitan` | 360 × 360 | 32 558 | 31,8 | Disponible y utilizable |
-| `rival-0.webp` | `source/rivales-sheet.png` | `NIVELES_IA`: `principiante` | 360 × 360 | 27 628 | 27,0 | Disponible y utilizable |
-| `rival-1.webp` | `source/rivales-sheet.png` | `NIVELES_IA`: `facil` | 360 × 360 | 31 096 | 30,4 | Disponible y utilizable |
-| `rival-2.webp` | `source/rivales-sheet.png` | `NIVELES_IA`: `normal` | 360 × 360 | 32 858 | 32,1 | Disponible y utilizable |
-| `rival-3.webp` | `source/rivales-sheet.png` | `NIVELES_IA`: `dificil` | 360 × 360 | 32 804 | 32,0 | Disponible y utilizable |
-| `rival-4.webp` | `source/rivales-sheet.png` | `NIVELES_IA`: `experto` | 360 × 360 | 31 806 | 31,1 | Disponible y utilizable |
+Limitaciones: las escenas son fondos opacos sin transparencia; la interfaz las
+integra con máscara de fundido inferior y capas de color para garantizar
+legibilidad. La revisión de encuadre por dispositivo y la aceptación visual
+del PO quedan pendientes.
 
-### 2.4 Portadas de Academia
+### 2.3 Piezas de ajedrez
 
-| Fichero | Origen | Libro | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `academia-tablero-y-piezas.webp` | `source/academia-medallas-sheet.png` | Fundamentos del 6x6 | 480 × 581 | 64 344 | 62,8 | Disponible y utilizable |
-| `academia-desarrollo-y-centro.webp` | `source/academia-medallas-sheet.png` | Planes y estrategia | 480 × 584 | 67 026 | 65,5 | Disponible y utilizable |
-| `academia-jaque-y-jaque-mate.webp` | `source/academia-medallas-sheet.png` | Táctica esencial | 480 × 584 | 68 560 | 67,0 | Disponible y utilizable |
-| `academia-promocion-y-finales.webp` | `source/academia-medallas-sheet.png` | Finales en 6x6 | 480 × 589 | 66 234 | 64,7 | Disponible y utilizable |
+Las doce piezas v2 se normalizaron a un lienzo común de 256 × 360 px con alfa:
+se recortó cada PNG a su caja de transparencia, se alineó la base en la misma
+línea y se redujo el conjunto negro a 0,95 para igualar la escala visual con
+el conjunto blanco. No se reamplió ninguna pieza.
 
-### 2.5 Medallas de logro
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `piezas/blancas-rey.webp` | `docs/jade-vi-piezas-v2.zip` → `blancas/rey.png` | Rey blanco | 256 × 360 | WebP con alfa | 17 592 | 17,2 | Disponible e integrado |
+| `piezas/blancas-dama.webp` | `docs/jade-vi-piezas-v2.zip` → `blancas/dama.png` | Dama blanca | 256 × 360 | WebP con alfa | 17 974 | 17,6 | Disponible e integrado |
+| `piezas/blancas-torre.webp` | `docs/jade-vi-piezas-v2.zip` → `blancas/torre.png` | Torre blanca | 256 × 360 | WebP con alfa | 15 604 | 15,2 | Disponible e integrado |
+| `piezas/blancas-alfil.webp` | `docs/jade-vi-piezas-v2.zip` → `blancas/alfil.png` | Alfil blanco | 256 × 360 | WebP con alfa | 14 312 | 14,0 | Disponible e integrado |
+| `piezas/blancas-caballo.webp` | `docs/jade-vi-piezas-v2.zip` → `blancas/caballo.png` | Caballo blanco | 256 × 360 | WebP con alfa | 19 534 | 19,1 | Disponible e integrado |
+| `piezas/blancas-peon.webp` | `docs/jade-vi-piezas-v2.zip` → `blancas/peon.png` | Peón blanco | 256 × 360 | WebP con alfa | 11 344 | 11,1 | Disponible e integrado |
+| `piezas/negras-rey.webp` | `docs/jade-vi-piezas-v2.zip` → `negras/rey.png` | Rey negro | 256 × 360 | WebP con alfa | 19 202 | 18,8 | Disponible e integrado |
+| `piezas/negras-dama.webp` | `docs/jade-vi-piezas-v2.zip` → `negras/dama.png` | Dama negra | 256 × 360 | WebP con alfa | 18 812 | 18,4 | Disponible e integrado |
+| `piezas/negras-torre.webp` | `docs/jade-vi-piezas-v2.zip` → `negras/torre.png` | Torre negra | 256 × 360 | WebP con alfa | 17 560 | 17,1 | Disponible e integrado |
+| `piezas/negras-alfil.webp` | `docs/jade-vi-piezas-v2.zip` → `negras/alfil.png` | Alfil negro | 256 × 360 | WebP con alfa | 15 764 | 15,4 | Disponible e integrado |
+| `piezas/negras-caballo.webp` | `docs/jade-vi-piezas-v2.zip` → `negras/caballo.png` | Caballo negro | 256 × 360 | WebP con alfa | 20 660 | 20,2 | Disponible e integrado |
+| `piezas/negras-peon.webp` | `docs/jade-vi-piezas-v2.zip` → `negras/peon.png` | Peón negro | 256 × 360 | WebP con alfa | 12 786 | 12,5 | Disponible e integrado |
 
-| Fichero | Origen | Forma de logro | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `medalla-primera-victoria.webp` | `source/academia-medallas-sheet.png` | `rey` | 220 × 220 | 12 238 | 12,0 | Disponible y utilizable |
-| `medalla-racha-tres.webp` | `source/academia-medallas-sheet.png` | `caballo` | 220 × 220 | 11 810 | 11,5 | Disponible y utilizable |
-| `medalla-victoria-facil.webp` | `source/academia-medallas-sheet.png` | `torre` | 220 × 220 | 11 058 | 10,8 | Disponible y utilizable |
-| `medalla-victoria-dificil.webp` | `source/academia-medallas-sheet.png` | `alfil` | 220 × 220 | 11 454 | 11,2 | Disponible y utilizable |
-| `medalla-victoria-experto.webp` | `source/academia-medallas-sheet.png` | `dama` | 220 × 220 | 11 976 | 11,7 | Disponible y utilizable |
-| `medalla-victoria-sin-ayudas.webp` | `source/academia-medallas-sheet.png` | `peon` | 220 × 220 | 11 338 | 11,1 | Disponible y utilizable |
-| `medalla-diez-partidas.webp` | `source/academia-medallas-sheet.png` | `loto` | 220 × 220 | 12 162 | 11,9 | Disponible y utilizable |
-| `medalla-serie-ganada.webp` | `source/academia-medallas-sheet.png` | `montana` | 220 × 220 | 12 892 | 12,6 | Disponible y utilizable |
+Limitaciones: los PNG fuente tienen alfa binario (0 o 255); el suavizado de
+borde depende del escalado del navegador a tamaño de casilla. La
+correspondencia de tipos (`rey`, `dama`, `torre`, `alfil`, `caballo`, `peon`) y
+bandos se comprueba en `src/interfaz/arte.test.ts`.
 
-### 2.6 Ornamentos existentes e icono
+### 2.4 Retratos de personalidades y adversarios
 
-| Fichero | Origen | Uso | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `separador.svg` | Vector local | Separador ornamental | 320 × 28 (`viewBox`) | 580 | 0,6 | Disponible y utilizable |
-| `esquina.svg` | Vector local | Esquina ornamental de la vitrina | 84 × 84 (`viewBox`) | 569 | 0,6 | Disponible y utilizable |
-| `filigrana.svg` | Vector local | Filigrana de nubes | 260 × 96 (`viewBox`) | 564 | 0,6 | Disponible y utilizable |
-| `celosia.svg` | Vector local | Motivo de celosía de fondo | 72 × 72 (`viewBox`) | 427 | 0,4 | Disponible y utilizable |
-| `public/favicon.svg` | Vector local propio | Icono de la aplicación y del manifiesto | 64 × 64 (`viewBox`) | 1 287 | 1,3 | Disponible y utilizable |
+Los diez retratos v2 son tarjetas rectangulares opacas con marco y motivos
+propios; se normalizaron a 434 × 362 px (recortando 1 px del borde derecho en
+los originales de 435 px). No se usa transparencia ni un marco circular
+adicional en la interfaz.
 
-### 2.7 Ornamentos provisionales
+| Fichero | Origen | Correspondencia | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `retratos/estratega.webp` | `docs/jade-vi-personajes-v2.zip` → `estratega.png` | `PERSONAJES_HUMANOS`: `estratega` | 434 × 362 | WebP sin alfa | 45 458 | 44,4 | Disponible e integrado |
+| `retratos/ingeniera.webp` | `docs/jade-vi-personajes-v2.zip` → `ingeniera.png` | `PERSONAJES_HUMANOS`: `ingeniera` | 434 × 362 | WebP sin alfa | 43 998 | 43,0 | Disponible e integrado |
+| `retratos/profesor.webp` | `docs/jade-vi-personajes-v2.zip` → `profesor.png` | `PERSONAJES_HUMANOS`: `profesor` | 434 × 362 | WebP sin alfa | 46 942 | 45,8 | Disponible e integrado |
+| `retratos/aristocrata.webp` | `docs/jade-vi-personajes-v2.zip` → `aristocrata.png` | `PERSONAJES_HUMANOS`: `aristocrata` | 434 × 362 | WebP sin alfa | 42 972 | 42,0 | Disponible e integrado |
+| `retratos/capitan.webp` | `docs/jade-vi-personajes-v2.zip` → `capitan.png` | `PERSONAJES_HUMANOS`: `capitan` | 434 × 362 | WebP sin alfa | 46 206 | 45,1 | Disponible e integrado |
+| `retratos/aprendiz.webp` | `docs/jade-vi-personajes-v2.zip` → `aprendiz.png` | `NIVELES_IA`: `principiante` (El Aprendiz) | 434 × 362 | WebP sin alfa | 45 200 | 44,1 | Disponible e integrado |
+| `retratos/erudito.webp` | `docs/jade-vi-personajes-v2.zip` → `erudito.png` | `NIVELES_IA`: `facil` (El Erudito) | 434 × 362 | WebP sin alfa | 44 412 | 43,4 | Disponible e integrado |
+| `retratos/general.webp` | `docs/jade-vi-personajes-v2.zip` → `general.png` | `NIVELES_IA`: `normal` (El General) | 434 × 362 | WebP sin alfa | 46 520 | 45,4 | Disponible e integrado |
+| `retratos/emperador.webp` | `docs/jade-vi-personajes-v2.zip` → `emperador.png` | `NIVELES_IA`: `dificil` (El Emperador) | 434 × 362 | WebP sin alfa | 45 772 | 44,7 | Disponible e integrado |
+| `retratos/emperatriz.webp` | `docs/jade-vi-personajes-v2.zip` → `emperatriz.png` | `NIVELES_IA`: `experto` (La Emperatriz) | 434 × 362 | WebP sin alfa | 50 434 | 49,3 | Disponible e integrado |
 
-| Fichero | Origen | Uso | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `ornamentos/marco-laca.svg` | Paquete `docs/jade-vi-assets-web.zip` | Marco decorativo provisional | 800 × 520 (`viewBox`) | 610 | 0,6 | Provisional o exploratorio |
-| `ornamentos/sello-cinabrio.svg` | Paquete `docs/jade-vi-assets-web.zip` | Sello de cinabrio provisional | 160 × 160 (`viewBox`) | 410 | 0,4 | Provisional o exploratorio |
-| `ornamentos/separador-nubes.svg` | Paquete `docs/jade-vi-assets-web.zip` | Separador de nubes provisional | 760 × 75 (`viewBox`) | 387 | 0,4 | Provisional o exploratorio |
+Limitaciones: los PNG originales tienen canal alfa completamente opaco
+(255); los recortes conservan sus esquinas y marcos pintados. La
+correspondencia con las identidades existentes se verificó por orden de las
+láminas y por `NIVELES_IA`/`PERSONAJES_HUMANOS`; la revisión estética queda
+para el PO.
 
-### 2.8 Escenas provisionales
+### 2.5 Condecoraciones de logro
 
-| Fichero | Origen | Uso | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---|---|---:|---:|---:|---|
-| `escenas/palacio-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo ambiental diurno del hero de la portada | 1920 × 1080 (`viewBox`) | 12 468 | 12,2 | Provisional o exploratorio |
-| `escenas/palacio-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo ambiental nocturno del hero de la portada | 1920 × 1080 (`viewBox`) | 12 961 | 12,7 | Provisional o exploratorio |
-| `escenas/camara-estrategia-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena diurno provisional | 1920 × 1080 (`viewBox`) | 10 840 | 10,6 | Provisional o exploratorio |
-| `escenas/camara-estrategia-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena nocturno provisional | 1920 × 1080 (`viewBox`) | 11 333 | 11,1 | Provisional o exploratorio |
-| `escenas/biblioteca-imperial-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo diurno del bloque de Academia de la portada y base de la vista Academia | 1920 × 1080 (`viewBox`) | 15 713 | 15,3 | Provisional o exploratorio |
-| `escenas/biblioteca-imperial-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo nocturno del bloque de Academia de la portada y base de la vista Academia | 1920 × 1080 (`viewBox`) | 16 206 | 15,8 | Provisional o exploratorio |
-| `escenas/sala-honores-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo diurno previsto para la vista Progreso; aún sin consumo | 1920 × 1080 (`viewBox`) | 10 517 | 10,3 | Provisional o exploratorio |
-| `escenas/sala-honores-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo nocturno previsto para la vista Progreso; aún sin consumo | 1920 × 1080 (`viewBox`) | 11 010 | 10,8 | Provisional o exploratorio |
+Los recortes originales `jade-vi-condecoraciones-v2.zip` presentaban defectos:
+`en-racha` y `maestro-maquina` carecían de anillo y placa, y
+`rival-domado`, `cabeza-fria`, `a-pulso`, `veterano` y `serie-ganada` estaban
+recortados en algún borde. Para conservar la correspondencia con los ocho
+logros reales y una silueta común por estado, cada condecoración se reconstruyó
+a 128 × 128 px con alfa: anillo de plantilla de `primera-victoria` (dorado o
+plateado), campo interior y motivo original de cada logro, y motivo aislado
+para `racha_tres` (caballo) y `victoria_experto` (dragón). Esta
+reconstrucción es una corrección viable del recorte, no una fuente original
+completa.
 
-## 3. Hojas fuente
+| Fichero | Origen | Logro y estado | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `condecoraciones/primera_victoria.webp` | `jade-vi-condecoraciones-v2.zip` → `primera-victoria-original.png` | `primera_victoria` · conseguida | 128 × 128 | WebP con alfa | 8 074 | 7,9 | Disponible e integrado |
+| `condecoraciones/primera_victoria-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `primera-victoria-bloqueada.png` | `primera_victoria` · bloqueada | 128 × 128 | WebP con alfa | 6 528 | 6,4 | Disponible e integrado |
+| `condecoraciones/racha_tres.webp` | `jade-vi-condecoraciones-v2.zip` → `en-racha-original.png` | `racha_tres` · conseguida | 128 × 128 | WebP con alfa | 7 168 | 7,0 | Disponible e integrado (reconstruida) |
+| `condecoraciones/racha_tres-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `en-racha-bloqueada.png` | `racha_tres` · bloqueada | 128 × 128 | WebP con alfa | 6 054 | 5,9 | Disponible e integrado (reconstruida) |
+| `condecoraciones/victoria_facil.webp` | `jade-vi-condecoraciones-v2.zip` → `rival-domado-original.png` | `victoria_facil` · conseguida | 128 × 128 | WebP con alfa | 7 434 | 7,3 | Disponible e integrado |
+| `condecoraciones/victoria_facil-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `rival-domado-bloqueada.png` | `victoria_facil` · bloqueada | 128 × 128 | WebP con alfa | 6 254 | 6,1 | Disponible e integrado |
+| `condecoraciones/victoria_dificil.webp` | `jade-vi-condecoraciones-v2.zip` → `cabeza-fria-original.png` | `victoria_dificil` · conseguida | 128 × 128 | WebP con alfa | 7 466 | 7,3 | Disponible e integrado |
+| `condecoraciones/victoria_dificil-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `cabeza-fria-bloqueada.png` | `victoria_dificil` · bloqueada | 128 × 128 | WebP con alfa | 6 370 | 6,2 | Disponible e integrado |
+| `condecoraciones/victoria_experto.webp` | `jade-vi-condecoraciones-v2.zip` → `maestro-maquina-original.png` | `victoria_experto` · conseguida | 128 × 128 | WebP con alfa | 7 670 | 7,5 | Disponible e integrado (reconstruida) |
+| `condecoraciones/victoria_experto-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `maestro-maquina-bloqueada.png` | `victoria_experto` · bloqueada | 128 × 128 | WebP con alfa | 6 172 | 6,0 | Disponible e integrado (reconstruida) |
+| `condecoraciones/victoria_sin_ayudas.webp` | `jade-vi-condecoraciones-v2.zip` → `a-pulso-original.png` | `victoria_sin_ayudas` · conseguida | 128 × 128 | WebP con alfa | 7 530 | 7,4 | Disponible e integrado |
+| `condecoraciones/victoria_sin_ayudas-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `a-pulso-bloqueada.png` | `victoria_sin_ayudas` · bloqueada | 128 × 128 | WebP con alfa | 6 086 | 5,9 | Disponible e integrado |
+| `condecoraciones/diez_partidas.webp` | `jade-vi-condecoraciones-v2.zip` → `veterano-original.png` | `diez_partidas` · conseguida | 128 × 128 | WebP con alfa | 7 786 | 7,6 | Disponible e integrado |
+| `condecoraciones/diez_partidas-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `veterano-bloqueada.png` | `diez_partidas` · bloqueada | 128 × 128 | WebP con alfa | 6 670 | 6,5 | Disponible e integrado |
+| `condecoraciones/serie_ganada.webp` | `jade-vi-condecoraciones-v2.zip` → `serie-ganada-original.png` | `serie_ganada` · conseguida | 128 × 128 | WebP con alfa | 7 666 | 7,5 | Disponible e integrado |
+| `condecoraciones/serie_ganada-bloqueada.webp` | `jade-vi-condecoraciones-v2.zip` → `serie-ganada-bloqueada.png` | `serie_ganada` · bloqueada | 128 × 128 | WebP con alfa | 6 474 | 6,3 | Disponible e integrado |
 
-| Fichero | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
-|---|---:|---:|---:|---|
-| `sky-original.png` | 2172 × 724 | 3 079 091 | 3006,9 | Disponible y utilizable (hoja fuente; no referenciar en la interfaz) |
-| `source/cartela.png` | 2172 × 724 | 2 761 268 | 2696,6 | Disponible y utilizable (hoja fuente; no referenciar en la interfaz) |
-| `source/footer-original.png` | 2172 × 724 | 3 001 033 | 2930,7 | Disponible y utilizable (hoja fuente; no referenciar en la interfaz) |
-| `source/personajes-sheet.png` | 2172 × 724 | 3 084 379 | 3012,1 | Disponible y utilizable (hoja fuente; no referenciar en la interfaz) |
-| `source/rivales-sheet.png` | 2172 × 724 | 2 879 362 | 2811,9 | Disponible y utilizable (hoja fuente; no referenciar en la interfaz) |
-| `source/academia-medallas-sheet.png` | 1774 × 887 | 3 199 936 | 3124,9 | Disponible y utilizable (hoja fuente; no referenciar en la interfaz) |
+Limitaciones: los estados bloqueados usan su propia ilustración plateada; no
+se aplica filtro CSS de desaturación. La correspondencia con los ocho logros
+del dominio está en `src/interfaz/arte.ts` y `src/interfaz/arte.test.ts`.
 
-## 4. Recursos pendientes y solicitudes al PO
+### 2.6 Portadas de Academia
 
-Todos los recursos de esta sección están **pendientes de creación** (salvo la
-confirmación expresa de conservar un existente indicada en cada caso). Los
-nombres son la propuesta para la entrega definitiva; las referencias visuales
-son internas del proyecto y no se admite arte ajeno.
+Se conservan las cuatro portadas existentes por su mayor resolución y
+coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4).
 
-### 4.1 Cabeceras panorámicas definitivas
+| Fichero | Origen | Tratado | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `academia-tablero-y-piezas.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Fundamentos del 6×6 | 480 × 581 | WebP sin alfa | 64 344 | 62,8 | Disponible e integrado |
+| `academia-desarrollo-y-centro.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Planes y estrategia | 480 × 584 | WebP sin alfa | 67 026 | 65,5 | Disponible e integrado |
+| `academia-jaque-y-jaque-mate.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Táctica esencial | 480 × 584 | WebP sin alfa | 68 560 | 67,0 | Disponible e integrado |
+| `academia-promocion-y-finales.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Finales en 6×6 | 480 × 589 | WebP sin alfa | 66 234 | 64,7 | Disponible e integrado |
 
-Cada paisaje se entrega en dos ficheros, `-dia` y `-noche`, y sustituye al SVG
-provisional del mismo nombre.
+### 2.7 Emblema, pie y ornamentos
 
-| Nombre | Finalidad | Dimensiones / proporción | Transparencia | Composición | Zona de espacio negativo | Tema | Referencias visuales | Sustituye |
-|---|---|---|---|---|---|---|---|---|
-| `cabeceras/palacio-imperial-dia.webp` y `cabeceras/palacio-imperial-noche.webp` | Cabecera panorámica de palacio imperial | 1920 × 640 (3:1), WebP; 3840 × 1280 si el PO pide 2× | No; paisaje opaco, marca en capa separada con alfa | Paisaje editorial de palacio imperial, horizonte bajo, arquitectura en tercios laterales, gouache, tinta y papel | Centro despejado para la cartela (≈410 px de ancho) y banda inferior sin detalle crítico para la navegación | Ambos: día y noche | `sky.webp`, `cartela.webp`, `emblema.webp`, dirección de [`DESIGN.md`](DESIGN.md) | `cabeceras/palacio-imperial.svg` |
-| `cabeceras/montanas-de-jade-dia.webp` y `cabeceras/montanas-de-jade-noche.webp` | Cabecera panorámica de montañas de jade | 1920 × 640 (3:1), WebP; 3840 × 1280 si el PO pide 2× | No; paisaje opaco, marca en capa separada con alfa | Cordillera de jade y celadón, capas de niebla, horizonte bajo, gouache y textura de papel | Centro despejado para la cartela y banda inferior limpia para la navegación | Ambos: día y noche | `sky.webp`, `cartela.webp`, `emblema.webp`, dirección de [`DESIGN.md`](DESIGN.md) | `cabeceras/montanas-de-jade.svg` |
-| `cabeceras/jardines-imperiales-dia.webp` y `cabeceras/jardines-imperiales-noche.webp` | Cabecera panorámica de jardines imperiales | 1920 × 640 (3:1), WebP; 3840 × 1280 si el PO pide 2× | No; paisaje opaco, marca en capa separada con alfa | Jardines, celosías y pabellones entre vegetación, horizonte bajo, motivos contenidos | Centro despejado para la cartela y banda inferior sin detalle crítico para la navegación | Ambos: día y noche | `sky.webp`, `cartela.webp`, `emblema.webp`, `separador.svg`, dirección de [`DESIGN.md`](DESIGN.md) | `cabeceras/jardines-imperiales.svg` |
-| `cabeceras/gran-muralla-dia.webp` y `cabeceras/gran-muralla-noche.webp` | Cabecera panorámica de la gran muralla | 1920 × 640 (3:1), WebP; 3840 × 1280 si el PO pide 2× | No; paisaje opaco, marca en capa separada con alfa | Muralla y torres en perspectiva amplia, horizonte bajo, celadón y oro envejecido | Centro despejado para la cartela y banda inferior limpia para la navegación | Ambos: día y noche | `sky.webp`, `cartela.webp`, `emblema.webp`, dirección de [`DESIGN.md`](DESIGN.md) | `cabeceras/gran-muralla.svg` |
-| `cabeceras/reino-atardecer-dia.webp` y `cabeceras/reino-atardecer-noche.webp` | Cabecera panorámica de reino al atardecer | 1920 × 640 (3:1), WebP; 3840 × 1280 si el PO pide 2× | No; paisaje opaco, marca en capa separada con alfa | Ciudad imperial al atardecer, cielo cálido, siluetas de tejados, gouache y tinta | Centro despejado para la cartela y banda inferior sin detalle crítico para la navegación | Ambos: día y noche | `sky.webp`, `cartela.webp`, `emblema.webp`, dirección de [`DESIGN.md`](DESIGN.md) | `cabeceras/reino-atardecer.svg` |
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `emblema.webp` | Derivado de `docs/art-originals/source/cartela.png` | Emblema transparente de marca | 1100 × 417 | WebP con alfa | 87 686 | 85,6 | Disponible e integrado |
+| `footer.webp` | `docs/art-originals/source/footer-original.png` | Pie ilustrado | 1600 × 533 | WebP sin alfa | 148 594 | 145,1 | Disponible e integrado |
+| `ornamentos/separador.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/separador.png` | Separador ornamental de secciones | 256 × 34 | WebP con alfa | 2 286 | 2,2 | Disponible e integrado |
+| `ornamentos/cartela.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/cartela.png` | Cartela ornamental; disponible para vistas posteriores | 139 × 58 | WebP con alfa | 3 552 | 3,5 | Disponible y preparado |
+| `ornamentos/dragon.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/dragon.png` | Motivo de dragón; disponible para vistas posteriores | 108 × 108 | WebP con alfa | 4 010 | 3,9 | Disponible y preparado |
+| `ornamentos/borla.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/borla.png` | Borla ornamental; disponible para vistas posteriores | 58 × 129 | WebP con alfa | 3 034 | 3,0 | Disponible y preparado |
+| `esquina.svg` | Vector local | Esquina ornamental de la vitrina | 84 × 84 (`viewBox`) | SVG | 569 | 0,6 | Disponible e integrado |
+| `filigrana.svg` | Vector local | Filigrana de nubes | 260 × 96 (`viewBox`) | SVG | 564 | 0,6 | Disponible |
+| `celosia.svg` | Vector local | Motivo de celosía de fondo | 72 × 72 (`viewBox`) | SVG | 427 | 0,4 | Disponible e integrado |
+| `public/favicon.svg` | Vector local propio | Icono de la aplicación y del manifiesto | 64 × 64 (`viewBox`) | SVG | 1 287 | 1,3 | Disponible e integrado |
 
-### 4.2 Escenas definitivas por vista
+Limitaciones: `ornamentos/cartela.webp` conserva un borde superior muy
+ajustado; `ornamentos/separador.webp` es una línea horizontal estrecha. Se
+descartaron otros recortes del paquete por bordes cortados (sección 4).
 
-Cada escena se entrega en `-dia` y `-noche`; los SVG provisionales de `escenas/`
-solo sirven como referencia de composición y proporción. Las escenas son
-fondos decorativos, sin tablero, piezas, personajes, logotipo ni medallas:
-esos elementos se superponen desde la interfaz.
+### 2.8 Texturas de material
 
-| Nombre | Finalidad | Dimensiones / proporción | Transparencia | Composición | Zona de espacio negativo | Tema | Referencias visuales | Sustituye |
-|---|---|---|---|---|---|---|---|---|
-| `escenas/camara-estrategia-dia.webp` y `escenas/camara-estrategia-noche.webp` | Escena definitiva de la Cámara de Estrategia (Jugar/Duelo) | 1920 × 1080 (16:9), WebP; 3840 × 2160 si el PO pide 2× | No; fondo opaco, paneles y tablero se superponen | Interior de cámara de estrategia, mesa y celosías al fondo, baja densidad visual en el centro | Centro y zona del tablero/paneles despejados; detalle en bordes y esquinas | Ambos: día y noche | `escenas/camara-estrategia-dia.svg`, `-noche.svg`, arte existente de mayor calidad y dirección de [`DESIGN.md`](DESIGN.md) | `escenas/camara-estrategia-dia.svg` y `-noche.svg` |
-| `escenas/palacio-dia.webp` y `escenas/palacio-noche.webp` | Escena definitiva de la vista de palacio (Inicio si se usa fondo por vista) | 1920 × 1080 (16:9), WebP; 3840 × 2160 si el PO pide 2× | No; fondo opaco, tarjetas y contenido se superponen | Patio o salón de palacio con profundidad contenida, arquitectura en laterales | Centro y zonas de lectura despejados; detalle en bordes | Ambos: día y noche | `escenas/palacio-dia.svg`, `-noche.svg`, `sky.webp`, arte existente de mayor calidad y dirección de [`DESIGN.md`](DESIGN.md) | `escenas/palacio-dia.svg` y `-noche.svg` |
-| `escenas/biblioteca-imperial-dia.webp` y `escenas/biblioteca-imperial-noche.webp` | Escena definitiva de la Biblioteca Imperial (Academia) | 1920 × 1080 (16:9), WebP; 3840 × 2160 si el PO pide 2× | No; fondo opaco, portadas y contenido se superponen | Estanterías, rollos y mesas de lectura en perspectiva, motivos de celosía | Centro y zona de portadas/lección despejados; detalle en estanterías laterales | Ambos: día y noche | `escenas/biblioteca-imperial-dia.svg`, `-noche.svg`, portadas de Academia existentes y dirección de [`DESIGN.md`](DESIGN.md) | `escenas/biblioteca-imperial-dia.svg` y `-noche.svg` |
-| `escenas/sala-honores-dia.webp` y `escenas/sala-honores-noche.webp` | Escena definitiva de la Sala de Honores (Progreso) | 1920 × 1080 (16:9), WebP; 3840 × 2160 si el PO pide 2× | No; fondo opaco, vitrina y estadísticas se superponen | Salón de honores con estandartes y medalleros en laterales, simetría sobria | Centro y zona de vitrina/estadísticas despejados; detalle en bordes | Ambos: día y noche | `escenas/sala-honores-dia.svg`, `-noche.svg`, medallas existentes y dirección de [`DESIGN.md`](DESIGN.md) | `escenas/sala-honores-dia.svg` y `-noche.svg` |
-| `escenas/configuracion-dia.webp` y `escenas/configuracion-noche.webp` (a confirmar por el PO) | Escena definitiva de Configuración si se mantiene fondo por vista | 1920 × 1080 (16:9), WebP; 3840 × 2160 si el PO pide 2× | No; fondo opaco, paneles de ajustes se superponen | Detalle de interior de palacio o taller de ajustes, muy contenido y de bajo contraste | Centro y zona de controles despejados; detalle en bordes | Ambos: día y noche | Arte existente de mayor calidad y dirección de [`DESIGN.md`](DESIGN.md) | Sin provisional previo; se crea si el PO lo aprueba |
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `texturas/pergamino.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/pergamino.png` | Token `--jv-textura-pergamino`; textura de panel en tema claro | 87 × 75 | WebP con alfa | 3 134 | 3,1 | Disponible e integrado |
+| `texturas/jade.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/jade.png` | Token `--jv-textura-jade`; textura de panel en tema oscuro | 87 × 75 | WebP con alfa | 4 756 | 4,6 | Disponible e integrado |
+| `texturas/madera.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/madera.png` | Token `--jv-textura-madera`; marcos de tablero | 87 × 75 | WebP con alfa | 2 956 | 2,9 | Disponible e integrado |
+| `texturas/celosia.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/celosia.png` | Token `--jv-textura-celosia`; barra de navegación | 87 × 75 | WebP con alfa | 4 968 | 4,9 | Disponible e integrado |
+| `texturas/ondas.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/ondas.png` | Token `--jv-textura-ondas`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 5 036 | 4,9 | Disponible y preparada |
+| `texturas/bambu.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/bambu.png` | Token `--jv-textura-bambu`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 4 422 | 4,3 | Disponible y preparada |
+| `texturas/cinabrio.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/cinabrio.png` | Token `--jv-textura-cinabrio`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 5 582 | 5,5 | Disponible y preparada |
+| `texturas/oro.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/oro.png` | Token `--jv-textura-oro`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 5 406 | 5,3 | Disponible y preparada |
 
-### 4.3 Pie definitivo
+Limitaciones: los PNG originales miden 87 × 75 px y tienen alfa casi opaco
+(246–253); son muestras pequeñas no necesariamente repetibles sin costura. Se
+aplican con `background-blend-mode` y tamaños de repetición contenidos; si el
+PO desea texturas de fondo más extensas, se solicitarán mosaicos sin costura de
+512 × 512 px.
 
-| Nombre | Finalidad | Dimensiones / proporción | Transparencia | Composición | Zona de espacio negativo | Tema | Referencias visuales | Sustituye |
-|---|---|---|---|---|---|---|---|---|
-| `footer-dia.webp` y `footer-noche.webp` (o confirmación de `footer.webp` para ambos temas) | Pie ilustrado definitivo si el PO pide variante por tema | 1600 × 533 (3:1), WebP | No; fondo opaco; el texto se superpone con degradado | Franja panorámica de paisaje o interior de palacio, detalle en laterales y borde superior | Banda inferior central reservada al texto del pie y su degradado | Ambos: día y noche | `footer.webp`, `sky.webp`, `cartela.webp`, dirección de [`DESIGN.md`](DESIGN.md) | `footer.webp` solo si el PO pide variante por tema; si no, mantener `footer.webp` |
+## 3. Originales conservados fuera del directorio servido
 
-### 4.4 Ornamentos definitivos
+Las hojas fuente y los paquetes entregados por el PO no se sirven desde
+`public/`:
 
-| Nombre | Finalidad | Dimensiones / proporción | Transparencia | Composición | Zona de espacio negativo | Tema | Referencias visuales | Sustituye |
-|---|---|---|---|---|---|---|---|---|
-| `ornamentos/marco-laca-definitivo` (SVG o WebP con alfa) | Marco de laca y filetes de oro para paneles y vitrinas | 800 × 520 (`viewBox`, proporción ≈ 20:13) | Sí; alfa para superponer sobre paneles | Marco perimetral de laca con filetes de oro envejecido y esquinas contenidas | Centro vacío para el contenido del panel | Ambos: día y noche | `ornamentos/marco-laca.svg`, `esquina.svg`, dirección de [`DESIGN.md`](DESIGN.md) | `ornamentos/marco-laca.svg` |
-| `ornamentos/sello-cinabrio-definitivo` (SVG o WebP con alfa) | Sello de cinabrio para marcas e insignias | 160 × 160 (1:1) | Sí; alfa | Sello cuadrado de cinabrio con marco y carácter o motivo central legible | Centro con motivo; sin texto pequeño que dependa del color | Ambos: día y noche | `ornamentos/sello-cinabrio.svg`, `cartela.webp`, dirección de [`DESIGN.md`](DESIGN.md) | `ornamentos/sello-cinabrio.svg` |
-| `ornamentos/separador-nubes-definitivo` (SVG o WebP con alfa) | Separador de nubes para cabeceras y secciones | 760 × 75 (proporción ≈ 10:1) | Sí; alfa | Línea de nubes estilizada con motivo central simétrico | Zona central de la línea sin masa que compita con títulos | Ambos: día y noche | `ornamentos/separador-nubes.svg`, `separador.svg`, `filigrana.svg`, dirección de [`DESIGN.md`](DESIGN.md) | `ornamentos/separador-nubes.svg` |
+- `docs/art-originals/sky-original.png` (2172 × 724, 3 079 091 bytes),
+  `docs/art-originals/source/cartela.png` (2172 × 724, 2 761 268 bytes),
+  `docs/art-originals/source/footer-original.png` (2172 × 724, 3 001 033
+  bytes), `docs/art-originals/source/personajes-sheet.png` (2172 × 724,
+  3 084 379 bytes), `docs/art-originals/source/rivales-sheet.png` (2172 × 724,
+  2 879 362 bytes) y `docs/art-originals/source/academia-medallas-sheet.png`
+  (1774 × 887, 3 199 936 bytes).
+- En `docs/` permanecen intactos los diez ZIP entregados y los ocho PNG
+  originales descargados individualmente. El destino de cada paquete es el
+  siguiente:
 
-Al aprobarse los recursos definitivos deben retirarse los SVG provisionales de
-`cabeceras/`, `escenas/` y `ornamentos/`, y actualizar el manifiesto y la
-caché de la PWA. No se sustituirá ningún arte existente de mayor calidad sin
-decisión expresa del PO.
+| Original en `docs/` | Peso (bytes) | Contenido y destino | Estado |
+|---|---:|---|---|
+| `jade-vi-assets-web.zip` | 753 092 | Prototipo vectorial anterior; sin destino en la interfaz | Conservado; no se sirve |
+| `jade-vi-paisajes-v2.zip` | 17 133 515 | Cinco paisajes de 1672 × 941; `cabeceras/*.webp` | Conservado; procesado |
+| `jade-vi-camara-estrategia-v2.zip` | 5 614 455 | Escena claro/oscuro; `escenas/camara-estrategia-*.webp` | Conservado; procesado |
+| `jade-vi-biblioteca-imperial-v2.zip` | 5 897 100 | Escena claro/oscuro; `escenas/biblioteca-imperial-*.webp` | Conservado; procesado |
+| `jade-vi-sala-honores-v2.zip` | 5 944 310 | Escena claro/oscuro; `escenas/sala-honores-*.webp` | Conservado; procesado |
+| `jade-vi-piezas-v2.zip` | 1 672 745 | Doce piezas RGBA; `piezas/*.webp` normalizadas | Conservado; procesado |
+| `jade-vi-personajes-v2.zip` | 3 474 364 | Diez retratos RGBA opacos; `retratos/*.webp` | Conservado; procesado |
+| `jade-vi-condecoraciones-v2.zip` | 463 144 | Ocho condecoraciones y sus bloqueadas; `condecoraciones/*.webp` reconstruidas | Conservado; procesado |
+| `jade-vi-tratados-v2.zip` | 313 056 | Cuatro portadas de 135 × 250; descartadas | Conservado; no integrado |
+| `jade-vi-ornamentos-v2.zip` | 239 141 | Texturas y ornamentos; `texturas/*.webp` y `ornamentos/*.webp` seleccionados | Conservado; procesado parcialmente |
+
+| Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
+|---|---:|---|---:|---|---|
+| `Estudio Imperial Chino con Vista al Lago-1.png` | 1672 × 941 | PNG RGB | 2 912 628 | Idéntico a `camara-estrategia-claro.png` | Conservado; no se sirve |
+| `Estudio Imperial Chino Bajo la Luna-2.png` | 1672 × 941 | PNG RGB | 2 701 543 | Idéntico a `camara-estrategia-oscuro.png` | Conservado; no se sirve |
+| `Biblioteca Imperial China al Amanecer-3.png` | 1672 × 941 | PNG RGB | 3 015 710 | Idéntico a `biblioteca-imperial-claro.png` | Conservado; no se sirve |
+| `Biblioteca China bajo la luna llena-4.png` | 1672 × 941 | PNG RGB | 2 881 098 | Idéntico a `biblioteca-imperial-oscuro.png` | Conservado; no se sirve |
+| `Salón Imperial Chino de Jade y Oro-5.png` | 1672 × 941 | PNG RGB | 3 064 185 | Idéntico a `sala-honores-claro.png` | Conservado; no se sirve |
+| `Salón Imperial de Honores en Jade y Oro-6.png` | 1672 × 941 | PNG RGB | 2 879 861 | Idéntico a `sala-honores-oscuro.png` | Conservado; no se sirve |
+| `Piezas de ajedrez de jade y oro-1.png` | 2172 × 724 | PNG RGB | 1 955 273 | Lámina fuente sobre fondo blanco, misma escala nativa que el ZIP | Conservado; no se sirve |
+| `Catálogo Imperial de JADE VI 6×6-2.png` | 1671 × 941 | PNG RGBA | 3 576 856 | Lámina de catálogo con etiquetas | Conservado; no se sirve |
+
+Comprobación de duplicados: los seis PNG individuales de escenas son
+byte a byte idénticos a los PNG de sus ZIP (mismo SHA-256); el PNG de piezas
+es una lámina RGB sobre fondo blanco de 2172 × 724 con la misma resolución
+nativa que los recortes transparentes del ZIP de piezas; el catálogo es una
+lámina de catálogo con etiquetas, 1671 × 941, que no se usa como recurso de
+interfaz.
+
+## 4. Recursos descartados y solicitudes
+
+### 4.1 Descartados
+
+| Recurso | Origen | Motivo | Decisión |
+|---|---|---|---|
+| `fundamentos.png`, `planes.png`, `tactica.png`, `finales.png` | `docs/jade-vi-tratados-v2.zip` | 135 × 250 px, RGBA con alfa casi opaco; menor resolución y detalle que las portadas existentes de 480 × 581 px, que conservan la identidad temática | Se conservan las cuatro portadas actuales |
+| `ornamentos/esquina-superior.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte con borde derecho e inferior cortados (63 × 62 px) | Descartado; se mantiene `esquina.svg` |
+| `ornamentos/loto.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte cortado en los bordes superior y derecho (105 × 48 px) | Descartado |
+| `ornamentos/nube.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte cortado en los bordes superior, izquierdo y derecho (77 × 46 px) | Descartado |
+| `Piezas de ajedrez de jade y oro-1.png` | PNG individual en `docs/` | Lámina RGB sobre fondo blanco sin transparencia, misma escala nativa que los recortes del ZIP | No se sirve; se usa el ZIP de piezas transparente |
+| `Catálogo Imperial de JADE VI 6×6-2.png` | PNG individual en `docs/` | Lámina de catálogo con etiquetas y muchos recursos juntos; no es un recurso de interfaz | No se sirve; queda como original de consulta |
+
+### 4.2 Correcciones de recortes y limitaciones
+
+- **Condecoraciones**: se reconstruyeron las dieciséis imágenes a 128 × 128 px
+  con anillo común, campo y motivo original (sección 2.5). Los recortes
+  originales de `en-racha` y `maestro-maquina` no contenían anillo ni placa; el
+  resto tenía bordes recortados. Si el PO desea conservar el trazado exacto de
+  cada anillo original, se solicitan los recortes completos sin recorte:
+  ocho conseguidas y ocho bloqueadas, 320 × 330 px por celda, PNG RGBA con
+  transparencia real, medallón completo con margen transparente de 8 px y sin
+  escalado artificial.
+- **Ornamentos**: `cartela.webp`, `dragon.webp`, `borla.webp` y
+  `separador.webp` se conservan; los tres recortes cortados se descartaron. Si
+  el PO necesita `loto`, `nube` o `esquina-superior`, se solicitan completos y
+  sin cortes, en PNG RGBA o WebP con alfa, con al menos 8 px de margen
+  transparente: `loto` 105 × 48 px (proporción ≈ 2,2:1), `nube` 77 × 46 px
+  (≈ 1,7:1) y `esquina-superior` 63 × 62 px (≈ 1:1), o sus originales a doble
+  resolución.
+- **Texturas**: las ocho muestras de 87 × 75 px son pequeñas; si se usan como
+  fondos extensos, se solicitan mosaicos sin costura de 512 × 512 px en WebP
+  opaco o PNG.
 
 ## 5. Límites
 
-- Las dimensiones y pesos son mediciones de fichero, no de render final en
+- Las dimensiones y pesos son mediciones de fichero, no del render final en
   navegador.
-- No se ha verificado visualmente en navegador el render de `emblema.webp`, de
-  las cabeceras provisionales, de las escenas (incluidas las de la portada y
-  la Academia) ni de los ornamentos nuevos, ni su legibilidad, contraste o
-  comportamiento responsive; queda pendiente la aceptación visual del PO.
-- El paquete `docs/jade-vi-assets-web.zip` es exploratorio y su
-  `preview/catalogo.png` no se sirve. Los SVG nuevos no sustituyen a los
-  retratos, medallas, portadas, cartela, cielo o pie existentes.
-- El inventario cubre todo el arte servido por la interfaz; los restos
-  heredados de CONNECT IV se retiraron en `jv-10` y no se referencia arte
-  ajeno.
+- La sustitución se comprobó técnicamente en navegador Chromium a 320, 390,
+  768 y 1440 px en temas claro y oscuro, sin desbordamiento horizontal, sin
+  errores de consola y con las imágenes cargadas; la aceptación visual
+  corresponde al PO.
+- El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
+  entrega anterior; sus SVG provisionales ya no se sirven.
+- El inventario cubre todo el arte servido por la interfaz; no se referencia
+  arte ajeno.

@@ -15,6 +15,7 @@ import {
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
 import { crearEstadoInicial, type EstadoPartida, VARIANTES, type VarianteId } from "../motor/index.ts";
 import type { Apariencia, Preferencias } from "../persistencia/index.ts";
+import { RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
 import TableroAjedrez from "./TableroAjedrez.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 
@@ -35,7 +36,6 @@ interface OpcionTexto<T extends string> {
 
 interface RetratoVista<T extends string> {
   readonly id: T;
-  readonly indice: number;
   readonly nombre: string;
   readonly descripcion: string;
   readonly retrato: string;
@@ -85,44 +85,29 @@ export default defineComponent({
       }));
     },
     personajes(): readonly RetratoVista<PersonajeHumano>[] {
-      return PERSONAJES_HUMANOS.map((personaje, indice) => ({
+      return PERSONAJES_HUMANOS.map((personaje) => ({
         id: personaje,
-        indice,
         nombre: t(`personaje.${personaje}` as ClaveTexto),
         descripcion: t(`personaje.${personaje}.desc` as ClaveTexto),
-        retrato: `/art/jade-vi/personaje-${indice}.webp`,
+        retrato: RETRATO_PERSONAJE[personaje],
       }));
     },
     niveles(): readonly RetratoVista<NivelIa>[] {
-      return NIVELES_IA.map((nivel, indice) => ({
+      return NIVELES_IA.map((nivel) => ({
         id: nivel,
-        indice,
         nombre: t(`rival.${nivel}`),
         descripcion: t(`nivel.${nivel}.desc` as ClaveTexto),
-        retrato: `/art/jade-vi/rival-${indice}.webp`,
+        retrato: RETRATO_RIVAL[nivel],
       }));
     },
     personajeElegido(): RetratoVista<PersonajeHumano> {
-      const indice = PERSONAJES_HUMANOS.indexOf(this.preferencias.personaje);
-      const personaje = PERSONAJES_HUMANOS[indice] ?? "estratega";
-      return {
-        id: personaje,
-        indice: Math.max(indice, 0),
-        nombre: t(`personaje.${personaje}` as ClaveTexto),
-        descripcion: t(`personaje.${personaje}.desc` as ClaveTexto),
-        retrato: `/art/jade-vi/personaje-${Math.max(indice, 0)}.webp`,
-      };
+      const elegido =
+        this.personajes.find((item) => item.id === this.preferencias.personaje) ?? this.personajes[0];
+      return elegido as RetratoVista<PersonajeHumano>;
     },
     rivalElegido(): RetratoVista<NivelIa> {
-      const indice = NIVELES_IA.indexOf(this.preferencias.nivel);
-      const nivel = NIVELES_IA[indice] ?? "normal";
-      return {
-        id: nivel,
-        indice: Math.max(indice, 0),
-        nombre: t(`rival.${nivel}`),
-        descripcion: t(`nivel.${nivel}.desc` as ClaveTexto),
-        retrato: `/art/jade-vi/rival-${Math.max(indice, 0)}.webp`,
-      };
+      const elegido = this.niveles.find((item) => item.id === this.preferencias.nivel) ?? this.niveles[0];
+      return elegido as RetratoVista<NivelIa>;
     },
     apariencias(): readonly { readonly id: Apariencia; readonly nombre: string }[] {
       return OPCIONES_APARIENCIA.map((opcion) => ({ id: opcion.id, nombre: t(opcion.clave) }));
@@ -560,8 +545,9 @@ export default defineComponent({
 }
 
 .retrato-opcion {
-  width: 96px;
-  height: 96px;
+  width: 104px;
+  height: auto;
+  aspect-ratio: 434 / 362;
   object-fit: cover;
   border: 1px solid var(--jv-border);
   border-radius: var(--jv-radius-m);
@@ -579,8 +565,9 @@ export default defineComponent({
 
 .previa-retrato {
   flex: 0 0 auto;
-  width: 112px;
-  height: 112px;
+  width: 124px;
+  height: auto;
+  aspect-ratio: 434 / 362;
   object-fit: cover;
   border: 1px solid var(--jv-border-strong);
   border-radius: var(--jv-radius-m);

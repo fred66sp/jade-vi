@@ -807,3 +807,65 @@ revisión responsive en navegador y la aceptación visual del PO quedan
 pendientes. Las escenas de portada y Academia son SVG provisionales de
 exploración y los avisos de lint y el aviso de importación dinámica del build
 son preexistentes.
+
+## 17. Integración de los recursos gráficos v2 (`jv-24`)
+
+Ejecutada sobre la rama `style/artistic-evolution`. Alcance: inventario y
+preparación de los paquetes v2, sustitución de los recursos provisionales en
+cabecera, portada, duelo y componentes compartidos (piezas, retratos y
+condecoraciones), retirada de originales del directorio servido y
+actualización de la caché PWA. No se modificaron motor, reglas, variantes, IA,
+dominio, persistencia, estadística, condiciones de logro ni validación de
+Academia.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 24 ficheros y 306 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 21 avisos y 1 informativo preexistentes, salida 0 |
+| `npm run build` | correcto, 83 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Sesión técnica en Chromium headless | vistas Inicio, Jugar, Academia, Progreso y Configuración a 320, 390, 768 y 1440 px en temas claro y oscuro: sin desbordamiento horizontal, sin errores de consola, sin respuestas HTTP de error y con las imágenes cargadas |
+| Comprobación offline en `vite preview` | service worker activo; caché `jade-vi-v4` con 86 entradas, incluido el arte nuevo; recarga sin red con Inicio servido desde caché y sin imágenes rotas |
+
+- La preparación se realizó desde los PNG originales con la codificación WebP
+  de Chromium (canvas), sin reampliación artificial: los paisajes y escenas
+  conservan 1672 × 941; los retratos se normalizan a 434 × 362; las piezas se
+  normalizan a 256 × 360; las condecoraciones a 128 × 128; los ornamentos a su
+  tamaño nativo y las texturas a 87 × 75. Las hojas fuente originales se
+  movieron a `docs/art-originals/` y no se sirven desde `public/`.
+- Se comprobaron los diez ZIP y los ocho PNG individuales: los seis PNG de
+  escenas son idénticos byte a byte a los ZIP; el PNG de piezas es una lámina
+  RGB sobre blanco de la misma escala y el catálogo es una lámina de catálogo
+  que no se usa como recurso. Se descartaron las portadas de tratamiento v2
+  (135 × 250 frente a las actuales 480 × 581) y los ornamentos con bordes
+  cortados (`esquina-superior`, `loto`, `nube`). Las condecoraciones v2 se
+  reconstruyeron con anillo común y su motivo original para corregir recortes
+  defectuosos; el detalle y las solicitudes de sustitución quedan en
+  [`art-inventory.md`](art-inventory.md).
+- La cabecera usa los cinco paisajes WebP y mantiene la rotación aleatoria, la
+  navegación a Inicio al pulsar y la no repetición inmediata; el emblema sigue
+  siendo independiente y transparente. La portada y el duelo usan la escena de
+  la Cámara de Estrategia en día y noche (no filtros CSS sobre la diurna); el
+  bloque de Academia usa la escena de Biblioteca Imperial y la vista Progreso
+  tiene la escena de Sala de Honores preparada en tokens.
+- El tablero sigue siendo el SVG funcional con 36 casillas interactivas,
+  selección, movimientos legales, capturas, jaque, promoción, coordenadas y
+  animaciones; las piezas son imágenes WebP dentro del SVG y el mismo sistema
+  se comparte en Portada, Duelo, Configuración y Academia. Los retratos v2 son
+  tarjetas rectangulares enmarcadas reutilizadas en todas las vistas; las
+  condecoraciones usan su ilustración propia por logro y estado en vitrina,
+  detalle y desbloqueo, con la misma silueta en estado bloqueado.
+- Se añadieron `src/interfaz/arte.ts` y `src/interfaz/arte.test.ts` para
+  centralizar y comprobar las rutas de retratos, piezas y condecoraciones; se
+  actualizaron las pruebas de tablero, interfaz, componentes, tema y PWA.
+- La PWA sube a `jade-vi-v4` y precarga los recursos nuevos; ya no precarga los
+  SVG provisionales ni los retratos, medallas o derivados obsoletos.
+
+Límites declarados: la aceptación visual es del PO y queda pendiente; `jv-24`
+no se cierra hasta recibirla y `jv-20`, `jv-21`, `jv-22` y `jv-23` permanecen
+bloqueadas por ella. La medición de contraste sobre píxeles del render final,
+la revisión estética de encuadres y texturas y la elaboración de los recursos
+solicitados en `art-inventory.md` quedan también pendientes. `vips` no está
+disponible en el entorno de ejecución usado para esta entrega; la conversión
+WebP se realizó con la codificación nativa de Chromium mediante canvas.

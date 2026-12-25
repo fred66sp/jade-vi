@@ -18,7 +18,7 @@ import {
   type RegistroPartida,
 } from "../progresion/index.ts";
 import Icono from "./Icono.vue";
-import MedallaLogro, { FORMA_LOGRO, type FormaMedalla } from "./MedallaLogro.vue";
+import MedallaLogro from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras, { type ItemBarra } from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
@@ -137,7 +137,6 @@ export default defineComponent({
         nombre: t(`logro.${estado.id}` as ClaveTexto),
         descripcion: t(`logro.${estado.id}.desc` as ClaveTexto),
         desbloqueado: estado.conseguido,
-        forma: FORMA_LOGRO[estado.id],
         progresoTexto: t("progreso.progresoLogro", { valor: estado.valor, meta: estado.meta }),
       }));
     },
@@ -160,9 +159,6 @@ export default defineComponent({
     },
     nombreResultado(resultado: RegistroPartida["resultado"]): string {
       return t(`progreso.resultado.${resultado}` as ClaveTexto);
-    },
-    formaLogro(id: Logro): FormaMedalla {
-      return FORMA_LOGRO[id];
     },
     fecha(iso: string): string {
       return fechaLocal(iso);
@@ -302,7 +298,7 @@ export default defineComponent({
                 :nombre="logro.nombre"
                 :descripcion="logro.descripcion"
                 :desbloqueado="logro.desbloqueado"
-                :forma="formaLogro(logro.id)"
+                :logro="logro.id"
                 :progreso-texto="logro.progresoTexto"
               />
             </li>

@@ -1,0 +1,57 @@
+/** Rutas del arte v2 de Jade VI: correspondencia con personajes, piezas y logros. */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { PERSONAJES_HUMANOS } from "../dominio/index.ts";
+import { NIVELES_IA } from "../ia/index.ts";
+import { IDS_LOGROS, LOGROS } from "../progresion/index.ts";
+import { imagenCondecoracion, imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
+
+function bytes(ruta: string): string {
+  return readFileSync(`public${ruta}`, "latin1");
+}
+
+describe("arte de Jade VI", () => {
+  it("asocia cada personalidad y cada nivel con su retrato v2 existente", () => {
+    for (const personaje of PERSONAJES_HUMANOS) {
+      expect(RETRATO_PERSONAJE[personaje]).toBe(`/art/jade-vi/retratos/${personaje}.webp`);
+    }
+    const rivales = NIVELES_IA.map((nivel) => RETRATO_RIVAL[nivel]);
+    expect(rivales).toEqual([
+      "/art/jade-vi/retratos/aprendiz.webp",
+      "/art/jade-vi/retratos/erudito.webp",
+      "/art/jade-vi/retratos/general.webp",
+      "/art/jade-vi/retratos/emperador.webp",
+      "/art/jade-vi/retratos/emperatriz.webp",
+    ]);
+    for (const ruta of [...Object.values(RETRATO_PERSONAJE), ...Object.values(RETRATO_RIVAL)]) {
+      const contenido = bytes(ruta);
+      expect(contenido.slice(0, 4)).toBe("RIFF");
+      expect(contenido.slice(8, 12)).toBe("WEBP");
+    }
+    expect(new Set([...Object.values(RETRATO_PERSONAJE), ...Object.values(RETRATO_RIVAL)]).size).toBe(10);
+  });
+
+  it("resuelve las doce piezas con nombres normalizados y ficheros distintos", () => {
+    const rutas = new Set<string>();
+    for (const bando of ["blancas", "negras"] as const) {
+      for (const tipo of ["K", "Q", "R", "B", "N", "P"] as const) {
+        const ruta = imagenPieza(bando, tipo);
+        expect(ruta).toMatch(/^\/art\/jade-vi\/piezas\/(blancas|negras)-[a-z]+\.webp$/);
+        expect(bytes(ruta).slice(0, 4)).toBe("RIFF");
+        rutas.add(ruta);
+      }
+    }
+    expect(rutas.size).toBe(12);
+  });
+
+  it("resuelve los dieciséis estados de las ocho condecoraciones reales", () => {
+    expect(IDS_LOGROS).toEqual(LOGROS.map((logro) => logro.id));
+    for (const logro of IDS_LOGROS) {
+      const activa = imagenCondecoracion(logro, true);
+      const bloqueada = imagenCondecoracion(logro, false);
+      expect(activa).toBe(`/art/jade-vi/condecoraciones/${logro}.webp`);
+      expect(bloqueada).toBe(`/art/jade-vi/condecoraciones/${logro}-bloqueada.webp`);
+      expect(bytes(activa)).not.toBe(bytes(bloqueada));
+    }
+  });
+});

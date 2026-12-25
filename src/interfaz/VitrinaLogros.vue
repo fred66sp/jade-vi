@@ -2,7 +2,7 @@
 /** Vitrina compacta de condecoraciones, con el mismo estado que Progreso. */
 import { defineComponent, type PropType } from "vue";
 import type { Logro } from "../progresion/index.ts";
-import { type FormaMedalla, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
+import { imagenCondecoracion } from "./arte.ts";
 import { t } from "./textos.ts";
 
 export interface LogroVitrina {
@@ -10,7 +10,6 @@ export interface LogroVitrina {
   nombre: string;
   descripcion: string;
   desbloqueado: boolean;
-  forma: FormaMedalla;
   progresoTexto: string;
 }
 
@@ -32,8 +31,8 @@ export default defineComponent({
     },
   },
   methods: {
-    imagen(forma: FormaMedalla): string {
-      return IMAGEN_MEDALLA[forma];
+    imagen(logro: LogroVitrina): string {
+      return imagenCondecoracion(logro.id, logro.desbloqueado);
     },
     estado(logro: LogroVitrina): string {
       return t(logro.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -83,12 +82,12 @@ export default defineComponent({
               <span class="vitrina-halo" aria-hidden="true" />
               <img
                 class="vitrina-imagen"
-                :src="imagen(logro.forma)"
+                :src="imagen(logro)"
                 alt=""
                 aria-hidden="true"
                 draggable="false"
-                width="192"
-                height="192"
+                width="128"
+                height="128"
                 loading="lazy"
                 decoding="async"
               >
@@ -139,6 +138,7 @@ export default defineComponent({
   color: var(--jv-text);
   background:
     var(--jv-grano),
+    var(--jv-textura-panel) center / 130px repeat,
     radial-gradient(
       ellipse at 50% 0%,
       color-mix(in srgb, var(--jv-accent-jade) 16%, transparent),
@@ -149,7 +149,7 @@ export default defineComponent({
       color-mix(in srgb, var(--jv-surface-2) 92%, var(--jv-accent-jade)),
       var(--jv-surface)
     );
-  background-blend-mode: soft-light, normal, normal;
+  background-blend-mode: soft-light, soft-light, normal, normal;
   border: 1px solid color-mix(in srgb, var(--jv-gold) 62%, var(--jv-border));
   border-radius: var(--jv-radius-l);
   box-shadow:
@@ -298,10 +298,6 @@ export default defineComponent({
   height: 100%;
   border-radius: 50%;
   object-fit: contain;
-}
-.vitrina-logro.bloqueada .vitrina-imagen {
-  filter: grayscale(0.72) sepia(0.42) saturate(0.55) brightness(0.8) contrast(0.9);
-  opacity: 0.78;
 }
 .vitrina-halo {
   position: absolute;

@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Logro, RegistroPartida } from "../progresion/index.ts";
-import { FORMA_LOGRO, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
+import { IDS_LOGROS, type Logro, type RegistroPartida } from "../progresion/index.ts";
+import { imagenCondecoracion } from "./arte.ts";
 import ProgresoLinea from "./ProgresoLinea.vue";
 import VistaProgreso from "./VistaProgreso.vue";
 
@@ -211,8 +211,8 @@ describe("VistaProgreso con historial real", () => {
     expect(bloqueada?.text()).toContain("Bloqueado");
     expect(bloqueada?.text()).toContain("0 de 1");
     const imagenes = medallas.map((medalla) => medalla.get("img.medalla-imagen").attributes("src"));
-    const formas = Object.values(FORMA_LOGRO);
-    expect(imagenes).toEqual(formas.map((forma) => IMAGEN_MEDALLA[forma]));
+    expect(imagenes).toEqual(IDS_LOGROS.map((id) => imagenCondecoracion(id, id !== "victoria_dificil")));
+    expect(imagenes[3]).toContain("-bloqueada.webp");
   });
 
   it("pinta el historial más reciente primero, con columnas, filtros y paginación de 8", async () => {

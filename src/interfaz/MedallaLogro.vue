@@ -1,45 +1,22 @@
 <script lang="ts">
-/** Condecoración de logro con ilustración original de Jade VI. */
+/** Condecoración de logro con su ilustración v2 y estado conseguido o bloqueado. */
 import { defineComponent, type PropType } from "vue";
 import type { Logro } from "../progresion/index.ts";
+import { imagenCondecoracion } from "./arte.ts";
 import { t } from "./textos.ts";
-
-export type FormaMedalla = "rey" | "caballo" | "torre" | "alfil" | "dama" | "peon" | "loto" | "montana";
-
-export const IMAGEN_MEDALLA: Readonly<Record<FormaMedalla, string>> = {
-  rey: "/art/jade-vi/medalla-primera-victoria.webp",
-  caballo: "/art/jade-vi/medalla-racha-tres.webp",
-  torre: "/art/jade-vi/medalla-victoria-facil.webp",
-  alfil: "/art/jade-vi/medalla-victoria-dificil.webp",
-  dama: "/art/jade-vi/medalla-victoria-experto.webp",
-  peon: "/art/jade-vi/medalla-victoria-sin-ayudas.webp",
-  loto: "/art/jade-vi/medalla-diez-partidas.webp",
-  montana: "/art/jade-vi/medalla-serie-ganada.webp",
-};
-
-export const FORMA_LOGRO: Readonly<Record<Logro, FormaMedalla>> = {
-  primera_victoria: "rey",
-  racha_tres: "caballo",
-  victoria_facil: "torre",
-  victoria_dificil: "alfil",
-  victoria_experto: "dama",
-  victoria_sin_ayudas: "peon",
-  diez_partidas: "loto",
-  serie_ganada: "montana",
-};
 
 export default defineComponent({
   name: "MedallaLogro",
   props: {
+    logro: { type: String as PropType<Logro>, required: true },
     nombre: { type: String, required: true },
     descripcion: { type: String, required: true },
     desbloqueado: { type: Boolean, required: true },
-    forma: { type: String as PropType<FormaMedalla>, required: true },
     progresoTexto: { type: String, required: true },
   },
   computed: {
     imagen(): string {
-      return IMAGEN_MEDALLA[this.forma];
+      return imagenCondecoracion(this.logro, this.desbloqueado);
     },
     estado(): string {
       return t(this.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -49,7 +26,7 @@ export default defineComponent({
 </script>
 
 <template>
-  <article class="medalla" :class="[desbloqueado ? 'desbloqueada' : 'bloqueada', `forma-${forma}`]">
+  <article class="medalla" :class="[desbloqueado ? 'desbloqueada' : 'bloqueada', `logro-${logro}`]">
     <div class="medalla-figura">
       <img
         class="medalla-imagen"
@@ -57,8 +34,8 @@ export default defineComponent({
         alt=""
         aria-hidden="true"
         draggable="false"
-        width="192"
-        height="192"
+        width="128"
+        height="128"
         loading="lazy"
         decoding="async"
       >
@@ -122,10 +99,6 @@ export default defineComponent({
   aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 50%;
-}
-.bloqueada .medalla-imagen {
-  filter: grayscale(0.72) sepia(0.42) saturate(0.55) brightness(0.8) contrast(0.9);
-  opacity: 0.78;
 }
 .candado {
   position: absolute;

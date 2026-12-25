@@ -3,8 +3,9 @@
 import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import { imagenCondecoracion } from "./arte.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
-import MedallaLogro, { type FormaMedalla, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
+import MedallaLogro from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
@@ -161,10 +162,10 @@ describe("MedallaLogro", () => {
   it("muestra la ilustración a color y el estado desbloqueado en texto, sin candado ni filtro", () => {
     const wrapper = mount(MedallaLogro, {
       props: {
+        logro: "primera_victoria",
         nombre: "Primera victoria",
         descripcion: "Gana tu primera partida.",
         desbloqueado: true,
-        forma: "rey",
         progresoTexto: "1 de 1",
       },
     });
@@ -176,78 +177,80 @@ describe("MedallaLogro", () => {
     expect(wrapper.find(".candado").exists()).toBe(false);
     expect(wrapper.find("svg").exists()).toBe(false);
     const img = wrapper.get("img.medalla-imagen");
-    expect(img.attributes("src")).toBe("/art/jade-vi/medalla-primera-victoria.webp");
+    expect(img.attributes("src")).toBe("/art/jade-vi/condecoraciones/primera_victoria.webp");
     expect(img.attributes("alt")).toBe("");
     expect(img.attributes("aria-hidden")).toBe("true");
-    expect(img.attributes("width")).toBe("192");
-    expect(img.attributes("height")).toBe("192");
+    expect(img.attributes("width")).toBe("128");
+    expect(img.attributes("height")).toBe("128");
     expect(img.attributes("style")).toBeUndefined();
-    expect(estilos).toMatch(/\.bloqueada \.medalla-imagen\s*\{[^}]*filter:/);
+    expect(estilos).not.toMatch(/\.bloqueada \.medalla-imagen\s*\{[^}]*filter:/);
     expect(estilos).not.toMatch(/\.desbloqueada \.medalla-imagen\s*\{[^}]*filter:/);
   });
 
-  it("bloqueada muestra candado pequeño, imagen apagada y estado en texto", () => {
+  it("bloqueada muestra candado pequeño, ilustración bloqueada y estado en texto", () => {
     const wrapper = mount(MedallaLogro, {
       props: {
+        logro: "racha_tres",
         nombre: "En racha",
         descripcion: "Gana tres partidas seguidas.",
         desbloqueado: false,
-        forma: "caballo",
         progresoTexto: "1 de 3",
       },
     });
     expect(wrapper.classes()).toContain("bloqueada");
     expect(wrapper.text()).toContain("Bloqueado");
-    expect(wrapper.get("img.medalla-imagen").attributes("src")).toBe("/art/jade-vi/medalla-racha-tres.webp");
+    expect(wrapper.get("img.medalla-imagen").attributes("src")).toBe(
+      "/art/jade-vi/condecoraciones/racha_tres-bloqueada.webp",
+    );
     const candado = wrapper.get(".candado");
     expect(candado.attributes("aria-hidden")).toBe("true");
     expect(candado.attributes("viewBox")).toBe("0 0 24 24");
   });
 
-  it("asigna una ilustración original distinta y coherente a cada forma", () => {
-    const formas: readonly FormaMedalla[] = [
-      "rey",
-      "caballo",
-      "torre",
-      "alfil",
-      "dama",
-      "peon",
-      "loto",
-      "montana",
-    ];
-    const srcs = formas.map((forma) => {
+  it("asigna una ilustración original distinta y coherente a cada logro", () => {
+    const ids = [
+      "primera_victoria",
+      "racha_tres",
+      "victoria_facil",
+      "victoria_dificil",
+      "victoria_experto",
+      "victoria_sin_ayudas",
+      "diez_partidas",
+      "serie_ganada",
+    ] as const;
+    const srcs = ids.map((logro) => {
       const wrapper = mount(MedallaLogro, {
         props: {
+          logro,
           nombre: "Logro",
           descripcion: "Descripción",
           desbloqueado: true,
-          forma,
           progresoTexto: "1 de 1",
         },
       });
-      expect(wrapper.classes()).toContain(`forma-${forma}`);
+      expect(wrapper.classes()).toContain(`logro-${logro}`);
       const img = wrapper.get(".medalla-imagen");
-      expect(img.attributes("width")).toBe("192");
-      expect(img.attributes("height")).toBe("192");
+      expect(img.attributes("width")).toBe("128");
+      expect(img.attributes("height")).toBe("128");
       const src = img.attributes("src");
-      expect(src).toBe(IMAGEN_MEDALLA[forma]);
-      expect(src).toMatch(/^\/art\/jade-vi\/medalla-[a-z-]+\.webp$/);
+      expect(src).toBe(imagenCondecoracion(logro, true));
+      expect(src).toMatch(/^\/art\/jade-vi\/condecoraciones\/[a-z_]+\.webp$/);
       return src;
     });
-    expect(new Set(srcs).size).toBe(formas.length);
+    expect(new Set(srcs).size).toBe(ids.length);
   });
 });
 
 describe("VitrinaLogros", () => {
-  const definiciones: readonly { id: LogroVitrina["id"]; nombre: string; forma: FormaMedalla }[] = [
-    { id: "primera_victoria", nombre: "Primera victoria", forma: "rey" },
-    { id: "racha_tres", nombre: "En racha", forma: "caballo" },
-    { id: "victoria_facil", nombre: "Rival domado", forma: "torre" },
-    { id: "victoria_dificil", nombre: "Cabeza fría", forma: "alfil" },
-    { id: "victoria_experto", nombre: "Maestro de la máquina", forma: "dama" },
-    { id: "victoria_sin_ayudas", nombre: "A pulso", forma: "peon" },
-    { id: "diez_partidas", nombre: "Veterano", forma: "loto" },
-    { id: "serie_ganada", nombre: "Serie ganada", forma: "montana" },
+  const definiciones: readonly { id: LogroVitrina["id"]; nombre: string }[] = [
+    { id: "primera_victoria", nombre: "Primera victoria" },
+    { id: "racha_tres", nombre: "En racha" },
+    { id: "victoria_facil", nombre: "Rival domado" },
+    { id: "victoria_dificil", nombre: "Cabeza fría" },
+    { id: "victoria_experto", nombre: "Maestro de la máquina" },
+    { id: "victoria_sin_ayudas", nombre: "A pulso" },
+    { id: "diez_partidas", nombre: "Veterano" },
+    { id: "serie_ganada", nombre: "Serie ganada" },
   ];
 
   function logros(desbloqueados: readonly LogroVitrina["id"][]): LogroVitrina[] {
@@ -256,7 +259,6 @@ describe("VitrinaLogros", () => {
       nombre: definicion.nombre,
       descripcion: `Descripción de ${definicion.nombre}.`,
       desbloqueado: desbloqueados.includes(definicion.id),
-      forma: definicion.forma,
       progresoTexto: desbloqueados.includes(definicion.id) ? "1 de 1" : "0 de 1",
     }));
   }
@@ -275,7 +277,12 @@ describe("VitrinaLogros", () => {
       definiciones.map((definicion) => definicion.nombre),
     );
     expect(items.map((item) => item.get("img.vitrina-imagen").attributes("src"))).toEqual(
-      definiciones.map((definicion) => IMAGEN_MEDALLA[definicion.forma]),
+      definiciones.map((definicion) =>
+        imagenCondecoracion(
+          definicion.id,
+          definicion.id === "primera_victoria" || definicion.id === "racha_tres",
+        ),
+      ),
     );
     expect(wrapper.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
     expect(wrapper.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);
@@ -284,8 +291,8 @@ describe("VitrinaLogros", () => {
       const img = item.get("img.vitrina-imagen");
       expect(img.attributes("alt")).toBe("");
       expect(img.attributes("aria-hidden")).toBe("true");
-      expect(img.attributes("width")).toBe("192");
-      expect(img.attributes("height")).toBe("192");
+      expect(img.attributes("width")).toBe("128");
+      expect(img.attributes("height")).toBe("128");
       const ficha = item.get("button.vitrina-ficha");
       expect(ficha.attributes("type")).toBe("button");
       const tooltip = item.get(".vitrina-tooltip");

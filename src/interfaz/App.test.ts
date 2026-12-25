@@ -189,11 +189,11 @@ describe("portada de Jade VI", () => {
     const personajes = app.get(".protagonistas-panel.personalidades");
     expect(personajes.findAll(".protagonista")).toHaveLength(5);
     expect(personajes.findAll(".protagonista-retrato").map((img) => img.attributes("src"))).toEqual([
-      "/art/jade-vi/personaje-0.webp",
-      "/art/jade-vi/personaje-1.webp",
-      "/art/jade-vi/personaje-2.webp",
-      "/art/jade-vi/personaje-3.webp",
-      "/art/jade-vi/personaje-4.webp",
+      "/art/jade-vi/retratos/estratega.webp",
+      "/art/jade-vi/retratos/ingeniera.webp",
+      "/art/jade-vi/retratos/profesor.webp",
+      "/art/jade-vi/retratos/aristocrata.webp",
+      "/art/jade-vi/retratos/capitan.webp",
     ]);
     expect(personajes.findAll(".protagonista-nombre").map((item) => item.text())).toEqual([
       "El Estratega",
@@ -208,11 +208,11 @@ describe("portada de Jade VI", () => {
     const adversarios = app.get(".protagonistas-panel.adversarios");
     expect(adversarios.findAll(".protagonista")).toHaveLength(5);
     expect(adversarios.findAll(".protagonista-retrato").map((img) => img.attributes("src"))).toEqual([
-      "/art/jade-vi/rival-0.webp",
-      "/art/jade-vi/rival-1.webp",
-      "/art/jade-vi/rival-2.webp",
-      "/art/jade-vi/rival-3.webp",
-      "/art/jade-vi/rival-4.webp",
+      "/art/jade-vi/retratos/aprendiz.webp",
+      "/art/jade-vi/retratos/erudito.webp",
+      "/art/jade-vi/retratos/general.webp",
+      "/art/jade-vi/retratos/emperador.webp",
+      "/art/jade-vi/retratos/emperatriz.webp",
     ]);
     expect(adversarios.findAll(".protagonista-nivel").map((item) => item.text())).toEqual([
       "Principiante",
@@ -249,11 +249,11 @@ describe("portada de Jade VI", () => {
     const app = montar();
     expect(app.get(".hero-escena").attributes("aria-hidden")).toBe("true");
     expect(app.get(".hero-personaje-humano .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/personaje-0.webp",
+      "/art/jade-vi/retratos/estratega.webp",
     );
     expect(app.get(".hero-personaje-humano .hero-personaje-nombre").text()).toBe("El Estratega");
     expect(app.get(".hero-personaje-rival .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/rival-2.webp",
+      "/art/jade-vi/retratos/general.webp",
     );
     expect(app.get(".hero-personaje-rival .hero-personaje-nombre").text()).toBe("El General");
     expect(app.get(".hero-personaje-rival .hero-personaje-nivel").text()).toBe("Normal");
@@ -261,11 +261,11 @@ describe("portada de Jade VI", () => {
     await app.get(".protagonistas-panel.personalidades").findAll(".protagonista")[4]?.trigger("click");
     await app.get(".protagonistas-panel.adversarios").findAll(".protagonista")[4]?.trigger("click");
     expect(app.get(".hero-personaje-humano .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/personaje-4.webp",
+      "/art/jade-vi/retratos/capitan.webp",
     );
     expect(app.get(".hero-personaje-humano .hero-personaje-nombre").text()).toBe("El Capitán");
     expect(app.get(".hero-personaje-rival .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/rival-4.webp",
+      "/art/jade-vi/retratos/emperatriz.webp",
     );
     expect(app.get(".hero-personaje-rival .hero-personaje-nombre").text()).toBe("La Emperatriz");
     expect(app.get(".hero-personaje-rival .hero-personaje-nivel").text()).toBe("Experto");
@@ -276,7 +276,7 @@ describe("portada de Jade VI", () => {
       expect(separador.attributes("aria-hidden")).toBe("true");
       const imagen = separador.get("img");
       expect(imagen.attributes("alt")).toBe("");
-      expect(imagen.attributes("src")).toBe("/art/jade-vi/separador.svg");
+      expect(imagen.attributes("src")).toBe("/art/jade-vi/ornamentos/separador.webp");
     }
     expect(app.get(".inicio-academia-escena").attributes("aria-hidden")).toBe("true");
     expect(app.find(".inicio-honores .vitrina").exists()).toBe(true);
@@ -397,7 +397,9 @@ describe("preparación de partida", () => {
     expect(app.get(".arena-chips").text()).toContain("Caballería");
     expect(app.get(".arena-chips").text()).toContain("Experto");
     expect(app.get(".panel-jugador.humano .jugador-nombre").text()).toBe("El Capitán");
-    expect(app.get(".panel-jugador.rival .retrato").attributes("src")).toBe("/art/jade-vi/rival-4.webp");
+    expect(app.get(".panel-jugador.rival .retrato").attributes("src")).toBe(
+      "/art/jade-vi/retratos/emperatriz.webp",
+    );
   });
 });
 
@@ -577,7 +579,7 @@ describe("diálogos y cierre de partida", () => {
     expect(desbloqueo.attributes("aria-modal")).toBe("true");
     expect(desbloqueo.text()).toContain("Primera victoria");
     expect(desbloqueo.get("img.desbloqueo-medalla").attributes("src")).toBe(
-      "/art/jade-vi/medalla-primera-victoria.webp",
+      "/art/jade-vi/condecoraciones/primera_victoria.webp",
     );
     expect(document.activeElement).toBe(desbloqueo.element);
     await desbloqueo.get(".boton.primario").trigger("click");
@@ -805,8 +807,8 @@ describe("integraciones de Academia y Progreso", () => {
 
 describe("lógica de partida y formato", () => {
   it("los retratos y expresiones exportadas corresponden al arte Jade VI", () => {
-    expect(RETRATO_PERSONAJE.estratega).toBe("/art/jade-vi/personaje-0.webp");
-    expect(RETRATO_RIVAL.experto).toBe("/art/jade-vi/rival-4.webp");
+    expect(RETRATO_PERSONAJE.estratega).toBe("/art/jade-vi/retratos/estratega.webp");
+    expect(RETRATO_RIVAL.experto).toBe("/art/jade-vi/retratos/emperatriz.webp");
     expect(Object.keys(RETRATO_PERSONAJE)).toHaveLength(5);
     expect(Object.keys(RETRATO_RIVAL)).toHaveLength(5);
   });

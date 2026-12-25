@@ -82,8 +82,8 @@ describe("service worker", () => {
     expect(serviceWorker).not.toMatch(/https?:\/\//);
   });
 
-  it("precarga el marcador y los recursos originales de Jade VI sin el arte heredado", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v3"');
+  it("precarga el marcador y los recursos v4 de Jade VI sin arte obsoleto", () => {
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v4"');
     for (const familia of ["niramit", "koho"]) {
       for (const peso of [400, 500, 600, 700]) {
         expect(serviceWorker).toContain(`"/fonts/${familia}-${peso}.woff2"`);
@@ -91,62 +91,92 @@ describe("service worker", () => {
     }
     expect(serviceWorker).not.toMatch(/alegreya|cinzel|inconsolata/i);
     expect(serviceWorker).toContain('"/art/jade-vi/emblema.webp"');
-    const svgNuevos = [
-      "cabeceras/palacio-imperial.svg",
-      "cabeceras/montanas-de-jade.svg",
-      "cabeceras/jardines-imperiales.svg",
-      "cabeceras/gran-muralla.svg",
-      "cabeceras/reino-atardecer.svg",
-      "escenas/camara-estrategia-dia.svg",
-      "escenas/camara-estrategia-noche.svg",
-      "escenas/palacio-dia.svg",
-      "escenas/palacio-noche.svg",
-      "escenas/biblioteca-imperial-dia.svg",
-      "escenas/biblioteca-imperial-noche.svg",
-      "ornamentos/separador-nubes.svg",
-      "ornamentos/sello-cinabrio.svg",
-      "ornamentos/marco-laca.svg",
-    ];
-    for (const recurso of svgNuevos) {
-      expect(serviceWorker).toContain(`"/art/jade-vi/${recurso}"`);
-      expect(readFileSync(`public/art/jade-vi/${recurso}`, "utf8")).toContain("<svg");
+    expect(serviceWorker).toContain('"/art/jade-vi/footer.webp"');
+
+    for (const ornamento of ["esquina", "filigrana", "celosia"]) {
+      expect(serviceWorker).toContain(`"/art/jade-vi/${ornamento}.svg"`);
+      expect(readFileSync(`public/art/jade-vi/${ornamento}.svg`, "utf8")).toContain("<svg");
     }
 
     const webp = [
-      "sky",
-      "cartela",
-      "footer",
-      ...[0, 1, 2, 3, 4].map((i) => `personaje-${i}`),
-      ...[0, 1, 2, 3, 4].map((i) => `rival-${i}`),
+      "cabeceras/palacio",
+      "cabeceras/palacio-nocturno",
+      "cabeceras/jardin-amanecer",
+      "cabeceras/jardin-ocaso",
+      "cabeceras/montanas",
+      "escenas/camara-estrategia-dia",
+      "escenas/camara-estrategia-noche",
+      "escenas/biblioteca-imperial-dia",
+      "escenas/biblioteca-imperial-noche",
+      "escenas/sala-honores-dia",
+      "escenas/sala-honores-noche",
+      ...["rey", "dama", "torre", "alfil", "caballo", "peon"].flatMap((pieza) => [
+        `piezas/blancas-${pieza}`,
+        `piezas/negras-${pieza}`,
+      ]),
+      ...[
+        "estratega",
+        "ingeniera",
+        "profesor",
+        "aristocrata",
+        "capitan",
+        "aprendiz",
+        "erudito",
+        "general",
+        "emperador",
+        "emperatriz",
+      ].map((retrato) => `retratos/${retrato}`),
+      ...[
+        "primera_victoria",
+        "racha_tres",
+        "victoria_facil",
+        "victoria_dificil",
+        "victoria_experto",
+        "victoria_sin_ayudas",
+        "diez_partidas",
+        "serie_ganada",
+      ].flatMap((logro) => [`condecoraciones/${logro}`, `condecoraciones/${logro}-bloqueada`]),
+      "ornamentos/separador",
+      "ornamentos/cartela",
+      "ornamentos/dragon",
+      "ornamentos/borla",
       "academia-tablero-y-piezas",
       "academia-desarrollo-y-centro",
       "academia-jaque-y-jaque-mate",
       "academia-promocion-y-finales",
-      "medalla-primera-victoria",
-      "medalla-racha-tres",
-      "medalla-victoria-facil",
-      "medalla-victoria-dificil",
-      "medalla-victoria-experto",
-      "medalla-victoria-sin-ayudas",
-      "medalla-diez-partidas",
-      "medalla-serie-ganada",
+      "texturas/pergamino",
+      "texturas/jade",
+      "texturas/madera",
+      "texturas/celosia",
+      "texturas/ondas",
+      "texturas/bambu",
+      "texturas/cinabrio",
+      "texturas/oro",
     ];
+
     for (const nombre of webp) {
       const ruta = `/art/jade-vi/${nombre}.webp`;
-      expect(serviceWorker).toContain(`"${ruta}"`);
-      const bytes = readFileSync(`public${ruta}`, "utf8");
-      expect(bytes.slice(0, 4)).toBe("RIFF");
-      expect(bytes.slice(8, 12)).toBe("WEBP");
-      expect(bytes.length).toBeLessThan(900_000);
+      expect(serviceWorker, nombre).toContain(`"${ruta}"`);
+      const bytes = readFileSync(`public${ruta}`, "latin1");
+      expect(bytes.slice(0, 4), nombre).toBe("RIFF");
+      expect(bytes.slice(8, 12), nombre).toBe("WEBP");
+      expect(bytes.length, nombre).toBeLessThan(900_000);
     }
-    for (const ornamento of ["separador", "esquina", "filigrana", "celosia"]) {
-      expect(serviceWorker).toContain(`"/art/jade-vi/${ornamento}.svg"`);
-      expect(readFileSync(`public/art/jade-vi/${ornamento}.svg`, "utf8")).toContain("<svg");
+    for (const obsoleto of [
+      "/art/jade-vi/sky.webp",
+      "/art/jade-vi/cartela.webp",
+      "/art/jade-vi/separador.svg",
+      "/art/jade-vi/cabeceras/palacio-imperial.svg",
+      "/art/jade-vi/escenas/palacio-dia.svg",
+      "/art/jade-vi/personaje-",
+      "/art/jade-vi/rival-",
+      "/art/jade-vi/medalla-",
+      "/art/sky-original",
+      "/art/study-",
+      "/art/parlor-",
+    ]) {
+      expect(serviceWorker, obsoleto).not.toContain(obsoleto);
     }
-    expect(serviceWorker).not.toContain("/art/sky-original");
-    expect(serviceWorker).not.toContain("/art/study-");
-    expect(serviceWorker).not.toContain("/art/parlor-");
-    expect(serviceWorker).not.toContain("/art/medalla-");
   });
 
   it("el índice precarga solo las fuentes nuevas Niramit y KoHo", () => {

@@ -395,19 +395,18 @@ fotografía ni render 3D. Dos temas equivalentes: claro «palacio de día» y
 oscuro «sala de laca». PWA offline cache-first con manifest, service worker,
 icono y recursos locales, sin CDN ni descargas externas en ejecución.
 
-El arte servido está en `public/art/jade-vi/`: cabecera (`sky.webp`), cartela,
-pie, personajes (`personaje-0..4.webp` en orden `PERSONAJES_HUMANOS`), rivales
-(`rival-0..4.webp` en orden `NIVELES_IA`), portadas de Academia, medallas de
-logro y ornamentos SVG, más el icono propio `public/favicon.svg`; el origen,
-las dimensiones y el peso real están en [`art-inventory.md`](art-inventory.md).
-Las hojas fuente (`sky-original.png` y `source/*`) se conservan intactas. El
-recorte y la optimización se realizaron en `jv-5` y se conectaron a la interfaz
-en `jv-9`. La PWA (`index.html`, `manifest.webmanifest` y
-`sw.js`) está actualizada con identidad Jade VI, caché `jade-vi-v1` y precarga
-de los recursos nuevos, sin recursos externos. La
-sesión real de Chromium headless registrada en [`verificacion.md`](verificacion.md)
-comprobó el service worker activo, la caché `jade-vi-v1` con 37 recursos y una
-recarga offline servida desde caché; la verificación visual completa, otros
+El arte servido está en `public/art/jade-vi/`: emblema transparente, pie
+ilustrado, cabeceras panorámicas WebP, escenas ambientales día/noche, piezas
+WebP con transparencia, retratos normalizados de `PERSONAJES_HUMANOS` y
+`NIVELES_IA`, portadas de Academia, condecoraciones por logro y estado,
+ornamentos y texturas de material, más el icono propio `public/favicon.svg`;
+el origen, las dimensiones y el peso real están en
+[`art-inventory.md`](art-inventory.md). Las hojas fuente y los paquetes
+entregados por el PO se conservan fuera del directorio servido. La PWA
+(`index.html`, `manifest.webmanifest` y `sw.js`) está actualizada con identidad
+Jade VI, caché `jade-vi-v4` y precarga de los recursos nuevos, sin recursos
+externos; la comprobación técnica de carga y offline se registra en
+[`verificacion.md`](verificacion.md). La verificación visual completa, otros
 navegadores y la aceptación visual del PO quedan pendientes. La dirección
 visual y los criterios de interfaz están en [`DESIGN.md`](DESIGN.md).
 
@@ -485,7 +484,7 @@ la columna de estado, sin referencias a capas retiradas.
 | RF-18 | Interfaz monolingüe en castellano con diccionario único y tipado. | Implementado en `jv-9` en `src/interfaz/textos.ts`; pruebas unitarias en verde; queda por completar la verificación visual en navegador | [`verificacion.md`](verificacion.md) |
 | RF-19 | Sonido sintetizado con Web Audio, opcional y con degradación sin fallo. | Implementado en `jv-9` en `src/interfaz/sonido.ts` (Web Audio sintetizado, creación perezosa y sin contexto si está desactivado); queda por verificar en navegador real | Sección 7.6, [`verificacion.md`](verificacion.md) |
 | RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Implementado en `jv-9`: tokens en `src/interfaz/tema.css`, dos temas equivalentes y arte local; contraste calculado sobre tokens (no sobre render final) en [`verificacion.md`](verificacion.md); quedan por completar la verificación visual y la medición sobre render final | [`DESIGN.md`](DESIGN.md), [`verificacion.md`](verificacion.md) |
-| RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Implementado en `jv-9`: `index.html`, `manifest.webmanifest`, `sw.js` con caché `jade-vi-v1` y precarga de recursos nuevos, y `public/favicon.svg`; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo, caché de 37 recursos y una recarga offline; quedan por verificar otros flujos y navegadores | Sección 7.7, [`verificacion.md`](verificacion.md) |
+| RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Implementado en `jv-9` y actualizado con la integración artística v2: `index.html`, `manifest.webmanifest`, `sw.js` con caché `jade-vi-v4` y precarga de recursos nuevos, y `public/favicon.svg`; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo y recarga offline; quedan por verificar otros flujos y navegadores | Sección 7.7, [`verificacion.md`](verificacion.md) |
 | RF-22 | Portada de diez bloques en orden y vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Implementado en `jv-9` en `src/interfaz/App.vue` con portada de diez bloques y las cinco vistas; la sesión real de Chromium headless cubrió Inicio y Jugar y anchos parciales; queda por completar la verificación visual | [`DESIGN.md`](DESIGN.md), sección 7.9 |
 | RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Implementado en `jv-8` en estadísticas por variante, Academia por variante y variante en el historial evaluado por los logros; previsualizaciones derivadas del catálogo implementadas en la interfaz en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
 

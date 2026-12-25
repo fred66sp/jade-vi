@@ -16,6 +16,7 @@ import {
   type TipoPieza,
   varianteDe,
 } from "../motor/index.ts";
+import { imagenPieza } from "./arte.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 
 const ARCHIVOS = "abcdef" as const;
@@ -296,6 +297,7 @@ export default defineComponent({
     },
   },
   methods: {
+    imagenPieza,
     t,
     activarCasilla(casilla: number): void {
       if (!this.interactivo) return;
@@ -568,61 +570,16 @@ export default defineComponent({
           >
             <title>{{ pieza.etiqueta }}</title>
             <g class="pieza-forma">
-              <path class="pieza-base" d="M -17 25 H 17 L 13 19 H -13 Z" />
-              <template v-if="pieza.pieza.tipo === 'K'">
-                <path
-                  class="pieza-cuerpo"
-                  d="M -12 19 L -14 6 L -17 -4 L -9 0 L 0 -10 L 9 0 L 17 -4 L 14 6 L 12 19 Z"
-                />
-                <path
-                  class="pieza-cuerpo"
-                  d="M -2 -23 H 2 V -18 H 7 V -14 H 2 V -9 H -2 V -14 H -7 V -18 H -2 Z"
-                />
-                <path class="pieza-brillo" d="M -7 -2 L 0 -8 L 7 -2" />
-              </template>
-              <template v-else-if="pieza.pieza.tipo === 'Q'">
-                <path
-                  class="pieza-cuerpo"
-                  d="M -12 19 L -15 3 L -10 9 L -8 -6 L -3 6 L 0 -11 L 3 6 L 8 -6 L 10 9 L 15 3 L 12 19 Z"
-                />
-                <circle class="pieza-cuerpo" cx="-8" cy="-8" r="2.4" />
-                <circle class="pieza-cuerpo" cx="0" cy="-13" r="2.6" />
-                <circle class="pieza-cuerpo" cx="8" cy="-8" r="2.4" />
-                <path class="pieza-brillo" d="M -7 4 L -4 11 M 0 2 V 12 M 7 4 L 4 11" />
-              </template>
-              <template v-else-if="pieza.pieza.tipo === 'R'">
-                <path
-                  class="pieza-cuerpo"
-                  d="M -13 19 V -6 H -16 V -19 H -8 V -13 H -3 V -19 H 3 V -13 H 8 V -19 H 16 V -6 H 13 V 19 Z"
-                />
-                <path class="pieza-brillo" d="M -8 16 H 8 M -7 -2 H 7" />
-              </template>
-              <template v-else-if="pieza.pieza.tipo === 'B'">
-                <path
-                  class="pieza-cuerpo"
-                  d="M -13 19 C -13 11 -8 8 -7 2 C -12 -4 -8 -14 0 -22 C 8 -14 12 -4 7 2 C 8 8 13 11 13 19 Z"
-                />
-                <circle class="pieza-cuerpo" cx="0" cy="-24" r="2.5" />
-                <path class="pieza-brillo" d="M -2 -12 L 5 -4" />
-              </template>
-              <template v-else-if="pieza.pieza.tipo === 'N'">
-                <path
-                  class="pieza-cuerpo"
-                  d="M -13 19 L -13 12 C -18 8 -17 0 -12 -5 C -10 -8 -7 -11 -4 -13 L -3 -21 L 3 -15 L 9 -13 C 15 -9 17 -1 12 5 L 7 6 L 6 12 L 10 19 Z"
-                />
-                <circle class="pieza-brillo" cx="5" cy="-7" r="1.7" />
-              </template>
-              <template v-else>
-                <circle class="pieza-cuerpo" cx="0" cy="-10" r="6.5" />
-                <path class="pieza-cuerpo" d="M -9 19 C -11 11 -6 7 0 4 C 6 7 11 11 9 19 Z" />
-                <path class="pieza-brillo" d="M -4 13 H 4" />
-              </template>
-              <path
-                v-if="pieza.pieza.bando === 'blancas'"
-                class="pieza-detalle"
-                d="M 0 13.5 L 2.5 16 L 0 18.5 L -2.5 16 Z"
+              <image
+                class="pieza-imagen"
+                :href="imagenPieza(pieza.pieza.bando, pieza.pieza.tipo)"
+                x="-27"
+                y="-38"
+                width="54"
+                height="76"
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
               />
-              <circle v-else class="pieza-detalle" cx="0" cy="16" r="2.1" />
             </g>
           </g>
         </g>
@@ -701,6 +658,14 @@ export default defineComponent({
             :data-promocion="opcion.pieza"
             @click="elegirPromocion(opcion.pieza)"
           >
+            <img
+              class="opcion-promocion-imagen"
+              :src="imagenPieza(estado.turno, opcion.pieza)"
+              alt=""
+              aria-hidden="true"
+              width="54"
+              height="76"
+            >
             <span class="opcion-nombre">{{ opcion.nombre }}</span>
           </button>
         </div>
@@ -827,53 +792,10 @@ export default defineComponent({
   pointer-events: none;
 }
 .pieza-forma {
-  filter: drop-shadow(0 2px 1.4px rgba(0, 0, 0, 0.42));
+  filter: drop-shadow(0 2.4px 1.8px rgba(0, 0, 0, 0.52));
 }
-.pieza-base,
-.pieza-cuerpo,
-.pieza-detalle {
-  stroke-width: 2.35;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.pieza-blancas .pieza-base,
-.pieza-blancas .pieza-cuerpo {
-  fill: var(--jv-piece-white);
-  stroke: var(--jv-piece-white-stroke);
-}
-.pieza-negras .pieza-base,
-.pieza-negras .pieza-cuerpo {
-  fill: var(--jv-piece-black);
-  stroke: var(--jv-piece-black-stroke);
-}
-.pieza-blancas .pieza-base {
-  fill: color-mix(in srgb, var(--jv-piece-white) 86%, var(--jv-gold));
-}
-.pieza-negras .pieza-base {
-  fill: color-mix(in srgb, var(--jv-piece-black) 88%, var(--jv-jade-panel-1, var(--jv-lacquer)));
-}
-.pieza-brillo {
-  fill: none;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pieza-blancas .pieza-brillo {
-  stroke: var(--jv-piece-white-stroke);
-  opacity: 0.55;
-}
-.pieza-negras .pieza-brillo {
-  stroke: var(--jv-piece-black-stroke);
-  opacity: 0.75;
-}
-.pieza-detalle {
-  stroke: none;
-}
-.pieza-blancas .pieza-detalle {
-  fill: var(--jv-piece-white-stroke);
-}
-.pieza-negras .pieza-detalle {
-  fill: var(--jv-piece-black-stroke);
+.pieza-imagen {
+  display: block;
 }
 .pieza-animada .pieza-forma {
   transform-box: fill-box;

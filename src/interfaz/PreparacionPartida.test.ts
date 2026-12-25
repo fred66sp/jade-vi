@@ -105,9 +105,13 @@ describe("Preparación de partida", () => {
     expect(imagenes).toHaveLength(PERSONAJES_HUMANOS.length + NIVELES_IA.length);
 
     const personajes = imagenes.slice(0, PERSONAJES_HUMANOS.length);
-    expect(personajes.map((img) => img.attributes("src"))).toEqual(
-      PERSONAJES_HUMANOS.map((_, indice) => `/art/jade-vi/personaje-${indice}.webp`),
-    );
+    expect(personajes.map((img) => img.attributes("src"))).toEqual([
+      "/art/jade-vi/retratos/estratega.webp",
+      "/art/jade-vi/retratos/ingeniera.webp",
+      "/art/jade-vi/retratos/profesor.webp",
+      "/art/jade-vi/retratos/aristocrata.webp",
+      "/art/jade-vi/retratos/capitan.webp",
+    ]);
     personajes.forEach((img, indice) => {
       const personaje = PERSONAJES_HUMANOS[indice] ?? "estratega";
       expect(img.attributes("alt")).toBe(
@@ -116,9 +120,13 @@ describe("Preparación de partida", () => {
     });
 
     const rivales = imagenes.slice(PERSONAJES_HUMANOS.length);
-    expect(rivales.map((img) => img.attributes("src"))).toEqual(
-      NIVELES_IA.map((_, indice) => `/art/jade-vi/rival-${indice}.webp`),
-    );
+    expect(rivales.map((img) => img.attributes("src"))).toEqual([
+      "/art/jade-vi/retratos/aprendiz.webp",
+      "/art/jade-vi/retratos/erudito.webp",
+      "/art/jade-vi/retratos/general.webp",
+      "/art/jade-vi/retratos/emperador.webp",
+      "/art/jade-vi/retratos/emperatriz.webp",
+    ]);
     rivales.forEach((img, indice) => {
       const nivel = NIVELES_IA[indice] ?? "normal";
       expect(img.attributes("alt")).toBe(texto("retrato.rival", { rival: texto(`rival.${nivel}`) }));
@@ -135,11 +143,11 @@ describe("Preparación de partida", () => {
     const app = montar({ personaje: "capitan", nivel: "experto" });
     const previas = app.findAll("img.previa-retrato");
     expect(previas).toHaveLength(2);
-    expect(previas[0]?.attributes("src")).toBe("/art/jade-vi/personaje-4.webp");
+    expect(previas[0]?.attributes("src")).toBe("/art/jade-vi/retratos/capitan.webp");
     expect(previas[0]?.attributes("alt")).toBe(
       texto("retrato.personaje", { personaje: texto("personaje.capitan") }),
     );
-    expect(previas[1]?.attributes("src")).toBe("/art/jade-vi/rival-4.webp");
+    expect(previas[1]?.attributes("src")).toBe("/art/jade-vi/retratos/emperatriz.webp");
     expect(previas[1]?.attributes("alt")).toBe(texto("retrato.rival", { rival: texto("rival.experto") }));
   });
 
