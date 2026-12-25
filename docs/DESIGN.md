@@ -4,10 +4,11 @@ Sistema visual del producto. Este documento fija la dirección, los roles de
 color, la tipografía, la forma, los componentes y los criterios de calidad. Los
 tokens están implementados en `src/interfaz/tema.css` y los componentes en
 `src/interfaz/`. La evolución artística «El Palacio de Jade» se encuentra en
-curso: esta primera entrega incorpora el sistema tipográfico y material, la
-cabecera dinámica, la navegación, el pie y la primera composición de la Cámara
-de Estrategia; el traslado del lenguaje aprobado a la portada, la configuración,
-la Academia y el Progreso queda pendiente de la aceptación visual del PO. La
+curso: la primera entrega incorpora el sistema material, la cabecera dinámica,
+la navegación, el pie y la primera composición de la Cámara de Estrategia; la
+segunda entrega sustituye la tipografía por Niramit y KoHo y traslada el
+lenguaje aprobado a la portada. El traslado a la configuración, la Academia y
+el Progreso queda pendiente de la aceptación visual del PO. La
 verificación visual completa en navegador, la medición de contraste sobre el
 render final y la aceptación visual del PO quedan pendientes. La fuente
 normativa de reglas y variantes es
@@ -41,9 +42,12 @@ están en [`PRD.md`](PRD.md).
 Los tokens `--jv-*` están fijados en `src/interfaz/tema.css` (`jv-9`) y se
 repiten entre el tema claro por `prefers-color-scheme` y por
 `data-theme="light"`; `tema.test.ts` comprueba que ambos bloques no divergen.
-Los tokens completos de tablero, piezas, duraciones, sombras y textura viven en
-ese fichero. El contraste se ha calculado sobre los tokens de `tema.css`, no
-sobre el render final (detalle en [`verificacion.md`](verificacion.md)).
+Los tokens completos de tablero, piezas, duraciones, sombras, textura y escenas
+ambientales (`--jv-escena-duelo`, `--jv-escena-portada` y
+`--jv-escena-biblioteca`, con variante de día y de noche en los dos bloques
+claros) viven en ese fichero. El contraste se ha calculado sobre los tokens de
+`tema.css`, no sobre el render final (detalle en
+[`verificacion.md`](verificacion.md)).
 
 ### 2.1 Tema claro «palacio de día»
 
@@ -113,20 +117,21 @@ sobre el render final (detalle en [`verificacion.md`](verificacion.md)).
 
 ## 3. Tipografía
 
-- **Prosa e interfaz**: Alegreya local bajo licencia OFL
-  (`public/fonts/alegreya-latin.woff2` y `OFL-Alegreya.txt`), con tamaño base
-  de 16 px e interlineado cómodo para lectura sostenida; jerarquía por tamaño,
-  peso y espaciado.
-- **Títulos y etiquetas de sección**: Cinzel local bajo licencia OFL
-  (`public/fonts/cinzel-latin.woff2` y `OFL-Cinzel.txt`), con tracking contenido
-  y sin sustituir la jerarquía por decoración.
-- **Coordenadas, notación e historial**: Inconsolata local bajo licencia OFL,
-  disponible en `public/fonts/` (con `OFL-Inconsolata.txt` y
-  `inconsolata-var.woff2`), para coordenadas de casilla, notación de jugadas,
-  contadores y listas de movimientos.
+- **Prosa e interfaz**: Niramit de Google Fonts, servida localmente bajo
+  licencia OFL (`public/fonts/niramit-400.woff2`, `-500`, `-600`, `-700` y
+  `OFL-Niramit.txt`), con tamaño base de 16 px e interlineado cómodo para
+  lectura sostenida; jerarquía por tamaño, peso y espaciado.
+- **Títulos y etiquetas de sección**: KoHo de Google Fonts, servida localmente
+  bajo licencia OFL (`public/fonts/koho-400.woff2`, `-500`, `-600`, `-700` y
+  `OFL-KoHo.txt`), con tracking contenido y sin sustituir la jerarquía por
+  decoración.
+- **Coordenadas, notación e historial**: KoHo asume también el rol de
+  `--jv-font-mono` para coordenadas de casilla, notación de jugadas, contadores
+  y listas de movimientos; toda la interfaz emplea solo Niramit y KoHo.
 - Sin fuentes externas ni CDN. Los textos de interfaz mantienen tamaño y
   contraste legibles en ambos temas y en los anchos soportados; los tokens
-  `--jv-font`, `--jv-font-title` y `--jv-font-mono` son la fuente única.
+  `--jv-font`, `--jv-font-title` y `--jv-font-mono` son la fuente única y
+  declaran las ocho caras locales con `font-display: swap`.
 
 ## 4. Forma y profundidad
 
@@ -214,10 +219,19 @@ navegador y la aceptación visual del PO quedan pendientes.
   agrupan en el panel del adversario, el historial se integra bajo el
   personaje y la vitrina de condecoraciones se sitúa bajo el tablero. El
   tablero sigue siendo un componente SVG funcional, no una imagen rasterizada.
-- **Alcance de la primera entrega**: la portada conserva su estructura de diez
-  bloques y el resto de vistas mantienen su composición actual a la espera de
-  la aceptación visual del PO; el lenguaje aprobado se trasladará después a
-  portada, configuración, Academia y Progreso.
+- **Portada (`jv-19`)**: segunda entrega que traslada el lenguaje aprobado a
+  la vista de Inicio manteniendo sus diez bloques en orden. El hero usa las
+  escenas `palacio-dia.svg` y `palacio-noche.svg` como fondo ambiental con
+  fundido, un panel editorial para el titular, la descripción, las acciones y
+  los indicadores, y una composición central con el tablero funcional
+  flanqueado por los retratos del personaje y del rival seleccionados. Los
+  modos se presentan en una rejilla compacta, las personalidades y los
+  rivales ocupan dos paneles de jade equilibrados, la Academia usa la escena
+  `biblioteca-imperial-dia.svg`/`-noche.svg` con panel propio, la vitrina de
+  honores ocupa todo el ancho del contenedor (ocho columnas desde 900 px) y
+  cuatro separadores ornamentales locales marcan el ritmo entre secciones. La
+  configuración, la Academia como vista y el Progreso mantienen su composición
+  actual a la espera de la aceptación visual del PO.
 
 ### 5.4 Secciones de la portada
 
@@ -237,8 +251,9 @@ navegador y la aceptación visual del PO quedan pendientes.
 - Footer ilustrado.
 
 La portada de diez bloques y las cinco vistas están implementadas en `App.vue`;
-su recomposición artística completa queda pendiente de la aceptación visual de
-la primera entrega y de los recursos definitivos.
+la portada ya incorpora el lenguaje artístico de la Cámara de Estrategia y su
+aceptación visual, la de la primera entrega y la de los recursos definitivos
+quedan pendientes.
 
 ### 5.5 Iconografía, ornamentos y gráficos
 
@@ -275,9 +290,11 @@ El arte original recortado y optimizado que sirve la interfaz está en
 - `separador.svg`, `esquina.svg`, `filigrana.svg` y `celosia.svg`: ornamentos
   vectoriales locales.
 - `cabeceras/*.svg`, `escenas/*.svg` y `ornamentos/*.svg`: recursos
-  provisionales de exploración procedentes del paquete de composición; las
-  escenas de la Cámara de Estrategia (día y noche) ya se consumen y el resto
-  queda preparado para las siguientes pantallas.
+  provisionales de exploración procedentes del paquete de composición; ya se
+  consumen las escenas de la Cámara de Estrategia (día y noche), las de la
+  portada (`palacio-dia/noche.svg`) y las del bloque de Academia
+  (`biblioteca-imperial-dia/noche.svg`); `sala-honores` y los ornamentos
+  permanecen preparados para las siguientes pantallas.
 - Icono propio en `public/favicon.svg`.
 
 Las hojas fuente se conservan intactas: `sky-original.png` y `source/cartela.png`,
@@ -290,9 +307,10 @@ recursos definitivos están en [`art-inventory.md`](art-inventory.md).
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v2`, precarga de las fuentes locales, el emblema, los
-  paisajes, la escena de la Cámara de Estrategia y el arte existente, sin
-  recursos externos; icono local `public/favicon.svg`.
+  Jade VI, caché `jade-vi-v3`, precarga de las fuentes locales Niramit y KoHo,
+  el emblema, los paisajes, las escenas de la Cámara de Estrategia, la portada
+  y la biblioteca, y el arte existente, sin recursos externos; icono local
+  `public/favicon.svg`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -376,8 +394,9 @@ recursos definitivos están en [`art-inventory.md`](art-inventory.md).
   imágenes ni recursos externos ni descargas en ejecución.
 - El diseño es responsive sin desbordamiento horizontal en 1440, 1024, 768, 390
   y 320 px; la primera entrega artística comprueba la cabecera, la navegación, el
-  pie y la Cámara de Estrategia en ambos temas y anchos representativos. Queda
-  pendiente la revisión completa del resto de vistas y de su recomposición
+  pie y la Cámara de Estrategia, y la segunda añade la portada y la tipografía
+  Niramit/KoHo, pendientes ambas de revisión visual en navegador. La
+  configuración, la Academia como vista y el Progreso esperan su recomposición
   artística tras la aceptación visual del PO.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no

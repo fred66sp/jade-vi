@@ -759,3 +759,51 @@ completa de portada, configuración, Academia y Progreso quedan pendientes; los
 SVG de cabeceras, escenas y ornamentos son provisionales de exploración. El
 paquete `docs/jade-vi-assets-web.zip` no se integra en la entrega y las
 capturas temporales de la sesión se eliminaron al cerrarla.
+
+## 16. Segunda entrega de la evolución artística: portada y tipografía (`jv-19`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-25 sobre la rama
+`style/artistic-evolution`. Alcance de la entrega: traslado del lenguaje
+visual aprobado a la portada y sustitución de la tipografía local por las
+fuentes de Google Fonts Niramit y KoHo, servidas localmente bajo licencia OFL.
+No se modificaron motor, reglas, IA, dominio, persistencia, estadística,
+condecoraciones ni validación de Academia.
+
+Resultados observados:
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 23 ficheros y 303 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 21 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 82 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+
+- Las ocho caras locales (`niramit-400..700.woff2` y `koho-400..700.woff2`) y
+  sus licencias viven en `public/fonts/`; se retiraron Alegreya, Cinzel e
+  Inconsolata. `tema.css` declara las ocho caras con `font-display: swap`,
+  `--jv-font` usa Niramit, `--jv-font-title` y `--jv-font-mono` usan KoHo, y
+  `index.html` precarga Niramit 400 y KoHo 700.
+- La portada conserva sus diez bloques y los selectores funcionales: hero con
+  escenas `palacio-dia/noche.svg` y panel editorial, tablero reutilizable
+  flanqueado por los retratos del personaje y del rival seleccionados, cuatro
+  modos compactos, tres reglas, dos paneles de jade equilibrados para
+  personalidades y adversarios, bloque de Academia con escenas
+  `biblioteca-imperial-dia/noche.svg`, vitrina de honores a ancho completo
+  (ocho columnas desde 900 px) y cuatro separadores ornamentales decorativos.
+- La PWA sube a la caché `jade-vi-v3` y precarga las ocho fuentes y las cuatro
+  escenas nuevas de portada y Academia.
+- Pruebas añadidas o ajustadas: fuentes y tokens de escena en
+  `tema.test.ts`; precarga del índice, fuentes, escenas y caché en
+  `pwa.test.ts`; personajes enfrentados y separadores accesibles en
+  `App.test.ts`.
+- Los tokens de texto sobre paneles de jade usan `--jv-jade-panel-text` y
+  `--jv-jade-panel-text-soft`, cuyo contraste AA frente a
+  `--jv-jade-panel-1` comprueba `tema.test.ts`.
+
+Límites declarados: no se ha ejecutado verificación visual en navegador real
+para esta entrega; la medición de contraste sobre píxeles del render final, la
+revisión responsive en navegador y la aceptación visual del PO quedan
+pendientes. Las escenas de portada y Academia son SVG provisionales de
+exploración y los avisos de lint y el aviso de importación dinámica del build
+son preexistentes.

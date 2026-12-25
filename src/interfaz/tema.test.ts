@@ -47,6 +47,8 @@ const NUEVOS_TOKENS = [
   "--jv-gold-bright",
   "--jv-gold-deep",
   "--jv-escena-duelo",
+  "--jv-escena-portada",
+  "--jv-escena-biblioteca",
   "--jv-cielo-filtro",
 ];
 
@@ -106,25 +108,27 @@ describe("tema", () => {
 
   it("declara las fuentes locales y la jerarquía tipográfica", () => {
     const caras = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1] ?? "");
-    const cara = (familia: string) =>
-      caras.find((texto) => texto.includes(`font-family: "${familia}"`)) ?? "";
-
-    const alegreya = cara("Alegreya");
-    expect(alegreya).toContain("font-weight: 400 900");
-    expect(alegreya).toContain("font-style: normal");
-    expect(alegreya).toContain("font-display: swap");
-    expect(alegreya).toContain('url("/fonts/alegreya-latin.woff2")');
-
-    const cinzel = cara("Cinzel");
-    expect(cinzel).toContain("font-weight: 400 900");
-    expect(cinzel).toContain("font-style: normal");
-    expect(cinzel).toContain("font-display: swap");
-    expect(cinzel).toContain('url("/fonts/cinzel-latin.woff2")');
+    for (const familia of ["Niramit", "KoHo"]) {
+      for (const peso of [400, 500, 600, 700]) {
+        const cara = caras.find(
+          (texto) => texto.includes(`font-family: "${familia}"`) && texto.includes(`font-weight: ${peso};`),
+        );
+        expect(cara, `${familia} ${peso}`).toBeTruthy();
+        expect(cara).toContain("font-style: normal");
+        expect(cara).toContain("font-display: swap");
+        expect(cara).toContain(`url("/fonts/${familia.toLowerCase()}-${peso}.woff2") format("woff2")`);
+      }
+    }
+    expect(css).not.toMatch(/Alegreya|Cinzel|Inconsolata/i);
+    expect(css).not.toContain("/fonts/alegreya-latin.woff2");
+    expect(css).not.toContain("/fonts/cinzel-latin.woff2");
+    expect(css).not.toContain("/fonts/inconsolata-var.woff2");
 
     const oscuro = declaraciones(bloque(":root {"));
-    expect(oscuro.get("--jv-font")).toContain('"Alegreya"');
-    expect(oscuro.get("--jv-font-title")).toContain('"Cinzel"');
-    expect(oscuro.get("--jv-font-mono")).toContain('"Inconsolata"');
+    expect(oscuro.get("--jv-font")).toContain('"Niramit"');
+    expect(oscuro.get("--jv-font-title")).toContain('"KoHo"');
+    expect(oscuro.get("--jv-font-mono")).toContain('"KoHo"');
+    expect(oscuro.get("--jv-font")).not.toContain("Inconsolata");
     expect(css).toContain("h1,\nh2,\nh3");
   });
 
@@ -137,6 +141,14 @@ describe("tema", () => {
     }
     expect(oscuro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-noche.svg")');
     expect(claro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-dia.svg")');
+    expect(oscuro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/palacio-noche.svg")');
+    expect(claro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/palacio-dia.svg")');
+    expect(oscuro.get("--jv-escena-biblioteca")).toBe(
+      'url("/art/jade-vi/escenas/biblioteca-imperial-noche.svg")',
+    );
+    expect(claro.get("--jv-escena-biblioteca")).toBe(
+      'url("/art/jade-vi/escenas/biblioteca-imperial-dia.svg")',
+    );
     expect(oscuro.get("--jv-cielo-filtro")).toContain("brightness(0.68)");
     expect(claro.get("--jv-cielo-filtro")).toBe("saturate(0.96) brightness(0.98)");
   });
@@ -160,7 +172,8 @@ describe("tema", () => {
   });
 
   it("declara la tipografía mono local y las superficies de papel y laca", () => {
-    expect(css).toContain('url("/fonts/inconsolata-var.woff2")');
+    expect(css).toContain('url("/fonts/koho-400.woff2")');
+    expect(css).toContain('url("/fonts/koho-700.woff2")');
     expect(css).toContain("--jv-font-mono:");
     expect(css).toContain("--jv-grano:");
     expect(css).toContain("--jv-shadow:");

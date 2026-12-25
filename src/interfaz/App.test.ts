@@ -244,6 +244,44 @@ describe("portada de Jade VI", () => {
     expect(app.get(".inicio-honores-contador").text()).toBe("0 de 8 condecoraciones conseguidas.");
   });
 
+  it("enfrenta en el hero al personaje y rival seleccionados, con separadores decorativos", async () => {
+    sembrarPreferencias({ nivel: "normal" });
+    const app = montar();
+    expect(app.get(".hero-escena").attributes("aria-hidden")).toBe("true");
+    expect(app.get(".hero-personaje-humano .hero-retrato").attributes("src")).toBe(
+      "/art/jade-vi/personaje-0.webp",
+    );
+    expect(app.get(".hero-personaje-humano .hero-personaje-nombre").text()).toBe("El Estratega");
+    expect(app.get(".hero-personaje-rival .hero-retrato").attributes("src")).toBe(
+      "/art/jade-vi/rival-2.webp",
+    );
+    expect(app.get(".hero-personaje-rival .hero-personaje-nombre").text()).toBe("El General");
+    expect(app.get(".hero-personaje-rival .hero-personaje-nivel").text()).toBe("Normal");
+
+    await app.get(".protagonistas-panel.personalidades").findAll(".protagonista")[4]?.trigger("click");
+    await app.get(".protagonistas-panel.adversarios").findAll(".protagonista")[4]?.trigger("click");
+    expect(app.get(".hero-personaje-humano .hero-retrato").attributes("src")).toBe(
+      "/art/jade-vi/personaje-4.webp",
+    );
+    expect(app.get(".hero-personaje-humano .hero-personaje-nombre").text()).toBe("El Capitán");
+    expect(app.get(".hero-personaje-rival .hero-retrato").attributes("src")).toBe(
+      "/art/jade-vi/rival-4.webp",
+    );
+    expect(app.get(".hero-personaje-rival .hero-personaje-nombre").text()).toBe("La Emperatriz");
+    expect(app.get(".hero-personaje-rival .hero-personaje-nivel").text()).toBe("Experto");
+
+    const separadores = app.findAll(".separador-ornamental");
+    expect(separadores).toHaveLength(4);
+    for (const separador of separadores) {
+      expect(separador.attributes("aria-hidden")).toBe("true");
+      const imagen = separador.get("img");
+      expect(imagen.attributes("alt")).toBe("");
+      expect(imagen.attributes("src")).toBe("/art/jade-vi/separador.svg");
+    }
+    expect(app.get(".inicio-academia-escena").attributes("aria-hidden")).toBe("true");
+    expect(app.find(".inicio-honores .vitrina").exists()).toBe(true);
+  });
+
   it("selecciona personaje y rival desde la portada y los persiste", async () => {
     sembrarPreferencias();
     const app = montar();
@@ -511,7 +549,6 @@ describe("diálogos y cierre de partida", () => {
       .find((b) => b.text() === "Sí, abandonar");
     await confirmar?.trigger("click");
     expect(app.get("#titulo-resultado").text()).toBe("Derrota");
-    const historial = leerRegistro("jade-vi.historial");
     expect(longitudHistorialGuardado()).toBe(1);
     expect(window.localStorage.getItem("jade-vi.instantanea")).toBeNull();
     await app.get(".dialogo.resultado").trigger("keydown", { key: "Escape" });
@@ -643,7 +680,6 @@ describe("recuperación tras recargar", () => {
     fallarClave = null;
 
     const otra = montar();
-    const historial = leerRegistro("jade-vi.historial");
     expect(longitudHistorialGuardado()).toBe(1);
     expect(window.localStorage.getItem("jade-vi.instantanea")).toBeNull();
     const reinv = otra.find(".aviso-almacen");

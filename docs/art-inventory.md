@@ -28,7 +28,9 @@ servido (1 504 258 bytes) y 6 hojas fuente (18 005 069 bytes). Añadiendo
 - **Provisional o exploratorio**: los 16 SVG nuevos extraídos del paquete
   (`cabeceras/`, `escenas/` y `ornamentos/`). Aportan composición, geometría y
   proporciones, no son ilustraciones definitivas y deben sustituirse o
-  aprobarse expresamente.
+  aprobarse expresamente. Ya se consumen las escenas de la Cámara de
+  Estrategia, la portada (`palacio-dia/noche.svg`) y el bloque de Academia
+  (`biblioteca-imperial-dia/noche.svg`).
 - **Pendiente de creación**: los recursos definitivos de la sección 4.
 - **Heredado que debe sustituirse**: ninguno; los restos heredados de
   CONNECT IV se retiraron en `jv-10`.
@@ -118,14 +120,14 @@ provisionales y no deben sustituirse por estos.
 
 | Fichero | Origen | Uso | Dimensiones | Peso (bytes) | Peso (KiB) | Clasificación |
 |---|---|---|---:|---:|---:|---|
-| `escenas/palacio-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena diurno provisional | 1920 × 1080 (`viewBox`) | 12 468 | 12,2 | Provisional o exploratorio |
-| `escenas/palacio-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena nocturno provisional | 1920 × 1080 (`viewBox`) | 12 961 | 12,7 | Provisional o exploratorio |
+| `escenas/palacio-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo ambiental diurno del hero de la portada | 1920 × 1080 (`viewBox`) | 12 468 | 12,2 | Provisional o exploratorio |
+| `escenas/palacio-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo ambiental nocturno del hero de la portada | 1920 × 1080 (`viewBox`) | 12 961 | 12,7 | Provisional o exploratorio |
 | `escenas/camara-estrategia-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena diurno provisional | 1920 × 1080 (`viewBox`) | 10 840 | 10,6 | Provisional o exploratorio |
 | `escenas/camara-estrategia-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena nocturno provisional | 1920 × 1080 (`viewBox`) | 11 333 | 11,1 | Provisional o exploratorio |
-| `escenas/biblioteca-imperial-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena diurno provisional | 1920 × 1080 (`viewBox`) | 15 713 | 15,3 | Provisional o exploratorio |
-| `escenas/biblioteca-imperial-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena nocturno provisional | 1920 × 1080 (`viewBox`) | 16 206 | 15,8 | Provisional o exploratorio |
-| `escenas/sala-honores-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena diurno provisional | 1920 × 1080 (`viewBox`) | 10 517 | 10,3 | Provisional o exploratorio |
-| `escenas/sala-honores-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo de escena nocturno provisional | 1920 × 1080 (`viewBox`) | 11 010 | 10,8 | Provisional o exploratorio |
+| `escenas/biblioteca-imperial-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo diurno del bloque de Academia de la portada y base de la vista Academia | 1920 × 1080 (`viewBox`) | 15 713 | 15,3 | Provisional o exploratorio |
+| `escenas/biblioteca-imperial-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo nocturno del bloque de Academia de la portada y base de la vista Academia | 1920 × 1080 (`viewBox`) | 16 206 | 15,8 | Provisional o exploratorio |
+| `escenas/sala-honores-dia.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo diurno previsto para la vista Progreso; aún sin consumo | 1920 × 1080 (`viewBox`) | 10 517 | 10,3 | Provisional o exploratorio |
+| `escenas/sala-honores-noche.svg` | Paquete `docs/jade-vi-assets-web.zip` | Fondo nocturno previsto para la vista Progreso; aún sin consumo | 1920 × 1080 (`viewBox`) | 11 010 | 10,8 | Provisional o exploratorio |
 
 ## 3. Hojas fuente
 
@@ -197,9 +199,9 @@ decisión expresa del PO.
 - Las dimensiones y pesos son mediciones de fichero, no de render final en
   navegador.
 - No se ha verificado visualmente en navegador el render de `emblema.webp`, de
-  las cabeceras provisionales, de las escenas ni de los ornamentos nuevos, ni
-  su legibilidad, contraste o comportamiento responsive; queda pendiente la
-  aceptación visual del PO.
+  las cabeceras provisionales, de las escenas (incluidas las de la portada y
+  la Academia) ni de los ornamentos nuevos, ni su legibilidad, contraste o
+  comportamiento responsive; queda pendiente la aceptación visual del PO.
 - El paquete `docs/jade-vi-assets-web.zip` es exploratorio y su
   `preview/catalogo.png` no se sirve. Los SVG nuevos no sustituyen a los
   retratos, medallas, portadas, cartela, cielo o pie existentes.

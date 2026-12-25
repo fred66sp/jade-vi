@@ -7,27 +7,67 @@
  */
 
 @font-face {
-  font-family: "Alegreya";
+  font-family: "Niramit";
   font-style: normal;
-  font-weight: 400 900;
+  font-weight: 400;
   font-display: swap;
-  src: url("/fonts/alegreya-latin.woff2") format("woff2");
+  src: url("/fonts/niramit-400.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Cinzel";
+  font-family: "Niramit";
   font-style: normal;
-  font-weight: 400 900;
+  font-weight: 500;
   font-display: swap;
-  src: url("/fonts/cinzel-latin.woff2") format("woff2");
+  src: url("/fonts/niramit-500.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Inconsolata";
+  font-family: "Niramit";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 600;
   font-display: swap;
-  src: url("/fonts/inconsolata-var.woff2") format("woff2");
+  src: url("/fonts/niramit-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Niramit";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/niramit-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "KoHo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/koho-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "KoHo";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/koho-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "KoHo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/koho-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "KoHo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/koho-700.woff2") format("woff2");
 }
 
 :root {
@@ -73,9 +113,9 @@
   --jv-piece-black: #17120f;
   --jv-piece-black-stroke: #d6b26a;
 
-  --jv-font: "Alegreya", Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
-  --jv-font-title: "Cinzel", Georgia, "Times New Roman", serif;
-  --jv-font-mono: "Inconsolata", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --jv-font: "Niramit", "Segoe UI", system-ui, sans-serif;
+  --jv-font-title: "KoHo", "Trebuchet MS", "Segoe UI", sans-serif;
+  --jv-font-mono: "KoHo", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --jv-jade-panel-1: #1d3b35;
   --jv-jade-panel-2: #14302b;
@@ -89,6 +129,8 @@
   --jv-gold-bright: #f0d48e;
   --jv-gold-deep: #8c6b30;
   --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-noche.svg");
+  --jv-escena-portada: url("/art/jade-vi/escenas/palacio-noche.svg");
+  --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-noche.svg");
   --jv-cielo-filtro: saturate(0.85) brightness(0.68) contrast(1.06);
 
   --jv-radius-s: 4px;
@@ -172,6 +214,8 @@
     --jv-gold-bright: #b98a2e;
     --jv-gold-deep: #5e4214;
     --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.svg");
+    --jv-escena-portada: url("/art/jade-vi/escenas/palacio-dia.svg");
+    --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.svg");
     --jv-cielo-filtro: saturate(0.96) brightness(0.98);
 
     --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);
@@ -238,6 +282,8 @@
   --jv-gold-bright: #b98a2e;
   --jv-gold-deep: #5e4214;
   --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.svg");
+  --jv-escena-portada: url("/art/jade-vi/escenas/palacio-dia.svg");
+  --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.svg");
   --jv-cielo-filtro: saturate(0.96) brightness(0.98);
 
   --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);

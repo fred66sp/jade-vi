@@ -7,15 +7,20 @@
  * cache-first. Las búsquedas ignoran `Vary` para que el offline no quede en
  * blanco. Sin backend ni servicios externos.
  */
-const CACHE = "jade-vi-v2";
+const CACHE = "jade-vi-v3";
 const FIJOS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
-  "/fonts/inconsolata-var.woff2",
-  "/fonts/alegreya-latin.woff2",
-  "/fonts/cinzel-latin.woff2",
+  "/fonts/niramit-400.woff2",
+  "/fonts/niramit-500.woff2",
+  "/fonts/niramit-600.woff2",
+  "/fonts/niramit-700.woff2",
+  "/fonts/koho-400.woff2",
+  "/fonts/koho-500.woff2",
+  "/fonts/koho-600.woff2",
+  "/fonts/koho-700.woff2",
   "/art/jade-vi/emblema.webp",
   "/art/jade-vi/sky.webp",
   "/art/jade-vi/cartela.webp",
@@ -31,6 +36,10 @@ const FIJOS = [
   "/art/jade-vi/cabeceras/reino-atardecer.svg",
   "/art/jade-vi/escenas/camara-estrategia-dia.svg",
   "/art/jade-vi/escenas/camara-estrategia-noche.svg",
+  "/art/jade-vi/escenas/palacio-dia.svg",
+  "/art/jade-vi/escenas/palacio-noche.svg",
+  "/art/jade-vi/escenas/biblioteca-imperial-dia.svg",
+  "/art/jade-vi/escenas/biblioteca-imperial-noche.svg",
   "/art/jade-vi/ornamentos/separador-nubes.svg",
   "/art/jade-vi/ornamentos/sello-cinabrio.svg",
   "/art/jade-vi/ornamentos/marco-laca.svg",

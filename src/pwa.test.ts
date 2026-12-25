@@ -83,10 +83,13 @@ describe("service worker", () => {
   });
 
   it("precarga el marcador y los recursos originales de Jade VI sin el arte heredado", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v2"');
-    expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
-    expect(serviceWorker).toContain("/fonts/alegreya-latin.woff2");
-    expect(serviceWorker).toContain("/fonts/cinzel-latin.woff2");
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v3"');
+    for (const familia of ["niramit", "koho"]) {
+      for (const peso of [400, 500, 600, 700]) {
+        expect(serviceWorker).toContain(`"/fonts/${familia}-${peso}.woff2"`);
+      }
+    }
+    expect(serviceWorker).not.toMatch(/alegreya|cinzel|inconsolata/i);
     expect(serviceWorker).toContain('"/art/jade-vi/emblema.webp"');
     const svgNuevos = [
       "cabeceras/palacio-imperial.svg",
@@ -96,6 +99,10 @@ describe("service worker", () => {
       "cabeceras/reino-atardecer.svg",
       "escenas/camara-estrategia-dia.svg",
       "escenas/camara-estrategia-noche.svg",
+      "escenas/palacio-dia.svg",
+      "escenas/palacio-noche.svg",
+      "escenas/biblioteca-imperial-dia.svg",
+      "escenas/biblioteca-imperial-noche.svg",
       "ornamentos/separador-nubes.svg",
       "ornamentos/sello-cinabrio.svg",
       "ornamentos/marco-laca.svg",
@@ -140,5 +147,15 @@ describe("service worker", () => {
     expect(serviceWorker).not.toContain("/art/study-");
     expect(serviceWorker).not.toContain("/art/parlor-");
     expect(serviceWorker).not.toContain("/art/medalla-");
+  });
+
+  it("el índice precarga solo las fuentes nuevas Niramit y KoHo", () => {
+    expect(indice).toContain(
+      '<link rel="preload" href="/fonts/niramit-400.woff2" as="font" type="font/woff2" crossorigin>',
+    );
+    expect(indice).toContain(
+      '<link rel="preload" href="/fonts/koho-700.woff2" as="font" type="font/woff2" crossorigin>',
+    );
+    expect(indice).not.toMatch(/alegreya|cinzel|inconsolata/i);
   });
 });

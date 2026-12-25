@@ -1389,7 +1389,8 @@ export default defineComponent({
       <!-- 3-9: portada de diez bloques -->
       <div v-if="vista === 'inicio'" class="inicio contenedor">
         <section class="hero" aria-labelledby="titulo-inicio">
-          <div class="hero-texto">
+          <div class="hero-escena" aria-hidden="true" />
+          <div class="hero-texto panel">
             <p class="etiqueta">{{ texto("inicio.capitulo") }}</p>
             <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
             <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
@@ -1428,11 +1429,53 @@ export default defineComponent({
               </li>
             </ul>
           </div>
-          <figure class="hero-tablero panel">
-            <TableroAjedrez :estado="estadoHero" :orientacion="orientacion" solo-lectura compacto />
-            <figcaption>{{ nombreVariante(variante) }} · {{ texto("juego.tablero") }}</figcaption>
-          </figure>
+          <div class="hero-composicion">
+            <aside class="hero-personaje hero-personaje-humano" :aria-label="texto('juego.desafiante')">
+              <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
+              <span class="retrato-marco hero-retrato-marco">
+                <img
+                  class="retrato hero-retrato"
+                  :src="retratoPersonaje(personaje)"
+                  :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personaje) })"
+                  width="360"
+                  height="360"
+                  decoding="async"
+                >
+              </span>
+              <p class="hero-personaje-nombre">{{ nombrePersonaje(personaje) }}</p>
+            </aside>
+            <figure class="hero-tablero panel">
+              <TableroAjedrez :estado="estadoHero" :orientacion="orientacion" solo-lectura compacto />
+              <figcaption>{{ nombreVariante(variante) }} · {{ texto("juego.tablero") }}</figcaption>
+            </figure>
+            <aside class="hero-personaje hero-personaje-rival" :aria-label="texto('juego.adversario')">
+              <span class="etiqueta">{{ texto("juego.adversario") }}</span>
+              <span class="retrato-marco hero-retrato-marco">
+                <img
+                  class="retrato hero-retrato"
+                  :src="retratoRival(nivel)"
+                  :alt="texto('retrato.rival', { rival: nombreNivel(nivel) })"
+                  width="360"
+                  height="360"
+                  decoding="async"
+                >
+              </span>
+              <p class="hero-personaje-nombre">{{ nombreRival(nivel) }}</p>
+              <span class="hero-personaje-nivel">{{ nombreNivel(nivel) }}</span>
+            </aside>
+          </div>
         </section>
+
+        <div class="separador-ornamental" aria-hidden="true">
+          <img
+            :src="'/art/jade-vi/separador.svg'"
+            alt=""
+            width="320"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
 
         <section class="inicio-modos" aria-labelledby="titulo-modos">
           <p class="etiqueta">{{ texto("inicio.modosTitulo") }}</p>
@@ -1459,6 +1502,17 @@ export default defineComponent({
             </ol>
           </div>
         </section>
+
+        <div class="separador-ornamental" aria-hidden="true">
+          <img
+            :src="'/art/jade-vi/separador.svg'"
+            alt=""
+            width="320"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
 
         <section class="protagonistas" aria-labelledby="titulo-protagonistas">
           <h2 id="titulo-protagonistas" class="etiqueta">{{ texto("inicio.protagonistasTitulo") }}</h2>
@@ -1541,7 +1595,19 @@ export default defineComponent({
           </div>
         </section>
 
+        <div class="separador-ornamental" aria-hidden="true">
+          <img
+            :src="'/art/jade-vi/separador.svg'"
+            alt=""
+            width="320"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
+
         <section class="inicio-academia panel" aria-labelledby="titulo-academia-inicio">
+          <div class="inicio-academia-escena" aria-hidden="true" />
           <div class="inicio-academia-texto">
             <p class="etiqueta">{{ texto("inicio.academiaEtiqueta") }}</p>
             <h2 id="titulo-academia-inicio">{{ texto("inicio.academiaTitulo") }}</h2>
@@ -1565,6 +1631,17 @@ export default defineComponent({
             </article>
           </div>
         </section>
+
+        <div class="separador-ornamental" aria-hidden="true">
+          <img
+            :src="'/art/jade-vi/separador.svg'"
+            alt=""
+            width="320"
+            height="28"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
 
         <section class="inicio-honores" aria-labelledby="titulo-honores">
           <h2 id="titulo-honores" class="sr-only">{{ texto("inicio.vitrinaTitulo") }}</h2>
@@ -2202,18 +2279,69 @@ p {
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(1rem, 3vw, 2.4rem);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1rem, 2.6vw, 2rem);
   align-items: center;
 }
+.hero-escena {
+  position: absolute;
+  inset: -0.75rem -0.75rem auto;
+  z-index: -1;
+  height: min(560px, 78vw);
+  pointer-events: none;
+  background: var(--jv-escena-portada) center top / cover no-repeat;
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+}
+.hero-escena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--jv-bg) 10%, transparent) 55%,
+    var(--jv-bg) 100%
+  );
+}
 .hero-texto {
+  position: relative;
+  z-index: 1;
   min-width: 0;
+  padding: clamp(1.05rem, 2.4vw, 1.75rem);
+  border-color: color-mix(in srgb, var(--jv-gold) 62%, var(--jv-border));
+  background:
+    var(--jv-grano),
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in srgb, var(--jv-accent-jade) 14%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      166deg,
+      color-mix(in srgb, var(--jv-surface) 94%, var(--jv-paper-1)),
+      color-mix(in srgb, var(--jv-surface) 92%, var(--jv-lacquer))
+    );
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
+    inset 0 0 24px color-mix(in srgb, var(--jv-lacquer) 22%, transparent),
+    var(--jv-shadow);
+}
+.hero-texto h1 {
+  margin: 0.35rem 0 0.7rem;
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: 0.005em;
 }
 .hero-descripcion {
   max-width: 46ch;
   color: var(--jv-text-soft);
-  font-size: 1.08rem;
+  font-size: 1.06rem;
 }
 .hero-acciones {
   display: flex;
@@ -2252,10 +2380,11 @@ p {
 .hero-indicador {
   display: grid;
   gap: 0.1rem;
-  padding: 0.55rem 0.45rem;
+  min-width: 0;
+  padding: 0.55rem 0.35rem;
   border: 1px solid var(--jv-border);
   border-radius: var(--jv-radius-m);
-  background: color-mix(in srgb, var(--jv-surface) 78%, transparent);
+  background: color-mix(in srgb, var(--jv-surface-2) 74%, transparent);
   text-align: center;
 }
 .hero-indicador-cifra {
@@ -2269,19 +2398,116 @@ p {
   color: var(--jv-text-soft);
   font-size: 0.72rem;
   line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.hero-composicion {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 2.1fr) minmax(0, 0.72fr);
+  grid-template-areas: "humano tablero rival";
+  align-items: center;
+  gap: clamp(0.45rem, 1.2vw, 0.9rem);
+  min-width: 0;
+}
+.hero-personaje {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: clamp(0.45rem, 1vw, 0.75rem) clamp(0.25rem, 0.8vw, 0.55rem);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 66%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
+    linear-gradient(
+      165deg,
+      var(--jv-jade-panel-1) 0%,
+      var(--jv-jade-panel-2) 52%,
+      var(--jv-jade-panel-3) 100%
+    );
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 20px rgba(0, 0, 0, 0.28),
+    var(--jv-shadow-soft);
+  color: var(--jv-jade-panel-text);
+  text-align: center;
+}
+.hero-personaje-humano {
+  grid-area: humano;
+}
+.hero-personaje-rival {
+  grid-area: rival;
+}
+.hero-personaje .etiqueta {
+  margin: 0;
+  color: var(--jv-jade-panel-text);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+}
+.hero-retrato-marco {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    var(--jv-gold-bright),
+    var(--jv-jade-panel-2),
+    var(--jv-gold-bright)
+  );
+  box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.7);
+}
+.hero-retrato {
+  display: block;
+  width: clamp(56px, 6.4vw, 92px);
+  height: clamp(56px, 6.4vw, 92px);
+  border: 2px solid var(--jv-jade-panel-3);
+  border-radius: 50%;
+  background: var(--jv-jade-panel-3);
+  object-fit: cover;
+  object-position: center 20%;
+}
+.hero-personaje-nombre {
+  margin: 0;
+  color: var(--jv-jade-panel-text);
+  font-family: var(--jv-font-title);
+  font-size: clamp(0.76rem, 1vw, 0.96rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.hero-personaje-nivel {
+  color: var(--jv-jade-panel-text-soft);
+  font-family: var(--jv-font-mono);
+  font-size: 0.66rem;
+  line-height: 1.2;
 }
 .hero-tablero {
+  grid-area: tablero;
+  min-width: 0;
   margin: 0;
-  padding: clamp(0.7rem, 2vw, 1.2rem);
+  padding: clamp(0.55rem, 1.5vw, 0.95rem);
+  border-color: color-mix(in srgb, var(--jv-gold) 64%, var(--jv-border));
   background:
     var(--jv-grano),
     radial-gradient(
       ellipse at 50% 0%,
-      color-mix(in srgb, var(--jv-accent-jade) 14%, transparent),
+      color-mix(in srgb, var(--jv-accent-jade) 16%, transparent),
       transparent 64%
     ),
-    var(--jv-surface);
+    color-mix(in srgb, var(--jv-surface) 94%, transparent);
   background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
+    var(--jv-shadow);
+}
+.hero-tablero :deep(.tablero) {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
 }
 .hero-tablero figcaption {
   margin-top: 0.55rem;
@@ -2290,22 +2516,35 @@ p {
   font-size: 0.8rem;
   text-align: center;
 }
+.separador-ornamental {
+  display: flex;
+  justify-content: center;
+  margin: clamp(0.8rem, 2.2vw, 1.4rem) auto;
+  padding-inline: 1rem;
+  pointer-events: none;
+}
+.separador-ornamental img {
+  display: block;
+  width: min(320px, 76%);
+  height: auto;
+  opacity: 0.78;
+}
 
 .rejilla-modos {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
-  margin-top: 0.75rem;
+  gap: 0.7rem;
+  margin-top: 0.65rem;
 }
 .tarjeta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35rem;
+  gap: 0.25rem;
   min-width: 0;
-  padding: 0.95rem;
+  padding: 0.78rem 0.85rem;
   border: 1px solid var(--jv-border);
-  border-radius: var(--jv-radius-l);
+  border-radius: var(--jv-radius-m);
   background: var(--jv-surface);
   color: var(--jv-text);
   text-align: left;
@@ -2319,12 +2558,12 @@ p {
 .modo-nombre {
   font-family: var(--jv-font-title);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 .modo-desc {
   color: var(--jv-text-soft);
-  font-size: 0.9rem;
-  line-height: 1.4;
+  font-size: 0.84rem;
+  line-height: 1.35;
 }
 .como-jugar {
   margin-top: 0.9rem;
@@ -2346,17 +2585,36 @@ p {
 .protagonistas-rejilla {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 1rem;
   margin-top: 0.75rem;
 }
 .protagonistas-panel {
+  display: flex;
+  flex-direction: column;
   padding: 1.1rem;
+  color: var(--jv-jade-panel-text);
+  border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
+    linear-gradient(
+      165deg,
+      var(--jv-jade-panel-1) 0%,
+      var(--jv-jade-panel-2) 52%,
+      var(--jv-jade-panel-3) 100%
+    );
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 24px rgba(0, 0, 0, 0.3),
+    var(--jv-shadow-soft);
 }
 .protagonistas-panel h3 {
   margin: 0;
+  color: var(--jv-jade-panel-text);
 }
 .protagonistas-desc {
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   font-size: 0.94rem;
 }
 .protagonistas-lista {
@@ -2373,25 +2631,28 @@ p {
   gap: 0.3rem;
   min-width: 0;
   padding: 0.5rem 0.35rem;
-  border: 1px solid var(--jv-border);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 46%, var(--jv-jade-panel-3));
   border-radius: var(--jv-radius-m);
-  background: color-mix(in srgb, var(--jv-surface-2) 60%, transparent);
-  color: var(--jv-text);
+  background: color-mix(in srgb, var(--jv-jade-panel-3) 58%, transparent);
+  color: var(--jv-jade-panel-text);
   text-align: center;
 }
 .protagonista:hover {
-  border-color: var(--jv-gold);
+  border-color: var(--jv-gold-bright);
 }
 .protagonista.seleccionado {
-  border-color: var(--jv-accent-jade);
-  background: color-mix(in srgb, var(--jv-accent-jade) 14%, var(--jv-surface-2));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jv-accent-jade) 40%, transparent);
+  border-color: var(--jv-gold-bright);
+  background: color-mix(in srgb, var(--jv-jade-panel-1) 68%, var(--jv-lacquer));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 42%, transparent),
+    0 6px 14px -10px rgba(0, 0, 0, 0.8);
 }
 .protagonista-retrato {
   width: 100%;
   max-width: 96px;
   height: auto;
   aspect-ratio: 1 / 1;
+  border: 2px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-jade-panel-3));
   border-radius: 50%;
   object-fit: cover;
 }
@@ -2400,10 +2661,11 @@ p {
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.2;
+  color: var(--jv-jade-panel-text);
 }
 .protagonista-desc,
 .protagonista-nivel {
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   font-size: 0.72rem;
   line-height: 1.25;
 }
@@ -2411,24 +2673,93 @@ p {
   position: absolute;
   top: 0.25rem;
   right: 0.35rem;
-  color: var(--jv-accent-cinnabar);
+  color: var(--jv-jade-panel-text);
   font-size: 0.7rem;
 }
 .protagonistas-pie {
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.85rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+}
+.protagonistas-pie .boton {
+  border-color: color-mix(in srgb, var(--jv-gold) 58%, var(--jv-jade-panel-1));
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.1), rgba(0, 0, 0, 0.16));
+  color: var(--jv-jade-panel-text);
+}
+.protagonistas-pie .boton:hover:not(:disabled) {
+  border-color: var(--jv-gold-bright);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.18), rgba(0, 0, 0, 0.1));
+  color: var(--jv-paper-1);
 }
 
 .inicio-academia {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: clamp(1rem, 3vw, 2rem);
   align-items: center;
   padding: clamp(1rem, 2.5vw, 1.8rem);
+  color: var(--jv-jade-panel-text);
+  border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
+      var(--jv-jade-panel-2) 52%,
+      var(--jv-jade-panel-3) 100%
+    );
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 28px rgba(0, 0, 0, 0.32),
+    var(--jv-shadow-soft);
+}
+.inicio-academia-escena {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--jv-escena-biblioteca) center / cover no-repeat;
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 66%, transparent 100%);
+}
+.inicio-academia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 22% 18%,
+      color-mix(in srgb, var(--jv-gold-bright) 14%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--jv-jade-panel-3) 28%, transparent),
+      color-mix(in srgb, var(--jv-jade-panel-3) 68%, transparent)
+    );
+}
+.inicio-academia-texto,
+.inicio-tratados {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.inicio-academia .etiqueta {
+  color: var(--jv-jade-panel-text);
+}
+.inicio-academia h2 {
+  color: var(--jv-jade-panel-text);
 }
 .inicio-academia-desc {
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   max-width: 44ch;
 }
 .inicio-tratados {
@@ -2439,29 +2770,45 @@ p {
 .inicio-tratado {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 0.3rem;
   min-width: 0;
+  padding: 0.35rem 0.35rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 38%, transparent);
+  border-radius: var(--jv-radius-m);
+  background: color-mix(in srgb, var(--jv-jade-panel-3) 46%, transparent);
   text-align: center;
 }
 .inicio-tratado img {
   width: 100%;
   height: auto;
-  border-radius: var(--jv-radius-m);
+  border-radius: var(--jv-radius-s);
   box-shadow: var(--jv-shadow-soft);
 }
 .inicio-tratado-numero {
   margin-top: 0.25rem;
+  color: var(--jv-jade-panel-text);
 }
 .inicio-tratado-titulo {
   margin: 0;
   font-family: var(--jv-font-title);
   font-size: 0.82rem;
   line-height: 1.25;
+  color: var(--jv-jade-panel-text);
 }
 
 .inicio-honores {
-  display: flex;
-  justify-content: center;
+  display: block;
+}
+.inicio-honores :deep(.vitrina) {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+@media (min-width: 900px) {
+  .inicio-honores :deep(.vitrina-medallas) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 }
 .inicio-honores-pie {
   display: flex;
@@ -2973,8 +3320,8 @@ p {
   .hero {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hero-tablero {
-    max-width: 480px;
+  .hero-composicion {
+    max-width: 720px;
     margin-inline: auto;
   }
   .rejilla-modos {
@@ -3051,6 +3398,23 @@ p {
   .nav-boton .icono {
     width: 16px;
     height: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-composicion {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "tablero tablero"
+      "humano rival";
+    align-items: stretch;
+  }
+  .hero-retrato {
+    width: 60px;
+    height: 60px;
+  }
+  .hero-personaje {
+    padding: 0.5rem 0.3rem;
   }
 }
 
