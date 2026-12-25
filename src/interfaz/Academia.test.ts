@@ -130,6 +130,26 @@ describe("Academia de Estrategia", () => {
     }
   });
 
+  it("muestra la escena ambiental y la navegación con los títulos de destino", async () => {
+    const app = montar();
+    expect(app.get(".academia-escena").attributes("aria-hidden")).toBe("true");
+    expect(app.find(".academia > .contenedor").exists()).toBe(true);
+    await abrir(app, 0);
+    expect(app.get(".academia-escena").attributes("aria-hidden")).toBe("true");
+    const navegacion = app.get(".navegacion").findAll("button");
+    expect(navegacion).toHaveLength(2);
+    expect(navegacion[0]?.text()).toContain(t("academia.anterior"));
+    expect(navegacion[0]?.attributes("disabled")).toBeDefined();
+    expect(navegacion[1]?.text()).toContain(t("academia.siguiente"));
+    expect(navegacion[1]?.text()).toContain(LECCIONES[1]?.titulo ?? "");
+    await navegacion[1]?.trigger("click");
+    const trasNavegar = app.get(".navegacion").findAll("button");
+    expect(trasNavegar[0]?.text()).toContain(t("academia.anterior"));
+    expect(trasNavegar[0]?.text()).toContain(LECCIONES[0]?.titulo ?? "");
+    expect(trasNavegar[1]?.text()).toContain(t("academia.siguiente"));
+    expect(trasNavegar[1]?.text()).toContain(LECCIONES[2]?.titulo ?? "");
+  });
+
   it("abre una lección con portada, variante, explicación, principio y vuelve al índice", async () => {
     const app = montar();
     const leccion = LECCIONES[0];

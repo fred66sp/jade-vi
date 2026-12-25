@@ -10,10 +10,11 @@ segunda entrega sustituye la tipografía por Niramit y KoHo y traslada el
 lenguaje aprobado a la portada; la integración v2 prepara y sustituye los
 recursos gráficos de cabecera, escenas, piezas, retratos, condecoraciones,
 texturas y separadores. La configuración de partida (`jv-20`) incorpora la
-composición en dos columnas con resumen visual; el traslado a la Academia y al
-Progreso queda pendiente de la aceptación visual del PO. La
-verificación visual completa en navegador, la medición de contraste sobre el
-render final y la aceptación visual del PO quedan pendientes. La fuente
+composición en dos columnas con resumen visual y la Academia (`jv-21`) adopta
+la composición editorial de la Biblioteca Imperial con escenario propio; el
+traslado al Progreso queda pendiente. La verificación visual completa en
+navegador, la medición de contraste sobre el render final y la aceptación
+visual del PO quedan pendientes. La fuente
 normativa de reglas y variantes es
 [`rules-and-variants.md`](rules-and-variants.md) y los requisitos de producto
 están en [`PRD.md`](PRD.md).
@@ -245,9 +246,10 @@ navegador y la aceptación visual del PO quedan pendientes.
   piezas del tablero son imágenes WebP dentro del SVG funcional; los retratos
   son tarjetas rectangulares enmarcadas y las condecoraciones usan su
   ilustración propia por logro y estado. La configuración de partida incorpora
-  la composición en dos columnas descrita en 5.2 (`jv-20`); la Academia como
-  vista y el Progreso mantienen su composición actual a la espera de su
-  recomposición y de la aceptación visual del PO.
+  la composición en dos columnas descrita en 5.2 (`jv-20`) y la Academia
+  incorpora la composición editorial descrita en 5.8 (`jv-21`); el Progreso
+  mantiene su composición actual a la espera de su recomposición y de la
+  aceptación visual del PO.
 
 ### 5.4 Secciones de la portada
 
@@ -335,6 +337,31 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   [`verificacion.md`](verificacion.md). La instalación y otros flujos offline en
   navegadores quedan pendientes.
 
+### 5.8 Academia editorial: Biblioteca Imperial (`jv-21`)
+
+- **Escenario propio**: la vista usa `--jv-escena-biblioteca` (día y noche) en
+  la parte superior con altura contenida y fundido hacia `--jv-bg`; la cabecera
+  se presenta sobre un panel de jade con `--jv-jade-panel-text` y
+  `--jv-jade-panel-text-soft`, legible en ambos temas.
+- **Índice de lecciones**: los cuatro tratados conservan sus portadas
+  ilustradas actuales y se presentan en rejilla de 4 columnas en escritorio,
+  2 en tablet y 1 en móvil. Cada volumen enmarca la portada, muestra número,
+  título, resumen, conceptos y la acción «Abrir lección», y el encabezado del
+  índice usa una bandeja translúcida para mantener el contraste sobre la
+  escena.
+- **Ficha didáctica**: la cabecera de lección enmarca una portada grande; la
+  nota didáctica compone prosa y principio estratégico en la columna principal
+  y la conclusión práctica en una tarjeta lateral de jade, apilada cuando el
+  ancho no permite dos columnas.
+- **Taller integrado**: demostración y práctica comparten la misma mesa de
+  estudio; el tablero recupera el marco de madera y oro del duelo con ancho de
+  referencia máximo de 560 px y el contenido de la fase se agrupa en una
+  tarjeta coherente. La navegación entre lecciones conserva los botones de
+  lección anterior y siguiente e indica el título de destino.
+- Contenidos, ejercicios y validación de `src/academia/` no cambian; los
+  recursos son locales y se respetan `prefers-reduced-motion`, foco visible y
+  etiquetas accesibles.
+
 ## 6. Movimiento
 
 - Aparición de vista y cambio de sección con transiciones breves y contenidas.
@@ -412,9 +439,9 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   y 320 px; la primera entrega artística comprueba la cabecera, la navegación, el
   pie y la Cámara de Estrategia, y la segunda añade la portada y la tipografía
   Niramit/KoHo, pendientes ambas de revisión visual en navegador. La Academia
-  como vista y el Progreso esperan su recomposición artística; la configuración
-  ya incorpora su composición en dos columnas. La aceptación visual del PO
-  queda pendiente.
+  ya incorpora su composición editorial (`jv-21`) y la configuración su
+  composición en dos columnas (`jv-20`); el Progreso espera su recomposición
+  artística. La aceptación visual del PO queda pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.

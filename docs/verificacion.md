@@ -901,3 +901,37 @@ La navegación de la cabecera recorta el último destino a 320 px por un
 comportamiento preexistente fuera del alcance de `jv-20`; queda para el
 refinamiento transversal (`jv-23`). La medición de contraste sobre píxeles del
 render final sigue pendiente.
+
+## 19. Academia editorial y Biblioteca Imperial (`jv-21`)
+
+Ejecutada sobre la rama `style/artistic-evolution`. Alcance: recomposición de
+`Academia.vue` con escenario propio `--jv-escena-biblioteca`, fundido hacia el
+fondo general, índice editorial de cuatro tratados con sus portadas actuales,
+ficha didáctica en columnas cuando el espacio lo permite, taller con el tablero
+enmarcado como el del juego y navegación con títulos de destino; pruebas de
+composición actualizadas. Sin cambios en `src/academia/`, motor, IA, dominio,
+persistencia, progresión, textos ni datos.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 24 ficheros y 308 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 21 avisos y 1 informativo preexistentes, salida 0 |
+| `npm run build` | correcto, 83 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Sesión técnica en Chromium headless | Academia a 1440, 1024, 768, 390 y 320 px: `scrollWidth` igual al ancho de ventana en todos los anchos; índice en 4/2/1 columnas; ficha y conclusión en dos columnas en escritorio y apiladas en 860 px o menos; tablero con máximo de 560 px (551 px efectivos a 1440 px); escena de Biblioteca Imperial con fundido; portadas cargadas; navegación anterior/siguiente con títulos; consola sin errores ni avisos; capturas revisadas del índice y la lección en claro y oscuro a 1440 px y de la lección en móvil a 390 px |
+
+- La escena se ancla arriba con máscara y fundido a `--jv-bg`; el encabezado
+  del índice usa una bandeja translúcida para conservar el contraste sobre la
+  escena en ambos temas.
+- Se conservan las cuatro portadas `/art/jade-vi/academia-<id>.webp` mientras no
+  haya sustituciones aprobadas; cada volumen muestra número, título, resumen,
+  conceptos y la acción «Abrir lección».
+- `Academia.test.ts` añade comprobaciones de la escena `aria-hidden` y de los
+  títulos de destino en la navegación; el resto de pruebas de contenido,
+  demostración, práctica y validación permanece sin cambios.
+
+Límites declarados: la aceptación visual corresponde al PO y queda pendiente.
+La navegación principal recorta el último destino en pantallas estrechas por un
+comportamiento preexistente fuera del alcance de `jv-21`, previsto para `jv-23`.
+La medición de contraste sobre píxeles del render final sigue pendiente.

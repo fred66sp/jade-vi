@@ -70,6 +70,12 @@ export default defineComponent({
     haySiguiente(): boolean {
       return this.indiceLeccion >= 0 && this.indiceLeccion < LECCIONES.length - 1;
     },
+    destinoAnterior(): Leccion | null {
+      return LECCIONES[this.indiceLeccion - 1] ?? null;
+    },
+    destinoSiguiente(): Leccion | null {
+      return this.indiceLeccion >= 0 ? (LECCIONES[this.indiceLeccion + 1] ?? null) : null;
+    },
     etiquetaMensaje(): ClaveTexto {
       if (this.tipoMensaje === "acierto") return "academia.etiquetaAcierto";
       if (this.tipoMensaje === "error") return "academia.etiquetaError";
@@ -220,273 +226,313 @@ export default defineComponent({
 </script>
 
 <template>
-  <section class="academia contenedor" :aria-labelledby="leccion ? 'titulo-leccion' : 'titulo-academia'">
-    <template v-if="!leccion">
-      <header class="cabecera">
-        <p class="etiqueta">{{ texto("academia.capitulo") }}</p>
-        <h1 id="titulo-academia">{{ texto("academia.titulo") }}</h1>
-        <p class="subtitulo">{{ texto("academia.subtitulo") }}</p>
-        <p class="introduccion">{{ texto("academia.introduccion") }}</p>
-      </header>
+  <section class="academia" :aria-labelledby="leccion ? 'titulo-leccion' : 'titulo-academia'">
+    <div class="academia-escena" aria-hidden="true" />
+    <div class="contenedor academia-contenido">
+      <template v-if="!leccion">
+        <header class="cabecera panel">
+          <p class="etiqueta">{{ texto("academia.capitulo") }}</p>
+          <h1 id="titulo-academia">{{ texto("academia.titulo") }}</h1>
+          <p class="subtitulo">{{ texto("academia.subtitulo") }}</p>
+          <p class="introduccion">{{ texto("academia.introduccion") }}</p>
+        </header>
 
-      <section class="indice" aria-labelledby="titulo-indice">
-        <div class="indice-cabecera">
-          <h2 id="titulo-indice">{{ texto("academia.indice") }}</h2>
-          <p>{{ texto("academia.indiceDesc") }}</p>
-        </div>
-        <ul class="catalogo">
-          <li v-for="entrada in lecciones" :key="entrada.id" class="volumen">
-            <button
-              type="button"
-              class="libro panel"
-              :aria-label="texto('academia.abrir', { numero: entrada.numero, titulo: entrada.titulo })"
-              @click="abrirLeccion(entrada.id)"
-            >
-              <span class="libro-portada">
-                <img
-                  :src="`/art/jade-vi/academia-${entrada.id}.webp`"
-                  alt=""
-                  width="600"
-                  height="800"
-                  draggable="false"
-                >
-              </span>
-              <span class="libro-cartela">
-                <span class="libro-numero etiqueta" aria-hidden="true">{{ entrada.numero }}</span>
-                <span class="libro-titulo">{{ entrada.titulo }}</span>
-                <span class="libro-resumen">{{ entrada.resumen }}</span>
-                <span class="libro-conceptos">
-                  <span v-for="concepto in entrada.conceptos" :key="concepto" class="chip">
-                    {{ concepto }}
-                  </span>
+        <section class="indice" aria-labelledby="titulo-indice">
+          <div class="indice-cabecera">
+            <h2 id="titulo-indice">{{ texto("academia.indice") }}</h2>
+            <p>{{ texto("academia.indiceDesc") }}</p>
+          </div>
+          <ul class="catalogo">
+            <li v-for="entrada in lecciones" :key="entrada.id" class="volumen">
+              <button
+                type="button"
+                class="libro panel"
+                :aria-label="texto('academia.abrir', { numero: entrada.numero, titulo: entrada.titulo })"
+                @click="abrirLeccion(entrada.id)"
+              >
+                <span class="libro-portada">
+                  <img
+                    :src="`/art/jade-vi/academia-${entrada.id}.webp`"
+                    alt=""
+                    width="600"
+                    height="800"
+                    draggable="false"
+                  >
                 </span>
-                <span class="libro-accion">{{ texto("academia.abrirLeccion") }}</span>
-              </span>
-            </button>
-          </li>
-        </ul>
-      </section>
-    </template>
-
-    <template v-else>
-      <header class="leccion-cabecera panel">
-        <img
-          class="leccion-portada"
-          :src="`/art/jade-vi/academia-${leccion.id}.webp`"
-          alt=""
-          width="600"
-          height="800"
-          draggable="false"
-        >
-        <div class="leccion-identidad">
-          <p class="etiqueta">{{ texto("academia.leccion", { numero: leccion.numero }) }}</p>
-          <h1 id="titulo-leccion">{{ leccion.titulo }}</h1>
-          <p class="leccion-resumen">{{ leccion.resumen }}</p>
-          <p class="leccion-variante etiqueta">
-            {{ texto("academia.variante", { variante: nombreVariante }) }}
-          </p>
-          <ul class="conceptos" :aria-label="texto('academia.conceptos')">
-            <li v-for="concepto in leccion.conceptos" :key="concepto" class="chip">
-              {{ concepto }}
+                <span class="libro-cartela">
+                  <span class="libro-numero etiqueta" aria-hidden="true">{{ entrada.numero }}</span>
+                  <span class="libro-titulo">{{ entrada.titulo }}</span>
+                  <span class="libro-resumen">{{ entrada.resumen }}</span>
+                  <span class="libro-conceptos">
+                    <span v-for="concepto in entrada.conceptos" :key="concepto" class="chip">
+                      {{ concepto }}
+                    </span>
+                  </span>
+                  <span class="libro-accion">{{ texto("academia.abrirLeccion") }}</span>
+                </span>
+              </button>
             </li>
           </ul>
-        </div>
-        <button class="boton secundario volver" type="button" @click="volverAlIndice">
-          {{ texto("academia.volver") }}
-        </button>
-      </header>
+        </section>
+      </template>
 
-      <article class="lectura panel">
-        <p class="etiqueta">{{ texto("academia.ficha") }}</p>
-        <div class="prosa">
-          <p v-for="(parrafo, indice) in leccion.explicacion" :key="indice">{{ parrafo }}</p>
-        </div>
-        <blockquote class="principio">
-          <span class="etiqueta">{{ texto("academia.principio") }}</span>
-          <p>{{ leccion.principio }}</p>
-        </blockquote>
-        <aside class="conclusion-leccion">
-          <span class="etiqueta">{{ texto("academia.conclusion") }}</span>
-          <p>{{ leccion.conclusion }}</p>
-        </aside>
-      </article>
-
-      <section class="taller panel" :aria-label="texto('academia.titulo')">
-        <div
-          class="fases"
-          role="tablist"
-          :aria-label="`${texto('academia.faseDemostracion')} · ${texto('academia.fasePractica')}`"
-        >
-          <button
-            id="tab-demostracion"
-            ref="tabDemostracion"
-            type="button"
-            role="tab"
-            class="fase"
-            :class="{ activa: fase === 'demostracion' }"
-            :aria-selected="fase === 'demostracion'"
-            aria-controls="panel-demostracion"
-            :tabindex="fase === 'demostracion' ? 0 : -1"
-            @click="cambiarFase('demostracion')"
-            @keydown="alPulsarFase"
+      <template v-else>
+        <header class="leccion-cabecera panel">
+          <img
+            class="leccion-portada"
+            :src="`/art/jade-vi/academia-${leccion.id}.webp`"
+            alt=""
+            width="600"
+            height="800"
+            draggable="false"
           >
-            {{ texto("academia.faseDemostracion") }}
+          <div class="leccion-identidad">
+            <p class="etiqueta">{{ texto("academia.leccion", { numero: leccion.numero }) }}</p>
+            <h1 id="titulo-leccion">{{ leccion.titulo }}</h1>
+            <p class="leccion-resumen">{{ leccion.resumen }}</p>
+            <p class="leccion-variante etiqueta">
+              {{ texto("academia.variante", { variante: nombreVariante }) }}
+            </p>
+            <ul class="conceptos" :aria-label="texto('academia.conceptos')">
+              <li v-for="concepto in leccion.conceptos" :key="concepto" class="chip">
+                {{ concepto }}
+              </li>
+            </ul>
+          </div>
+          <button class="boton secundario volver" type="button" @click="volverAlIndice">
+            {{ texto("academia.volver") }}
           </button>
-          <button
-            id="tab-practica"
-            ref="tabPractica"
-            type="button"
-            role="tab"
-            class="fase"
-            :class="{ activa: fase === 'practica' }"
-            :aria-selected="fase === 'practica'"
-            aria-controls="panel-practica"
-            :tabindex="fase === 'practica' ? 0 : -1"
-            @click="cambiarFase('practica')"
-            @keydown="alPulsarFase"
-          >
-            {{ texto("academia.fasePractica") }}
-          </button>
-        </div>
+        </header>
 
-        <div class="tablero-zona">
-          <TableroAjedrez
-            v-if="fase === 'demostracion' && demoEstado"
-            :estado="demoEstado"
-            :ultimo-movimiento="demoUltimo"
-            solo-lectura
-            animar
-          />
-          <TableroAjedrez
-            v-else-if="fase === 'practica' && ejercicioEstado"
-            :estado="ejercicioEstado"
-            :ultimo-movimiento="ejercicioUltimo"
-            :deshabilitado="resuelto"
-            @mover="intentarJugada"
-          />
-        </div>
-
-        <div
-          v-if="fase === 'demostracion'"
-          id="panel-demostracion"
-          role="tabpanel"
-          aria-labelledby="tab-demostracion"
-          class="fase-contenido"
-        >
-          <div class="fase-cabecera">
-            <h2>{{ texto("academia.demostracion") }}</h2>
-            <span class="paso">
-              {{
-                demoPaso > 0
-                  ? texto("academia.paso", { n: demoPaso, total: demoTotal })
-                  : texto("academia.demoPasos", { total: demoTotal })
-              }}
-            </span>
+        <article class="lectura panel">
+          <p class="etiqueta">{{ texto("academia.ficha") }}</p>
+          <div class="prosa">
+            <p v-for="(parrafo, indice) in leccion.explicacion" :key="indice">{{ parrafo }}</p>
           </div>
-
-          <fieldset class="segmentos" :aria-label="texto('academia.demoPasosIndicador')">
-            <button
-              v-for="n in demoTotal"
-              :key="n"
-              type="button"
-              class="segmento"
-              :class="{ completo: n <= demoPaso, actual: n === demoPaso }"
-              :aria-current="n === demoPaso ? 'step' : undefined"
-              :aria-label="texto('academia.verPaso', { n, total: demoTotal })"
-              @click="irAPasoDemo(n)"
-            >
-              <span aria-hidden="true">{{ n }}</span>
-            </button>
-          </fieldset>
-
-          <p class="demo-texto" role="status" aria-live="polite">{{ demoTexto }}</p>
-          <p v-if="demoCompleta" class="demo-completa etiqueta">
-            {{ texto("academia.demoCompleta") }}
-          </p>
-          <p v-if="demoCompleta" class="demo-cierre">{{ leccion.demostracion.cierre }}</p>
-
-          <div class="controles">
-            <button
-              class="boton secundario demo-anterior"
-              type="button"
-              :disabled="demoPaso === 0"
-              @click="retrocederDemo"
-            >
-              {{ texto("academia.pasoAnterior") }}
-            </button>
-            <button class="boton primario demo-principal" type="button" @click="avanzarDemo">
-              {{ demoCompleta ? texto("academia.practicarLoAprendido") : texto("academia.siguientePaso") }}
-            </button>
-            <button
-              class="boton fantasma demo-reiniciar"
-              type="button"
-              :disabled="demoPaso === 0"
-              @click="reiniciarDemo"
-            >
-              {{ texto("academia.reiniciar") }}
-            </button>
-          </div>
-        </div>
-
-        <div v-else id="panel-practica" role="tabpanel" aria-labelledby="tab-practica" class="fase-contenido">
-          <div class="fase-cabecera">
-            <h2>{{ texto("academia.ejercicio") }}</h2>
-            <span class="etiqueta">{{ texto("academia.interactivo") }}</span>
-          </div>
-          <p class="enunciado">{{ leccion.ejercicio.paso.enunciado }}</p>
-          <p class="mensaje" :class="`mensaje-${tipoMensaje}`" role="status" aria-live="polite">
-            <template v-if="mensaje">
-              <span class="mensaje-etiqueta etiqueta">{{ texto(etiquetaMensaje) }}</span>
-              {{ mensaje }}
-            </template>
-          </p>
-          <p v-if="pistaVisible" class="pista" role="status" aria-live="polite">
-            <span class="etiqueta">{{ texto("academia.pista") }}</span>
-            {{ leccion.ejercicio.paso.pista }}
-          </p>
-          <p v-if="resuelto" class="conclusion">
+          <blockquote class="principio">
+            <span class="etiqueta">{{ texto("academia.principio") }}</span>
+            <p>{{ leccion.principio }}</p>
+          </blockquote>
+          <aside class="conclusion-leccion">
             <span class="etiqueta">{{ texto("academia.conclusion") }}</span>
-            {{ leccion.ejercicio.conclusion }}
-          </p>
-          <div class="controles">
-            <button class="boton secundario" type="button" :disabled="resuelto" @click="mostrarPista">
-              {{ texto("academia.pista") }}
+            <p>{{ leccion.conclusion }}</p>
+          </aside>
+        </article>
+
+        <section class="taller panel" :aria-label="texto('academia.titulo')">
+          <div
+            class="fases"
+            role="tablist"
+            :aria-label="`${texto('academia.faseDemostracion')} · ${texto('academia.fasePractica')}`"
+          >
+            <button
+              id="tab-demostracion"
+              ref="tabDemostracion"
+              type="button"
+              role="tab"
+              class="fase"
+              :class="{ activa: fase === 'demostracion' }"
+              :aria-selected="fase === 'demostracion'"
+              aria-controls="panel-demostracion"
+              :tabindex="fase === 'demostracion' ? 0 : -1"
+              @click="cambiarFase('demostracion')"
+              @keydown="alPulsarFase"
+            >
+              {{ texto("academia.faseDemostracion") }}
             </button>
-            <button class="boton secundario" type="button" :disabled="resuelto" @click="verSolucion">
-              {{ texto("academia.solucion") }}
-            </button>
-            <button class="boton fantasma" type="button" @click="reiniciarEjercicio">
-              {{ texto("academia.reiniciar") }}
+            <button
+              id="tab-practica"
+              ref="tabPractica"
+              type="button"
+              role="tab"
+              class="fase"
+              :class="{ activa: fase === 'practica' }"
+              :aria-selected="fase === 'practica'"
+              aria-controls="panel-practica"
+              :tabindex="fase === 'practica' ? 0 : -1"
+              @click="cambiarFase('practica')"
+              @keydown="alPulsarFase"
+            >
+              {{ texto("academia.fasePractica") }}
             </button>
           </div>
-          <p v-if="!resuelto" class="ayuda">{{ texto("academia.eligePieza") }}</p>
-        </div>
-      </section>
 
-      <section class="practicar panel">
-        <p class="practicar-desc">{{ texto("academia.practicarDesc") }}</p>
-        <button class="boton primario" type="button" @click="emitirPracticar">
-          {{ texto("academia.practicar") }}
-        </button>
-      </section>
+          <div class="tablero-zona">
+            <TableroAjedrez
+              v-if="fase === 'demostracion' && demoEstado"
+              :estado="demoEstado"
+              :ultimo-movimiento="demoUltimo"
+              solo-lectura
+              animar
+            />
+            <TableroAjedrez
+              v-else-if="fase === 'practica' && ejercicioEstado"
+              :estado="ejercicioEstado"
+              :ultimo-movimiento="ejercicioUltimo"
+              :deshabilitado="resuelto"
+              @mover="intentarJugada"
+            />
+          </div>
 
-      <nav class="navegacion" :aria-label="texto('academia.indice')">
-        <button class="boton secundario" type="button" :disabled="!hayAnterior" @click="leccionAnterior">
-          {{ texto("academia.anterior") }}
-        </button>
-        <button class="boton secundario" type="button" :disabled="!haySiguiente" @click="leccionSiguiente">
-          {{ texto("academia.siguiente") }}
-        </button>
-      </nav>
-    </template>
+          <div
+            v-if="fase === 'demostracion'"
+            id="panel-demostracion"
+            role="tabpanel"
+            aria-labelledby="tab-demostracion"
+            class="fase-contenido"
+          >
+            <div class="fase-cabecera">
+              <h2>{{ texto("academia.demostracion") }}</h2>
+              <span class="paso">
+                {{
+                  demoPaso > 0
+                    ? texto("academia.paso", { n: demoPaso, total: demoTotal })
+                    : texto("academia.demoPasos", { total: demoTotal })
+                }}
+              </span>
+            </div>
+
+            <fieldset class="segmentos" :aria-label="texto('academia.demoPasosIndicador')">
+              <button
+                v-for="n in demoTotal"
+                :key="n"
+                type="button"
+                class="segmento"
+                :class="{ completo: n <= demoPaso, actual: n === demoPaso }"
+                :aria-current="n === demoPaso ? 'step' : undefined"
+                :aria-label="texto('academia.verPaso', { n, total: demoTotal })"
+                @click="irAPasoDemo(n)"
+              >
+                <span aria-hidden="true">{{ n }}</span>
+              </button>
+            </fieldset>
+
+            <p class="demo-texto" role="status" aria-live="polite">{{ demoTexto }}</p>
+            <p v-if="demoCompleta" class="demo-completa etiqueta">
+              {{ texto("academia.demoCompleta") }}
+            </p>
+            <p v-if="demoCompleta" class="demo-cierre">{{ leccion.demostracion.cierre }}</p>
+
+            <div class="controles">
+              <button
+                class="boton secundario demo-anterior"
+                type="button"
+                :disabled="demoPaso === 0"
+                @click="retrocederDemo"
+              >
+                {{ texto("academia.pasoAnterior") }}
+              </button>
+              <button class="boton primario demo-principal" type="button" @click="avanzarDemo">
+                {{ demoCompleta ? texto("academia.practicarLoAprendido") : texto("academia.siguientePaso") }}
+              </button>
+              <button
+                class="boton fantasma demo-reiniciar"
+                type="button"
+                :disabled="demoPaso === 0"
+                @click="reiniciarDemo"
+              >
+                {{ texto("academia.reiniciar") }}
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-else
+            id="panel-practica"
+            role="tabpanel"
+            aria-labelledby="tab-practica"
+            class="fase-contenido"
+          >
+            <div class="fase-cabecera">
+              <h2>{{ texto("academia.ejercicio") }}</h2>
+              <span class="etiqueta">{{ texto("academia.interactivo") }}</span>
+            </div>
+            <p class="enunciado">{{ leccion.ejercicio.paso.enunciado }}</p>
+            <p class="mensaje" :class="`mensaje-${tipoMensaje}`" role="status" aria-live="polite">
+              <template v-if="mensaje">
+                <span class="mensaje-etiqueta etiqueta">{{ texto(etiquetaMensaje) }}</span>
+                {{ mensaje }}
+              </template>
+            </p>
+            <p v-if="pistaVisible" class="pista" role="status" aria-live="polite">
+              <span class="etiqueta">{{ texto("academia.pista") }}</span>
+              {{ leccion.ejercicio.paso.pista }}
+            </p>
+            <p v-if="resuelto" class="conclusion">
+              <span class="etiqueta">{{ texto("academia.conclusion") }}</span>
+              {{ leccion.ejercicio.conclusion }}
+            </p>
+            <div class="controles">
+              <button class="boton secundario" type="button" :disabled="resuelto" @click="mostrarPista">
+                {{ texto("academia.pista") }}
+              </button>
+              <button class="boton secundario" type="button" :disabled="resuelto" @click="verSolucion">
+                {{ texto("academia.solucion") }}
+              </button>
+              <button class="boton fantasma" type="button" @click="reiniciarEjercicio">
+                {{ texto("academia.reiniciar") }}
+              </button>
+            </div>
+            <p v-if="!resuelto" class="ayuda">{{ texto("academia.eligePieza") }}</p>
+          </div>
+        </section>
+
+        <section class="practicar panel">
+          <p class="practicar-desc">{{ texto("academia.practicarDesc") }}</p>
+          <button class="boton primario" type="button" @click="emitirPracticar">
+            {{ texto("academia.practicar") }}
+          </button>
+        </section>
+
+        <nav class="navegacion" :aria-label="texto('academia.indice')">
+          <button class="boton secundario" type="button" :disabled="!hayAnterior" @click="leccionAnterior">
+            <span class="nav-etiqueta">{{ texto("academia.anterior") }}</span>
+            <span v-if="destinoAnterior" class="nav-titulo">{{ destinoAnterior.titulo }}</span>
+          </button>
+          <button class="boton secundario" type="button" :disabled="!haySiguiente" @click="leccionSiguiente">
+            <span class="nav-etiqueta">{{ texto("academia.siguiente") }}</span>
+            <span v-if="destinoSiguiente" class="nav-titulo">{{ destinoSiguiente.titulo }}</span>
+          </button>
+        </nav>
+      </template>
+    </div>
   </section>
 </template>
 
 <style scoped>
 .academia {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(1rem, 2.4vw, 2rem) clamp(2rem, 4vw, 3rem);
+  min-width: 0;
+}
+
+.academia-escena {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: min(64svh, 620px);
+  pointer-events: none;
+  background: var(--jv-escena-biblioteca) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+}
+
+.academia-escena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
+    var(--jv-bg) 100%
+  );
+}
+
+.academia-contenido {
   display: grid;
   gap: clamp(1.1rem, 2.4vw, 1.8rem);
-  padding-block: clamp(1rem, 2.4vw, 2rem) clamp(2rem, 4vw, 3rem);
   min-width: 0;
 }
 
@@ -519,20 +565,51 @@ p {
   margin: 0;
 }
 
+.cabecera,
+.leccion-cabecera,
+.practicar.panel {
+  border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
+      var(--jv-jade-panel-2) 54%,
+      var(--jv-jade-panel-3) 100%
+    );
+  background-blend-mode: soft-light, normal;
+  color: var(--jv-jade-panel-text);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 28px rgba(0, 0, 0, 0.32),
+    var(--jv-shadow-soft);
+}
+
 .cabecera {
   display: grid;
   gap: 0.55rem;
-  max-width: 62rem;
+  padding: clamp(1rem, 2.6vw, 1.8rem);
+}
+
+.cabecera h1,
+.leccion-cabecera h1 {
+  color: var(--jv-jade-panel-text);
+}
+
+.cabecera .etiqueta,
+.leccion-cabecera .etiqueta,
+.leccion-cabecera .leccion-variante {
+  color: var(--jv-jade-panel-text-soft);
 }
 
 .subtitulo {
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   font-size: clamp(1.05rem, 1.8vw, 1.3rem);
   font-style: italic;
 }
 
 .introduccion {
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   max-width: 68ch;
 }
 
@@ -547,6 +624,12 @@ p {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.35rem 1rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background: color-mix(in srgb, var(--jv-bg) 84%, transparent);
+  box-shadow: var(--jv-shadow-soft);
+  backdrop-filter: blur(7px);
 }
 
 .indice-cabecera p {
@@ -556,7 +639,7 @@ p {
 
 .catalogo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 1.5rem);
   margin: 0;
   padding: 0;
@@ -572,7 +655,7 @@ p {
   flex-direction: column;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.7rem;
   color: var(--jv-text);
   text-align: left;
   cursor: pointer;
@@ -591,40 +674,49 @@ p {
   display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
+  padding: 0.35rem;
   overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 48%, var(--jv-border));
   border-radius: var(--jv-radius-m);
-  background: var(--jv-surface-2);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--jv-surface-2) 86%, var(--jv-gold) 14%),
+    var(--jv-surface-2)
+  );
+  box-shadow: var(--jv-shadow-soft);
 }
 
-.libro-portada img,
-.leccion-portada {
+.libro-portada img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: var(--jv-radius-s);
   object-fit: contain;
 }
 
 .libro-cartela {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.45rem;
   flex: 1;
 }
 
 .libro-numero {
   justify-self: start;
+  padding-inline-start: 0.45rem;
+  border-inline-start: 2px solid var(--jv-gold);
 }
 
 .libro-titulo {
   font-family: var(--jv-font-title);
-  font-size: 1.12rem;
+  font-size: clamp(1.12rem, 1.4vw, 1.3rem);
   font-weight: 700;
   line-height: 1.2;
 }
 
 .libro-resumen {
   color: var(--jv-text-soft);
-  font-size: 0.92rem;
-  line-height: 1.45;
+  font-size: 0.94rem;
+  line-height: 1.55;
 }
 
 .libro-conceptos,
@@ -652,41 +744,68 @@ p {
 
 .leccion-cabecera {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(8.5rem, 12rem) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem 1.25rem;
-  padding: clamp(0.9rem, 2vw, 1.35rem);
+  gap: 1rem clamp(1.1rem, 2.5vw, 1.8rem);
+  padding: clamp(1rem, 2.2vw, 1.5rem);
 }
 
 .leccion-portada {
-  width: clamp(3.5rem, 7vw, 5rem);
+  display: block;
+  width: 100%;
+  max-width: 12rem;
+  height: auto;
   aspect-ratio: 3 / 4;
+  padding: 0.3rem;
   object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 62%, transparent);
   border-radius: var(--jv-radius-m);
-  background: var(--jv-surface-2);
+  background: color-mix(in srgb, var(--jv-jade-panel-3) 55%, transparent);
+  box-shadow: var(--jv-shadow-soft);
 }
 
 .leccion-identidad {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .leccion-resumen {
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   font-style: italic;
 }
 
-.leccion-variante {
-  color: var(--jv-accent-jade);
+.leccion-cabecera .volver {
+  border-color: color-mix(in srgb, var(--jv-gold) 58%, var(--jv-jade-panel-1));
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.1), rgba(0, 0, 0, 0.16));
+  color: var(--jv-jade-panel-text);
+}
+
+.leccion-cabecera .volver:hover:not(:disabled) {
+  border-color: var(--jv-gold-bright);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.18), rgba(0, 0, 0, 0.1));
+  color: var(--jv-jade-panel-text);
 }
 
 .lectura {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.42fr);
+  grid-template-areas:
+    "etiqueta etiqueta"
+    "prosa conclusion"
+    "principio conclusion";
+  gap: 1rem clamp(1rem, 2.6vw, 2rem);
+  align-items: start;
   padding: clamp(1rem, 2.4vw, 1.75rem);
 }
 
+.lectura > .etiqueta {
+  grid-area: etiqueta;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--jv-gold) 45%, var(--jv-border));
+}
+
 .prosa {
+  grid-area: prosa;
   display: grid;
   gap: 0.85rem;
   max-width: 68ch;
@@ -697,10 +816,15 @@ p {
 .principio,
 .conclusion-leccion {
   display: grid;
-  gap: 0.35rem;
-  padding: 0.75rem 1rem;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
   border-left: 3px solid var(--jv-gold);
   border-radius: 0 var(--jv-radius-m) var(--jv-radius-m) 0;
+}
+
+.principio {
+  grid-area: principio;
   background: color-mix(in srgb, var(--jv-gold) 8%, transparent);
 }
 
@@ -712,6 +836,31 @@ p {
 
 .principio p {
   font-style: italic;
+}
+
+.conclusion-leccion {
+  grid-area: conclusion;
+  align-self: start;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 52%, var(--jv-border));
+  border-left: 3px solid var(--jv-gold);
+  border-radius: var(--jv-radius-m);
+  background:
+    var(--jv-grano),
+    linear-gradient(165deg, var(--jv-jade-panel-1), var(--jv-jade-panel-2) 54%, var(--jv-jade-panel-3));
+  background-blend-mode: soft-light, normal;
+  color: var(--jv-jade-panel-text);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
+    var(--jv-shadow-soft);
+}
+
+.conclusion-leccion .etiqueta {
+  color: var(--jv-jade-panel-text-soft);
+}
+
+.conclusion-leccion p {
+  color: var(--jv-jade-panel-text);
 }
 
 .taller {
@@ -764,12 +913,38 @@ p {
   display: grid;
   place-items: center;
   width: 100%;
+  padding: clamp(0.45rem, 1.1vw, 0.8rem);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 58%, var(--jv-border));
+  border-radius: var(--jv-radius-xl);
+  background:
+    var(--jv-grano),
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--jv-accent-jade) 18%, transparent),
+      transparent 64%
+    ),
+    var(--jv-textura-madera) center / 150px repeat,
+    color-mix(in srgb, var(--jv-surface) 92%, transparent);
+  background-blend-mode: soft-light, normal, soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
+    var(--jv-shadow);
+}
+
+.tablero-zona :deep(.tablero) {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
 }
 
 .fase-contenido {
   display: grid;
   gap: 0.8rem;
   align-content: start;
+  padding: clamp(0.85rem, 1.8vw, 1.15rem);
+  border: 1px solid color-mix(in srgb, var(--jv-border) 70%, var(--jv-gold));
+  border-radius: var(--jv-radius-l);
+  background: color-mix(in srgb, var(--jv-surface-2) 42%, transparent);
 }
 
 .fase-cabecera {
@@ -918,20 +1093,79 @@ p {
 
 .practicar-desc {
   flex: 1 1 22rem;
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
+}
+
+.practicar .boton.primario {
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, var(--jv-border));
+  background: linear-gradient(
+    180deg,
+    var(--jv-gold),
+    color-mix(in srgb, var(--jv-gold) 82%, var(--jv-gold-deep))
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--jv-gold-bright) 45%, transparent),
+    0 4px 12px color-mix(in srgb, var(--jv-lacquer) 32%, transparent);
+  color: var(--jv-gold-ink);
+}
+
+.practicar .boton.primario:hover:not(:disabled) {
+  border-color: var(--jv-gold-bright);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--jv-gold) 88%, var(--jv-gold-bright)),
+    var(--jv-gold)
+  );
+  color: var(--jv-gold-ink);
 }
 
 .navegacion {
   justify-content: space-between;
 }
 
-@media (max-width: 860px) {
-  .taller {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.navegacion .boton {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  gap: 0.15rem;
+  flex: 1 1 16rem;
+  max-width: 100%;
+  padding-block: 0.65rem;
+  text-align: left;
+}
 
+.navegacion .boton:last-child {
+  justify-content: end;
+  justify-items: end;
+  text-align: right;
+}
+
+.nav-etiqueta {
+  color: var(--jv-text-soft);
+  font-family: var(--jv-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-titulo {
+  color: var(--jv-text);
+  font-family: var(--jv-font-title);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (max-width: 1024px) {
+  .catalogo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
   .leccion-cabecera {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr);
   }
 
   .volver {
@@ -940,18 +1174,52 @@ p {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 860px) {
+  .lectura {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "etiqueta"
+      "prosa"
+      "principio"
+      "conclusion";
+  }
+
+  .taller {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .catalogo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .academia-escena {
+    height: min(52svh, 460px);
+  }
+}
+
+@media (max-width: 560px) {
   .leccion-cabecera {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .leccion-portada {
-    width: 4rem;
+    max-width: 10rem;
   }
+}
 
+@media (max-width: 520px) {
   .controles .boton,
   .navegacion .boton {
     flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .libro:hover,
+  .libro:focus-visible {
+    transform: none;
   }
 }
 </style>
