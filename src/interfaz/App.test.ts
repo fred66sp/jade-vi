@@ -61,6 +61,12 @@ function expuesta(actual: VueWrapper): AppExpuesta {
   return actual.vm as unknown as AppExpuesta;
 }
 
+function enIndice<T>(lista: readonly T[], indice: number): T {
+  const item = lista[indice];
+  if (item === undefined) throw new Error(`Falta el elemento ${indice}`);
+  return item;
+}
+
 async function asentar(veces = 12): Promise<void> {
   for (let i = 0; i < veces; i += 1) {
     await new Promise((resolver) => setTimeout(resolver, 0));
@@ -241,7 +247,7 @@ describe("portada de Jade VI", () => {
     sembrarPreferencias({ nivel: "normal" });
     const app = montar();
     const separadores = app.findAll(".separador-ornamental");
-    expect(separadores).toHaveLength(2);
+    expect(separadores).toHaveLength(4);
     for (const separador of separadores) {
       expect(separador.attributes("aria-hidden")).toBe("true");
       const imagen = separador.get("img");
@@ -252,6 +258,94 @@ describe("portada de Jade VI", () => {
     expect(app.get("#titulo-academia").text()).toBe("Academia de Estrategia");
     await app.get(".marca").trigger("click");
     expect(app.find(".inicio-honores .vitrina").exists()).toBe(true);
+  });
+
+  it("presenta los protagonistas del duelo con selección persistente y acceso a Configuración", async () => {
+    sembrarPreferencias({ personaje: "estratega", nivel: "normal" });
+    const app = montar();
+    const seccion = app.get(".inicio-protagonistas");
+    expect(seccion.get("h2").text()).toBe("Los protagonistas del duelo");
+    const paneles = seccion.findAll(".protagonistas-panel");
+    expect(paneles).toHaveLength(2);
+    expect(paneles[0]?.classes()).toContain("personalidades");
+    expect(paneles[1]?.classes()).toContain("adversarios");
+    expect(paneles[0]?.findAll(".protagonista")).toHaveLength(5);
+    expect(paneles[1]?.findAll(".protagonista")).toHaveLength(5);
+    expect(paneles[0]?.get("h3").text()).toBe("Elige tu personalidad");
+    expect(paneles[1]?.get("h3").text()).toBe("Desafía a tus adversarios");
+    expect(paneles[0]?.get('.protagonista[aria-pressed="true"] .protagonista-nombre').text()).toBe(
+      "El Estratega",
+    );
+    expect(paneles[1]?.get('.protagonista[aria-pressed="true"] .protagonista-nombre').text()).toBe(
+      "El General",
+    );
+    const panelPersonalidades = enIndice(paneles, 0);
+    const panelAdversarios = enIndice(paneles, 1);
+    const personajeIngeniera = enIndice(panelPersonalidades.findAll(".protagonista"), 1);
+    const adversarioEmperatriz = enIndice(panelAdversarios.findAll(".protagonista"), 4);
+    await personajeIngeniera.trigger("click");
+    await adversarioEmperatriz.trigger("click");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({
+      personaje: "ingeniera",
+      nivel: "experto",
+    });
+    expect(enIndice(panelPersonalidades.findAll(".protagonista"), 1).classes()).toContain("seleccionado");
+    expect(enIndice(panelAdversarios.findAll(".protagonista"), 4).classes()).toContain("seleccionado");
+    await app.get(".protagonistas-panel.personalidades .protagonistas-accion").trigger("click");
+    expect(expuesta(app).vista).toBe("configuracion");
+    await irA(app, "Inicio");
+    await app.get(".protagonistas-panel.adversarios .protagonistas-accion").trigger("click");
+    expect(expuesta(app).vista).toBe("configuracion");
+  });
+
+  it("presenta la Biblioteca Imperial con los cuatro tratados y abre cada lección directamente", async () => {
+    sembrarPreferencias();
+    const app = montar();
+    const seccion = app.get(".inicio-biblioteca");
+    expect(seccion.get(".etiqueta").text()).toBe("Academia de Estrategia · La Biblioteca Imperial");
+    expect(seccion.get("h2").text()).toBe("El conocimiento afina el cálculo.");
+    expect(seccion.get(".inicio-biblioteca-desc").text()).toContain(
+      "Descubre los fundamentos del ajedrez 6×6",
+    );
+    expect(seccion.findAll(".inicio-tratado")).toHaveLength(4);
+    expect(seccion.findAll(".inicio-tratado img").map((img) => img.attributes("src"))).toEqual([
+      "/art/jade-vi/academia-tablero-y-piezas.webp",
+      "/art/jade-vi/academia-desarrollo-y-centro.webp",
+      "/art/jade-vi/academia-jaque-y-jaque-mate.webp",
+      "/art/jade-vi/academia-promocion-y-finales.webp",
+    ]);
+    expect(seccion.findAll(".inicio-tratado-titulo").map((item) => item.text())).toEqual([
+      "El tablero y las piezas",
+      "Desarrollo y centro",
+      "Jaque y jaque mate",
+      "Promoción y finales",
+    ]);
+    await enIndice(seccion.findAll(".inicio-tratado"), 2).trigger("click");
+    expect(expuesta(app).vista).toBe("academia");
+    expect(app.get("#titulo-leccion").text()).toBe("Jaque y jaque mate");
+    await irA(app, "Inicio");
+    await app.get(".inicio-biblioteca .biblioteca-accion").trigger("click");
+    expect(expuesta(app).vista).toBe("academia");
+    expect(app.find("#titulo-academia").exists()).toBe(true);
+  });
+
+  it("muestra la cartela de Continuar partida con variante, nivel, modo y turno cuando hay partida", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas", variante: "imperial" });
+    const app = montar();
+    expect(app.find(".hero-continuar").exists()).toBe(false);
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    wrapper?.unmount();
+    wrapper = null;
+    const otra = montar();
+    const cartela = otra.get(".hero-continuar");
+    expect(cartela.get(".hero-continuar-titulo").text()).toBe("Continuar partida");
+    expect(cartela.get(".hero-continuar-detalle").text()).toMatch(
+      /^Imperial · Principiante · Clásica · (Tú|La máquina)$/,
+    );
+    await cartela.trigger("click");
+    expect(expuesta(otra).vista).toBe("juego");
   });
 
   it("abrir una variante desde la portada la preselecciona y abre Configuración", async () => {

@@ -89,11 +89,11 @@
 :root {
   color-scheme: dark;
 
-  --jv-bg: #141110;
-  --jv-bg-2: #1d1815;
-  --jv-surface: #221c18;
-  --jv-surface-2: #2d2520;
-  --jv-surface-3: #3a2f27;
+  --jv-bg: #101816;
+  --jv-bg-2: #16211e;
+  --jv-surface: #1b2723;
+  --jv-surface-2: #23332e;
+  --jv-surface-3: #2d413b;
   --jv-text: #f2e8d5;
   --jv-text-soft: #c7b79d;
   --jv-text-tenue: #a8977f;
@@ -105,15 +105,15 @@
   --jv-accent-cinnabar-ink: #2a0c08;
   --jv-gold: #d6b26a;
   --jv-gold-ink: #211807;
-  --jv-lacquer: #0f0d0c;
+  --jv-lacquer: #0b1110;
   --jv-ivory: #f3e7cf;
   --jv-ivory-ink: #2a211b;
   --jv-focus: #9bdccf;
   --jv-victory: #d6b26a;
   --jv-defeat: #ef9b87;
   --jv-draw: #c7b79d;
-  --jv-overlay: rgba(4, 3, 2, 0.74);
-  --jv-scroll-track: #141110;
+  --jv-overlay: rgba(4, 10, 8, 0.78);
+  --jv-scroll-track: #101816;
   --jv-scroll-thumb: #8c6b30;
   --jv-scroll-thumb-hover: #7fc7b6;
 
@@ -137,8 +137,8 @@
   --jv-font-display: "Takashi Japan", "KoHo", "Trebuchet MS", "Segoe UI", sans-serif;
   --jv-font-mono: "KoHo", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --jv-leading-display: 1.85;
-  --jv-title-gradient: linear-gradient(180deg, #f7efdd 0%, #ead29d 55%, #d6b26a 100%);
-  --jv-title-gradient-inverse: linear-gradient(180deg, #fff6e2 0%, #f8e2b0 52%, #f0d48e 100%);
+  --jv-title-gradient: linear-gradient(180deg, #f2ead8 0%, #e4ca93 55%, #d0aa60 100%);
+  --jv-title-gradient-inverse: linear-gradient(180deg, #f7edd8 0%, #f4dda9 52%, #e7c47d 100%);
 
   --jv-jade-panel-1: #1d3b35;
   --jv-jade-panel-2: #14302b;
@@ -187,8 +187,11 @@
 
   --jv-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
   --jv-celosia: url("/art/jade-vi/celosia.svg");
+  --jv-pie-fondo-1: #10231f;
+  --jv-pie-fondo-2: #0c1a17;
+  --jv-pie-fondo-3: #0a1210;
   --jv-fondo-pagina:
-    radial-gradient(1200px 620px at 50% -10%, rgba(127, 199, 182, 0.1), transparent 68%),
+    radial-gradient(1200px 620px at 50% -10%, rgba(127, 199, 182, 0.12), transparent 68%),
     linear-gradient(180deg, var(--jv-bg-2), var(--jv-bg) 42%, var(--jv-bg));
 }
 
@@ -204,7 +207,7 @@
     --jv-text: #2a211b;
     --jv-text-soft: #5a4a3d;
     --jv-title-gradient: linear-gradient(180deg, #2a211b 0%, #3d2d1f 55%, #7a5518 100%);
-    --jv-title-gradient-inverse: linear-gradient(180deg, #fff6e2 0%, #f8e2b0 52%, #f0d48e 100%);
+    --jv-title-gradient-inverse: linear-gradient(180deg, #f7edd8 0%, #f4dda9 52%, #e7c47d 100%);
     --jv-text-tenue: #6e5c4c;
     --jv-border: #b79b73;
     --jv-border-strong: #8e6f45;
@@ -257,6 +260,9 @@
     --jv-escena-portada: url("/art/jade-vi/escenas/portada-v3-dia.webp");
     --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.webp");
     --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-dia.webp");
+    --jv-pie-fondo-1: #143029;
+    --jv-pie-fondo-2: #0f2520;
+    --jv-pie-fondo-3: #0c1d19;
     --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
     --jv-textura-jade: url("/art/jade-vi/texturas/jade.webp");
     --jv-textura-madera: url("/art/jade-vi/texturas/madera.webp");
@@ -288,7 +294,7 @@
   --jv-text: #2a211b;
   --jv-text-soft: #5a4a3d;
   --jv-title-gradient: linear-gradient(180deg, #2a211b 0%, #3d2d1f 55%, #7a5518 100%);
-  --jv-title-gradient-inverse: linear-gradient(180deg, #fff6e2 0%, #f8e2b0 52%, #f0d48e 100%);
+  --jv-title-gradient-inverse: linear-gradient(180deg, #f7edd8 0%, #f4dda9 52%, #e7c47d 100%);
   --jv-text-tenue: #6e5c4c;
   --jv-border: #b79b73;
   --jv-border-strong: #8e6f45;
@@ -341,6 +347,9 @@
   --jv-escena-portada: url("/art/jade-vi/escenas/portada-v3-dia.webp");
   --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.webp");
   --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-dia.webp");
+  --jv-pie-fondo-1: #143029;
+  --jv-pie-fondo-2: #0f2520;
+  --jv-pie-fondo-3: #0c1d19;
   --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
   --jv-textura-jade: url("/art/jade-vi/texturas/jade.webp");
   --jv-textura-madera: url("/art/jade-vi/texturas/madera.webp");

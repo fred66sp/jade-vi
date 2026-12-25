@@ -1,9 +1,10 @@
 # Inventario de arte servido de Jade VI
 
 Inventario de los recursos gráficos servidos desde `public/art/jade-vi/` y
-`public/favicon.svg`. Las integraciones artísticas `jv-15`, `jv-19`, `jv-24` y el refinamiento
-artístico v3 `jv-26` sustituyeron los recursos provisionales por los paquetes
-entregados por el PO. El arte se sirve en local, sin recursos externos en
+`public/favicon.svg`. Las integraciones artísticas `jv-15`, `jv-19`, `jv-24` y los refinamientos
+artísticos v3 `jv-26` y v4 `jv-27` sustituyeron los recursos provisionales por
+los paquetes entregados por el PO; `jv-27` no añadió recursos nuevos y reutilizó
+los retratos, portadas, escenas, ornamentos y texturas existentes. El arte se sirve en local, sin recursos externos en
 ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
@@ -13,8 +14,9 @@ la codificación WebP de Chromium (canvas) desde los PNG originales, sin
 reampliación artificial; las excepciones de normalización se indican en cada
 sección. La verificación de carga en render real de `jv-23` confirmó que el arte
 servido carga sin errores y sin peticiones externas; el refinamiento v3
-(`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md).
-La aceptación visual del PO queda pendiente para esta entrega.
+(`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md) y
+el v4 (`jv-27`), que reutiliza los recursos existentes, en la sección 25. La
+aceptación visual del PO queda pendiente para esta entrega.
 
 ## 1. Clasificación
 
@@ -26,8 +28,7 @@ La aceptación visual del PO queda pendiente para esta entrega.
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
-  `bambu`, `cinabrio` y `oro`). Quedan disponibles para las vistas posteriores
-  de la épica.
+  `bambu` y `oro`). Quedan disponibles para las vistas posteriores de la épica.
 - **Fuente no consumida directamente**: `footer.webp` (1600 × 533) se conserva
   en el directorio servido como fuente de los recortes `pie/izquierda.webp` y
   `pie/derecha.webp`; la interfaz no lo carga.
@@ -184,7 +185,7 @@ coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4
 | `ornamentos/cartela.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/cartela.png` | Cartela ornamental; disponible para vistas posteriores | 139 × 58 | WebP con alfa | 3 552 | 3,5 | Disponible y preparado |
 | `ornamentos/dragon.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/dragon.png` | Motivo de dragón; disponible para vistas posteriores | 108 × 108 | WebP con alfa | 4 010 | 3,9 | Disponible y preparado |
 | `ornamentos/borla.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/borla.png` | Borla ornamental; disponible para vistas posteriores | 58 × 129 | WebP con alfa | 3 034 | 3,0 | Disponible y preparado |
-| `esquina.svg` | Vector local | Esquina ornamental de la vitrina | 84 × 84 (`viewBox`) | SVG | 569 | 0,6 | Disponible e integrado |
+| `esquina.svg` | Vector local | Esquina ornamental de la vitrina, los paneles de protagonistas y la Biblioteca Imperial | 84 × 84 (`viewBox`) | SVG | 569 | 0,6 | Disponible e integrado |
 | `filigrana.svg` | Vector local | Filigrana de nubes | 260 × 96 (`viewBox`) | SVG | 564 | 0,6 | Disponible |
 | `celosia.svg` | Vector local | Motivo de celosía de fondo | 72 × 72 (`viewBox`) | SVG | 427 | 0,4 | Disponible e integrado |
 | `public/favicon.svg` | Vector local propio | Icono de la aplicación y del manifiesto | 64 × 64 (`viewBox`) | SVG | 1 287 | 1,3 | Disponible e integrado |
@@ -205,7 +206,7 @@ cortados (sección 4).
 | `texturas/celosia.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/celosia.png` | Token `--jv-textura-celosia`; barra de navegación | 87 × 75 | WebP con alfa | 4 968 | 4,9 | Disponible e integrado |
 | `texturas/ondas.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/ondas.png` | Token `--jv-textura-ondas`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 5 036 | 4,9 | Disponible y preparada |
 | `texturas/bambu.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/bambu.png` | Token `--jv-textura-bambu`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 4 422 | 4,3 | Disponible y preparada |
-| `texturas/cinabrio.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/cinabrio.png` | Token `--jv-textura-cinabrio`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 5 582 | 5,5 | Disponible y preparada |
+| `texturas/cinabrio.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/cinabrio.png` | Token `--jv-textura-cinabrio`; textura del panel de adversarios de la portada (`jv-27`) | 87 × 75 | WebP con alfa | 5 582 | 5,5 | Disponible e integrado |
 | `texturas/oro.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/oro.png` | Token `--jv-textura-oro`; disponible para vistas posteriores | 87 × 75 | WebP con alfa | 5 406 | 5,3 | Disponible y preparada |
 
 Limitaciones: los PNG originales miden 87 × 75 px y tienen alfa casi opaco
@@ -343,7 +344,7 @@ interfaz.
   de texto sobre el arte en `verificacion.md` (sección 21). El refinamiento
   artístico v3 (`jv-26`) se verificó en Chromium headless a 1440, 1024, 768,
   390 y 320 px en ambos temas, sin desbordamiento ni imágenes rotas
-  (`verificacion.md`, sección 22). La aceptación visual corresponde al PO.
+  (`verificacion.md`, secciones 22 y 25). La aceptación visual corresponde al PO.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.
 - El inventario cubre todo el arte servido por la interfaz; no se referencia

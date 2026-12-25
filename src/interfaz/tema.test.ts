@@ -65,6 +65,9 @@ const NUEVOS_TOKENS = [
   "--jv-scroll-track",
   "--jv-scroll-thumb",
   "--jv-scroll-thumb-hover",
+  "--jv-pie-fondo-1",
+  "--jv-pie-fondo-2",
+  "--jv-pie-fondo-3",
 ];
 
 function luminancia(hex: string): number {
@@ -100,12 +103,12 @@ describe("tema", () => {
 
   it("define los dos temas equivalentes de Jade VI", () => {
     const oscuro = declaraciones(bloque(":root {"));
-    expect(oscuro.get("--jv-bg")).toBe("#141110");
+    expect(oscuro.get("--jv-bg")).toBe("#101816");
     expect(oscuro.get("--jv-text")).toBe("#f2e8d5");
     expect(oscuro.get("--jv-accent-jade")).toBe("#7fc7b6");
     expect(oscuro.get("--jv-accent-cinnabar")).toBe("#e07a63");
     expect(oscuro.get("--jv-gold")).toBe("#d6b26a");
-    expect(oscuro.get("--jv-lacquer")).toBe("#0f0d0c");
+    expect(oscuro.get("--jv-lacquer")).toBe("#0b1110");
 
     const claro = declaraciones(bloque('[data-theme="light"]'));
     expect(claro.get("--jv-bg")).toBe("#f2e8d5");

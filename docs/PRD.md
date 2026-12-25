@@ -95,10 +95,11 @@ experiencia local, predecible y privada.
   forma y descarte aislado de registros corruptos o incompatibles.
 - Accesibilidad orientada a WCAG 2.2 AA, interfaz en castellano, sonido
   sintetizado, identidad visual propia, dos temas equivalentes y PWA offline.
-- Portada editorial con escena protagonista, contenido HTML, cuatro
-  indicadores reales, accesos ilustrados, tres previsualizaciones de variantes,
-  vitrina de honores y pie común; vistas de Inicio, Jugar/Duelo, Academia,
-  Progreso y Configuración.
+- Portada editorial con escena protagonista, contenido HTML, botones
+  refinados, cuatro indicadores reales, accesos ilustrados, tres
+  previsualizaciones de variantes, protagonistas del duelo, Biblioteca
+  Imperial, vitrina de honores y pie común; vistas de Inicio, Jugar/Duelo,
+  Academia, Progreso y Configuración.
 
 ### 3.2 No-objetivos
 
@@ -443,27 +444,41 @@ configuración inicial, las preferencias, el estado, el historial, la
 persistencia, las estadísticas globales y por variante, los ejercicios de
 Academia y la evaluación de logros cuando corresponda.
 
-La portada (`jv-19`, refinada en `jv-26`) presenta esta estructura:
+La portada (`jv-19`, refinada en `jv-26` y `jv-27`) presenta esta estructura:
 
-1. Cabecera panorámica con los cinco paisajes v2, rotación aleatoria y emblema
-   independiente; pulsar navega a Inicio sin repetir paisaje.
-2. Navegación principal de jade con textura y oro.
-3. Escena protagonista día/noche a ancho completo bajo la navegación, con
+1. Cabecera panorámica con los cinco paisajes v2, emblema independiente y
+   navegación principal de jade; pulsar la cabecera navega a Inicio sin repetir
+   paisaje.
+2. Escena protagonista día/noche a ancho completo bajo la navegación, con
    contenido editorial HTML sobre veladuras localizadas: antetítulo «El Palacio
    de Jade», título «El arte del ajedrez en su forma esencial», descripción y
-   acciones «Jugar ahora», «Entrar en la Academia» y «Configurar partida».
-4. Cuatro indicadores reales: 3 variantes, 5 personalidades, 5 adversarios y 8
+   acciones «Jugar ahora», «Entrar en la Academia» y «Configurar partida» con
+   tratamiento imperial y estados interactivos; cartela «Continuar partida»
+   solo cuando hay una partida recuperable, con variante, nivel, modo y turno.
+3. Cuatro indicadores reales: 3 variantes, 5 personalidades, 5 adversarios y 8
    condecoraciones.
-5. «Elige tu camino» con tres entradas ilustradas (Jugar, Academia, Progreso).
-6. «Las variantes de Jade VI» con tres previsualizaciones reales de
+4. «Elige tu camino» con tres entradas ilustradas (Jugar, Academia, Progreso).
+5. «Las variantes de Jade VI» con tres previsualizaciones reales de
    `TableroAjedrez` derivadas del catálogo y botón «Elegir en Configuración».
-7. Vitrina de honores en jade oscuro con marco dorado y ocho condecoraciones.
-8. Pie común con dos recursos independientes, texto HTML central, ornamento y
-   adaptación móvil.
+6. «Los protagonistas del duelo»: paneles de jade y cinabrio con las cinco
+   personalidades humanas y los cinco adversarios, selección visible y acciones
+   que abren Configuración reutilizando el estado existente.
+7. «Biblioteca Imperial»: bloque editorial con la escena de biblioteca del tema,
+   las cuatro portadas y títulos reales de la Academia y acceso directo a cada
+   lección, además del botón «Entrar en la Academia».
+8. La Vitrina de Honores en jade oscuro con marco dorado, ocho condecoraciones
+   reales, titular y contador reforzados, y botón «Consultar mi progreso».
+9. Pie ilustrado con dos recursos independientes, fundido sobre las
+   ilustraciones laterales, texto HTML central, ornamento y adaptación móvil en
+   ambos temas.
 
-Los paneles de modos, instrucciones, protagonistas y Academia se retiraron de
-la portada sin eliminar su funcionalidad: la configuración de partida conserva
-la selección de variante, color, modo, personaje, rival y ajustes.
+Los modos e instrucciones siguen en Configuración y en la preparación de
+partida, que conserva la selección de variante, color, modo, personaje, rival y
+ajustes; las selecciones de personaje y adversario se comparten entre la
+portada y Configuración sin duplicar estado. La tipografía mantiene Takashi
+Japan en titulares y leyendas, Niramit en prosa, botones y navegación, y KoHo en
+estadísticas, notación y contadores; el tema oscuro usa laca con matiz sutil de
+jade y el pie reduce su altura en escritorio sin deformar las ilustraciones.
 
 Hay cinco personalidades humanas y cinco rivales (correspondientes a los
 niveles) con arte local. La elección de personalidad es solo estética y no
@@ -505,7 +520,7 @@ la columna de estado, sin referencias a capas retiradas.
 | RF-19 | Sonido sintetizado con Web Audio, opcional y con degradación sin fallo. | Implementado en `jv-9` en `src/interfaz/sonido.ts` (Web Audio sintetizado, creación perezosa y sin contexto si está desactivado); queda por verificar en navegador real | Sección 7.6, [`verificacion.md`](verificacion.md) |
 | RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Implementado en `jv-9`: tokens en `src/interfaz/tema.css`, dos temas equivalentes y arte local; contraste calculado sobre tokens y medido sobre el render final en `jv-23` en [`verificacion.md`](verificacion.md); queda por completar la aceptación visual del PO | [`DESIGN.md`](DESIGN.md), [`verificacion.md`](verificacion.md) |
 | RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Implementado en `jv-9` y actualizado con la integración artística v2 y el refinamiento v3 (`jv-26`): `index.html`, `manifest.webmanifest`, `sw.js` con caché `jade-vi-v6` y precarga de los recursos actuales (siete recursos nuevos v3, la fuente Takashi Japan Demo y sin `footer.webp`), y `public/favicon.svg`; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo y recarga offline; quedan por verificar otros flujos y navegadores | Sección 7.7, [`verificacion.md`](verificacion.md) |
-| RF-22 | Portada editorial con escena protagonista, contenido HTML, indicadores, accesos, variantes, vitrina y pie; vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Implementado en `jv-9` en `src/interfaz/App.vue` y refinado en `jv-26` (portada editorial sin los paneles de modos, instrucciones, protagonistas y Academia); la sesión real de Chromium headless de `jv-26` verificó 1440, 1024, 768, 390 y 320 px en ambos temas sin desbordamiento; queda por completar la verificación visual y la aceptación del PO | [`DESIGN.md`](DESIGN.md), sección 7.9, [`verificacion.md`](verificacion.md) |
+| RF-22 | Portada editorial con escena protagonista, contenido HTML, botones refinados, indicadores, accesos, variantes, protagonistas, Biblioteca Imperial, vitrina y pie; vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Implementado en `jv-9` en `src/interfaz/App.vue` y refinado en `jv-26` y `jv-27`; la sesión real de Chromium headless de `jv-27` verificó 1440, 1024, 768, 390 y 320 px en ambos temas sin desbordamiento; queda por completar la aceptación visual del PO | [`DESIGN.md`](DESIGN.md), sección 7.9, [`verificacion.md`](verificacion.md) |
 | RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Implementado en `jv-8` en estadísticas por variante, Academia por variante y variante en el historial evaluado por los logros; previsualizaciones derivadas del catálogo implementadas en la interfaz en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
 
 ## 9. Requisitos no funcionales

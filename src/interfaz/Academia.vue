@@ -3,7 +3,7 @@
  * Academia de Estrategia: índice de lecciones, demostración guiada y ejercicio
  * interactivo. Solo orquesta contenido de src/academia y reglas del motor.
  */
-import { defineComponent, nextTick } from "vue";
+import { defineComponent, nextTick, type PropType } from "vue";
 import {
   aMovimiento,
   esJugadaCorrecta,
@@ -23,6 +23,9 @@ type TipoMensaje = "info" | "acierto" | "error";
 export default defineComponent({
   name: "AcademiaEstrategia",
   components: { TableroAjedrez },
+  props: {
+    leccionInicial: { type: String as PropType<string | null>, default: null },
+  },
   emits: {
     practicar: () => true,
   },
@@ -81,6 +84,11 @@ export default defineComponent({
       if (this.tipoMensaje === "error") return "academia.etiquetaError";
       return "academia.etiquetaInfo";
     },
+  },
+  created() {
+    if (this.leccionInicial && LECCIONES.some((leccion) => leccion.id === this.leccionInicial)) {
+      this.abrirLeccion(this.leccionInicial);
+    }
   },
   methods: {
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
@@ -591,13 +599,20 @@ p {
   padding: clamp(1rem, 2.6vw, 1.8rem);
 }
 
-.cabecera h1,
-.leccion-cabecera h1 {
+.cabecera h1 {
   background-image: var(--jv-title-gradient-inverse);
   -webkit-background-clip: text;
   background-clip: text;
   color: var(--jv-jade-panel-text);
   -webkit-text-fill-color: transparent;
+}
+
+.leccion-cabecera h1 {
+  background-image: none;
+  color: var(--jv-jade-panel-gold);
+  font-size: clamp(1.3rem, 2.45vw, 1.8rem);
+  line-height: 2;
+  -webkit-text-fill-color: currentColor;
 }
 
 .practicar h2 {
@@ -718,14 +733,13 @@ p {
 }
 
 .libro-titulo {
-  background-image: var(--jv-title-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
+  background-image: none;
+  color: var(--jv-gold);
   font-family: var(--jv-font-display);
-  font-size: clamp(0.94rem, 1.05vw, 1.04rem);
+  font-size: clamp(0.86rem, 0.98vw, 0.98rem);
   font-weight: 700;
-  line-height: var(--jv-leading-display);
-  -webkit-text-fill-color: transparent;
+  line-height: 2.05;
+  -webkit-text-fill-color: currentColor;
 }
 
 .libro-resumen {

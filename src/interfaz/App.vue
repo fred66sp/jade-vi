@@ -5,6 +5,7 @@
  * partida, en el dominio; aquí solo se conecta todo.
  */
 import { defineComponent, markRaw } from "vue";
+import { LECCIONES } from "../academia/index.ts";
 import {
   abandonarPartida,
   aplicarMovimientoHumano,
@@ -164,6 +165,7 @@ export default defineComponent({
   data() {
     return {
       vista: "inicio" as Vista,
+      leccionAcademia: null as string | null,
       cielo: (CIELOS_CABECERA[Math.floor(Math.random() * CIELOS_CABECERA.length)] ??
         CIELOS_CABECERA[0]) as string,
       apariencia: "" as Apariencia,
@@ -245,6 +247,9 @@ export default defineComponent({
     },
     personajesDisponibles(): readonly PersonajeHumano[] {
       return PERSONAJES_HUMANOS;
+    },
+    leccionesAcademia() {
+      return LECCIONES;
     },
     indicadoresInicio(): { valor: number; clave: ClaveTexto; icono: NombreIcono }[] {
       return [
@@ -605,7 +610,7 @@ export default defineComponent({
     nombreBando(bando: Bando): string {
       return this.texto(bando === "blancas" ? "juego.blancas" : "juego.negras");
     },
-    cambiarVista(vista: Vista): void {
+    cambiarVista(vista: Vista, leccionAcademia: string | null = null): void {
       if (vista === "juego") {
         this.abrirJuego();
         return;
@@ -615,6 +620,7 @@ export default defineComponent({
         this.confirmacion = null;
       }
       if (vista === "progreso") this.hoy = new Date().toISOString().slice(0, 10);
+      if (vista === "academia") this.leccionAcademia = leccionAcademia;
       this.vista = vista;
     },
     rotarCielo(): void {
@@ -633,6 +639,18 @@ export default defineComponent({
       this.cambiarPreferencias({ variante });
       this.persistirPreferencias();
       this.cambiarVista("configuracion");
+    },
+    portadaAcademia(id: string): string {
+      return `/art/jade-vi/academia-${id}.webp`;
+    },
+    abrirLeccionAcademia(id: string): void {
+      this.cambiarVista("academia", id);
+    },
+    seleccionarPersonaje(personaje: PersonajeHumano): void {
+      this.personaje = personaje;
+    },
+    seleccionarNivel(nivel: NivelIa): void {
+      this.nivel = nivel;
     },
     abrirJuego(): void {
       if (this.partida && !partidaTerminada(this.partida)) {
@@ -1387,28 +1405,34 @@ export default defineComponent({
               <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
               <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
               <div class="hero-acciones">
-                <button class="boton primario" type="button" @click="empezarPartida">
+                <button class="boton primario hero-boton" type="button" @click="empezarPartida">
                   <Icono nombre="jugar" />
-                  {{ texto("inicio.jugar") }}
+                  <span>{{ texto("inicio.jugar") }}</span>
                 </button>
-                <button class="boton academia" type="button" @click="cambiarVista('academia')">
+                <button class="boton academia hero-boton" type="button" @click="cambiarVista('academia')">
                   <Icono nombre="academia" />
-                  {{ texto("inicio.academiaAccion") }}
+                  <span>{{ texto("inicio.academiaAccion") }}</span>
                 </button>
-                <button class="boton secundario" type="button" @click="cambiarVista('configuracion')">
+                <button
+                  class="boton secundario hero-boton-configurar"
+                  type="button"
+                  @click="cambiarVista('configuracion')"
+                >
                   <Icono nombre="configuracion" />
-                  {{ texto("inicio.configurar") }}
+                  <span>{{ texto("inicio.configurar") }}</span>
                 </button>
                 <button
                   v-if="instantaneaPendiente"
-                  class="boton continuar"
+                  class="continuar hero-continuar"
                   type="button"
                   @click="continuarPartida"
                 >
-                  <Icono nombre="flecha" />
-                  <span>
-                    {{ texto("inicio.continuar") }}
-                    <small>{{ etiquetaReanudar }}</small>
+                  <span class="hero-continuar-icono" aria-hidden="true">
+                    <Icono nombre="flecha" />
+                  </span>
+                  <span class="hero-continuar-texto">
+                    <span class="hero-continuar-titulo">{{ texto("inicio.continuar") }}</span>
+                    <span class="hero-continuar-detalle">{{ etiquetaReanudar }}</span>
                   </span>
                 </button>
               </div>
@@ -1558,6 +1582,177 @@ export default defineComponent({
           >
         </div>
 
+        <section
+          class="inicio-seccion inicio-protagonistas contenedor"
+          aria-labelledby="titulo-protagonistas"
+        >
+          <header class="seccion-cabecera seccion-cabecera-centrada">
+            <h2 id="titulo-protagonistas">{{ texto("inicio.protagonistasTitulo") }}</h2>
+          </header>
+          <div class="protagonistas-rejilla">
+            <article class="protagonistas-panel personalidades">
+              <header class="protagonistas-cabecera">
+                <h3>{{ texto("inicio.personalidadTitulo") }}</h3>
+                <p class="protagonistas-desc">{{ texto("inicio.personalidadDesc") }}</p>
+              </header>
+              <div class="protagonistas-lista">
+                <button
+                  v-for="personajeItem in personajesDisponibles"
+                  :key="personajeItem"
+                  class="protagonista"
+                  :class="{ seleccionado: personaje === personajeItem }"
+                  type="button"
+                  :aria-pressed="personaje === personajeItem"
+                  @click="seleccionarPersonaje(personajeItem)"
+                >
+                  <span class="protagonista-marco">
+                    <img
+                      class="protagonista-retrato"
+                      :src="retratoPersonaje(personajeItem)"
+                      :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personajeItem) })"
+                      width="434"
+                      height="362"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                    <span
+                      v-if="personaje === personajeItem"
+                      class="protagonista-distintivo"
+                      aria-hidden="true"
+                      >◆</span
+                    >
+                  </span>
+                  <span class="protagonista-nombre">{{ nombrePersonaje(personajeItem) }}</span>
+                  <span class="protagonista-desc">{{ descripcionPersonaje(personajeItem) }}</span>
+                  <span v-if="personaje === personajeItem" class="sr-only">
+                    {{ texto("inicio.seleccionado") }}
+                  </span>
+                </button>
+              </div>
+              <div class="protagonistas-pie">
+                <button
+                  class="boton protagonistas-accion"
+                  type="button"
+                  @click="cambiarVista('configuracion')"
+                >
+                  <Icono nombre="personalidades" />
+                  {{ texto("inicio.personalidadAccion") }}
+                </button>
+              </div>
+            </article>
+
+            <article class="protagonistas-panel adversarios">
+              <header class="protagonistas-cabecera">
+                <h3>{{ texto("inicio.adversariosTitulo") }}</h3>
+                <p class="protagonistas-desc">{{ texto("inicio.adversariosDesc") }}</p>
+              </header>
+              <div class="protagonistas-lista">
+                <button
+                  v-for="nivelItem in nivelesDisponibles"
+                  :key="nivelItem"
+                  class="protagonista"
+                  :class="{ seleccionado: nivel === nivelItem }"
+                  type="button"
+                  :aria-pressed="nivel === nivelItem"
+                  @click="seleccionarNivel(nivelItem)"
+                >
+                  <span class="protagonista-marco">
+                    <img
+                      class="protagonista-retrato"
+                      :src="retratoRival(nivelItem)"
+                      :alt="texto('retrato.rival', { rival: nombreNivel(nivelItem) })"
+                      width="434"
+                      height="362"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                    <span v-if="nivel === nivelItem" class="protagonista-distintivo" aria-hidden="true"
+                      >◆</span
+                    >
+                  </span>
+                  <span class="protagonista-nombre">{{ nombreRival(nivelItem) }}</span>
+                  <span class="protagonista-nivel">{{ nombreNivel(nivelItem) }}</span>
+                  <span v-if="nivel === nivelItem" class="sr-only">
+                    {{ texto("inicio.seleccionado") }}
+                  </span>
+                </button>
+              </div>
+              <div class="protagonistas-pie">
+                <button
+                  class="boton protagonistas-accion"
+                  type="button"
+                  @click="cambiarVista('configuracion')"
+                >
+                  <Icono nombre="adversarios" />
+                  {{ texto("inicio.adversariosAccion") }}
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <div class="separador-ornamental" aria-hidden="true">
+          <img
+            src="/art/jade-vi/ornamentos/separador.webp"
+            alt=""
+            width="256"
+            height="34"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
+
+        <section class="inicio-seccion inicio-biblioteca contenedor" aria-labelledby="titulo-academia-inicio">
+          <div class="inicio-biblioteca-panel">
+            <div class="inicio-biblioteca-escena" aria-hidden="true" />
+            <div class="inicio-biblioteca-contenido">
+              <div class="inicio-biblioteca-texto">
+                <p class="etiqueta">{{ texto("inicio.academiaEtiqueta") }}</p>
+                <h2 id="titulo-academia-inicio">{{ texto("inicio.academiaTitulo") }}</h2>
+                <p class="inicio-biblioteca-desc">{{ texto("inicio.academiaDesc") }}</p>
+                <button class="boton biblioteca-accion" type="button" @click="cambiarVista('academia')">
+                  <Icono nombre="academia" />
+                  {{ texto("inicio.academiaAccion") }}
+                </button>
+              </div>
+              <ul class="inicio-tratados" :aria-label="texto('inicio.academiaEtiqueta')">
+                <li v-for="leccion in leccionesAcademia" :key="leccion.id" class="inicio-tratado-item">
+                  <button
+                    class="inicio-tratado"
+                    type="button"
+                    :aria-label="texto('academia.abrir', { numero: leccion.numero, titulo: leccion.titulo })"
+                    @click="abrirLeccionAcademia(leccion.id)"
+                  >
+                    <span class="inicio-tratado-portada">
+                      <img
+                        :src="portadaAcademia(leccion.id)"
+                        alt=""
+                        width="480"
+                        height="580"
+                        loading="lazy"
+                        decoding="async"
+                      >
+                    </span>
+                    <span class="inicio-tratado-numero etiqueta">{{ leccion.numero }}</span>
+                    <span class="inicio-tratado-titulo">{{ leccion.titulo }}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <div class="separador-ornamental" aria-hidden="true">
+          <img
+            src="/art/jade-vi/ornamentos/separador.webp"
+            alt=""
+            width="256"
+            height="34"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
+
         <section class="inicio-honores contenedor" aria-labelledby="titulo-honores">
           <h2 id="titulo-honores" class="sr-only">{{ texto("inicio.vitrinaTitulo") }}</h2>
           <VitrinaLogros
@@ -1572,7 +1767,8 @@ export default defineComponent({
                 <p class="inicio-honores-contador">
                   {{ texto("inicio.vitrinaContador", { n: logrosDesbloqueados, total: logrosVista.length }) }}
                 </p>
-                <button class="boton" type="button" @click="cambiarVista('progreso')">
+                <button class="boton inicio-honores-accion" type="button" @click="cambiarVista('progreso')">
+                  <Icono nombre="progreso" />
                   {{ texto("inicio.vitrinaAccion") }}
                 </button>
               </div>
@@ -1603,7 +1799,11 @@ export default defineComponent({
       </section>
 
       <!-- Vista Academia -->
-      <Academia v-else-if="vista === 'academia'" @practicar="irAPreparar" />
+      <Academia
+        v-else-if="vista === 'academia'"
+        :leccion-inicial="leccionAcademia"
+        @practicar="irAPreparar"
+      />
 
       <!-- Vista Progreso -->
       <VistaProgreso
@@ -2293,6 +2493,10 @@ p {
   max-width: 62ch;
   color: var(--jv-text-soft);
 }
+.seccion-cabecera-centrada {
+  justify-items: center;
+  text-align: center;
+}
 
 .hero-portada {
   position: relative;
@@ -2374,51 +2578,238 @@ p {
 .hero-acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 1.35rem;
+  align-items: stretch;
+  gap: 0.72rem;
+  margin-top: 1.45rem;
 }
-.hero-acciones .boton {
-  min-height: 48px;
+.hero-boton,
+.hero-boton-configurar,
+.hero-continuar {
+  position: relative;
+  isolation: isolate;
+  font-family: var(--jv-font);
+  letter-spacing: 0.01em;
+  transition:
+    transform var(--jv-dur-micro) var(--jv-curva),
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva),
+    background-color var(--jv-dur-micro) var(--jv-curva),
+    filter var(--jv-dur-micro) var(--jv-curva);
 }
-.hero-acciones .boton.academia {
-  border-color: color-mix(in srgb, #f0d48e 82%, #8c6b30);
-  background: linear-gradient(180deg, #f0d48e, #c99a48 58%, #9b7430);
+.hero-boton {
+  overflow: hidden;
+  min-height: 60px;
+  padding: 0.82rem 1.35rem;
+  gap: 0.62rem;
+  border-radius: var(--jv-radius-m);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hero-boton .icono {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+.hero-boton > span {
+  position: relative;
+  z-index: 1;
+}
+.hero-boton::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 42%, transparent);
+  border-radius: calc(var(--jv-radius-m) - 3px);
+  pointer-events: none;
+}
+.hero-boton::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 4px;
+  height: 4px;
+  background: var(--jv-gold-bright);
+  opacity: 0.68;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.hero-acciones .boton.primario.hero-boton {
+  padding: 0.84rem 1.6rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 84%, #6b4f1e);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 42%),
+    radial-gradient(120% 100% at 50% 0%, #25755f 0%, #1b6251 46%, #0f3b31 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 6px 14px rgba(0, 0, 0, 0.35);
-  color: #211807;
+    inset 0 0 0 1px rgba(255, 244, 208, 0.32),
+    inset 0 -10px 16px rgba(3, 20, 16, 0.42),
+    0 11px 22px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(5, 25, 21, 0.55),
+    0 0 0 3px rgba(240, 212, 142, 0.12);
+  color: #f6edd8;
+  font-size: 1.12rem;
+  text-shadow: 0 1px 1px rgba(4, 25, 20, 0.6);
 }
-.hero-acciones .boton.academia:hover:not(:disabled) {
-  border-color: #fff0c8;
-  background: linear-gradient(180deg, #f7dfa6, #d4a553 58%, #a77f35);
+.hero-acciones .boton.primario.hero-boton:hover:not(:disabled) {
+  border-color: #f7dfa6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 44%),
+    radial-gradient(120% 100% at 50% 0%, #287560 0%, #1e6a58 46%, #12453a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 208, 0.4),
+    inset 0 -10px 16px rgba(3, 20, 16, 0.38),
+    0 14px 26px -12px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(5, 25, 21, 0.55),
+    0 0 0 3px rgba(240, 212, 142, 0.2);
+  color: #f8f0de;
+  transform: translateY(-1px);
 }
-.hero-acciones .boton.secundario {
-  border-color: rgba(240, 212, 142, 0.55);
-  background: rgba(8, 26, 22, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  color: #f5f0e2;
+.hero-acciones .boton.primario.hero-boton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 7px rgba(3, 20, 16, 0.48),
+    inset 0 0 0 1px rgba(255, 244, 208, 0.2),
+    0 4px 10px -8px rgba(0, 0, 0, 0.7);
+}
+.hero-acciones .boton.academia.hero-boton {
+  padding: 0.8rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-deep) 82%, #5a3f14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
+    linear-gradient(180deg, #f1e4c9 0%, #dfc28c 52%, #b99157 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 232, 0.5),
+    inset 0 -8px 12px rgba(103, 70, 24, 0.28),
+    0 8px 16px -12px rgba(0, 0, 0, 0.62);
+  color: #2a1b08;
+  font-size: 0.99rem;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.5);
+}
+.hero-acciones .boton.academia.hero-boton::before {
+  border-color: color-mix(in srgb, #8c6b30 48%, transparent);
+}
+.hero-acciones .boton.academia.hero-boton::after {
+  background: #8c6b30;
+  opacity: 0.7;
+}
+.hero-acciones .boton.academia.hero-boton:hover:not(:disabled) {
+  border-color: #5e4214;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 46%),
+    linear-gradient(180deg, #f7ecd7 0%, #e8ce9b 52%, #c39c61 100%);
+  color: #211506;
+  transform: translateY(-1px);
+}
+.hero-acciones .boton.academia.hero-boton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 7px rgba(103, 70, 24, 0.34),
+    inset 0 0 0 1px rgba(255, 250, 232, 0.42),
+    0 4px 10px -8px rgba(0, 0, 0, 0.65);
+}
+.hero-acciones .boton.secundario.hero-boton-configurar {
+  align-self: center;
+  min-height: 44px;
+  padding: 0.52rem 1rem;
+  gap: 0.5rem;
+  border-color: color-mix(in srgb, #f0d48e 46%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 55%), rgba(7, 22, 19, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f1e9d6;
+  font-size: 0.95rem;
+  backdrop-filter: blur(3px);
+}
+.hero-acciones .boton.secundario.hero-boton-configurar .icono {
+  width: 18px;
+  height: 18px;
+}
+.hero-acciones .boton.secundario.hero-boton-configurar:hover:not(:disabled) {
+  border-color: #f0d48e;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 55%), rgba(7, 22, 19, 0.72);
+  color: #f5ecd6;
+  transform: translateY(-1px);
+}
+.hero-acciones .boton.secundario.hero-boton-configurar:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.hero-continuar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  flex: 1 1 100%;
+  max-width: 380px;
+  min-height: 58px;
+  padding: 0.55rem 1rem 0.58rem 0.72rem;
+  border: 1px solid color-mix(in srgb, #f0d48e 62%, #6d5426);
+  border-radius: var(--jv-radius-m);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 50%), rgba(7, 22, 19, 0.72);
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 212, 142, 0.16),
+    0 8px 18px -12px rgba(0, 0, 0, 0.65);
+  color: #f6eedb;
+  text-align: left;
+  cursor: pointer;
   backdrop-filter: blur(4px);
 }
-.hero-acciones .boton.secundario:hover:not(:disabled) {
-  border-color: #f0d48e;
-  background: rgba(8, 26, 22, 0.72);
+.hero-continuar:hover {
+  border-color: #f7dfa6;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 50%), rgba(7, 22, 19, 0.84);
+  transform: translateY(-1px);
 }
-.hero-acciones .boton.continuar {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  border-color: rgba(240, 212, 142, 0.5);
-  background: rgba(8, 26, 22, 0.68);
-  color: #f5f0e2;
-  text-align: left;
+.hero-continuar:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
 }
-.hero-acciones .boton.continuar small {
-  color: #c9dad2;
-  font-weight: 400;
-  font-size: 0.78rem;
+.hero-continuar-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(240, 212, 142, 0.62);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, rgba(92, 177, 158, 0.85), rgba(13, 50, 43, 0.95));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #f7e6b9;
 }
-.hero-acciones .boton:focus-visible {
-  outline-color: #f0d48e;
+.hero-continuar-icono .icono {
+  width: 18px;
+  height: 18px;
+}
+.hero-continuar-texto {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+}
+.hero-continuar-titulo {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hero-continuar-detalle {
+  color: #d8ccb0;
+  font-family: var(--jv-font-mono);
+  font-size: 0.76rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.hero-acciones .hero-boton:focus-visible,
+.hero-acciones .hero-boton-configurar:focus-visible,
+.hero-continuar:focus-visible {
+  outline: 3px solid #f7dfa6;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(240, 212, 142, 0.22);
+}
+.hero-acciones .hero-boton:disabled,
+.hero-acciones .hero-boton-configurar:disabled,
+.hero-continuar:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.55) brightness(0.82);
+  opacity: 0.62;
+  transform: none;
 }
 
 .vista-juego-escena {
@@ -2634,9 +3025,9 @@ p {
   background-clip: text;
   color: #f0d48e;
   font-family: var(--jv-font-display);
-  font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+  font-size: clamp(0.98rem, 1.2vw, 1.22rem);
   font-weight: 700;
-  line-height: var(--jv-leading-display);
+  line-height: 1.95;
   letter-spacing: 0.05em;
   -webkit-text-fill-color: transparent;
 }
@@ -2673,7 +3064,8 @@ p {
 }
 .variante-vista h3 {
   margin: 0;
-  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.95;
 }
 .variante-previa {
   margin: 0;
@@ -2717,6 +3109,457 @@ p {
   font-size: 0.84rem;
 }
 
+.protagonistas-rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(0.9rem, 2vw, 1.35rem);
+}
+.protagonistas-panel {
+  --panel-1: var(--jv-jade-panel-1);
+  --panel-2: var(--jv-jade-panel-2);
+  --panel-3: var(--jv-jade-panel-3);
+  --panel-texto: var(--jv-jade-panel-text);
+  --panel-texto-suave: var(--jv-jade-panel-text-soft);
+  --panel-oro: var(--jv-jade-panel-gold);
+  --panel-textura: var(--jv-textura-jade);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1.05rem, 2vw, 1.5rem) clamp(0.85rem, 1.8vw, 1.35rem) clamp(0.95rem, 1.6vw, 1.2rem);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 70%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--panel-1) 50%, transparent),
+      color-mix(in srgb, var(--panel-3) 58%, transparent)
+    ),
+    var(--panel-textura) center / 190px repeat,
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--jv-gold-bright) 16%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(165deg, var(--panel-1) 0%, var(--panel-2) 52%, var(--panel-3) 100%);
+  background-blend-mode: soft-light, normal, soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 34%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--panel-3) 45%, transparent),
+    inset 0 0 28px rgba(0, 0, 0, 0.32),
+    var(--jv-shadow-soft);
+  color: var(--panel-texto);
+}
+.protagonistas-panel.adversarios {
+  --panel-1: #742821;
+  --panel-2: #521814;
+  --panel-3: #320c0a;
+  --panel-texto: #fbf0dd;
+  --panel-texto-suave: #f0d9be;
+  --panel-oro: #f3d89a;
+  --panel-textura: var(--jv-textura-cinabrio);
+}
+.protagonistas-panel::before,
+.protagonistas-panel::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 34px;
+  height: 34px;
+  background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.protagonistas-panel::before {
+  top: 8px;
+  left: 8px;
+}
+.protagonistas-panel::after {
+  right: 8px;
+  bottom: 8px;
+  transform: rotate(180deg);
+}
+.protagonistas-cabecera {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.25rem;
+  padding-inline: 1rem;
+  text-align: center;
+}
+.protagonistas-panel h3 {
+  margin: 0;
+  background-image: none;
+  color: var(--panel-oro);
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.05rem, 1.45vw, 1.28rem);
+  line-height: 1.55;
+  -webkit-text-fill-color: currentColor;
+}
+.protagonistas-desc {
+  margin: 0;
+  color: var(--panel-texto-suave);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.protagonistas-lista {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem clamp(0.45rem, 1vw, 0.75rem);
+  margin-top: 1rem;
+}
+.protagonista {
+  grid-column: span 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  min-width: 0;
+  padding: 0.55rem 0.45rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 32%, transparent);
+  border-radius: var(--jv-radius-m);
+  background: color-mix(in srgb, var(--panel-3) 42%, transparent);
+  color: var(--panel-texto);
+  text-align: center;
+  transition:
+    transform var(--jv-dur-micro) var(--jv-curva),
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    background-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva);
+}
+.protagonista:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.protagonista:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+.protagonista:hover {
+  border-color: color-mix(in srgb, var(--panel-oro) 78%, transparent);
+  background: color-mix(in srgb, var(--panel-2) 55%, transparent);
+  transform: translateY(-2px);
+}
+.protagonista:active {
+  transform: translateY(0);
+}
+.protagonista.seleccionado {
+  border-color: var(--panel-oro);
+  background: color-mix(in srgb, var(--panel-1) 72%, var(--jv-lacquer));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 52%, transparent),
+    0 10px 18px -12px rgba(0, 0, 0, 0.85);
+}
+.protagonista:focus-visible {
+  outline-color: var(--panel-oro);
+  outline-offset: 2px;
+}
+.protagonista-marco {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 148px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 52%, transparent);
+  border-radius: calc(var(--jv-radius-m) + 2px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel-oro) 22%, transparent), transparent 55%),
+    color-mix(in srgb, var(--panel-3) 60%, transparent);
+  box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.85);
+}
+.protagonista-retrato {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 434 / 362;
+  border-radius: var(--jv-radius-m);
+  object-fit: cover;
+}
+.protagonista-distintivo {
+  position: absolute;
+  top: 0.42rem;
+  right: 0.42rem;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--panel-oro);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #f7e6b9, #b98a3a 70%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  color: #23170a;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+.protagonista-nombre {
+  color: var(--panel-oro);
+  font-family: var(--jv-font-display);
+  font-size: clamp(0.86rem, 0.95vw, 0.98rem);
+  font-weight: 700;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+.protagonista-desc,
+.protagonista-nivel {
+  color: var(--panel-texto-suave);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.protagonista-nivel {
+  color: var(--panel-oro);
+  font-family: var(--jv-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.protagonistas-pie {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.protagonistas-accion {
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border-color: color-mix(in srgb, var(--panel-oro) 64%, transparent);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.14), rgba(0, 0, 0, 0.2));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 24%, transparent),
+    0 3px 8px rgba(0, 0, 0, 0.28);
+  color: var(--panel-texto);
+  font-size: 0.95rem;
+}
+.protagonistas-accion:hover:not(:disabled) {
+  border-color: var(--panel-oro);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.24), rgba(0, 0, 0, 0.12));
+  color: #f5ecd8;
+}
+.protagonistas-accion .icono {
+  width: 18px;
+  height: 18px;
+}
+
+.inicio-biblioteca-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
+      var(--jv-jade-panel-2) 54%,
+      var(--jv-jade-panel-3) 100%
+    );
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 32px rgba(0, 0, 0, 0.34),
+    var(--jv-shadow-soft);
+  color: var(--jv-jade-panel-text);
+}
+.inicio-biblioteca-escena {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--jv-escena-biblioteca) center / cover no-repeat;
+  opacity: 0.62;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.72) 42%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.72) 42%, #000 100%);
+}
+.inicio-biblioteca-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 20% 15%,
+      color-mix(in srgb, var(--jv-gold-bright) 16%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--jv-jade-panel-3) 82%, transparent) 0%,
+      color-mix(in srgb, var(--jv-jade-panel-3) 62%, transparent) 46%,
+      color-mix(in srgb, var(--jv-jade-panel-3) 44%, transparent) 100%
+    ),
+    linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--jv-jade-panel-3) 68%, transparent) 100%);
+}
+.inicio-biblioteca-panel::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 0;
+  width: 34px;
+  height: 34px;
+  background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.inicio-biblioteca-contenido {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(1rem, 3vw, 2.4rem);
+  align-items: center;
+  padding: clamp(1.15rem, 2.8vw, 2.2rem);
+}
+.inicio-biblioteca-texto {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  max-width: 44ch;
+  min-width: 0;
+}
+.inicio-biblioteca-texto .etiqueta {
+  margin: 0;
+  color: var(--jv-jade-panel-gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-wrap: balance;
+}
+.inicio-biblioteca-texto h2 {
+  margin: 0;
+  background-image: var(--jv-title-gradient-inverse);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--jv-jade-panel-text);
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.28rem, 2vw, 1.85rem);
+  line-height: 1.95;
+  -webkit-text-fill-color: transparent;
+}
+.inicio-biblioteca-desc {
+  margin: 0;
+  color: var(--jv-jade-panel-text-soft);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+.biblioteca-accion {
+  margin-top: 0.65rem;
+  min-height: 48px;
+  border-color: color-mix(in srgb, #f0d48e 66%, #8c6b30);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
+    linear-gradient(180deg, #f7ead0 0%, #e6c98f 55%, #bf9658 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 232, 0.5),
+    inset 0 -8px 12px rgba(103, 70, 24, 0.25),
+    0 6px 14px -10px rgba(0, 0, 0, 0.6);
+  color: #2a1b08;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.5);
+}
+.biblioteca-accion:hover:not(:disabled) {
+  border-color: #f2e0b6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 45%),
+    linear-gradient(180deg, #fbf1db 0%, #ecd3a0 55%, #c9a265 100%);
+  color: #211506;
+}
+.biblioteca-accion .icono {
+  width: 20px;
+  height: 20px;
+}
+.inicio-tratados {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.2vw, 0.9rem);
+  align-items: start;
+  margin: 0;
+  padding: clamp(0.7rem, 1.5vw, 1.05rem) clamp(0.55rem, 1.3vw, 0.95rem) clamp(0.75rem, 1.5vw, 1rem);
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 42%, transparent);
+  border-radius: var(--jv-radius-m);
+  background:
+    linear-gradient(180deg, rgba(15, 8, 5, 0.42), rgba(15, 8, 5, 0.62)),
+    var(--jv-textura-madera) center / 140px repeat;
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 212, 142, 0.14),
+    inset 0 -18px 26px rgba(0, 0, 0, 0.45);
+}
+.inicio-tratado-item {
+  min-width: 0;
+}
+.inicio-tratado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--jv-radius-s);
+  background: none;
+  color: var(--jv-jade-panel-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.inicio-tratado-portada {
+  display: block;
+  width: 100%;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 52%, #6a4a20);
+  border-radius: var(--jv-radius-s);
+  background: linear-gradient(180deg, rgba(240, 212, 142, 0.25), rgba(20, 10, 6, 0.35));
+  box-shadow:
+    0 10px 16px -10px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 244, 208, 0.18);
+  transition:
+    transform var(--jv-dur-entrada) var(--jv-curva),
+    border-color var(--jv-dur-entrada) var(--jv-curva),
+    box-shadow var(--jv-dur-entrada) var(--jv-curva);
+}
+.inicio-tratado-portada img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 580;
+  border-radius: calc(var(--jv-radius-s) - 1px);
+  object-fit: cover;
+}
+.inicio-tratado:hover .inicio-tratado-portada,
+.inicio-tratado:focus-visible .inicio-tratado-portada {
+  border-color: var(--jv-gold-bright);
+  box-shadow:
+    0 16px 22px -12px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(240, 212, 142, 0.35);
+  transform: translateY(-4px);
+}
+.inicio-tratado:focus-visible {
+  outline: 2px solid var(--jv-gold-bright);
+  outline-offset: 4px;
+}
+.inicio-tratado-numero {
+  margin-top: 0.15rem;
+  color: var(--jv-jade-panel-gold);
+  font-family: var(--jv-font-mono);
+  font-size: 0.68rem;
+}
+.inicio-tratado-titulo {
+  color: var(--jv-jade-panel-gold);
+  font-family: var(--jv-font-display);
+  font-size: clamp(0.72rem, 0.84vw, 0.84rem);
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
 .separador-ornamental {
   display: flex;
   justify-content: center;
@@ -2750,12 +3593,42 @@ p {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.75rem 1rem;
 }
 .inicio-honores-contador {
   margin: 0;
-  color: var(--jv-text-soft);
-  font-size: 0.9rem;
+  color: var(--jv-jade-panel-text);
+  font-family: var(--jv-font-mono);
+  font-size: clamp(0.92rem, 1.2vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.inicio-honores-accion {
+  min-height: 46px;
+  padding: 0.58rem 1.15rem;
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 70%, #6d5426);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
+    linear-gradient(180deg, #f7ead0 0%, #e6c98f 55%, #bf9658 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 232, 0.5),
+    inset 0 -8px 12px rgba(103, 70, 24, 0.25),
+    0 6px 14px -10px rgba(0, 0, 0, 0.6);
+  color: #2a1b08;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.5);
+}
+.inicio-honores-accion:hover:not(:disabled) {
+  border-color: #f2e0b6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 45%),
+    linear-gradient(180deg, #fbf1db 0%, #ecd3a0 55%, #c9a265 100%);
+  color: #211506;
+}
+.inicio-honores-accion .icono {
+  width: 18px;
+  height: 18px;
 }
 
 .vista-configuracion {
@@ -2925,13 +3798,13 @@ p {
 }
 .jugador-nombre {
   margin: 0.15rem 0 0;
-  background-image: var(--jv-title-gradient-inverse);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: var(--jv-jade-panel-text);
-  font-size: clamp(0.88rem, 1vw, 0.96rem);
-  line-height: var(--jv-leading-display);
-  -webkit-text-fill-color: transparent;
+  background-image: none;
+  color: var(--jv-jade-panel-gold);
+  font-family: var(--jv-font-display);
+  font-size: clamp(0.84rem, 0.95vw, 0.92rem);
+  font-weight: 700;
+  line-height: 2;
+  -webkit-text-fill-color: currentColor;
 }
 .estado {
   margin: 0;
@@ -3262,8 +4135,12 @@ p {
   overflow: hidden;
   border-top: 1px solid color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
   background:
-    var(--jv-grano), radial-gradient(ellipse 60% 90% at 50% 100%, rgba(240, 212, 142, 0.08), transparent 70%),
-    linear-gradient(180deg, #102b26 0%, #0b1f1b 48%, #0a1512 100%);
+    var(--jv-grano),
+    linear-gradient(180deg, color-mix(in srgb, var(--jv-bg) 34%, transparent) 0%, transparent 24%),
+    radial-gradient(ellipse 60% 90% at 50% 100%, rgba(240, 212, 142, 0.09), transparent 70%),
+    linear-gradient(180deg, var(--jv-pie-fondo-1) 0%, var(--jv-pie-fondo-2) 50%, var(--jv-pie-fondo-3) 100%);
+  background-blend-mode: soft-light, normal, normal, normal;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.08);
   color: #f5f0e2;
 }
 .pie-inicio {
@@ -3297,14 +4174,20 @@ p {
 }
 .pie-lado img {
   display: block;
-  width: 100%;
-  max-width: 480px;
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(200px, 19vw, 290px);
   height: auto;
   pointer-events: none;
   user-select: none;
 }
 .pie-izquierda {
   justify-content: flex-start;
+}
+.pie-derecha {
+  justify-content: flex-end;
+}
+.pie-izquierda img {
   -webkit-mask-image:
     linear-gradient(90deg, #000 0%, #000 70%, transparent 100%),
     linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
@@ -3314,8 +4197,7 @@ p {
     linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
   mask-composite: intersect;
 }
-.pie-derecha {
-  justify-content: flex-end;
+.pie-derecha img {
   -webkit-mask-image:
     linear-gradient(270deg, #000 0%, #000 70%, transparent 100%),
     linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
@@ -3330,19 +4212,19 @@ p {
   z-index: 1;
   display: grid;
   justify-items: center;
-  gap: 0.3rem;
+  gap: 0.22rem;
   width: 100%;
   max-width: 560px;
   min-width: 0;
   margin-inline: auto;
   padding-inline: 1rem;
-  padding: clamp(1.2rem, 2.4vw, 1.9rem) 0 clamp(1.1rem, 2vw, 1.5rem);
+  padding: clamp(0.85rem, 1.7vw, 1.35rem) 0 clamp(0.75rem, 1.4vw, 1.1rem);
   background: radial-gradient(ellipse at 50% 42%, rgba(240, 212, 142, 0.08), transparent 68%);
   text-align: center;
 }
 .pie-ornamento {
   display: block;
-  width: min(220px, 70%);
+  width: min(200px, 64%);
   height: auto;
   opacity: 0.86;
 }
@@ -3357,15 +4239,15 @@ p {
   background-clip: text;
   color: #f0d48e;
   font-family: var(--jv-font-display);
-  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  font-size: clamp(1.22rem, 1.75vw, 1.58rem);
   font-weight: 700;
   letter-spacing: 0.13em;
-  line-height: var(--jv-leading-display);
+  line-height: 1.95;
   -webkit-text-fill-color: transparent;
 }
 .pie-lema {
   margin: 0;
-  color: #e6dcc6;
+  color: #ece2cb;
   font-family: var(--jv-font-title);
   font-size: clamp(0.7rem, 1vw, 0.86rem);
   letter-spacing: 0.18em;
@@ -3375,9 +4257,9 @@ p {
 .pie-info {
   margin: 0.2rem 0 0;
   max-width: 46ch;
-  color: #c9dad2;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  color: #dde9e4;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 @media (max-width: 1000px) {
@@ -3510,6 +4392,35 @@ p {
   }
 }
 
+@media (max-width: 900px) {
+  .protagonistas-rejilla,
+  .inicio-biblioteca-contenido {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inicio-biblioteca-texto {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .protagonistas-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .protagonista,
+  .protagonista:nth-child(4),
+  .protagonista:nth-child(5) {
+    grid-column: auto;
+  }
+  .protagonista:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: calc(50% - 0.3rem);
+    justify-self: center;
+  }
+  .inicio-tratados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 720px) {
   .caminos-rejilla,
   .variantes-portada {
@@ -3555,8 +4466,12 @@ p {
     width: 19px;
     height: 19px;
   }
-  .hero-acciones .boton {
-    flex: 1 1 auto;
+  .hero-boton,
+  .hero-boton-configurar,
+  .hero-continuar {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
   }
   .panel-jugador.panel {
     grid-template-columns: auto minmax(0, 1fr);
@@ -3573,8 +4488,24 @@ p {
   .identidad-cifra {
     font-size: 1.25rem;
   }
+  .protagonistas-panel {
+    padding-inline: 0.7rem;
+  }
+  .protagonistas-lista {
+    gap: 0.55rem 0.45rem;
+  }
+  .protagonista {
+    padding: 0.45rem 0.35rem 0.55rem;
+  }
+  .inicio-biblioteca-contenido {
+    padding: 0.85rem;
+  }
+  .inicio-tratados {
+    gap: 0.45rem;
+    padding: 0.55rem 0.45rem 0.65rem;
+  }
   .pie-info {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
   }
   .pie-lado img {
     max-height: 118px;

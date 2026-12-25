@@ -1169,3 +1169,73 @@ lógica, datos ni contratos funcionales.
   ≥ 3:1 de pulgar y pulgar hover frente a la pista en ambos temas. La
   comprobación visual de la barra del documento depende del renderizador
   headless y no sustituye la prueba en navegador de escritorio.
+
+## 25. Refinamiento artístico de la portada v4 (`jv-27`)
+
+Alcance: sobre la portada v3 se refinan los botones del hero, se recuperan
+«Los protagonistas del duelo» y la «Biblioteca Imperial», se refina la vitrina
+compartida, se consolida la jerarquía tipográfica, se oscurece el fondo de laca
+con un matiz sutil de jade y se reduce la altura del pie en escritorio. No
+cambian el motor, las reglas, la IA, el dominio, la persistencia ni los
+criterios de desbloqueo; no se añaden recursos gráficos ni dependencias. Se
+reutilizan los retratos, portadas, escenas, ornamentos, texturas, tokens y
+catálogos existentes; `--jv-textura-cinabrio` pasa a integrarse en el panel de
+adversarios y `--jv-pie-fondo-1..3` enlazan el pie con el contenido en ambos
+temas. La cartela «Continuar partida» solo se renderiza cuando existe una
+partida recuperable.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | salida 0 |
+| `npm test` | 24 ficheros y 313 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 31 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 85 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Chromium headless | servidor de desarrollo local `http://localhost:5174`, perfil en memoria; 1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px en temas claro y oscuro: `scrollWidth` igual a `clientWidth` en los diez casos, sin imágenes rotas; orden de secciones verificado (hero, identidad, caminos, variantes, protagonistas, biblioteca, honores); capturas completas en `/tmp/opencode/capturas-jade-v4/portada-<light\|dark>-<ancho>.png` y de detalle en la misma carpeta (`detalle-hero-botones-*`, `detalle-protagonistas-*`, `detalle-biblioteca-*`, `detalle-vitrina-*`, `detalle-footer-*`) |
+| Interacción y accesibilidad | selección de personaje y adversario persistida en `jade-vi.preferencias`, reflejada en Configuración y tras recargar; «Elegir personaje» y «Elegir adversario» abren Configuración; las cuatro portadas abren su lección directa en Academia y «Entrar en la Academia» abre el índice; cartela de continuación oculta sin partida y visible tras recargar con variante, nivel, modo y turno; foco visible del botón principal con `outline` sólido de 3 px; con `prefers-reduced-motion` la duración de transición calculada es `1e-05s` |
+| Offline | build servido con `vite preview` en `http://localhost:4173`: service worker controlando la página, recarga sin red con `hero`, 10 protagonistas, 4 tratados, 8 condecoraciones, 0 imágenes rotas y Takashi Japan 700 cargada desde caché; `pwa.test.ts` en verde sin cambios en la precarga |
+| Contraste de los elementos nuevos | cálculos sobre colores finales: vitrina claro título 5,32–10,52 y texto 5,41; vitrina oscuro título 8,39 y texto 10,67; panel cinabrio oro 7,30 y texto 9,00; Biblioteca claro 10,67 y oscuro 11,76; pie claro 11,35 y oscuro 13,14; botón principal 4,76–10,66 (hover 4,87); botón Academia 5,76–9,72; botón Configurar 13,49; tema oscuro texto/fondo 14,84 y texto suave/superficie 7,85 |
+
+- **Hero**: botón principal de jade esmaltado más oscuro con borde dorado,
+  relieve, brillo contenido y texto marfil cálido; botón Academia en marfil y
+  oro envejecido con icono de libro y la misma altura (60 px); Configurar
+  partida discreto en jade translúcido oscuro; cartela de continuación con
+  icono, título, resumen y borde dorado; estados hover, pulsación, foco,
+  deshabilitado y movimiento reducido. El pie reduce su altura en escritorio de
+  351 px calculados en v3 a 275 px medidos a 1440 px (≈ 21,7 %) sin deformar
+  las ilustraciones; el fundido se aplica ahora directamente a cada imagen para
+  conservar bordes y esquinas al haber pasado a ancho automático.
+- **Protagonistas y Biblioteca**: paneles iguales de jade y cinabrio con
+  texturas contenidas, marcos y esquinas doradas, retratos 3 + 2 en escritorio
+  y dos columnas en móvil; bloque editorial de biblioteca con la escena del
+  tema bajo veladura, los cuatro volúmenes sobre estante de madera y apertura
+  directa de la lección mediante `leccionInicial` en `Academia.vue`. Sin estado
+  duplicado: se reutilizan `personaje`, `nivel` y sus preferencias.
+- **Vitrina y tipografía**: titular en Takashi Japan con tamaño contenido e
+  interlineado 1,45, contador en KoHo con píldora y mayor cuerpo, marco doble,
+  esquinas mayores, textura de jade rebajada por veladura y estados de medallas
+  con anillo dorado o discontinuo además del candado; el botón «Consultar mi
+  progreso» es de oro envejecido y el texto del contador inferior usa
+  `--jv-jade-panel-text`. Jerarquía comprobada en el render: Takashi Japan en
+  titular, secciones, personajes, adversarios, variantes, tratados, biblioteca y
+  marca del pie; Niramit en prosa, botones y navegación; KoHo en estadísticas,
+  notación y contadores. Las leyendas en Takashi de personajes y rivales y los
+  títulos de las lecciones se reducen ligeramente de cuerpo y amplían su
+  interlineado en portada, Configuración, duelo y Academia; usan tinta dorada
+  del tema (`--jv-jade-panel-gold` en paneles y `--jv-gold` en superficies) para
+  no emplear blanco puro en el modo oscuro. La demo local cubre las letras, `Á`,
+  minúsculas acentuadas y `ñ` usadas en la portada; no incluye `Í`, `Ó`, `Ñ`
+  mayúsculas ni signos como `¿ ¡ « » × · — –`, que siguen con KoHo de respaldo;
+  la licencia Freeware, Non-Commercial es la autorizada por el PO.
+- **Modo oscuro**: fondo de laca con matiz de jade (`#101816` y superficies
+  `#1b2723`/`#23332e`/`#2d413b`), degradados de titulares y textos cálidos sin
+  blanco puro en la portada; contraste comprobado y continuidad entre hero,
+  secciones y pie.
+
+Límites declarados: la aceptación visual corresponde al PO. La revisión se hizo
+en Chromium headless con perfil en memoria y servidor local; no sustituye la
+auditoría WCAG completa, lector de pantalla, dispositivo táctil real ni otros
+navegadores. La medición de contraste de los elementos nuevos es calculada
+sobre colores finales y no una nueva medición píxel a píxel de toda la página;
+se mantiene la de la sección 21 para el resto. No se ha creado commit, no se ha
+integrado en `main`, no se ha publicado ni incrementado la versión.

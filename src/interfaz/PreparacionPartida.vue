@@ -654,7 +654,11 @@ export default defineComponent({
 }
 
 .retrato-tarjeta .tarjeta-nombre {
-  font-size: 0.9rem;
+  background-image: none;
+  color: var(--jv-gold);
+  font-size: 0.84rem;
+  line-height: 2.05;
+  -webkit-text-fill-color: currentColor;
 }
 
 .retrato-tarjeta .tarjeta-desc {
@@ -770,13 +774,13 @@ export default defineComponent({
 }
 
 .previa-nombre {
-  background-image: var(--jv-title-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
+  background-image: none;
+  color: var(--jv-jade-panel-gold);
   font-family: var(--jv-font-display);
-  font-size: 0.82rem;
-  line-height: var(--jv-leading-display);
-  -webkit-text-fill-color: transparent;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 2.05;
+  -webkit-text-fill-color: currentColor;
 }
 
 .previa-desc {

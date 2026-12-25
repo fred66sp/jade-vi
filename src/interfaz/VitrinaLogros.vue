@@ -138,7 +138,12 @@ export default defineComponent({
   color: var(--jv-jade-panel-text);
   background:
     var(--jv-grano),
-    var(--jv-textura-jade) center / 150px repeat,
+    linear-gradient(
+      166deg,
+      color-mix(in srgb, var(--jv-jade-panel-1) 58%, transparent),
+      color-mix(in srgb, var(--jv-jade-panel-3) 72%, transparent)
+    ),
+    var(--jv-textura-jade) center / 210px repeat,
     radial-gradient(
       ellipse at 50% 0%,
       color-mix(in srgb, var(--jv-gold-bright) 14%, transparent),
@@ -150,11 +155,13 @@ export default defineComponent({
       var(--jv-jade-panel-2) 48%,
       var(--jv-jade-panel-3)
     );
-  background-blend-mode: soft-light, soft-light, normal, normal;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 78%, #5e4214);
+  background-blend-mode: soft-light, normal, soft-light, normal, normal;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 82%, #5e4214);
   border-radius: var(--jv-radius-l);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 34%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 46%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--jv-jade-panel-3) 52%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
     inset 0 0 26px rgba(0, 0, 0, 0.42),
     var(--jv-shadow-soft);
 }
@@ -163,11 +170,11 @@ export default defineComponent({
   content: "";
   position: absolute;
   z-index: 0;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.88;
+  opacity: 0.92;
 }
 .vitrina::before {
   top: 7px;
@@ -184,8 +191,8 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  margin: 0 0 8px;
+  gap: 5px;
+  margin: 0 0 10px;
   padding-inline: 12px;
   text-align: center;
 }
@@ -211,29 +218,45 @@ export default defineComponent({
   margin: 0;
   color: var(--jv-jade-panel-text-soft);
   font-family: var(--jv-font);
-  font-size: 13.5px;
+  font-size: 14px;
   font-style: italic;
   letter-spacing: 0.01em;
   line-height: 1.4;
 }
 .vitrina-titulo {
+  margin: 0;
   background-image: none;
   color: var(--jv-jade-panel-gold);
-  font-family: var(--jv-font-title);
-  font-size: 12px;
+  font-family: var(--jv-font-display);
+  font-size: clamp(17px, 2.2cqi, 24px);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.3;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  text-wrap: balance;
   -webkit-text-fill-color: currentColor;
 }
 .vitrina-contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px 2px;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 46%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--jv-lacquer) 30%, transparent);
   color: var(--jv-jade-panel-gold);
   font-family: var(--jv-font-mono);
-  font-size: 12px;
+  font-size: clamp(14px, 1.8cqi, 19px);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
+  line-height: 1.35;
   white-space: nowrap;
+}
+.vitrina-pie {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
 }
 .vitrina-sr {
   position: absolute;
@@ -292,6 +315,21 @@ export default defineComponent({
   width: var(--vitrina-medalla);
   max-width: 100%;
   aspect-ratio: 1 / 1;
+}
+.vitrina-medalla::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.vitrina-logro.desbloqueada .vitrina-medalla::after {
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 50%, transparent);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--jv-gold-bright) 18%, transparent);
+}
+.vitrina-logro.bloqueada .vitrina-medalla::after {
+  border: 1px dashed color-mix(in srgb, var(--jv-jade-panel-text-soft) 28%, transparent);
 }
 .vitrina-imagen {
   position: relative;
