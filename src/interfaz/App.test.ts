@@ -571,6 +571,36 @@ describe("partida contra la máquina", () => {
     expect(app.get(".juego-historial").text()).toContain("Aún no hay jugadas.");
     expect(app.get(".jugador-datos").text()).toContain("1");
   });
+
+  it("en entrenamiento no permite deshacer una partida ya terminada y cerrada", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas", modo: "entrenamiento" });
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    const abandonar = botonTexto(app, "Abandonar partida");
+    await abandonar?.trigger("click");
+    const confirmar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((b) => b.text().includes("Sí, abandonar"));
+    await confirmar?.trigger("click");
+    await app.get(".dialogo.resultado").trigger("keydown", { key: "Escape" });
+    const deshacer = botonTexto(app, "Deshacer");
+    expect(deshacer?.attributes("disabled")).toBeDefined();
+    expect(longitudHistorialGuardado()).toBe(1);
+  });
+
+  it("al pulsar Academia en la cabecera vuelve al índice aunque haya una lección abierta", async () => {
+    sembrarPreferencias();
+    const app = montar();
+    await irA(app, "Academia");
+    await app.get(".libro").trigger("click");
+    expect(app.find("#titulo-leccion").exists()).toBe(true);
+    await irA(app, "Academia");
+    expect(app.find("#titulo-leccion").exists()).toBe(false);
+    expect(app.find("#titulo-academia").exists()).toBe(true);
+  });
 });
 
 describe("diálogos y cierre de partida", () => {
@@ -750,6 +780,36 @@ describe("recuperación tras recargar", () => {
     expect(window.localStorage.getItem("jade-vi.instantanea")).toBeNull();
     const reinv = otra.find(".aviso-almacen");
     expect(reinv.exists()).toBe(false);
+  });
+
+  it("si el cierre sigue fallando al recargar conserva la instantánea y reintenta", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    fallarClave = "jade-vi.historial";
+    const abandonar = app.findAll(".juego-acciones .boton").find((b) => b.text() === "Abandonar partida");
+    await abandonar?.trigger("click");
+    const confirmar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((b) => b.text() === "Sí, abandonar");
+    await confirmar?.trigger("click");
+    expect(app.find(".aviso-almacen").exists()).toBe(true);
+    wrapper?.unmount();
+    wrapper = null;
+
+    const segunda = montar();
+    expect(segunda.find(".aviso-almacen").exists()).toBe(true);
+    expect(window.localStorage.getItem("jade-vi.historial")).toBeNull();
+    expect(window.localStorage.getItem("jade-vi.instantanea")).not.toBeNull();
+    segunda.unmount();
+    wrapper = null;
+    fallarClave = null;
+
+    const tercera = montar();
+    expect(longitudHistorialGuardado()).toBe(1);
+    expect(window.localStorage.getItem("jade-vi.instantanea")).toBeNull();
+    expect(tercera.find(".aviso-almacen").exists()).toBe(false);
   });
 
   it("recupera una serie tras recargar la partida terminal sin duplicar ronda ni historial", async () => {

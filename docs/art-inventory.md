@@ -30,8 +30,9 @@ aceptación visual del PO queda pendiente para esta entrega.
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
   `bambu` y `oro`). Quedan disponibles para las vistas posteriores de la épica.
 - **Fuente no consumida directamente**: `footer.webp` (1600 × 533) se conserva
-  en el directorio servido como fuente de los recortes `pie/izquierda.webp` y
-  `pie/derecha.webp`; la interfaz no lo carga.
+  fuera del directorio servido, en `docs/art-originals/footer.webp`, como fuente
+  de los recortes `pie/izquierda.webp` y `pie/derecha.webp`; la interfaz no lo
+  carga ni se despliega.
 - **Descartado**: portadas `jade-vi-tratados-v2.zip`, recortes de ornamentos
   con bordes cortados y recursos descartados del paquete v3 (`paisajes`,
   `footer.png`, hojas de referencia y heroes de baja resolución); se detalla el
@@ -180,7 +181,7 @@ coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
 | `emblema.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/emblema.png` (444 × 236 RGB, fondo negro) limpiado por flood-fill desde bordes, banda de borde suave y color desmultiplicado; sin ampliar | Emblema transparente de marca | 442 × 236 | WebP con alfa (VP8X/ALPH) | 55 928 | 54,6 | Disponible e integrado |
-| `footer.webp` | `docs/art-originals/source/footer-original.png` | Fuente de los recortes `pie/izquierda.webp` y `pie/derecha.webp`; la interfaz no lo carga | 1600 × 533 | WebP sin alfa | 148 594 | 145,1 | Fuente no consumida directamente |
+| `footer.webp` | `docs/art-originals/source/footer-original.png` | Fuente de los recortes `pie/izquierda.webp` y `pie/derecha.webp`; conservada en `docs/art-originals/footer.webp`, fuera del directorio servido | 1600 × 533 | WebP sin alfa | 148 594 | 145,1 | Fuente no consumida ni desplegada |
 | `ornamentos/separador.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/separador.png` | Separador ornamental de secciones | 256 × 34 | WebP con alfa | 2 286 | 2,2 | Disponible e integrado |
 | `ornamentos/cartela.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/cartela.png` | Cartela ornamental; disponible para vistas posteriores | 139 × 58 | WebP con alfa | 3 552 | 3,5 | Disponible y preparado |
 | `ornamentos/dragon.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/dragon.png` | Motivo de dragón; disponible para vistas posteriores | 108 × 108 | WebP con alfa | 4 010 | 3,9 | Disponible y preparado |
@@ -221,7 +222,7 @@ Los recursos nuevos de la portada y el pie se incorporan sin ampliación y con
 la codificación WebP indicada. La escena de portada procede de los originales
 aportados por el PO en `docs/art-originals/`; los accesos proceden del paquete
 v3, ya sin cartela ni título incrustados; las dos mitades del pie son recortes
-de `public/art/jade-vi/footer.webp`.
+de `docs/art-originals/footer.webp`.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
@@ -230,8 +231,8 @@ de `public/art/jade-vi/footer.webp`.
 | `accesos/jugar.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-jugar.png` | Entrada ilustrada «Jugar» de «Elige tu camino» | 455 × 141 | WebP sin alfa | 23 560 | 23,0 | Disponible e integrado |
 | `accesos/academia.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-academia.png` | Entrada ilustrada «Academia» de «Elige tu camino» | 452 × 141 | WebP sin alfa | 32 356 | 31,6 | Disponible e integrado |
 | `accesos/progreso.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-progreso.png` | Entrada ilustrada «Progreso» de «Elige tu camino» | 452 × 141 | WebP sin alfa | 32 876 | 32,1 | Disponible e integrado |
-| `pie/izquierda.webp` | Recorte x 0–600 de `public/art/jade-vi/footer.webp` (1600 × 533) | Ilustración lateral izquierda del pie común | 600 × 533 | WebP sin alfa | 77 462 | 75,6 | Disponible e integrado |
-| `pie/derecha.webp` | Recorte x 1000–1600 de `public/art/jade-vi/footer.webp` (1600 × 533) | Ilustración lateral derecha del pie común | 600 × 533 | WebP sin alfa | 73 256 | 71,5 | Disponible e integrado |
+| `pie/izquierda.webp` | Recorte x 0–600 de `docs/art-originals/footer.webp` (1600 × 533) | Ilustración lateral izquierda del pie común | 600 × 533 | WebP sin alfa | 77 462 | 75,6 | Disponible e integrado |
+| `pie/derecha.webp` | Recorte x 1000–1600 de `docs/art-originals/footer.webp` (1600 × 533) | Ilustración lateral derecha del pie común | 600 × 533 | WebP sin alfa | 73 256 | 71,5 | Disponible e integrado |
 
 Limitaciones: la escena de portada es opaca y la interfaz la integra con
 veladuras localizadas y fundido inferior para sostener el texto HTML; el

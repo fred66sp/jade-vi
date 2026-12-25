@@ -286,8 +286,8 @@ mientras que la aceptación visual del PO queda pendiente.
 - **Pie**: pie común con dos recursos independientes
   (`pie/izquierda.webp` y `pie/derecha.webp`, 600 × 533 cada uno), texto HTML
   central con marca, lema e información, ornamento `separador.webp` y
-  adaptación móvil; `footer.webp` se conserva como fuente no consumida
-  directamente.
+  adaptación móvil; `footer.webp` se conserva fuera del directorio servido
+  como fuente no consumida directamente.
 - **Cámara de Estrategia**: escena ambiental imperial anclada al borde inferior
   de la barra de navegación, con altura controlada y fundido inferior
   (`--jv-escena-duelo`, día y noche). El tablero funcional queda en el centro,
@@ -381,7 +381,7 @@ El arte servido y optimizado que consume la interfaz está en
 
 - `emblema.webp` (442 × 236, WebP con alfa VP8X/ALPH) y las mitades del pie
   `pie/izquierda.webp` y `pie/derecha.webp` (600 × 533 cada una); `footer.webp`
-  se conserva como fuente no consumida directamente.
+  se conserva fuera del directorio servido como fuente no consumida directamente.
 - `cabeceras/palacio.webp`, `palacio-nocturno.webp`, `jardin-amanecer.webp`,
   `jardin-ocaso.webp` y `montanas.webp`: los cinco paisajes panorámicos v2 de
   la cabecera dinámica.

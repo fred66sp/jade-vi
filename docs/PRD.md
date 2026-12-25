@@ -403,7 +403,7 @@ icono y recursos locales, sin CDN ni descargas externas en ejecución.
 
 El arte servido está en `public/art/jade-vi/`: emblema transparente v3, mitades
 del pie `pie/izquierda.webp` y `pie/derecha.webp` (`footer.webp` se conserva
-como fuente no consumida directamente), cabeceras panorámicas WebP v2, escenas
+como fuente no consumida fuera del directorio servido), cabeceras panorámicas WebP v2, escenas
 ambientales día/noche propias de duelo, Academia, Progreso y la escena de
 portada v3 (`portada-v3-dia/noche.webp`), accesos ilustrados de «Elige tu
 camino», piezas WebP con transparencia, retratos normalizados de

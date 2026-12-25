@@ -27,7 +27,6 @@ import {
   cargarPreferencias,
   cargarRegistro,
   crearAlmacenMemoria,
-  esCadenaDeLista,
   esEnteroNoNegativo,
   esFechaValida,
   esObjeto,
@@ -240,8 +239,6 @@ describe("almacén y registro versionado", () => {
     expect(esEnteroNoNegativo(0)).toBe(true);
     expect(esEnteroNoNegativo(-1)).toBe(false);
     expect(esEnteroNoNegativo(1.5)).toBe(false);
-    expect(esCadenaDeLista("b", ["a", "b"])).toBe(true);
-    expect(esCadenaDeLista("c", ["a", "b"])).toBe(false);
     expect(esFechaValida(FECHA)).toBe(true);
     expect(esFechaValida("2026-12-24")).toBe(false);
   });

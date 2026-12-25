@@ -166,6 +166,7 @@ export default defineComponent({
     return {
       vista: "inicio" as Vista,
       leccionAcademia: null as string | null,
+      academiaVersion: 0,
       cielo: (CIELOS_CABECERA[Math.floor(Math.random() * CIELOS_CABECERA.length)] ??
         CIELOS_CABECERA[0]) as string,
       apariencia: "" as Apariencia,
@@ -294,18 +295,11 @@ export default defineComponent({
         estado: crearEstadoInicial(variante.id),
       }));
     },
-    estadoHero(): EstadoPartida {
-      if (this.partida && !partidaTerminada(this.partida)) return this.partida.estado;
-      return crearEstadoInicial(this.variante);
-    },
     orientacion(): Bando {
       return this.partida?.colorHumano === "negras" ? "negras" : "blancas";
     },
     ultimoMovimiento(): Movimiento | null {
       return this.partida?.estado.historial.at(-1) ?? null;
-    },
-    turnoHumano(): boolean {
-      return this.partida !== null && esTurnoHumano(this.partida);
     },
     turnoMaquina(): boolean {
       return this.partida !== null && esTurnoMaquina(this.partida);
@@ -318,7 +312,11 @@ export default defineComponent({
     },
     deshacerDisponible(): boolean {
       return (
-        this.partida !== null && this.modal === null && !this.pensando && deshacerPermitido(this.partida)
+        this.partida !== null &&
+        !partidaTerminada(this.partida) &&
+        this.modal === null &&
+        !this.pensando &&
+        deshacerPermitido(this.partida)
       );
     },
     sugerirDisponible(): boolean {
@@ -620,7 +618,10 @@ export default defineComponent({
         this.confirmacion = null;
       }
       if (vista === "progreso") this.hoy = new Date().toISOString().slice(0, 10);
-      if (vista === "academia") this.leccionAcademia = leccionAcademia;
+      if (vista === "academia") {
+        this.leccionAcademia = leccionAcademia;
+        this.academiaVersion += 1;
+      }
       this.vista = vista;
     },
     rotarCielo(): void {
@@ -668,14 +669,6 @@ export default defineComponent({
         return;
       }
       this.empezarPartida();
-    },
-    elegirModo(modo: ModoJuego): void {
-      this.modo = modo;
-      if (modo === "rapida") {
-        this.empezarPartida();
-      } else {
-        this.vista = "configuracion";
-      }
     },
     nuevoIdPartida(ronda: number | null): string {
       this.secuenciaId += 1;
@@ -1291,15 +1284,17 @@ export default defineComponent({
           if (!cierre.historialGuardado || !cierre.logrosGuardados || !cierre.instantaneaGuardada) {
             this.almacenLleno = true;
           }
-          if (cierre.serie && !serieTerminada(cierre.serie)) {
-            this.instantaneaPendiente = {
-              partida: valor.partida,
-              serie: cierre.serie,
-              guardadaEn: valor.guardadaEn,
-              transcurridoMs: valor.transcurridoMs,
-            };
-          } else {
-            borrarInstantanea(almacen);
+          if (cierre.historialGuardado && cierre.logrosGuardados) {
+            if (cierre.serie && !serieTerminada(cierre.serie)) {
+              this.instantaneaPendiente = {
+                partida: valor.partida,
+                serie: cierre.serie,
+                guardadaEn: valor.guardadaEn,
+                transcurridoMs: valor.transcurridoMs,
+              };
+            } else {
+              borrarInstantanea(almacen);
+            }
           }
         } else {
           this.instantaneaPendiente = valor;
@@ -1801,6 +1796,7 @@ export default defineComponent({
       <!-- Vista Academia -->
       <Academia
         v-else-if="vista === 'academia'"
+        :key="academiaVersion"
         :leccion-inicial="leccionAcademia"
         @practicar="irAPreparar"
       />

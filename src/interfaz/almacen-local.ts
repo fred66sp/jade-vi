@@ -9,9 +9,6 @@ export function crearAlmacenLocal(): Almacen | null {
   try {
     if (typeof window === "undefined") return null;
     const fisico = window.localStorage;
-    const prueba = "jade-vi.prueba";
-    fisico.setItem(prueba, "1");
-    fisico.removeItem(prueba);
     return {
       obtener: (clave) => fisico.getItem(clave),
       poner: (clave, valor) => {

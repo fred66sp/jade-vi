@@ -32,6 +32,7 @@ interface GananciaAudio extends NodoAudio {
 export interface ContextoAudio {
   readonly currentTime: number;
   readonly destination: unknown;
+  resume?(): unknown;
   createOscillator(): OsciladorAudio;
   createGain(): GananciaAudio;
 }
@@ -160,6 +161,7 @@ export function crearReproductorSonido(opciones: OpcionesReproductor): Reproduct
       if (!opciones.activo()) return;
       const actual = obtenerContexto();
       if (!actual) return;
+      void actual.resume?.();
       for (const tono of tonosDe(evento, actual.currentTime)) emitir(actual, tono);
     },
   };

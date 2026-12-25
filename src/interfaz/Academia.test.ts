@@ -363,6 +363,16 @@ describe("Academia de Estrategia", () => {
     expect(app.emitted("practicar")).toHaveLength(1);
   });
 
+  it("abre la lección y vuelve al índice cuando cambia leccionInicial", async () => {
+    const app = montar();
+    const segunda = LECCIONES[1];
+    if (!segunda) throw new Error("Falta la segunda lección");
+    await app.setProps({ leccionInicial: segunda.id });
+    expect(app.get("#titulo-leccion").text()).toBe(segunda.titulo);
+    await app.setProps({ leccionInicial: null });
+    expect(app.find("#titulo-academia").exists()).toBe(true);
+  });
+
   it("no usa persistencia ni conceptos heredados CONNECT IV / --c4-", async () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     const getItem = vi.spyOn(Storage.prototype, "getItem");

@@ -19,7 +19,6 @@ export {
   VERSION_ESQUEMA,
 } from "./registro.ts";
 export {
-  esCadenaDeLista,
   esEnteroNoNegativo,
   esFechaValida,
   esObjeto,

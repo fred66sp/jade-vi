@@ -94,6 +94,20 @@ describe("reproductor de sonido", () => {
     }
   });
 
+  it("reanuda el contexto al reproducir para salir de la suspensión por autoplay", () => {
+    let reanudaciones = 0;
+    const contexto: ContextoAudio = {
+      ...contextoFalso({ osciladores: [], ganancias: 0 }),
+      resume: () => {
+        reanudaciones += 1;
+      },
+    };
+    const reproductor = crearReproductorSonido({ activo: () => true, crearContexto: () => contexto });
+    reproductor.reproducir("maquina");
+    reproductor.reproducir("jugada");
+    expect(reanudaciones).toBe(2);
+  });
+
   it("si el navegador no ofrece Web Audio, no falla", () => {
     const reproductor = crearReproductorSonido({ activo: () => true, crearContexto: () => null });
     expect(() => reproductor.reproducir("victoria")).not.toThrow();

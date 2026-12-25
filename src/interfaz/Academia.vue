@@ -85,6 +85,15 @@ export default defineComponent({
       return "academia.etiquetaInfo";
     },
   },
+  watch: {
+    leccionInicial(nueva: string | null) {
+      if (nueva !== null && LECCIONES.some((leccion) => leccion.id === nueva)) {
+        this.abrirLeccion(nueva);
+      } else {
+        this.leccionActiva = null;
+      }
+    },
+  },
   created() {
     if (this.leccionInicial && LECCIONES.some((leccion) => leccion.id === this.leccionInicial)) {
       this.abrirLeccion(this.leccionInicial);

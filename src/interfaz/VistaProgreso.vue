@@ -17,6 +17,7 @@ import {
   paginarHistorial,
   type RegistroPartida,
 } from "../progresion/index.ts";
+import { formatearDuracion, formatearFecha } from "./formato.ts";
 import Icono from "./Icono.vue";
 import MedallaLogro from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
@@ -25,23 +26,6 @@ import ProgresoDonut from "./ProgresoDonut.vue";
 import ProgresoLinea from "./ProgresoLinea.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
-
-function fechaLocal(iso: string): string {
-  const fecha = new Date(iso);
-  if (Number.isNaN(fecha.getTime())) return iso;
-  const dia = String(fecha.getDate()).padStart(2, "0");
-  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-  const hora = String(fecha.getHours()).padStart(2, "0");
-  const minuto = String(fecha.getMinutes()).padStart(2, "0");
-  return `${dia}/${mes} ${hora}:${minuto}`;
-}
-
-function duracion(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const minutos = Math.floor(total / 60);
-  const segundos = total % 60;
-  return `${minutos}:${String(segundos).padStart(2, "0")}`;
-}
 
 export default defineComponent({
   name: "VistaProgreso",
@@ -101,7 +85,7 @@ export default defineComponent({
     },
     duracionMediaTexto(): string | null {
       const media = this.estadisticas.duracionMedia;
-      return media === null ? null : duracion(media.mediaMs);
+      return media === null ? null : formatearDuracion(media.mediaMs);
     },
     evolucion(): readonly number[] {
       return this.historial
@@ -161,10 +145,10 @@ export default defineComponent({
       return t(`progreso.resultado.${resultado}` as ClaveTexto);
     },
     fecha(iso: string): string {
-      return fechaLocal(iso);
+      return formatearFecha(iso);
     },
     duracion(ms: number): string {
-      return duracion(ms);
+      return formatearDuracion(ms);
     },
     cambiarFiltro(filtro: FiltroHistorial): void {
       this.filtroHistorial = filtro;
