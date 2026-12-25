@@ -18,7 +18,7 @@
 |---|---|
 | Nombre | Jade VI — Ajedrez 6×6 |
 | Descripción | Juego de ajedrez 6×6 para navegador, local, sin registro, sin servidor, sin cuentas, sin red ni telemetría, inspirado en los palacios de la China imperial |
-| Versión | 0.1.0 |
+| Versión | 0.1.1 |
 | Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA 6×6 implementada en `jv-7` (núcleo, niveles, worker y gestor); dominio, persistencia, progresión y Academia implementados en `jv-8`; interfaz de Jade VI implementada en `jv-9`; puerta técnica en verde en Node y sesiones reales en Chromium headless registradas en [`verificacion.md`](verificacion.md), con contraste sobre el render final medido en `jv-23`; quedan por verificar el lector de pantalla, el táctil real, otros navegadores y la aceptación del PO |
 | Fecha | 2026-12-25 |
 | Idioma | Castellano (español de España), interfaz monolingüe |

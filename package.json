@@ -1,6 +1,6 @@
 {
   "name": "jade-vi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Jade VI — Ajedrez 6×6 inspirado en los palacios de la China imperial",
