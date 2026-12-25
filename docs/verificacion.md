@@ -1,6 +1,6 @@
 # Verificación de Jade VI
 
-Estado de verificación honesto de Jade VI. Fecha de este estado: 2026-12-24.
+Estado de verificación honesto de Jade VI. Fecha de este estado: 2026-12-25.
 Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
 
 ## 1. Estado general
@@ -28,15 +28,10 @@ Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
   [`art-inventory.md`](art-inventory.md)). La interfaz nueva consume motor, IA,
   dominio, persistencia, progresión y Academia nuevos; `TableroConnect.vue` fue
   eliminado.
-- Las capas heredadas de CONNECT IV se conservan aisladas en
-  `src/motor/heredado/`, `src/ia/heredado/`, `src/interfaz/heredado/` y
-  `src/*/heredado/` de dominio, persistencia, progresión y Academia, y el arte
-  de `public/art/` raíz se conserva aislado, para `jv-10`; la interfaz nueva ya
-  no los consume.
+- Los restos heredados de CONNECT IV se retiraron en `jv-10` (sección 12).
 - Que la puerta esté en verde acredita el motor, la IA, el dominio, la
   persistencia, la progresión, la Academia, la interfaz en jsdom, la PWA
-  estática y la guarda de arquitectura en Node, y la no regresión de las suites
-  heredadas. Además, una sesión puntual real con `playwright-cli` en Chromium
+  estática y la guarda de arquitectura en Node. Además, una sesión puntual real con `playwright-cli` en Chromium
   headless (sección 6.6) verificó carga, partida con `Worker` real, sugerencia,
   recarga, service worker y una recarga offline, algunos anchos y teclado básico
   del tablero. No acreditan aceptación visual del PO, contraste sobre el render
@@ -81,8 +76,8 @@ Composición de las pruebas respecto a la línea base de 228:
   `src/motor/partidas.test.ts` (9) y `src/motor/perft.test.ts` (3);
 - 3 comprobaciones nuevas de guarda de arquitectura en
   `src/arquitectura.test.ts` (ahora 6);
-- las 18 pruebas del motor heredado en `src/motor/heredado/` y el resto de
-  suites heredadas siguen pasando.
+- en aquel momento las 18 pruebas del motor heredado y el resto de suites
+  heredadas seguían pasando (retiradas en `jv-10`).
 
 La prueba Vitest de perft compara con los literales del script independiente.
 Con profundidad 4, los resultados observados de `node
@@ -157,9 +152,9 @@ Composición de las 332 pruebas respecto a las 291 del motor:
 - 10 pruebas del gestor en `src/interfaz/ia-gestor.test.ts` y 4 del worker real
   con `node:worker_threads` en `src/interfaz/ia.worker.test.ts`;
 - 3 pruebas nuevas en `src/motor/jade.test.ts` (ahora 51);
-- las 14 pruebas de la IA heredada en `src/ia/heredado/` y las 5 del gestor
-  heredado en `src/interfaz/heredado/` siguen pasando como no regresión de la
-  puerta.
+- en aquel momento las 14 pruebas de la IA heredada y las 5 del gestor
+  heredado seguían pasando como no regresión de la puerta (retiradas en
+  `jv-10`).
 
 Cambios del motor verificados en `jv-7`:
 
@@ -269,9 +264,9 @@ Composición de las 404 pruebas respecto a las 332 de `jv-7`:
 - 14 pruebas nuevas de progresión en `src/progresion/progresion.test.ts`;
 - 12 pruebas nuevas de Academia en `src/academia/academia.test.ts`;
 - 4 pruebas nuevas en la guarda de arquitectura (ahora 10);
-- las suites del motor, la IA, la interfaz heredada y los heredados de dominio,
-  persistencia, progresión y Academia siguen pasando como no regresión de la
-  puerta.
+- en aquel momento las suites del motor, la IA, la interfaz heredada y los
+  heredados de dominio, persistencia, progresión y Academia seguían pasando como
+  no regresión de la puerta (retiradas en `jv-10`).
 
 Cobertura de los criterios de `jv-8`:
 
@@ -321,7 +316,7 @@ Cobertura de los criterios de `jv-8`:
   `N` por llevar a posición muerta y comprueba que `B` no existe en la variante.
   No hay persistencia de progreso académico ni reglas de movimiento duplicadas.
 - **Arquitectura**: las capas nuevas son puras, no importan Vue, interfaz ni
-  heredados; la Academia solo importa el motor y módulos propios; el adaptador
+  capas ajenas; la Academia solo importa el motor y módulos propios; el adaptador
   de la interfaz es el único que toca `localStorage` (también en `.vue`); las
   capas nuevas de dominio, persistencia, progresión y Academia no contienen
   conceptos de Connect IV y la persistencia usa solo claves `jade-vi.`.
@@ -352,7 +347,7 @@ Límites de esta verificación:
 - No se ha verificado en navegador la interfaz de Jade VI, el adaptador de
   Worker del navegador, la persistencia real en `localStorage`/PWA ni la
   presentación visual de la Academia; correspondía a `jv-9`.
-- No se ha implementado migración de partidas de CONNECT IV a Jade VI.
+- No existe migración de partidas de versiones anteriores de la aplicación.
 - El catálogo de ocho logros no se amplió ni se añadieron condiciones
   específicas por variante; la variante queda en el historial y en las
   estadísticas por variante. La secuencia de cierre de ronda de la serie y el
@@ -401,8 +396,9 @@ Pruebas de interfaz y PWA de `jv-9` en verde:
 | `src/interfaz/sonido.test.ts` | 3 |
 | `src/pwa.test.ts` | 7 |
 
-El total de 401 pruebas en 30 ficheros incluye además las suites de motor, IA,
-dominio, persistencia, progresión, Academia, arquitectura y heredados. Las
+El total de 401 pruebas en 30 ficheros incluía además las suites de motor, IA,
+dominio, persistencia, progresión, Academia, arquitectura y heredados (estos
+últimos retirados en `jv-10`). Las
 pruebas de interfaz cubren, entre otros, vistas y navegación, tablero y teclado,
 promoción y diálogos, partida y coordinación con la IA, descarte de sugerencia
 obsoleta si se juega antes de que responda, recuperación tras recargar, cierre
@@ -437,15 +433,12 @@ Queda pendiente la medición de contraste sobre el render final en ambos temas.
   en orden `PERSONAJES_HUMANOS`, rivales en orden `NIVELES_IA`, cuatro portadas
   de Academia, ocho medallas, cuatro ornamentos SVG y `public/favicon.svg`
   propio. Origen, dimensiones y peso real en
-  [`art-inventory.md`](art-inventory.md). El recorte se hizo como prerrequisito
-  de `jv-9`; `jv-5` sigue abierta en el tablero.
+  [`art-inventory.md`](art-inventory.md). El recorte se hizo en `jv-5` y se
+  conectó a la interfaz en `jv-9`.
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` actualizados con
   identidad Jade VI, caché `jade-vi-v1`, precarga de los recursos nuevos y sin
-  referencias a CONNECT IV ni al arte de `public/art/` raíz. `src/pwa.test.ts`
-  está en verde.
-- Las capas heredadas en `src/*/heredado/` y `src/interfaz/heredado/`, y el arte
-  de `public/art/` raíz, se conservan aislados para `jv-10`; la interfaz nueva
-  no los consume.
+  recursos externos. `src/pwa.test.ts` está en verde.
+- Los restos heredados de CONNECT IV se retiraron en `jv-10` (sección 12).
 
 ### 6.4 Cierre idempotente
 
@@ -464,8 +457,7 @@ recuperación de una partida terminal tras recargar.
 - El contraste se calculó sobre tokens de `tema.css`, no sobre el render final.
 - La aceptación visual es del PO y no se declara aceptada; la aceptación del PO
   de `jv-8` y `jv-9` queda pendiente.
-- El arte recortado no se ha verificado como aceptación visual del PO y `jv-5`
-  sigue abierta en el tablero.
+- El arte recortado no se ha verificado como aceptación visual del PO.
 
 ### 6.6 Verificación en navegador con `playwright-cli`
 
@@ -539,7 +531,8 @@ Comprobaciones de documentación ejecutadas en esta fase de `jv-8`:
   `DESIGN.md`, `verificacion.md`, `AGENTS.md` y `README.md`;
 - actualización de `PRD.md`, `AGENTS.md`, `README.md`, `ia.md`, `motor.md` y
   `verificacion.md` para distinguir lo implementado en `jv-8` de lo que
-  correspondía a `jv-9` y de los heredados aislados;
+  correspondía a `jv-9` y de los heredados entonces aislados (retirados en
+  `jv-10`);
 - ausencia de referencias a código heredado como capa activa en las capas nuevas
   y en la documentación de producto.
 
@@ -613,15 +606,14 @@ completa:
 - El contraste se calculó sobre tokens de `tema.css`; la medición sobre el
   render final en ambos temas queda pendiente.
 - El arte recortado en `public/art/jade-vi/` se midió en dimensiones y peso;
-  no se ha verificado visualmente en navegador y `jv-5` sigue abierta en el
-  tablero.
+  no se ha verificado visualmente en navegador.
 - La verificación independiente delegada de `jv-8` quedó parcial por denegación
   de herramientas del entorno; la ejecución de la puerta la realizó el
   orquestador y la limitación está declarada en la sección 5. Las fases
   experimentales 20/100/1000 del plan no se han ejecutado; el piloto de 18
   partidas es exploratorio y no permite afirmar equilibrio ni superioridad.
-- Los resultados de la base heredada no se trasladan como evidencia de Jade VI,
-  salvo que sus suites siguen pasando como no regresión de la puerta.
+- Los resultados de la base heredada son históricos y sus suites se retiraron
+  en `jv-10`; no forman parte de la puerta.
 - Las aceptaciones del PO de `jv-8` y `jv-9` quedan pendientes; la de `jv-7`
   se registró.
 
@@ -640,3 +632,31 @@ completa:
   progresión y Academia: [`domain.md`](domain.md).
 - Accesibilidad: [`accesibilidad.md`](accesibilidad.md).
 - Producto y diseño: [`PRD.md`](PRD.md) y [`DESIGN.md`](DESIGN.md).
+
+## 12. Retirada de restos heredados (`jv-10`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-25. Se retiraron las capas
+heredadas de `src/*/heredado/`, el arte de la raíz de `public/art/`, los
+prototipos y referencias visuales de `docs/connect-iv-v3/`,
+`docs/prototype-old-style/` y `docs/art-exploration/`, el informe
+`docs/informe-final.md` y el relevo `HANDOFF.md`; `docs/decisions/` queda
+reservado a `jv-11`.
+
+Resultados observados:
+
+| Comando | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 23 ficheros y 297 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 20 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 82 módulos transformados, salida 0 |
+
+- `src/arquitectura.test.ts` (11 pruebas) incorpora una guarda que comprueba
+  que no quedan directorios `heredado/` ni rutas heredadas en `public/art/` y
+  `docs/`.
+- La retirada de pruebas heredadas reduce la puerta de 30 ficheros y 401
+  pruebas a 23 ficheros y 297 pruebas; las pruebas de motor, IA, dominio,
+  persistencia, progresión, Academia, interfaz, PWA y arquitectura siguen en
+  verde.
+- La documentación de producto, arquitectura y arte servido se actualizó para
+  dejar de describir capas heredadas activas.

@@ -30,10 +30,8 @@ dominio, la persistencia, la progresión y la Academia en `src/dominio/`,
 [`dominio.md`](domain.md)), y la interfaz de Jade VI en `src/interfaz/`
 (`jv-9`), que consume las capas nuevas. El cierre idempotente de partida
 (serie, historial, logros e instantánea) vive en `src/interfaz/cierre.ts`.
-Las capas antiguas aisladas en `src/*/heredado/` y `src/interfaz/heredado/`, y
-el arte de `public/art/` raíz, se conservan para `jv-10`; la interfaz nueva ya
-no los consume. El arte servido se recortó y optimizó en `public/art/jade-vi/`
-como prerrequisito de `jv-9`; `jv-5` sigue abierta en el tablero. Este documento
+Los restos heredados de CONNECT IV se retiraron en `jv-10`. El arte servido
+está en `public/art/jade-vi/`. Este documento
 describe el producto Jade VI; la puerta técnica en Node está en verde y se
 ejecutó una sesión real puntual en Chromium headless (carga, partida con Worker
 real, sugerencia, recarga, service worker y recarga offline, algunos anchos y
@@ -403,11 +401,10 @@ pie, personajes (`personaje-0..4.webp` en orden `PERSONAJES_HUMANOS`), rivales
 logro y ornamentos SVG, más el icono propio `public/favicon.svg`; el origen,
 las dimensiones y el peso real están en [`art-inventory.md`](art-inventory.md).
 Las hojas fuente (`sky-original.png` y `source/*`) se conservan intactas. El
-recorte y la optimización se realizaron como prerrequisito de `jv-9`; `jv-5`
-sigue abierta en el tablero. La PWA (`index.html`, `manifest.webmanifest` y
+recorte y la optimización se realizaron en `jv-5` y se conectaron a la interfaz
+en `jv-9`. La PWA (`index.html`, `manifest.webmanifest` y
 `sw.js`) está actualizada con identidad Jade VI, caché `jade-vi-v1` y precarga
-de los recursos nuevos, sin referencias a CONNECT IV ni al arte de
-`public/art/` raíz. Ese arte heredado se conserva aislado para `jv-10`. La
+de los recursos nuevos, sin recursos externos. La
 sesión real de Chromium headless registrada en [`verificacion.md`](verificacion.md)
 comprobó el service worker activo, la caché `jade-vi-v1` con 37 recursos y una
 recarga offline servida desde caché; la verificación visual completa, otros
@@ -464,7 +461,7 @@ VI en `jv-9`; su verificación se registra en
 [`verificacion.md`](verificacion.md) y su contrato en
 [`motor.md`](motor.md), [`ia.md`](ia.md) y [`dominio.md`](domain.md). Las
 capacidades con verificación pendiente en navegador se declaran como tales en
-la columna de estado, sin trazas a código heredado.
+la columna de estado, sin referencias a capas retiradas.
 
 | ID | Requisito | Estado | Traza |
 |---|---|---|---|
@@ -478,7 +475,7 @@ la columna de estado, sin trazas a código heredado.
 | RF-08 | Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento con deshacer. | Implementado en `jv-8` en dominio (modos, serie y deshacer); modos, serie y deshacer integrados en la interfaz en `jv-9` (`App.vue`), con pruebas unitarias y recorrido real parcial en Chromium headless; queda por completar la verificación en navegador | Sección 5 de este PRD, [`dominio.md`](domain.md) |
 | RF-09 | Ayudas de dominio: sugerencia determinista, aviso de jaque/amenaza o captura inmediata y contabilización. | Implementado en `jv-8` en dominio (sugerencia, aviso y contadores); integración en la interfaz en `jv-9` (sugerencia por el gestor de la IA, aviso y contadores); la sesión real de Chromium headless cubrió la sugerencia por worker; queda por completar la verificación en navegador | Sección 5 de este PRD, [`dominio.md`](domain.md), [`ia.md`](ia.md) |
 | RF-10 | IA local de cinco niveles en Web Worker con garantías de legalidad, promoción, presupuesto, cancelación y determinismo. | Implementado en `jv-7` (núcleo en `src/ia/`, worker y gestor en `src/interfaz/`; pruebas en Node); worker y gestor integrados en `App.vue` en `jv-9` con fuente `Worker` real y respaldo asíncrono sin `Worker`; jugada y sugerencia verificadas con Worker real en Chromium headless; quedan por verificar otros flujos, navegadores y la aceptación del PO | [`ia.md`](ia.md), [`verificacion.md`](verificacion.md), [`rules-and-variants.md`](rules-and-variants.md), CA-20 |
-| RF-11 | Cinco personalidades y cinco rivales con arte local; personalidad solo estética. | Implementado en `jv-9`: personalidades y rivales en la interfaz con arte recortado en `public/art/jade-vi/`; personalidad solo estética; recorte hecho como prerrequisito de `jv-9` con `jv-5` abierta en el tablero; quedan por completar la verificación visual y la aceptación del PO | [`DESIGN.md`](DESIGN.md), [`art-inventory.md`](art-inventory.md) |
+| RF-11 | Cinco personalidades y cinco rivales con arte local; personalidad solo estética. | Implementado en `jv-9`: personalidades y rivales en la interfaz con arte recortado en `public/art/jade-vi/`; personalidad solo estética; recorte realizado en `jv-5`; quedan por completar la verificación visual y la aceptación del PO | [`DESIGN.md`](DESIGN.md), [`art-inventory.md`](art-inventory.md) |
 | RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual en `src/interfaz/Academia.vue` en `jv-9`; queda por completar la verificación visual en navegador | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
 | RF-13 | Historial de partidas terminadas, estadísticas globales y por variante, filtros y paginación. | Implementado en `jv-8` (historial idempotente, estadísticas globales y por variante/nivel/modo, filtros y paginación); visualización en `VistaProgreso.vue` en `jv-9`; queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |
 | RF-14 | Ocho logros objetivos evaluados desde historial real, persistidos una vez y con variante cuando corresponda. | Implementado en `jv-8` (ocho logros existentes sin ampliar, persistidos y con estado conseguido/no conseguido); vitrina y detalle en `jv-9` (`VitrinaLogros.vue`, `MedallaLogro.vue`); queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |

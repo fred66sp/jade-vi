@@ -11,11 +11,8 @@ Academia están implementados en `src/dominio/`, `src/persistencia/`,
 `src/progresion/` y `src/academia/` (`jv-8`); su contrato está en
 [`docs/domain.md`](docs/domain.md). La interfaz de Jade VI está implementada en
 `src/interfaz/` (`jv-9`) y consume las capas nuevas; el cierre idempotente de
-partida vive en `src/interfaz/cierre.ts`. Las implementaciones antiguas
-aisladas en `src/dominio/heredado/`, `src/persistencia/heredado/`,
-`src/progresion/heredado/`, `src/academia/heredado/`, `src/motor/heredado/`,
-`src/ia/heredado/` y `src/interfaz/heredado/`, y el arte de `public/art/`
-raíz, se conservan para `jv-10`; la interfaz nueva ya no los consume.
+partida vive en `src/interfaz/cierre.ts`. Los restos heredados de CONNECT IV
+se retiraron en `jv-10`.
 
 ## Qué se busca → dónde vive
 
@@ -50,20 +47,15 @@ raíz, se conservan para `jv-10`; la interfaz nueva ya no los consume.
   `los-alamos`) y una única implementación de las reglas comunes; las
   diferencias se expresan solo como datos del catálogo.
 - El motor y la IA deben poder probarse sin navegador.
-- El motor nuevo vive en `src/motor/` (salvo `heredado/`), la IA nueva en
-  `src/ia/` (salvo `heredado/`), con su worker y gestor en `src/interfaz/`
-  (salvo `heredado/`), y dominio, persistencia, progresión y Academia en
-  `src/dominio/`, `src/persistencia/`, `src/progresion/` y `src/academia/`
-  (salvo `heredado/`). La interfaz nueva vive en `src/interfaz/` (salvo
-  `heredado/`) y consume esas capas; el cierre idempotente de partida está en
-  `src/interfaz/cierre.ts`. La IA consume solo `src/motor/` y la Academia solo
-  el motor y módulos propios. Las capas heredadas viven aisladas en sus
-  subcarpetas `heredado/` y se conservan para `jv-10`; la interfaz nueva no las
-  consume.
+- El motor vive en `src/motor/`, la IA en `src/ia/`, con su worker y gestor en
+  `src/interfaz/`, y dominio, persistencia, progresión y Academia en
+  `src/dominio/`, `src/persistencia/`, `src/progresion/` y `src/academia/`. La
+  interfaz vive en `src/interfaz/` y consume esas capas; el cierre idempotente
+  de partida está en `src/interfaz/cierre.ts`. La IA consume solo `src/motor/`
+  y la Academia solo el motor y módulos propios.
 - El arte servido de Jade VI vive en `public/art/jade-vi/`; las hojas fuente
   intactas están en esa carpeta y en `source/`, y el inventario en
-  `docs/art-inventory.md`. El arte heredado de `public/art/` raíz queda
-  aislado para `jv-10`.
+  `docs/art-inventory.md`.
 - La persistencia usa claves propias con prefijo `jade-vi.` y sin servicios
   externos.
 - Conventional commits; sin atribuciones a IA.

@@ -10,11 +10,8 @@ sustituye sus pruebas.
 La interfaz de Jade VI implementada en `jv-9` en `src/interfaz/` consume estas
 capas nuevas a través de `App.vue`, `PreparacionPartida.vue`, `VistaProgreso.vue`
 y `Academia.vue`; el cierre idempotente de partida vive en
-`src/interfaz/cierre.ts`. Las implementaciones antiguas aisladas en
-`src/dominio/heredado/`, `src/persistencia/heredado/`,
-`src/progresion/heredado/`, `src/academia/heredado/`, `src/motor/heredado/`,
-`src/ia/heredado/` y `src/interfaz/heredado/` se conservan para `jv-10`; la
-interfaz nueva no las consume.
+`src/interfaz/cierre.ts`. Los restos heredados de CONNECT IV se retiraron en
+`jv-10`.
 
 ## 1. Frontera y pureza
 
@@ -28,8 +25,8 @@ interfaz nueva no las consume.
 - Ninguna capa nueva duplica reglas de movimiento, promoción, detección de
   terminales ni búsqueda: la legalidad la decide el motor y la jugada de la IA
   la propone `src/ia/`.
-- Las capas nuevas no usan datos ni conceptos de CONNECT IV y no migran claves
-  `connect4.*`.
+- Las capas nuevas no usan datos ni conceptos de versiones anteriores de la
+  aplicación ni migran sus claves.
 - La guarda de arquitectura vive en `src/arquitectura.test.ts`.
 
 ## 2. Dominio (`src/dominio/`)
@@ -117,8 +114,8 @@ como ronda jugada y no suman victoria.
   ausente se informa como `ausente`; uno con versión distinta como
   `incompatible` (se conserva); uno con JSON inválido o forma inválida como
   `corrupto` (se elimina solo esa clave). Los registros independientes están
-  aislados y no se comparten claves con CONNECT IV; no existe migración desde
-  `connect4.*`.
+  aislados y no se comparten claves con versiones anteriores; no existe
+  migración.
 - `preferencias.ts`: `Preferencias` con `apariencia`, `sonido`, `nivel`, `modo`,
   `variante`, `color` (`ColorElegido`), `ayudas` y `personaje`;
   `PREFERENCIAS_POR_DEFECTO` usa `imperial`, `blancas`, `normal`, `clasica`,

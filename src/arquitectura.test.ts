@@ -2,16 +2,13 @@
  * Guarda de arquitectura: el motor, la IA, el dominio, la persistencia, la
  * progresión y la Academia son capas puras. No importan Vue, componentes ni la
  * interfaz, y solo el adaptador de la interfaz toca el almacenamiento del
- * navegador. Las implementaciones heredadas viven aisladas en `heredado/`.
+ * navegador.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 function sinPruebas(modulos: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(modulos).filter(([ruta]) => !ruta.endsWith(".test.ts")));
-}
-
-function sinHeredado(modulos: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(modulos).filter(([ruta]) => !ruta.includes("/heredado/")));
 }
 
 const capasConPruebas = import.meta.glob(
@@ -26,7 +23,7 @@ const capasConPruebas = import.meta.glob(
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;
 
-const capas = sinHeredado(sinPruebas(capasConPruebas));
+const capas = sinPruebas(capasConPruebas);
 
 const interfaz = sinPruebas(
   import.meta.glob(["./interfaz/*.ts", "./interfaz/*.vue"], {
@@ -47,11 +44,10 @@ const capasDeJuego = Object.fromEntries(
 const cuatroCapasNuevas = Object.fromEntries(
   Object.entries(capasConPruebas).filter(
     ([ruta]) =>
-      !ruta.includes("/heredado/") &&
-      (ruta.startsWith("./dominio/") ||
-        ruta.startsWith("./persistencia/") ||
-        ruta.startsWith("./progresion/") ||
-        ruta.startsWith("./academia/")),
+      ruta.startsWith("./dominio/") ||
+      ruta.startsWith("./persistencia/") ||
+      ruta.startsWith("./progresion/") ||
+      ruta.startsWith("./academia/"),
   ),
 );
 
@@ -181,5 +177,22 @@ describe("arquitectura", () => {
     expect(registro).toContain("jade-vi.historial");
     expect(registro).toContain("jade-vi.logros");
     expect(registro).not.toContain("connect4.");
+  });
+
+  it("no conserva restos heredados de CONNECT IV", () => {
+    expect(Object.keys(import.meta.glob("./**/heredado/**/*", { eager: true }))).toEqual([]);
+    const rutasRetiradas = [
+      "public/art/cartela.webp",
+      "public/art/parlor-original.webp",
+      "public/art/sky-original.webp",
+      "docs/connect-iv-v3/README.md",
+      "docs/prototype-old-style/index.html",
+      "docs/art-exploration/inventario.md",
+      "docs/informe-final.md",
+      "HANDOFF.md",
+    ];
+    for (const ruta of rutasRetiradas) {
+      expect(() => readFileSync(ruta, "utf8"), ruta).toThrow();
+    }
   });
 });

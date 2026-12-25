@@ -19,9 +19,7 @@ consolidada. El motor puro de ajedrez 6×6 está implementado y verificado en
 `src/academia/`). La interfaz de Jade VI está implementada en `jv-9` en
 `src/interfaz/` y consume las capas nuevas; el cierre idempotente de partida
 (serie, historial, logros e instantánea) vive en `src/interfaz/cierre.ts`.
-Las capas antiguas aisladas en `src/*/heredado/` y `src/interfaz/heredado/`, y
-el arte de `public/art/` raíz, se conservan para `jv-10`; la interfaz nueva ya
-no los consume. La puerta técnica está en verde en Node y se ejecutó una sesión
+La puerta técnica está en verde en Node y se ejecutó una sesión
 puntual real en Chromium headless con `playwright-cli` (carga, partida con
 Worker real, sugerencia, recarga, service worker y una recarga offline, algunos
 anchos y teclado básico del tablero; detalle en
@@ -57,16 +55,13 @@ Requiere Node 22 o superior (probado con Node 26).
 | Carpeta | Responsabilidad actual o prevista |
 |---|---|
 | `src/motor/` | Motor puro de ajedrez 6×6 implementado en `jv-6`: tablero de 36 celdas, variantes, legalidad, promoción, jaque, mate, ahogado y tablas |
-| `src/motor/heredado/` | Motor Connect IV heredado conservado aislado para `jv-10`; la interfaz nueva no lo consume |
 | `src/ia/` | IA rival local de cinco niveles implementada en `jv-7`: negamax con alfa-beta, evaluación 6×6 simétrica, perfiles y azar con semilla |
-| `src/ia/heredado/` | IA heredada conservada aislada para `jv-10`; la interfaz nueva no la consume |
-| `src/interfaz/` | Interfaz Vue (Options API) de Jade VI implementada en `jv-9`: `App.vue`, `TableroAjedrez.vue`, `PreparacionPartida.vue`, `Academia.vue`, `VistaProgreso.vue`, componentes de progreso e iconografía, `cierre.ts`, `formato.ts`, `textos.ts`, `tema.css`, `sonido.ts`, `almacen-local.ts`, worker (`ia.worker.ts`) y gestor (`ia-gestor.ts`) de la IA; consume motor, IA, dominio, persistencia, progresión y Academia nuevos; el heredado queda aislado en `src/interfaz/heredado/` para `jv-10` |
-| `src/dominio/` | Dominio 6×6 implementado en `jv-8`: partida y serie, modos, color y personaje, nivel, turnos, movimientos y promociones vía motor, terminaciones, abandono, ayudas, deshacer de entrenamiento y coordinación con la IA; heredado en `heredado/` |
-| `src/persistencia/` | Persistencia propia implementada en `jv-8`: almacén versionado, claves `jade-vi.`, preferencias con variante y color, instantánea compacta reconstruida con el motor; heredado en `heredado/` |
-| `src/progresion/` | Progresión implementada en `jv-8`: historial idempotente por partida, estadísticas globales y por variante/nivel/modo, y ocho logros con estado; heredado en `heredado/` |
-| `src/academia/` | Academia implementada en `jv-8`: cuatro lecciones 6×6 con demostración y ejercicio validados contra el motor, con diferencias de variante; heredado en `heredado/` |
-| `public/art/jade-vi/` | Arte servido de Jade VI recortado y optimizado a WebP/SVG: cabecera, cartela, pie, personajes, rivales, portadas de Academia, medallas y ornamentos; hojas fuente intactas; inventario en [`docs/art-inventory.md`](docs/art-inventory.md). Recorte realizado como prerrequisito de `jv-9`; `jv-5` sigue abierta en el tablero |
-| `public/art/` | Arte de la base heredada conservado aislado para `jv-10`; la interfaz nueva y la PWA no lo consumen |
+| `src/interfaz/` | Interfaz Vue (Options API) de Jade VI implementada en `jv-9`: `App.vue`, `TableroAjedrez.vue`, `PreparacionPartida.vue`, `Academia.vue`, `VistaProgreso.vue`, componentes de progreso e iconografía, `cierre.ts`, `formato.ts`, `textos.ts`, `tema.css`, `sonido.ts`, `almacen-local.ts`, worker (`ia.worker.ts`) y gestor (`ia-gestor.ts`) de la IA; consume motor, IA, dominio, persistencia, progresión y Academia nuevos |
+| `src/dominio/` | Dominio 6×6 implementado en `jv-8`: partida y serie, modos, color y personaje, nivel, turnos, movimientos y promociones vía motor, terminaciones, abandono, ayudas, deshacer de entrenamiento y coordinación con la IA |
+| `src/persistencia/` | Persistencia propia implementada en `jv-8`: almacén versionado, claves `jade-vi.`, preferencias con variante y color, instantánea compacta reconstruida con el motor |
+| `src/progresion/` | Progresión implementada en `jv-8`: historial idempotente por partida, estadísticas globales y por variante/nivel/modo, y ocho logros con estado |
+| `src/academia/` | Academia implementada en `jv-8`: cuatro lecciones 6×6 con demostración y ejercicio validados contra el motor, con diferencias de variante |
+| `public/art/jade-vi/` | Arte servido de Jade VI recortado y optimizado a WebP/SVG: cabecera, cartela, pie, personajes, rivales, portadas de Academia, medallas y ornamentos; hojas fuente intactas; inventario en [`docs/art-inventory.md`](docs/art-inventory.md) |
 | `docs/` | Producto, diseño, reglamento de variantes, plan de evaluación, estudio de posición muerta, motor, IA, dominio, accesibilidad, verificación e inventario de arte |
 
 ## Documentación
@@ -89,9 +84,9 @@ Requiere Node 22 o superior (probado con Node 26).
 No hay backend, cuentas, cookies de seguimiento, telemetría ni servicios
 externos o LLM. Las preferencias, el historial, los logros y la partida en
 curso se guardan en el navegador bajo claves propias con prefijo `jade-vi.`
-implementadas en `jv-8` y consumidas por la interfaz de `jv-9`. Los datos de la
-base heredada no se mezclan con los de Jade VI y no se migran; se conservan
-aislados para `jv-10`. Borrar los datos del sitio equivale a empezar de cero.
+implementadas en `jv-8` y consumidas por la interfaz de `jv-9`. No hay
+migración de datos de versiones anteriores de la aplicación. Borrar los datos
+del sitio equivale a empezar de cero.
 
 ## Despliegue
 

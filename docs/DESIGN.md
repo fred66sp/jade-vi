@@ -234,18 +234,15 @@ El arte original recortado y optimizado que sirve la interfaz está en
 Las hojas fuente se conservan intactas: `sky-original.png` y `source/cartela.png`,
 `source/footer-original.png`, `source/personajes-sheet.png`,
 `source/rivales-sheet.png` y `source/academia-medallas-sheet.png`. El recorte y
-la optimización se realizaron como prerrequisito de `jv-9`; `jv-5` sigue
-abierta en el tablero. El origen, las dimensiones y el peso real de cada recurso
-servido están en [`art-inventory.md`](art-inventory.md). El arte heredado de
-`public/art/` raíz se conserva aislado para `jv-10` y no se mezcla ni se
-sobrescribe.
+la optimización se realizaron en `jv-5` y se conectaron a la interfaz en `jv-9`.
+El origen, las dimensiones y el peso real de cada recurso servido están en
+[`art-inventory.md`](art-inventory.md).
 
 ### 5.6 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v1`, precarga de los recursos nuevos y sin
-  referencias a CONNECT IV ni al arte de `public/art/` raíz; icono local
-  `public/favicon.svg`.
+  Jade VI, caché `jade-vi-v1`, precarga de los recursos nuevos y sin recursos
+  externos; icono local `public/favicon.svg`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - Implementado en `jv-9` y cubierto por pruebas unitarias de la PWA; la sesión
   real de Chromium headless verificó el service worker activo, la caché

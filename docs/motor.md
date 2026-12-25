@@ -26,14 +26,9 @@ reglas, prevalece `rules-and-variants.md`.
   ni abstracciones especulativas.
 - El motor se prueba en Node sin navegador.
 
-El motor Connect 4 heredado se conserva sin cambios en `src/motor/heredado/`.
-Solo lo consume la interfaz heredada (y sus capas antiguas aisladas en
-`src/*/heredado/`), que siguen siendo Connect IV hasta `jv-9`. La IA 6×6 de
+Los restos heredados de CONNECT IV se retiraron en `jv-10`. La IA 6×6 de
 `jv-7`, el dominio, la persistencia, la progresión y la Academia de `jv-8`
-consumen el motor nuevo. La base heredada de la IA se conserva separada en
-`src/ia/heredado/` y `src/interfaz/heredado/`. No es un adaptador ni una
-segunda implementación de Jade VI: es una separación transitoria para no romper
-la puerta de verificación mientras se sustituye la interfaz.
+consumen el motor nuevo; no hay adaptadores ni motores paralelos.
 
 ## 2. Representación del tablero
 
@@ -334,7 +329,7 @@ y CA-19 por la persistencia implementada en `jv-8`
   tres variantes.
 - La guarda de arquitectura de `src/arquitectura.test.ts` comprueba que el
   motor nuevo solo importa módulos relativos del propio motor, no importa
-  `heredado`, no usa APIs de navegador, reloj, red ni azar global, y que las
+  módulos ajenos al motor, no usa APIs de navegador, reloj, red ni azar global, y que las
   variantes solo aparecen como datos en el catálogo, sin motores paralelos.
 - Las pruebas y la evidencia no cubren las capas futuras ni sustituyen la
   verificación del dominio, la persistencia o la interfaz.

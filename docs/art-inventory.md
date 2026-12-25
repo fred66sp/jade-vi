@@ -2,10 +2,8 @@
 
 Inventario de los recursos de arte de Jade VI que sirve la interfaz desde
 `public/art/jade-vi/` y `public/favicon.svg`. El recorte y la optimización se
-realizaron como prerrequisito de `jv-9`; la tarea `jv-5` sigue abierta en el
-tablero. Las hojas fuente se conservan intactas y el arte heredado de
-`public/art/` raíz se mantiene aislado para `jv-10`; la interfaz nueva no
-referencia ninguna de esas fuentes ni de ese arte heredado.
+realizaron en `jv-5` y se conectaron a la interfaz en `jv-9`. Las hojas fuente
+se conservan intactas y no se referencia arte ajeno.
 
 Las dimensiones se midieron con `sharp` sobre cada fichero servido y el peso es
 el tamaño real en disco en bytes y kibibytes (un kibibyte equivale a 1024
@@ -85,5 +83,5 @@ bytes).
   final en navegador.
 - No se ha verificado visualmente la presentación del arte en navegador ni su
   uso offline real; queda pendiente la aceptación visual del PO.
-- El inventario no incluye el arte heredado de `public/art/` raíz, que se
-  conserva aislado para `jv-10` y no forma parte de la interfaz nueva.
+- El inventario cubre todo el arte servido por la interfaz; los restos
+  heredados de CONNECT IV se retiraron en `jv-10`.

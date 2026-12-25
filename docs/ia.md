@@ -3,10 +3,8 @@
 Contrato y estado real de la IA rival de Jade VI. El núcleo de ajedrez 6×6
 está implementado en `src/ia/` (`azar.ts`, `niveles.ts`, `evaluacion.ts`,
 `busqueda.ts` e `index.ts`) desde la tarea `jv-7`; el worker y su gestor están
-en `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`. La IA heredada se
-conserva aislada en `src/ia/heredado/` y su infraestructura heredada en
-`src/interfaz/heredado/` para `jv-10`; la interfaz nueva de `jv-9` no las
-consume. El dominio de `jv-8` consume la IA 6×6 nueva a través de
+en `src/interfaz/ia.worker.ts` y `src/interfaz/ia-gestor.ts`. Los restos
+heredados de CONNECT IV se retiraron en `jv-10`. El dominio de `jv-8` consume la IA 6×6 nueva a través de
 `buscarMovimiento`, la interfaz de `jv-9` integra el worker y el gestor en
 `App.vue`, y el motor puro de ajedrez 6×6 está implementado en `src/motor/`
 desde `jv-6`.
