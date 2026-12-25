@@ -935,3 +935,44 @@ Límites declarados: la aceptación visual corresponde al PO y queda pendiente.
 La navegación principal recorta el último destino en pantallas estrechas por un
 comportamiento preexistente fuera del alcance de `jv-21`, previsto para `jv-23`.
 La medición de contraste sobre píxeles del render final sigue pendiente.
+
+## 20. Progreso: Sala de Honores (`jv-22`)
+
+Ejecutada sobre la rama `style/artistic-evolution`. Alcance: recomposición de
+`VistaProgreso.vue` con escena `--jv-escena-honores`, cabecera de jade,
+indicadores agrupados, rejilla equilibrada de gráficos, condecoraciones con
+detalle en rejilla y estados diferenciados, historial más legible y contenido
+alineado con el contenedor general del producto; ajuste de `MedallaLogro.vue`,
+retirada del contenedor externo en `App.vue` y actualización de la prueba de
+navegación. Sin cambios en `src/progresion/`, motor, IA, dominio, persistencia,
+textos ni datos.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 24 ficheros y 308 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 21 avisos y 1 informativo preexistentes, salida 0 |
+| `npm run build` | correcto, 83 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Sesión técnica en Chromium headless | Progreso a 1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px en temas claro y oscuro: `scrollWidth` igual al ancho de ventana en todos los casos; escena `sala-honores-dia/noche.webp` cargada; siete indicadores, seis bloques de gráficos, vitrina y detalle de ocho condecoraciones e historial de ocho filas con paginación; capturas revisadas en ambos temas y en móvil |
+
+- La sesión usó la fixture de diez partidas de `VistaProgreso.test.ts` sembrada
+  en el `localStorage` de un perfil en memoria y aislado; no se tocaron datos
+  reales ni el perfil personal. Las capturas temporales se eliminaron y la
+  sesión se cerró al terminar.
+- Los indicadores se disponen en siete columnas a 1440 px, cuatro por debajo de
+  1200 px y dos en móvil; los gráficos pasan de dos columnas a una a 760 px o
+  menos; el detalle de condecoraciones usa hasta cuatro columnas y se reduce a
+  dos y a una según el ancho.
+- `MedallaLogro.vue` distingue las conseguidas con borde y fondo dorados y las
+  bloqueadas con borde discontinuo, fondo apagado y candado, siempre con estado
+  en texto; el historial añade cabecera diferenciada, filas alternas y fichas
+  en pantallas estrechas.
+- `App.test.ts` comprueba ahora el contenedor general dentro de la vista de
+  Progreso; el resto de pruebas de estadísticas, logros, filtros, paginación y
+  recursos permanece sin cambios.
+
+Límites declarados: la aceptación visual corresponde al PO y queda pendiente.
+La medición de contraste sobre píxeles del render final sigue pendiente. La
+navegación principal recorta el último destino a 320 px por el comportamiento
+preexistente previsto para `jv-23`.

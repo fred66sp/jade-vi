@@ -342,7 +342,7 @@ describe("portada de Jade VI", () => {
     expect(app.findAll(".nav-boton")[2]?.attributes("aria-current")).toBe("page");
     await irA(app, "Progreso");
     expect(app.get("#titulo-progreso").text()).toBe("Tu progreso");
-    expect(app.get(".vista-progreso").classes()).toContain("contenedor");
+    expect(app.find(".vista-progreso .contenedor").exists()).toBe(true);
     await irA(app, "Configuración");
     expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
     expect(app.find(".preparacion").exists()).toBe(true);

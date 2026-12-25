@@ -1682,7 +1682,6 @@ export default defineComponent({
       <!-- Vista Progreso -->
       <VistaProgreso
         v-else-if="vista === 'progreso'"
-        class="contenedor"
         :historial="historial"
         :logros="logros"
         :hoy="hoy"

@@ -10,11 +10,12 @@ segunda entrega sustituye la tipografía por Niramit y KoHo y traslada el
 lenguaje aprobado a la portada; la integración v2 prepara y sustituye los
 recursos gráficos de cabecera, escenas, piezas, retratos, condecoraciones,
 texturas y separadores. La configuración de partida (`jv-20`) incorpora la
-composición en dos columnas con resumen visual y la Academia (`jv-21`) adopta
-la composición editorial de la Biblioteca Imperial con escenario propio; el
-traslado al Progreso queda pendiente. La verificación visual completa en
-navegador, la medición de contraste sobre el render final y la aceptación
-visual del PO quedan pendientes. La fuente
+composición en dos columnas con resumen visual, la Academia (`jv-21`) adopta
+la composición editorial de la Biblioteca Imperial con escenario propio y el
+Progreso (`jv-22`) adopta la Sala de Honores. La verificación visual de estas
+vistas en Chromium headless está registrada en
+[`verificacion.md`](verificacion.md); la medición de contraste sobre el render
+final y la aceptación visual del PO quedan pendientes. La fuente
 normativa de reglas y variantes es
 [`rules-and-variants.md`](rules-and-variants.md) y los requisitos de producto
 están en [`PRD.md`](PRD.md).
@@ -246,10 +247,9 @@ navegador y la aceptación visual del PO quedan pendientes.
   piezas del tablero son imágenes WebP dentro del SVG funcional; los retratos
   son tarjetas rectangulares enmarcadas y las condecoraciones usan su
   ilustración propia por logro y estado. La configuración de partida incorpora
-  la composición en dos columnas descrita en 5.2 (`jv-20`) y la Academia
-  incorpora la composición editorial descrita en 5.8 (`jv-21`); el Progreso
-  mantiene su composición actual a la espera de su recomposición y de la
-  aceptación visual del PO.
+  la composición en dos columnas descrita en 5.2 (`jv-20`), la Academia
+  incorpora la composición editorial descrita en 5.8 (`jv-21`) y el Progreso
+  adopta la composición de la Sala de Honores descrita en 5.9 (`jv-22`).
 
 ### 5.4 Secciones de la portada
 
@@ -362,6 +362,29 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   recursos son locales y se respetan `prefers-reduced-motion`, foco visible y
   etiquetas accesibles.
 
+### 5.9 Progreso: Sala de Honores (`jv-22`)
+
+- **Escenario propio**: la vista usa `--jv-escena-honores` (día y noche) anclada
+  arriba con máscara y fundido hacia `--jv-bg`; la cabecera se presenta sobre un
+  panel de jade con `--jv-jade-panel-text` y `--jv-jade-panel-text-soft`,
+  legible en ambos temas.
+- **Indicadores y gráficos**: los indicadores se agrupan en una fila de siete
+  tarjetas en escritorio, cuatro en pantallas medianas y dos en móvil. Los
+  gráficos (resultados, evolución, por variante, por nivel, por modo y
+  actividad) se distribuyen en una rejilla de dos columnas que se apila en una
+  sola; las tarjetas de variante, nivel y modo solo aparecen cuando existen
+  partidas reales del grupo.
+- **Condecoraciones**: la vitrina superior resume las ocho condecoraciones y el
+  detalle las presenta en rejilla de cuatro, dos o una columna; las conseguidas
+  usan borde y fondo dorados con estado en texto, y las bloqueadas usan borde
+  discontinuo, fondo apagado y candado, sin depender solo del color.
+- **Historial**: tabla con cabecera diferenciada, filas alternas, chips de
+  resultado con texto y color semántico, filtros y paginación; en pantallas
+  estrechas cada partida se presenta como ficha con etiquetas de columna.
+- Contratos de estadísticas y logros sin cambios y sin datos ficticios; los
+  recursos son locales y se respetan `prefers-reduced-motion`, foco visible y
+  etiquetas accesibles.
+
 ## 6. Movimiento
 
 - Aparición de vista y cambio de sección con transiciones breves y contenidas.
@@ -439,9 +462,9 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   y 320 px; la primera entrega artística comprueba la cabecera, la navegación, el
   pie y la Cámara de Estrategia, y la segunda añade la portada y la tipografía
   Niramit/KoHo, pendientes ambas de revisión visual en navegador. La Academia
-  ya incorpora su composición editorial (`jv-21`) y la configuración su
-  composición en dos columnas (`jv-20`); el Progreso espera su recomposición
-  artística. La aceptación visual del PO queda pendiente.
+  ya incorpora su composición editorial (`jv-21`), la configuración su
+  composición en dos columnas (`jv-20`) y el Progreso su composición de la Sala
+  de Honores (`jv-22`). La aceptación visual del PO queda pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.

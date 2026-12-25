@@ -63,39 +63,53 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 100%;
   min-width: 0;
-  padding: 14px 12px;
+  padding: 16px 14px 14px;
   text-align: center;
   color: var(--jv-text);
   background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--jv-gold) 10%, transparent), transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--jv-surface) 94%, var(--jv-gold)), var(--jv-surface));
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--jv-gold) 14%, transparent), transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--jv-surface) 92%, var(--jv-gold)), var(--jv-surface));
   border: 1px solid var(--jv-border);
   border-radius: var(--jv-radius-l);
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
 }
 .medalla.desbloqueada {
-  border-color: color-mix(in srgb, var(--jv-gold) 52%, var(--jv-border));
+  border-color: color-mix(in srgb, var(--jv-gold) 64%, var(--jv-border));
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 18%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+    var(--jv-shadow-soft);
 }
 .medalla.bloqueada {
   color: var(--jv-text-soft);
-  background: color-mix(in srgb, var(--jv-surface) 74%, var(--jv-bg));
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--jv-border) 12%, transparent), transparent 58%),
+    color-mix(in srgb, var(--jv-surface) 70%, var(--jv-bg));
   border-style: dashed;
+  border-color: color-mix(in srgb, var(--jv-border-strong) 72%, var(--jv-border));
+  box-shadow: none;
 }
 .medalla-figura {
   position: relative;
   flex: 0 0 auto;
   width: 96px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--jv-surface-2) 60%, var(--jv-surface));
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 34%, var(--jv-border));
+}
+.medalla.bloqueada .medalla-figura {
+  background: color-mix(in srgb, var(--jv-surface) 82%, var(--jv-bg));
+  border-color: color-mix(in srgb, var(--jv-border) 70%, transparent);
 }
 .medalla-imagen {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 50%;
@@ -132,6 +146,9 @@ export default defineComponent({
   stroke-linecap: round;
 }
 .medalla-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
 }
 .medalla-nombre {
@@ -144,7 +161,7 @@ export default defineComponent({
   line-height: 1.25;
 }
 .medalla-descripcion {
-  margin: 0 0 6px;
+  margin: 0 0 10px;
   color: var(--jv-text-soft);
   font-size: 14px;
   line-height: 1.48;
@@ -152,15 +169,35 @@ export default defineComponent({
 .medalla-pie {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
   gap: 6px 10px;
-  margin: 0;
-  font-size: 13px;
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 32%, var(--jv-border));
+  font-size: 12.5px;
+}
+.medalla.bloqueada .medalla-pie {
+  border-top-color: color-mix(in srgb, var(--jv-border) 60%, transparent);
 }
 .medalla-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--jv-accent-jade);
+  font-family: var(--jv-font-mono);
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.medalla-estado::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 24%, transparent);
 }
 .bloqueada .medalla-nombre {
   color: var(--jv-text-soft);
@@ -168,8 +205,13 @@ export default defineComponent({
 .bloqueada .medalla-estado {
   color: var(--jv-text-tenue);
 }
+.bloqueada .medalla-estado::before {
+  box-shadow: none;
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
 .medalla-progreso {
-  color: var(--jv-text-tenue);
+  color: var(--jv-text-soft);
   font-family: var(--jv-font-mono);
   font-variant-numeric: lining-nums tabular-nums;
 }

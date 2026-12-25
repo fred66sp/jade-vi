@@ -54,8 +54,8 @@ del PO decidirá ajustes de encuadre.
 | `escenas/camara-estrategia-noche.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-oscuro.png` | Escena nocturna de la portada y del duelo | 1672 × 941 | WebP sin alfa | 313 478 | 306,1 | Disponible e integrado |
 | `escenas/biblioteca-imperial-dia.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-claro.png` | Escena diurna del bloque de Academia en la portada y base de la vista Academia | 1672 × 941 | WebP sin alfa | 353 944 | 345,6 | Disponible e integrado |
 | `escenas/biblioteca-imperial-noche.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-oscuro.png` | Escena nocturna del bloque de Academia y de la vista Academia | 1672 × 941 | WebP sin alfa | 330 004 | 322,3 | Disponible e integrado |
-| `escenas/sala-honores-dia.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-claro.png` | Escena diurna prevista para Progreso (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 372 288 | 363,6 | Disponible; integrada en tokens, vista pendiente de `jv-22` |
-| `escenas/sala-honores-noche.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-oscuro.png` | Escena nocturna prevista para Progreso | 1672 × 941 | WebP sin alfa | 358 910 | 350,5 | Disponible; integrada en tokens, vista pendiente de `jv-22` |
+| `escenas/sala-honores-dia.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-claro.png` | Escena diurna de Progreso (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 372 288 | 363,6 | Disponible; integrada en Progreso (`jv-22`) |
+| `escenas/sala-honores-noche.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-oscuro.png` | Escena nocturna de Progreso | 1672 × 941 | WebP sin alfa | 358 910 | 350,5 | Disponible; integrada en Progreso (`jv-22`) |
 
 Limitaciones: las escenas son fondos opacos sin transparencia; la interfaz las
 integra con máscara de fundido inferior y capas de color para garantizar
