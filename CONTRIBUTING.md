@@ -19,9 +19,9 @@ la visual [`docs/DESIGN.md`](docs/DESIGN.md).
   datos) usa una rama corta desde `main`: `docs/`, `feat/`, `fix/`, `refactor/`
   o `chore/`.
 - La integración se decide aparte: no se fusiona por iniciativa propia.
-- Cada `push` y cada despliegue requieren confirmación expresa del PO. No se
-  reescribe historia publicada ni se usa `amend`, borrado forzado o `push`
-  forzado sin autorización específica.
+- Cada `push` requiere confirmación expresa del PO; un push a `main` despliega
+  automáticamente en Netlify. No se reescribe historia publicada ni se usa
+  `amend`, borrado forzado o `push` forzado sin autorización específica.
 
 ## Commits
 

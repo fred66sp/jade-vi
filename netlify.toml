@@ -1,6 +1,7 @@
-# Jade VI — despliegue estático en Netlify.
+# Jade VI — despliegue estático en Netlify (https://jade-vi.netlify.app/).
 # No hay backend, funciones ni servicios externos: solo la carpeta dist.
-# Publicar exige autorización expresa del PO.
+# El sitio se despliega automáticamente desde main; publicar en main o cambiar
+# de proveedor exige autorización expresa del PO.
 
 [build]
   command = "npm run build"

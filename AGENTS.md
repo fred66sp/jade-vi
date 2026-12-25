@@ -61,7 +61,9 @@ se retiraron en `jv-10`.
 - Conventional commits; sin atribuciones a IA.
 - Dependencias mínimas: Vue, Vite, TypeScript y las herramientas de prueba; Vue
   es la única dependencia de runtime.
-- No se publica ni se despliega sin autorización expresa del PO.
+- El sitio se despliega automáticamente en Netlify desde `main`; publicar en
+  `main`, cambiar de rama permitida o de proveedor exige autorización expresa
+  del PO.
 
 ## Arrancar el tablero
 

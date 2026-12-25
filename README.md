@@ -90,5 +90,8 @@ del sitio equivale a empezar de cero.
 
 ## Despliegue
 
-`netlify.toml` deja preparado el sitio estático. No se publica ni se despliega
-nada sin autorización expresa del PO.
+`netlify.toml` configura el sitio estático en Netlify. El proyecto `jade-vi`
+se despliega automáticamente desde la rama `main` del repositorio; cada push a
+`main` construye con `npm run build` y publica `dist` si el build termina en
+verde. No se publica desde otras ramas ni se cambia de proveedor sin
+autorización expresa del PO.

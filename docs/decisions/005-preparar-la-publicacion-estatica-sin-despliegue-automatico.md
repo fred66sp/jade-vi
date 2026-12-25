@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [ADR-006](006-activar-el-despliegue-automatico-de-jade-vi-en-netlify-desde-main.md)
 date: 2026-12-25
 decision-makers: "Alfredo González Portero"
 ---

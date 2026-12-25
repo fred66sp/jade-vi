@@ -667,9 +667,9 @@ Ejecutada desde la raíz del proyecto el 2026-12-25. El registro de `tasks-ai`
 conserva el ADR-001 de Jade VI y registra adaptados a Jade VI los ADR-002
 (capas puras), ADR-003 (IA local y Web Worker), ADR-004 (persistencia
 local versionada, PWA offline e identidad propia) y ADR-005 (publicación
-estática sin despliegue automático), todos en estado `accepted`. Se retiraron
-los ficheros exportados heredados de CONNECT IV y se regeneró
-`docs/decisions/` desde la base.
+estática sin despliegue automático), este último después sustituido por ADR-006
+(sección 14). Se retiraron los ficheros exportados heredados de CONNECT IV y se
+regeneró `docs/decisions/` desde la base.
 
 Resultados observados:
 
@@ -679,7 +679,7 @@ Resultados observados:
 | `adr.py check --root .` (skill `adr-software`) | 0 hallazgos, salida 0 |
 | `git diff --check` | limpio, salida 0 |
 
-- El directorio `docs/decisions/` contiene `001` a `005` y `README.md`
+- El directorio `docs/decisions/` contiene `001` a `006` y `README.md`
   generados desde el registro; los antiguos `001-capas-puras`, `002-ia-local`,
   `003-reutilizacion-selectiva-de-lexigrid`, `004-persistencia-local` y
   `005-publicacion-estatica` ya no existen.
@@ -687,3 +687,28 @@ Resultados observados:
   corresponder a una decisión vigente de Jade VI.
 - La puerta de Node no se repite en esta sección porque el cambio es solo
   documental; las pruebas, tipos, lint y build no cambiaron desde la sección 12.
+
+## 14. Auto-deploy de Netlify y ADR-006 (`jv-13`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-25. Se registró el ADR-006
+(activar el despliegue automático de Jade VI en Netlify desde `main`), que
+sustituye a ADR-005; ADR-005 queda en estado `superseded` con enlace a ADR-006.
+El proyecto Netlify `jade-vi` quedó vinculado a GitHub `fred66sp/jade-vi` con la
+rama `main`, deploy key de solo lectura, webhook y build settings
+`npm run build` / `dist`.
+
+Resultados observados:
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `./.tasks-ai/bin/tasks-ai adr export --check --dir docs/decisions` | sin deriva, salida 0 |
+| `adr.py check --root .` (skill `adr-software`) | 0 hallazgos, salida 0 |
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 23 ficheros y 297 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 20 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 82 módulos transformados, salida 0 |
+| Build de Netlify desde el repositorio | estado `ready`, sin error, rama `main`, commit `f3b26ba` |
+| `https://jade-vi.netlify.app/` | HTTP 200 en portada y manifest |
+
+- La documentación de producto, contribución, despliegue y verificación se
+  actualizó para describir el despliegue automático desde `main`.

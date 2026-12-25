@@ -18,4 +18,5 @@ decisiones.
 - [ADR-002: Aislar en capas puras el motor, la IA, el dominio, la persistencia, la progresión y la Academia](002-aislar-en-capas-puras-el-motor-la-ia-el-dominio-la-persistencia-la-progresion-y-la-academia.md) (accepted, 2026-12-25)
 - [ADR-003: Ejecutar la IA local con presupuestos explícitos en un Web Worker](003-ejecutar-la-ia-local-con-presupuestos-explicitos-en-un-web-worker.md) (accepted, 2026-12-25)
 - [ADR-004: Versionar la persistencia local, la PWA offline y la identidad propia](004-versionar-la-persistencia-local-la-pwa-offline-y-la-identidad-propia.md) (accepted, 2026-12-25)
-- [ADR-005: Preparar la publicación estática sin despliegue automático](005-preparar-la-publicacion-estatica-sin-despliegue-automatico.md) (accepted, 2026-12-25)
+- [ADR-005: Preparar la publicación estática sin despliegue automático](005-preparar-la-publicacion-estatica-sin-despliegue-automatico.md) (superseded, 2026-12-25)
+- [ADR-006: Activar el despliegue automático de Jade VI en Netlify desde main](006-activar-el-despliegue-automatico-de-jade-vi-en-netlify-desde-main.md) (accepted, 2026-12-25)
