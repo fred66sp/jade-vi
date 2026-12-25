@@ -1663,17 +1663,24 @@ export default defineComponent({
       </div>
 
       <!-- Vista Configuración / preparación -->
-      <section v-else-if="vista === 'configuracion'" class="vista-configuracion contenedor">
-        <header class="vista-cabecera">
-          <p class="etiqueta">{{ texto("config.capitulo") }}</p>
-          <h1 id="titulo-configuracion">{{ texto("config.titulo") }}</h1>
-          <p>{{ texto("config.descripcion") }}</p>
-        </header>
-        <PreparacionPartida
-          :preferencias="preferencias"
-          @cambiar="cambiarPreferencias"
-          @empezar="empezarPartida"
-        />
+      <section
+        v-else-if="vista === 'configuracion'"
+        class="vista-configuracion"
+        aria-labelledby="titulo-configuracion"
+      >
+        <div class="vista-configuracion-escena" aria-hidden="true" />
+        <div class="contenedor">
+          <header class="vista-cabecera panel">
+            <p class="etiqueta">{{ texto("config.capitulo") }}</p>
+            <h1 id="titulo-configuracion">{{ texto("config.titulo") }}</h1>
+            <p>{{ texto("config.descripcion") }}</p>
+          </header>
+          <PreparacionPartida
+            :preferencias="preferencias"
+            @cambiar="cambiarPreferencias"
+            @empezar="empezarPartida"
+          />
+        </div>
       </section>
 
       <!-- Vista Academia -->
@@ -2168,7 +2175,7 @@ export default defineComponent({
   background:
     radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.18), transparent 62%),
     linear-gradient(180deg, var(--jv-jade-panel-1), var(--jv-jade-panel-2) 52%, var(--jv-jade-panel-3));
-  color: var(--jv-gold-bright);
+  color: var(--jv-jade-panel-gold);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-jade-panel-3) 82%, transparent),
     inset 0 0 0 2px color-mix(in srgb, var(--jv-gold) 34%, transparent),
@@ -2236,7 +2243,7 @@ export default defineComponent({
     0 2px 0 rgba(0, 0, 0, 0.32);
 }
 .nav-boton:focus-visible {
-  outline: 2px solid var(--jv-gold-bright);
+  outline: 2px solid var(--jv-jade-panel-gold);
   outline-offset: 2px;
 }
 
@@ -2283,7 +2290,6 @@ p {
 .inicio > section {
   margin-top: clamp(1.8rem, 4vw, 3rem);
 }
-
 .hero {
   position: relative;
   isolation: isolate;
@@ -2292,28 +2298,38 @@ p {
   gap: clamp(1rem, 2.6vw, 2rem);
   align-items: center;
 }
-.hero-escena {
+.inicio > .hero {
+  margin-top: 0;
+  padding-top: clamp(1.8rem, 4vw, 3rem);
+}
+.hero-escena,
+.vista-juego-escena {
   position: absolute;
   top: -1.5rem;
   left: 50%;
   z-index: -1;
   width: 100vw;
-  height: clamp(400px, 44vw, 600px);
+  height: min(78svh, 780px);
   transform: translateX(-50%);
   pointer-events: none;
-  background: var(--jv-escena-portada) center 36% / cover no-repeat;
-  opacity: 0.5;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
 }
-.hero-escena::after {
+.hero-escena {
+  background: var(--jv-escena-portada) center top / cover no-repeat;
+}
+.vista-juego-escena {
+  background: var(--jv-escena-duelo) center top / cover no-repeat;
+}
+.hero-escena::after,
+.vista-juego-escena::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    color-mix(in srgb, var(--jv-bg) 10%, transparent) 55%,
+    color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
     var(--jv-bg) 100%
   );
 }
@@ -2824,30 +2840,24 @@ p {
   font-size: 0.9rem;
 }
 
-.vista-cabecera {
-  margin-bottom: 1.1rem;
-}
-.vista-cabecera p:not(.etiqueta) {
-  color: var(--jv-text-soft);
-}
-
-.vista-juego {
+.vista-configuracion {
   position: relative;
   isolation: isolate;
-  padding-block: 0.65rem 2.5rem;
+  padding-block: clamp(1rem, 2.4vw, 2rem) clamp(2rem, 4vw, 3rem);
+  min-width: 0;
+  color: var(--jv-text);
 }
-.vista-juego-escena {
+.vista-configuracion-escena {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: -1.5rem 0 auto 0;
   z-index: -1;
-  height: min(78svh, 780px);
-  max-height: 780px;
+  height: min(62svh, 600px);
   pointer-events: none;
-  background: var(--jv-escena-duelo) center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  background: var(--jv-escena-honores) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
 }
-.vista-juego-escena::after {
+.vista-configuracion-escena::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2857,6 +2867,54 @@ p {
     color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
     var(--jv-bg) 100%
   );
+}
+.vista-configuracion *,
+.vista-configuracion *::before,
+.vista-configuracion *::after {
+  min-width: 0;
+}
+.vista-cabecera {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: clamp(1rem, 2.2vw, 1.6rem);
+  padding: clamp(1rem, 2.6vw, 1.8rem);
+  border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
+      var(--jv-jade-panel-2) 54%,
+      var(--jv-jade-panel-3) 100%
+    );
+  background-blend-mode: soft-light, normal;
+  color: var(--jv-jade-panel-text);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 28px rgba(0, 0, 0, 0.32),
+    var(--jv-shadow-soft);
+}
+.vista-cabecera .etiqueta {
+  margin: 0;
+  color: var(--jv-jade-panel-text-soft);
+}
+.vista-cabecera h1 {
+  margin: 0;
+  color: var(--jv-jade-panel-text);
+  font-family: var(--jv-font-title);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.15;
+}
+.vista-cabecera p:not(.etiqueta) {
+  margin: 0;
+  color: var(--jv-jade-panel-text-soft);
+  font-style: italic;
+}
+
+.vista-juego {
+  position: relative;
+  isolation: isolate;
+  padding-block: 0.65rem 2.5rem;
 }
 
 .arena {
@@ -2872,7 +2930,7 @@ p {
   padding: 0.65rem 0.95rem;
   border: 1px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-border));
   border-radius: var(--jv-radius-l);
-  background: color-mix(in srgb, var(--jv-bg) 78%, transparent);
+  background: color-mix(in srgb, var(--jv-bg) 92%, transparent);
   box-shadow: var(--jv-shadow-soft);
   backdrop-filter: blur(7px);
 }
@@ -2909,7 +2967,7 @@ p {
   padding: 0.95rem 0.8rem;
   color: var(--jv-jade-panel-text);
   background:
-    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.12), transparent 58%),
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.05), transparent 58%),
     linear-gradient(
       165deg,
       var(--jv-jade-panel-1) 0%,
@@ -2926,7 +2984,7 @@ p {
 }
 .panel-jugador .etiqueta {
   margin: 0;
-  color: var(--jv-gold-bright);
+  color: var(--jv-jade-panel-gold);
   font-size: 0.68rem;
   letter-spacing: 0.16em;
 }
@@ -2951,7 +3009,7 @@ p {
 }
 .estado {
   margin: 0;
-  color: var(--jv-gold-bright);
+  color: var(--jv-jade-panel-gold);
   font-family: var(--jv-font-title);
   font-size: 0.86rem;
   font-weight: 700;
@@ -2989,7 +3047,7 @@ p {
   overflow-wrap: anywhere;
 }
 .capturas .etiqueta {
-  color: var(--jv-gold-bright);
+  color: var(--jv-jade-panel-gold);
 }
 .capturas p {
   margin: 0.15rem 0;
@@ -3061,7 +3119,7 @@ p {
   padding: 0.45rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--jv-gold) 52%, var(--jv-border));
   border-radius: var(--jv-radius-m);
-  background: color-mix(in srgb, var(--jv-bg) 80%, transparent);
+  background: color-mix(in srgb, var(--jv-bg) 92%, transparent);
   box-shadow: var(--jv-shadow-soft);
   backdrop-filter: blur(6px);
   font-family: var(--jv-font-title);
@@ -3170,7 +3228,7 @@ p {
   border: 1px solid var(--jv-gold);
   border-radius: 999px;
   background: color-mix(in srgb, var(--jv-lacquer) 82%, transparent);
-  color: var(--jv-gold);
+  color: var(--jv-jade-panel-gold);
   font-family: var(--jv-font-title);
   font-size: clamp(1.2rem, 3vw, 1.8rem);
   font-weight: 700;
@@ -3304,7 +3362,7 @@ p {
   font-size: 0.82rem;
 }
 .pie-marca {
-  color: var(--jv-gold-bright);
+  color: color-mix(in srgb, var(--jv-gold-bright) 25%, var(--jv-paper-1));
   font-family: var(--jv-font-title);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -3420,8 +3478,13 @@ p {
     width: 40px;
     height: 40px;
   }
+  .navegacion-interior {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
   .nav-boton {
-    padding: 0.35rem 0.55rem;
+    flex: 0 1 auto;
+    padding: 0.35rem 0.4rem;
     font-size: 0.84rem;
   }
   .arena-cabecera {

@@ -40,6 +40,7 @@ const NUEVOS_TOKENS = [
   "--jv-jade-panel-3",
   "--jv-jade-panel-text",
   "--jv-jade-panel-text-soft",
+  "--jv-jade-panel-gold",
   "--jv-paper-1",
   "--jv-paper-2",
   "--jv-wood",
@@ -181,6 +182,9 @@ describe("tema", () => {
       ).toBeGreaterThanOrEqual(4.5);
       expect(
         contraste(color(tema, "--jv-jade-panel-text-soft"), color(tema, "--jv-jade-panel-1")),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contraste(color(tema, "--jv-jade-panel-gold"), color(tema, "--jv-jade-panel-1")),
       ).toBeGreaterThanOrEqual(4.5);
     }
   });

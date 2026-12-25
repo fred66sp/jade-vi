@@ -122,6 +122,7 @@
   --jv-jade-panel-3: #0c1f1c;
   --jv-jade-panel-text: #f5f0e2;
   --jv-jade-panel-text-soft: #c9dad2;
+  --jv-jade-panel-gold: #f0d48e;
   --jv-paper-1: #eadcc0;
   --jv-paper-2: #d4bf9b;
   --jv-wood: #5a3d28;
@@ -216,7 +217,8 @@
     --jv-jade-panel-2: #245a50;
     --jv-jade-panel-3: #193f38;
     --jv-jade-panel-text: #fbf5e8;
-    --jv-jade-panel-text-soft: #d7e8e0;
+    --jv-jade-panel-text-soft: #f0f7f4;
+    --jv-jade-panel-gold: #fdf3dc;
     --jv-paper-1: #fbf5e8;
     --jv-paper-2: #efe1c8;
     --jv-wood: #7a5230;
@@ -294,7 +296,8 @@
   --jv-jade-panel-2: #245a50;
   --jv-jade-panel-3: #193f38;
   --jv-jade-panel-text: #fbf5e8;
-  --jv-jade-panel-text-soft: #d7e8e0;
+  --jv-jade-panel-text-soft: #f0f7f4;
+  --jv-jade-panel-gold: #fdf3dc;
   --jv-paper-1: #fbf5e8;
   --jv-paper-2: #efe1c8;
   --jv-wood: #7a5230;

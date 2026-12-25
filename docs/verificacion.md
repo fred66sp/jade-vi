@@ -976,3 +976,69 @@ Límites declarados: la aceptación visual corresponde al PO y queda pendiente.
 La medición de contraste sobre píxeles del render final sigue pendiente. La
 navegación principal recorta el último destino a 320 px por el comportamiento
 preexistente previsto para `jv-23`.
+
+## 21. Refinamiento transversal y verificación en render real (`jv-23`)
+
+Ejecutada sobre la rama `style/artistic-evolution`. Alcance: corrección de la
+navegación a 320 px (los botones pueden envolver en dos filas centradas),
+ajustes de contraste del tema claro en paneles de jade, cabecera del duelo,
+estado de turno, cartel de victoria, botones de icono, foco de navegación y pie;
+fondo de la Sala de Honores y cabecera de jade en Configuración, iguales a los de
+Progreso; anclaje de las escenas al borde inferior de la barra de navegación y
+unificación de la geometría de portada y juego (misma escena, ancho, altura,
+encuadre, máscara y fundido, sin velo); nuevo token `--jv-jade-panel-gold` y
+ajuste de `--jv-jade-panel-text-soft` en claro; pruebas de contraste del token
+nuevo en `tema.test.ts` y de la escena de Configuración en `App.test.ts`. Sin
+cambios en motor, IA, dominio, persistencia, progresión, Academia, textos ni
+datos.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 24 ficheros y 308 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 21 avisos y 1 informativo preexistentes, salida 0 |
+| `npm run build` | correcto, 83 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Sesión de Chromium headless con `playwright-cli` | vista local `http://127.0.0.1:4173`, perfil en memoria; artefactos temporales eliminados, sesión cerrada y `preview` detenido |
+
+- **Responsive**: las cinco vistas se recorrieron en 320, 390, 768, 1024 y
+  1440 px y en ambos temas. `scrollWidth` igualó a `innerWidth`, sin
+  contenedores desbordados ni botones de navegación recortados. A 320 px la
+  navegación muestra cuatro destinos en la primera fila y «Configuración»
+  centrado en la segunda, dentro del ancho disponible. Configuración se volvió a
+  comprobar en 320, 390 y 1440 px y ambos temas con la escena
+  `sala-honores-dia/noche.webp`, la misma máscara y altura que Progreso, sin
+  desbordamiento.
+- **Contraste sobre render final**: se capturaron páginas completas y se comparó
+  el color de texto calculado con los píxeles de fondo de la captura, excluyendo
+  los píxeles del glifo, con umbral 4,5:1 para texto normal y 3:1 para texto
+  grande. Se auditaron 1440, 390 y 320 px en ambos temas, incluidas las cinco
+  vistas y Progreso con una fixture sintética de diez partidas y seis logros
+  (167 textos visibles frente a 13 del estado vacío). Antes de los ajustes, en
+  tema claro se midieron 1,52–2,30 en etiquetas doradas del duelo sobre jade,
+  4,31–4,46 en texto suave de paneles, 3,64 en «El duelo» de la cabecera
+  translúcida y 4,15–4,45 en la marca del pie. Tras los cambios, la auditoría no
+  detectó textos por debajo de su umbral en ninguna de las combinaciones
+  recorridas; Configuración se reauditó con su nuevo fondo en 1440 y 320 px y
+  ambos temas (87 textos por combinación, 0 por debajo del umbral).
+- **Teclado, foco y diálogo**: el primer `Tab` muestra el enlace «Saltar al
+  contenido» con contorno visible; el foco de la navegación usa
+  `--jv-jade-panel-gold`; hay un solo `h1` por vista; el diálogo de confirmación
+  declara `role="dialog"`, `aria-modal="true"` y `aria-labelledby`, lleva el
+  foco dentro, cierra con `Escape` y deja cabecera, navegación, pie y arena
+  inertes mientras está abierto.
+- **Movimiento y recursos**: con `prefers-reduced-motion: reduce` la media
+  coincide, los tokens de duración pasan a `0.01ms` y las transiciones
+  calculadas a `1e-05s`. En Inicio se cargaron las 31 imágenes tras recorrer la
+  página, sin imágenes rotas ni pendientes, sin peticiones externas y con 0
+  mensajes de consola (0 errores y 0 avisos); las fuentes se cargan bajo demanda
+  y el service worker quedó activo con la caché `jade-vi-v4` y 86 entradas.
+
+Límites declarados: la medición de contraste cubre las vistas y estados
+recorridos, no todos los estados transitorios ni otros navegadores; tampoco
+sustituye una auditoría WCAG completa, lector de pantalla ni dispositivo táctil
+real. El anclaje de las escenas al borde inferior del menú y la geometría
+compartida de portada y juego se ajustaron después de la última sesión de
+navegador; la persona confirmó visualmente que el tamaño y encuadre de portada y
+juego coinciden tras el ajuste. La aceptación visual global del PO queda
+pendiente y la tarea no se cierra hasta recibirla.

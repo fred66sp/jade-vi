@@ -416,7 +416,7 @@ export default defineComponent({
 }
 .vista-progreso-escena {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: -1.5rem 0 auto 0;
   z-index: -1;
   height: min(62svh, 600px);
   pointer-events: none;

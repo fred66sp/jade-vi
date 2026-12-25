@@ -6,10 +6,11 @@
 > [`variant-evaluation-plan.md`](variant-evaluation-plan.md). Este PRD no
 > declara resultados de pruebas: el motor puro 6×6 está implementado en `jv-6`,
 > la IA 6×6 en `jv-7`, dominio, persistencia, progresión y Academia en `jv-8`,
-> y la interfaz de Jade VI en `jv-9`; existe una sesión real puntual en
-> Chromium headless registrada en [`verificacion.md`](verificacion.md), pero
-> quedan pendientes el contraste sobre el render final, el lector de pantalla,
-> el dispositivo táctil real, otros navegadores y la aceptación del PO.
+> y la interfaz de Jade VI en `jv-9`; las sesiones reales en Chromium headless
+> registradas en [`verificacion.md`](verificacion.md) incluyen la revisión
+> transversal de `jv-23` con medición de contraste sobre el render final,
+> responsive y accesibilidad básica; quedan pendientes el lector de pantalla, el
+> dispositivo táctil real, otros navegadores y la aceptación del PO.
 
 ## 1. Metadatos
 
@@ -18,8 +19,8 @@
 | Nombre | Jade VI — Ajedrez 6×6 |
 | Descripción | Juego de ajedrez 6×6 para navegador, local, sin registro, sin servidor, sin cuentas, sin red ni telemetría, inspirado en los palacios de la China imperial |
 | Versión | 0.1.0 |
-| Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA 6×6 implementada en `jv-7` (núcleo, niveles, worker y gestor); dominio, persistencia, progresión y Academia implementados en `jv-8`; interfaz de Jade VI implementada en `jv-9`; puerta técnica en verde en Node y sesión real puntual en Chromium headless registrada en [`verificacion.md`](verificacion.md); queda por verificar el contraste sobre render final, el lector de pantalla, el táctil real, otros navegadores y la aceptación del PO |
-| Fecha | 2026-12-24 |
+| Estado | Especificación de producto consolidada; motor puro 6×6 implementado en `jv-6`; IA 6×6 implementada en `jv-7` (núcleo, niveles, worker y gestor); dominio, persistencia, progresión y Academia implementados en `jv-8`; interfaz de Jade VI implementada en `jv-9`; puerta técnica en verde en Node y sesiones reales en Chromium headless registradas en [`verificacion.md`](verificacion.md), con contraste sobre el render final medido en `jv-23`; quedan por verificar el lector de pantalla, el táctil real, otros navegadores y la aceptación del PO |
+| Fecha | 2026-12-25 |
 | Idioma | Castellano (español de España), interfaz monolingüe |
 | Fuentes canónicas | [`rules-and-variants.md`](rules-and-variants.md), [`variant-evaluation-plan.md`](variant-evaluation-plan.md), [`DESIGN.md`](DESIGN.md), [`motor.md`](motor.md), [`ia.md`](ia.md), [`accesibilidad.md`](accesibilidad.md), [`verificacion.md`](verificacion.md) |
 
@@ -36,8 +37,10 @@ describe el producto Jade VI; la puerta técnica en Node está en verde y se
 ejecutó una sesión real puntual en Chromium headless (carga, partida con Worker
 real, sugerencia, recarga, service worker y recarga offline, algunos anchos y
 teclado básico del tablero; detalle en [`verificacion.md`](verificacion.md)).
-Quedan pendientes la medición de contraste sobre el render final, el lector de
-pantalla, el dispositivo táctil real, otros navegadores y la aceptación del PO.
+La revisión transversal de `jv-23` midió el contraste sobre el render final en
+1440, 390 y 320 px y ambos temas, y revisó el responsive y la accesibilidad
+básica en Chromium headless. Quedan pendientes el lector de pantalla, el
+dispositivo táctil real, otros navegadores y la aceptación del PO.
 
 ## 2. Visión, problema y propuesta de valor
 
@@ -483,7 +486,7 @@ la columna de estado, sin referencias a capas retiradas.
 | RF-17 | Interfaz accesible WCAG 2.2 AA objetivo, teclado, foco, anuncios y `prefers-reduced-motion`. | Implementado en `jv-9`: tablero por teclado, diálogos modales, región `aria-live`, foco visible y `prefers-reduced-motion`; la sesión real de Chromium headless verificó teclado básico del tablero; queda por completar la verificación en navegador, con lector de pantalla y en táctil real | [`accesibilidad.md`](accesibilidad.md), [`DESIGN.md`](DESIGN.md) |
 | RF-18 | Interfaz monolingüe en castellano con diccionario único y tipado. | Implementado en `jv-9` en `src/interfaz/textos.ts`; pruebas unitarias en verde; queda por completar la verificación visual en navegador | [`verificacion.md`](verificacion.md) |
 | RF-19 | Sonido sintetizado con Web Audio, opcional y con degradación sin fallo. | Implementado en `jv-9` en `src/interfaz/sonido.ts` (Web Audio sintetizado, creación perezosa y sin contexto si está desactivado); queda por verificar en navegador real | Sección 7.6, [`verificacion.md`](verificacion.md) |
-| RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Implementado en `jv-9`: tokens en `src/interfaz/tema.css`, dos temas equivalentes y arte local; contraste calculado sobre tokens (no sobre render final) en [`verificacion.md`](verificacion.md); quedan por completar la verificación visual y la medición sobre render final | [`DESIGN.md`](DESIGN.md), [`verificacion.md`](verificacion.md) |
+| RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Implementado en `jv-9`: tokens en `src/interfaz/tema.css`, dos temas equivalentes y arte local; contraste calculado sobre tokens y medido sobre el render final en `jv-23` en [`verificacion.md`](verificacion.md); queda por completar la aceptación visual del PO | [`DESIGN.md`](DESIGN.md), [`verificacion.md`](verificacion.md) |
 | RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Implementado en `jv-9` y actualizado con la integración artística v2: `index.html`, `manifest.webmanifest`, `sw.js` con caché `jade-vi-v4` y precarga de recursos nuevos, y `public/favicon.svg`; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo y recarga offline; quedan por verificar otros flujos y navegadores | Sección 7.7, [`verificacion.md`](verificacion.md) |
 | RF-22 | Portada de diez bloques en orden y vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Implementado en `jv-9` en `src/interfaz/App.vue` con portada de diez bloques y las cinco vistas; la sesión real de Chromium headless cubrió Inicio y Jugar y anchos parciales; queda por completar la verificación visual | [`DESIGN.md`](DESIGN.md), sección 7.9 |
 | RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Implementado en `jv-8` en estadísticas por variante, Academia por variante y variante en el historial evaluado por los logros; previsualizaciones derivadas del catálogo implementadas en la interfaz en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
@@ -502,7 +505,7 @@ la columna de estado, sin referencias a capas retiradas.
 | RNF-08 | Integridad de datos | Registros corruptos o incompatibles se descartan de forma aislada sin alterar el resto; datos externos inválidos se rechazan. | CA-19, [`rules-and-variants.md`](rules-and-variants.md) |
 | RNF-09 | Degradación del sonido | Si no hay Web Audio, la aplicación sigue funcionando sin error. | Sección 7.6 |
 | RNF-10 | Evidencia experimental | No se afirma equilibrio ni superioridad de variantes sin muestra e intervalos conforme al plan progresivo. | [`variant-evaluation-plan.md`](variant-evaluation-plan.md) |
-| RNF-11 | Verificación honesta | Lo no verificado o no implementado se declara abierto; el contraste calculado sobre tokens, la puerta de `jv-9` y la sesión real puntual en Chromium headless se registran en `docs/verificacion.md`; quedan por completar la medición sobre render final, la verificación visual y la aceptación del PO. | [`verificacion.md`](verificacion.md) |
+| RNF-11 | Verificación honesta | Lo no verificado o no implementado se declara abierto; el contraste calculado sobre tokens, la puerta de `jv-9`, las sesiones reales en Chromium headless y la medición de contraste sobre el render final de `jv-23` se registran en `docs/verificacion.md`; quedan por completar el lector de pantalla, el táctil real, otros navegadores y la aceptación del PO. | [`verificacion.md`](verificacion.md) |
 
 ## 10. Criterios de aceptación medibles
 
@@ -516,7 +519,7 @@ la columna de estado, sin referencias a capas retiradas.
 | AC-06 | La persistencia versionada conserva o reconstruye de forma determinista el estado reglamentario, usa claves `jade-vi.` y descarta registros corruptos o incompatibles de forma aislada. | Implementado en `jv-8`; pruebas de ida y vuelta, reconstrucción y datos inválidos (CA-19) en verde; consumo desde la interfaz en `jv-9`; la sesión real de Chromium headless recuperó la partida tras recargar; queda por verificar la persistencia real persistente y los registros corruptos en navegador. |
 | AC-07 | La Academia imparte cuatro lecciones con demostración y ejercicio, sin persistir progreso académico. | Contenidos y lógica con pruebas en `jv-8`; presentación y estado en memoria en `src/interfaz/Academia.vue` en `jv-9`; queda por completar la verificación visual en navegador. |
 | AC-08 | El historial, las estadísticas globales y por variante y los ocho logros se derivan solo de partidas reales y no inventan ceros ni datos. | Implementado y probado en `jv-8`; visualización en `VistaProgreso.vue` y `VitrinaLogros.vue` en `jv-9`; queda por completar la verificación visual en navegador. |
-| AC-09 | La interfaz cumple los objetivos de accesibilidad de la sección 7.4 y la dirección visual de [`DESIGN.md`](DESIGN.md). | Implementado en `jv-9` (tablero por teclado, diálogos modales, `aria-live`, foco visible y `prefers-reduced-motion`); contraste calculado sobre tokens en [`verificacion.md`](verificacion.md); la sesión real de Chromium headless verificó teclado básico del tablero y ausencia de desbordamiento en algunos anchos; quedan por verificar el lector de pantalla, el táctil real, el contraste sobre render final, otros navegadores y la aceptación visual del PO. |
+| AC-09 | La interfaz cumple los objetivos de accesibilidad de la sección 7.4 y la dirección visual de [`DESIGN.md`](DESIGN.md). | Implementado en `jv-9` (tablero por teclado, diálogos modales, `aria-live`, foco visible y `prefers-reduced-motion`); contraste calculado sobre tokens y medido sobre el render final en `jv-23` en [`verificacion.md`](verificacion.md); las sesiones reales de Chromium headless verificaron teclado básico del tablero, responsive en 1440/1024/768/390/320 px, movimiento reducido y ausencia de desbordamiento; quedan por verificar el lector de pantalla, el táctil real, otros navegadores y la aceptación visual del PO. |
 | AC-10 | La PWA funciona offline cache-first con recursos locales y sin peticiones externas en ejecución. | Implementado en `jv-9` con manifest, service worker `jade-vi-v1` y recursos locales; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo, 22 peticiones locales sin externas y recarga offline con título, h1 y 36 botones desde caché; quedan por verificar otros flujos y navegadores. |
 | AC-11 | No se declara equilibrio ni superioridad de ninguna variante sin evidencia experimental conforme a fases, muestra e intervalos de [`variant-evaluation-plan.md`](variant-evaluation-plan.md). | Revisión documental y de informes; las afirmaciones de equilibrio quedan prohibidas sin datos ejecutados. |
 | AC-12 | Toda capacidad no implementada o no verificada se declara pendiente; no se presentan resultados de pruebas no ejecutados. | Revisión de este PRD, [`DESIGN.md`](DESIGN.md) y [`verificacion.md`](verificacion.md). |

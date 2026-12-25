@@ -108,8 +108,14 @@ En la sesión real de Chromium headless registrada en
 [`verificacion.md`](verificacion.md) (sección 6.6) se observó teclado real en el
 tablero: foco en `d2`, `Enter` seleccionó (1 selección y 1 casilla legal),
 flecha arriba movió el foco a `d3` y `Escape` limpió la selección. El contraste
-se calculó sobre los tokens de `tema.css`; esa medición no sustituye la medición
-sobre el render final.
+se calculó sobre los tokens de `tema.css` y se midió sobre píxeles del render
+final en `jv-23` (sección 21 del mismo documento), en Chromium headless a 1440,
+390 y 320 px y en ambos temas: no se detectó texto por debajo del umbral AA en
+las vistas y estados recorridos. También se comprobaron el foco visible del
+enlace de salto y de la navegación, el diálogo modal con foco atrapado y retorno
+al cerrar, la reducción de movimiento y la carga de recursos sin errores. Esta
+medición no declara conformidad WCAG ni cubre estados transitorios no
+recorridos.
 
 Queda pendiente de verificación sobre la interfaz implementada de Jade VI:
 
@@ -117,10 +123,8 @@ Queda pendiente de verificación sobre la interfaz implementada de Jade VI:
 - recorrido completo de teclado y foco en todas las vistas, tablero,
   promociones y diálogos;
 - uso en dispositivo táctil real;
-- medición de contraste con herramienta sobre el render final en ambos temas;
-- comprobación de `prefers-reduced-motion` y del sonido desactivado en
-  navegador;
-- revisión responsive real en todas las vistas y otros navegadores;
+- comprobación del sonido desactivado en navegador;
+- revisión responsive en otros navegadores;
 - auditoría WCAG 2.2 AA completa y aceptación visual del PO.
 
 Ninguna de estas comprobaciones pendientes se declara ejecutada en este

@@ -12,10 +12,13 @@ recursos gráficos de cabecera, escenas, piezas, retratos, condecoraciones,
 texturas y separadores. La configuración de partida (`jv-20`) incorpora la
 composición en dos columnas con resumen visual, la Academia (`jv-21`) adopta
 la composición editorial de la Biblioteca Imperial con escenario propio y el
-Progreso (`jv-22`) adopta la Sala de Honores. La verificación visual de estas
+Progreso (`jv-22`) adopta la Sala de Honores. El refinamiento transversal
+(`jv-23`) corrige la navegación a 320 px y ajusta el contraste del tema claro en
+paneles de jade, cabecera del duelo y pie. La verificación visual de estas
 vistas en Chromium headless está registrada en
 [`verificacion.md`](verificacion.md); la medición de contraste sobre el render
-final y la aceptación visual del PO quedan pendientes. La fuente
+final se registra en la sección 21 y la aceptación visual del PO queda
+pendiente. La fuente
 normativa de reglas y variantes es
 [`rules-and-variants.md`](rules-and-variants.md) y los requisitos de producto
 están en [`PRD.md`](PRD.md).
@@ -54,8 +57,8 @@ noche en los dos bloques claros), así como las texturas
 `--jv-textura-pergamino`, `--jv-textura-jade`, `--jv-textura-madera`,
 `--jv-textura-celosia`, `--jv-textura-ondas`, `--jv-textura-bambu`,
 `--jv-textura-cinabrio` y `--jv-textura-oro`, viven en ese fichero. El contraste se ha calculado sobre los tokens de
-`tema.css`, no sobre el render final (detalle en
-[`verificacion.md`](verificacion.md)).
+`tema.css` y se ha medido sobre el render final en Chromium headless (detalle en
+[`verificacion.md`](verificacion.md), sección 21).
 
 ### 2.1 Tema claro «palacio de día»
 
@@ -116,12 +119,17 @@ noche en los dos bloques claros), así como las texturas
 - El selector de variantes usa un acento distinto por variante (`imperial`,
   `caballeria`, `los-alamos`) sin depender solo del color: combina nombre,
   fila principal y previsualización derivada del catálogo real.
-- El contraste calculado sobre los tokens de `tema.css` (no sobre el render
-  final) se registra en [`verificacion.md`](verificacion.md): en oscuro,
-  `text/bg` 15,46 y `text-soft/surface` 8,57; en claro, `text/bg` 12,97 y
+- El contraste calculado sobre los tokens de `tema.css` se registra en
+  [`verificacion.md`](verificacion.md): en oscuro, `text/bg` 15,46 y
+  `text-soft/surface` 8,57; en claro, `text/bg` 12,97 y
   `text-soft/surface` 7,79. El token `--jv-gold` claro se fijó en `#7a5518`
-  para alcanzar AA sobre `--jv-bg` (5,50). La medición sobre el render final en
-  ambos temas queda pendiente.
+  para alcanzar AA sobre `--jv-bg` (5,50). Sobre paneles de jade los textos usan
+  `--jv-jade-panel-text` y `--jv-jade-panel-text-soft` (en claro `#f0f7f4`),
+  y el acento dorado de texto usa `--jv-jade-panel-gold` (`#f0d48e` en oscuro y
+  `#fdf3dc` en claro). La medición sobre píxeles del render final en ambos temas
+  y en 1440, 390 y 320 px no detectó texto por debajo del umbral AA tras el
+  refinamiento de `jv-23` (sección 21); quedan fuera los estados transitorios no
+  recorridos y la aceptación visual del PO.
 
 ## 3. Tipografía
 
@@ -169,10 +177,9 @@ Los componentes están implementados en `src/interfaz/` (`jv-9`) y consumen los
 tokens de `tema.css`: `App.vue`, `TableroAjedrez.vue`, `PreparacionPartida.vue`,
 `Academia.vue`, `VistaProgreso.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
 `Icono.vue`, `ProgresoActividad.vue`, `ProgresoBarras.vue`, `ProgresoDonut.vue`
-y `ProgresoLinea.vue`. Las pruebas unitarias están en verde; la sesión real
-puntual en Chromium headless está registrada en
-[`verificacion.md`](verificacion.md), pero la verificación visual completa en
-navegador y la aceptación visual del PO quedan pendientes.
+y `ProgresoLinea.vue`. Las pruebas unitarias están en verde; las sesiones reales en
+Chromium headless están registradas en [`verificacion.md`](verificacion.md),
+mientras que la aceptación visual del PO queda pendiente.
 
 ### 5.1 Tablero y piezas
 
@@ -208,7 +215,10 @@ navegador y la aceptación visual del PO quedan pendientes.
   previsualización real del tablero de la variante elegida (orientada al color
   humano) y el resumen con «Empezar partida». El selector de variantes mantiene
   nombre, fila principal, promociones y acento propio sin duplicar tableros; en
-  pantallas estrechas la composición se apila en una columna.
+  pantallas estrechas la composición se apila en una columna. La vista comparte
+  el escenario de la Sala de Honores de Progreso (`--jv-escena-honores`) anclado
+  al borde inferior de la barra de navegación, con la misma máscara, fundido y
+  cabecera de panel de jade.
 - Implementado en `PreparacionPartida.vue` y `App.vue`: variantes con
   previsualización real del catálogo, color, personaje, nivel, ayudas, modos y
   controles de partida, ayuda, deshacer y abandono.
@@ -226,17 +236,19 @@ navegador y la aceptación visual del PO quedan pendientes.
   activos mantienen contraste en ambos temas.
 - **Pie**: ilustración local integrada con el tema mediante degradado y fundido
   superior, sin bloques ajenos a la página.
-- **Cámara de Estrategia**: escena ambiental imperial anclada a la parte
-  superior de la vista con altura controlada y fundido inferior
+- **Cámara de Estrategia**: escena ambiental imperial anclada al borde inferior
+  de la barra de navegación, con altura controlada y fundido inferior
   (`--jv-escena-duelo`, día y noche). El tablero funcional queda en el centro,
   flanqueado por los paneles de personajes en jade; los controles de juego se
   agrupan en el panel del adversario, el historial se integra bajo el
   personaje y la vitrina de condecoraciones se sitúa bajo el tablero. El
   tablero sigue siendo un componente SVG funcional, no una imagen rasterizada.
-- **Portada (`jv-19`, recursos v2 en `jv-24`)**: mantiene sus diez bloques en
-  orden. El hero usa la escena de la Cámara de Estrategia
-  (`camara-estrategia-dia/noche.webp`) a ancho completo con fundido inferior,
-  un panel editorial para el titular, la descripción, las acciones y los
+- **Portada (`jv-19`, recursos v2 en `jv-24`, escena unificada en `jv-23`)**:
+  mantiene sus diez bloques en orden. El hero usa la misma escena que la vista
+  de juego (`camara-estrategia-dia/noche.webp`) y comparte con ella el bloque de
+  geometría: ancho completo, misma altura, encuadre superior, máscara y fundido,
+  sin capa de opacidad ni velo; añade un panel editorial para el titular, la
+  descripción, las acciones y los
   indicadores, y una composición central con el tablero funcional flanqueado
   por los retratos v2 del personaje y del rival seleccionados. Los modos se
   presentan en una rejilla compacta, las personalidades y los rivales ocupan
@@ -270,8 +282,7 @@ navegador y la aceptación visual del PO quedan pendientes.
 
 La portada de diez bloques y las cinco vistas están implementadas en `App.vue`;
 la portada ya incorpora el lenguaje artístico de la Cámara de Estrategia y su
-aceptación visual, la de la primera entrega y la de los recursos definitivos
-quedan pendientes.
+aceptación visual y la de los recursos definitivos quedan pendientes del PO.
 
 ### 5.5 Iconografía, ornamentos y gráficos
 
@@ -339,8 +350,9 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 
 ### 5.8 Academia editorial: Biblioteca Imperial (`jv-21`)
 
-- **Escenario propio**: la vista usa `--jv-escena-biblioteca` (día y noche) en
-  la parte superior con altura contenida y fundido hacia `--jv-bg`; la cabecera
+- **Escenario propio**: la vista usa `--jv-escena-biblioteca` (día y noche)
+  anclada al borde inferior de la barra de navegación, con altura contenida y
+  fundido hacia `--jv-bg`; la cabecera
   se presenta sobre un panel de jade con `--jv-jade-panel-text` y
   `--jv-jade-panel-text-soft`, legible en ambos temas.
 - **Índice de lecciones**: los cuatro tratados conservan sus portadas
@@ -365,9 +377,11 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 ### 5.9 Progreso: Sala de Honores (`jv-22`)
 
 - **Escenario propio**: la vista usa `--jv-escena-honores` (día y noche) anclada
-  arriba con máscara y fundido hacia `--jv-bg`; la cabecera se presenta sobre un
+  al borde inferior de la barra de navegación, con máscara y fundido hacia
+  `--jv-bg`; la cabecera se presenta sobre un
   panel de jade con `--jv-jade-panel-text` y `--jv-jade-panel-text-soft`,
-  legible en ambos temas.
+  legible en ambos temas. La vista de Configuración reutiliza el mismo escenario
+  y tratamiento de cabecera.
 - **Indicadores y gráficos**: los indicadores se agrupan en una fila de siete
   tarjetas en escritorio, cuatro en pantallas medianas y dos en móvil. Los
   gráficos (resultados, evolución, por variante, por nivel, por modo y
@@ -397,12 +411,16 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 - Todo el movimiento se anula con `prefers-reduced-motion`; sin animación, los
   cambios de estado siguen siendo visibles y comprensibles. Nada decorativo
   compite con el tablero. El respeto de `prefers-reduced-motion` está
-  implementado en `tema.css` y en los componentes; su comportamiento real en
-  navegador queda pendiente de verificación.
+  implementado en `tema.css` y en los componentes y se comprobó en Chromium
+  headless (`jv-23`, sección 21 de [`verificacion.md`](verificacion.md)); queda
+  pendiente en otros navegadores.
 
 ## 7. Responsive y estructura
 
 - Sin desbordamiento horizontal en anchos de 1440, 1024, 768, 390 y 320 px.
+- En pantallas de hasta 640 px los botones de navegación pueden envolver en dos
+  filas centradas; a 320 px «Configuración» pasa a la segunda fila sin recorte
+  ni desplazamiento horizontal.
 - El tablero es la pieza central en todos los anchos; las secciones se apilan
   sin perder el orden de lectura ni la legibilidad de coordenadas.
 - La portada conserva la estructura de diez bloques en este orden:
@@ -461,15 +479,17 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 - El diseño es responsive sin desbordamiento horizontal en 1440, 1024, 768, 390
   y 320 px; la primera entrega artística comprueba la cabecera, la navegación, el
   pie y la Cámara de Estrategia, y la segunda añade la portada y la tipografía
-  Niramit/KoHo, pendientes ambas de revisión visual en navegador. La Academia
-  ya incorpora su composición editorial (`jv-21`), la configuración su
-  composición en dos columnas (`jv-20`) y el Progreso su composición de la Sala
-  de Honores (`jv-22`). La aceptación visual del PO queda pendiente.
+  Niramit/KoHo. La Academia ya incorpora su composición editorial (`jv-21`), la
+  configuración su composición en dos columnas (`jv-20`), el Progreso su
+  composición de la Sala de Honores (`jv-22`) y el refinamiento transversal
+  (`jv-23`) revisó todas las vistas en Chromium headless en 1440, 390 y 320 px
+  en ambos temas. La aceptación visual del PO queda pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.
-- El contraste calculado sobre los tokens de `tema.css` está registrado en
-  [`verificacion.md`](verificacion.md); no sustituye la medición sobre el render
-  final. La revisión visual completa, responsive y de accesibilidad en
-  navegador y la aceptación visual del PO quedan pendientes. Este documento no
-  declara verificaciones no ejecutadas.
+- El contraste calculado sobre los tokens de `tema.css` y la medición sobre
+  píxeles del render final están registrados en [`verificacion.md`](verificacion.md)
+  (sección 21); la revisión responsive se hizo en Chromium headless en 1440,
+  1024, 768, 390 y 320 px en ambos temas. Quedan pendientes el lector de
+  pantalla, el dispositivo táctil real, otros navegadores y la aceptación visual
+  del PO. Este documento no declara verificaciones no ejecutadas.

@@ -346,6 +346,9 @@ describe("portada de Jade VI", () => {
     await irA(app, "Configuración");
     expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
     expect(app.find(".preparacion").exists()).toBe(true);
+    expect(app.find(".vista-configuracion .contenedor").exists()).toBe(true);
+    expect(app.get(".vista-configuracion-escena").attributes("aria-hidden")).toBe("true");
+    expect(app.get(".vista-configuracion .vista-cabecera").classes()).toContain("panel");
   });
 });
 

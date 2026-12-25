@@ -509,7 +509,7 @@ export default defineComponent({
 
 .academia-escena {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: -1.5rem 0 auto 0;
   z-index: -1;
   height: min(64svh, 620px);
   pointer-events: none;

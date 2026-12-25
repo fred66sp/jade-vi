@@ -10,7 +10,10 @@ sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
 en bytes y kibibytes (1 KiB = 1024 bytes). La conversión a WebP se realizó con
 la codificación WebP de Chromium (canvas) desde los PNG originales, sin
 reampliación artificial; las excepciones de normalización se indican en cada
-sección. La aceptación visual del PO queda pendiente para esta entrega.
+sección. La verificación de carga en render real de `jv-23` confirmó que el arte
+servido carga sin errores y sin peticiones externas (detalle en
+[`verificacion.md`](verificacion.md), sección 21); la aceptación visual del PO
+queda pendiente para esta entrega.
 
 ## 1. Clasificación
 
@@ -54,8 +57,8 @@ del PO decidirá ajustes de encuadre.
 | `escenas/camara-estrategia-noche.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-oscuro.png` | Escena nocturna de la portada y del duelo | 1672 × 941 | WebP sin alfa | 313 478 | 306,1 | Disponible e integrado |
 | `escenas/biblioteca-imperial-dia.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-claro.png` | Escena diurna del bloque de Academia en la portada y base de la vista Academia | 1672 × 941 | WebP sin alfa | 353 944 | 345,6 | Disponible e integrado |
 | `escenas/biblioteca-imperial-noche.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-oscuro.png` | Escena nocturna del bloque de Academia y de la vista Academia | 1672 × 941 | WebP sin alfa | 330 004 | 322,3 | Disponible e integrado |
-| `escenas/sala-honores-dia.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-claro.png` | Escena diurna de Progreso (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 372 288 | 363,6 | Disponible; integrada en Progreso (`jv-22`) |
-| `escenas/sala-honores-noche.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-oscuro.png` | Escena nocturna de Progreso | 1672 × 941 | WebP sin alfa | 358 910 | 350,5 | Disponible; integrada en Progreso (`jv-22`) |
+| `escenas/sala-honores-dia.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-claro.png` | Escena diurna de Progreso y Configuración (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 372 288 | 363,6 | Disponible; integrada en Progreso (`jv-22`) y Configuración (`jv-23`) |
+| `escenas/sala-honores-noche.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-oscuro.png` | Escena nocturna de Progreso y Configuración | 1672 × 941 | WebP sin alfa | 358 910 | 350,5 | Disponible; integrada en Progreso (`jv-22`) y Configuración (`jv-23`) |
 
 Limitaciones: las escenas son fondos opacos sin transparencia; la interfaz las
 integra con máscara de fundido inferior y capas de color para garantizar
@@ -288,8 +291,10 @@ interfaz.
   navegador.
 - La sustitución se comprobó técnicamente en navegador Chromium a 320, 390,
   768 y 1440 px en temas claro y oscuro, sin desbordamiento horizontal, sin
-  errores de consola y con las imágenes cargadas; la aceptación visual
-  corresponde al PO.
+  errores de consola y con las imágenes cargadas; el refinamiento transversal
+  (`jv-23`) volvió a comprobar la carga de los recursos servidos y el contraste
+  de texto sobre el arte en `verificacion.md` (sección 21). La aceptación
+  visual corresponde al PO.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.
 - El inventario cubre todo el arte servido por la interfaz; no se referencia
