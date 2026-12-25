@@ -14,8 +14,8 @@ decisiones.
 
 ## ADR
 
-- [ADR-001: Capas puras para el motor, la IA y el dominio](001-capas-puras-para-el-motor-la-ia-y-el-dominio.md) (accepted, 2026-12-19)
-- [ADR-002: IA local con presupuestos explícitos y ejecución en Web Worker](002-ia-local-con-presupuestos-explicitos-y-ejecucion-en-web-worker.md) (accepted, 2026-12-19)
-- [ADR-003: Reutilización selectiva de LEXIGRID sin paquetes compartidos](003-reutilizacion-selectiva-de-lexigrid-sin-paquetes-compartidos.md) (accepted, 2026-12-19)
-- [ADR-004: Persistencia local versionada, PWA offline e identidad propia](004-persistencia-local-versionada-pwa-offline-e-identidad-propia.md) (accepted, 2026-12-19)
-- [ADR-005: Publicación estática preparada sin despliegue automático](005-publicacion-estatica-preparada-sin-despliegue-automatico.md) (accepted, 2026-12-19)
+- [ADR-001: Reglamento común y catálogo de variantes de Jade VI](001-reglamento-comun-y-catalogo-de-variantes-de-jade-vi.md) (accepted, 2026-12-24)
+- [ADR-002: Aislar en capas puras el motor, la IA, el dominio, la persistencia, la progresión y la Academia](002-aislar-en-capas-puras-el-motor-la-ia-el-dominio-la-persistencia-la-progresion-y-la-academia.md) (accepted, 2026-12-25)
+- [ADR-003: Ejecutar la IA local con presupuestos explícitos en un Web Worker](003-ejecutar-la-ia-local-con-presupuestos-explicitos-en-un-web-worker.md) (accepted, 2026-12-25)
+- [ADR-004: Versionar la persistencia local, la PWA offline y la identidad propia](004-versionar-la-persistencia-local-la-pwa-offline-y-la-identidad-propia.md) (accepted, 2026-12-25)
+- [ADR-005: Preparar la publicación estática sin despliegue automático](005-preparar-la-publicacion-estatica-sin-despliegue-automatico.md) (accepted, 2026-12-25)

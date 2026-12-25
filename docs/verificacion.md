@@ -639,8 +639,8 @@ Ejecutada desde la raíz del proyecto el 2026-12-25. Se retiraron las capas
 heredadas de `src/*/heredado/`, el arte de la raíz de `public/art/`, los
 prototipos y referencias visuales de `docs/connect-iv-v3/`,
 `docs/prototype-old-style/` y `docs/art-exploration/`, el informe
-`docs/informe-final.md` y el relevo `HANDOFF.md`; `docs/decisions/` queda
-reservado a `jv-11`.
+`docs/informe-final.md` y el relevo `HANDOFF.md`; `docs/decisions/` quedó
+reservado a `jv-11` (sección 13).
 
 Resultados observados:
 
@@ -660,3 +660,30 @@ Resultados observados:
   verde.
 - La documentación de producto, arquitectura y arte servido se actualizó para
   dejar de describir capas heredadas activas.
+
+## 13. Regularización de ADR (`jv-11`)
+
+Ejecutada desde la raíz del proyecto el 2026-12-25. El registro de `tasks-ai`
+conserva el ADR-001 de Jade VI y registra adaptados a Jade VI los ADR-002
+(capas puras), ADR-003 (IA local y Web Worker), ADR-004 (persistencia
+local versionada, PWA offline e identidad propia) y ADR-005 (publicación
+estática sin despliegue automático), todos en estado `accepted`. Se retiraron
+los ficheros exportados heredados de CONNECT IV y se regeneró
+`docs/decisions/` desde la base.
+
+Resultados observados:
+
+| Comando | Resultado observado |
+|---|---|
+| `./.tasks-ai/bin/tasks-ai adr export --check --dir docs/decisions` | sin deriva, salida 0 |
+| `adr.py check --root .` (skill `adr-software`) | 0 hallazgos, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+
+- El directorio `docs/decisions/` contiene `001` a `005` y `README.md`
+  generados desde el registro; los antiguos `001-capas-puras`, `002-ia-local`,
+  `003-reutilizacion-selectiva-de-lexigrid`, `004-persistencia-local` y
+  `005-publicacion-estatica` ya no existen.
+- El antiguo ADR-003 de LEXIGRID se retiró por describir CONNECT 4 Studio y no
+  corresponder a una decisión vigente de Jade VI.
+- La puerta de Node no se repite en esta sección porque el cambio es solo
+  documental; las pruebas, tipos, lint y build no cambiaron desde la sección 12.
