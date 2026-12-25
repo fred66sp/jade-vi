@@ -20,7 +20,11 @@ export type NombreIcono =
   | "clasica"
   | "rapida"
   | "mejor_de_tres"
-  | "entrenamiento";
+  | "entrenamiento"
+  | "variantes"
+  | "personalidades"
+  | "adversarios"
+  | "condecoraciones";
 
 export default defineComponent({
   name: "IconoInterfaz",
@@ -238,6 +242,33 @@ export default defineComponent({
         stroke-width="1.2"
         stroke-linecap="round"
       />
+    </template>
+    <template v-else-if="nombre === 'variantes'">
+      <g fill="currentColor" stroke="none">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="1.6" />
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" opacity=".72" />
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" opacity=".72" />
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" />
+      </g>
+    </template>
+    <template v-else-if="nombre === 'personalidades'">
+      <g fill="currentColor" stroke="none">
+        <circle cx="12" cy="7.2" r="3.6" />
+        <path d="M4.6 20.4c.5-4 3.3-6.3 7.4-6.3s6.9 2.3 7.4 6.3c.1.7-.4 1.1-1 1.1H5.6c-.6 0-1.1-.4-1-1.1Z" />
+      </g>
+    </template>
+    <template v-else-if="nombre === 'adversarios'">
+      <g fill="currentColor" stroke="none">
+        <path d="M3.2 7.4 7.4 4l4.6 4.2L16.6 4l4.2 3.4-1.8 9.2H5L3.2 7.4Zm3 11.8h11.6v2.2H6.2v-2.2Z" />
+        <circle cx="12" cy="13.4" r="1.6" fill="var(--jv-gold, currentColor)" />
+      </g>
+    </template>
+    <template v-else-if="nombre === 'condecoraciones'">
+      <g fill="currentColor" stroke="none">
+        <path d="M8 2.4h3.4l.6 5.2L12 9.4l-.1-1.8L8 2.4Zm8 0h-3.4l-.6 5.2.1 1.8.1-1.8L16 2.4Z" />
+        <circle cx="12" cy="14.4" r="5.4" />
+        <circle cx="12" cy="14.4" r="2.7" fill="var(--jv-gold, currentColor)" opacity=".55" />
+      </g>
     </template>
     <template v-else-if="nombre === 'entrenamiento'">
       <path

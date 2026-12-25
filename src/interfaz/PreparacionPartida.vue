@@ -551,10 +551,14 @@ export default defineComponent({
 }
 
 .tarjeta-nombre {
-  font-family: var(--jv-font-title);
-  font-size: 0.98rem;
+  background-image: var(--jv-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-family: var(--jv-font-display);
+  font-size: 0.82rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: var(--jv-leading-display);
+  -webkit-text-fill-color: transparent;
 }
 
 .tarjeta-desc,
@@ -766,9 +770,13 @@ export default defineComponent({
 }
 
 .previa-nombre {
-  font-family: var(--jv-font-title);
-  font-size: 0.95rem;
-  line-height: 1.15;
+  background-image: var(--jv-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-family: var(--jv-font-display);
+  font-size: 0.82rem;
+  line-height: var(--jv-leading-display);
+  -webkit-text-fill-color: transparent;
 }
 
 .previa-desc {

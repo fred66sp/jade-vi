@@ -32,13 +32,17 @@ describe("diccionario", () => {
   it("conserva el castellano y la identidad Jade VI sin conceptos de Connect 4", () => {
     expect(TEXTOS["marca.nombre"]).toBe("JADE VI");
     expect(TEXTOS["marca.lema"]).toBe("Ajedrez 6×6");
-    expect(TEXTOS["inicio.capitulo"]).toBe("Capítulo I · El palacio de jade");
+    expect(TEXTOS["inicio.capitulo"]).toBe("El Palacio de Jade");
     expect(TEXTOS["inicio.indicadores"]).toBe("El palacio en cifras");
+    expect(TEXTOS["inicio.titulo"]).toBe("El arte del ajedrez en su forma esencial.");
+    expect(TEXTOS["inicio.indicador.variantes"]).toBe("Variantes");
     expect(TEXTOS["inicio.indicador.personalidades"]).toBe("Personalidades");
     expect(TEXTOS["inicio.indicador.adversarios"]).toBe("Adversarios");
     expect(TEXTOS["inicio.indicador.modos"]).toBe("Modos");
     expect(TEXTOS["inicio.indicador.tratados"]).toBe("Tratados");
     expect(TEXTOS["inicio.indicador.condecoraciones"]).toBe("Condecoraciones");
+    expect(TEXTOS["pie.lema"]).toBe("El Palacio de la Estrategia");
+    expect(TEXTOS["pie.info"]).toContain("este navegador");
     expect(TEXTOS["nivel.experto"]).toBe("Experto");
     expect(t("inicio.vitrinaContador", { n: 0, total: 8 })).toBe("0 de 8 condecoraciones conseguidas.");
     expect(t("retrato.rival", { rival: "Experto" })).toBe("Retrato de Experto");

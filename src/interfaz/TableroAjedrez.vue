@@ -882,9 +882,14 @@ export default defineComponent({
 }
 .dialogo-titulo {
   margin: 0 0 0.35rem;
+  background-image: var(--jv-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: var(--jv-gold);
-  font-family: var(--jv-font-title);
-  font-size: 1.15rem;
+  font-family: var(--jv-font-display);
+  font-size: 0.95rem;
+  line-height: var(--jv-leading-display);
+  -webkit-text-fill-color: transparent;
 }
 .dialogo-texto {
   margin: 0 0 1rem;

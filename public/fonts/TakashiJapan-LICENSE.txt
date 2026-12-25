@@ -1,0 +1,10 @@
+Takashi Japan Demo — Regular e Italic
+Autor: Yoga Letter
+Origen: https://www.fontspace.com/takashi-japan-font-f163898
+Licencia declarada por el autor en FontSpace: Freeware, Non-Commercial
+Aviso del autor: contactar antes de cualquier uso promocional o comercial
+(yogadesign19@gmail.com); licencia comercial disponible por 17 $.
+
+Uso en Jade VI: autorizado por el PO únicamente para uso no comercial.
+El archivo gratuito es una demo con juego de caracteres limitado; los
+glifos ausentes caen a KoHo como fuente de respaldo.

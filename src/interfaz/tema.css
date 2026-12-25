@@ -70,6 +70,22 @@
   src: url("/fonts/koho-700.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "Takashi Japan";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/takashi-japan-400.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Takashi Japan";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/takashi-japan-400.ttf") format("truetype");
+}
+
 :root {
   color-scheme: dark;
 
@@ -97,6 +113,9 @@
   --jv-defeat: #ef9b87;
   --jv-draw: #c7b79d;
   --jv-overlay: rgba(4, 3, 2, 0.74);
+  --jv-scroll-track: #141110;
+  --jv-scroll-thumb: #8c6b30;
+  --jv-scroll-thumb-hover: #7fc7b6;
 
   --jv-board-frame: #16120f;
   --jv-board-border: #8f7445;
@@ -115,7 +134,11 @@
 
   --jv-font: "Niramit", "Segoe UI", system-ui, sans-serif;
   --jv-font-title: "KoHo", "Trebuchet MS", "Segoe UI", sans-serif;
+  --jv-font-display: "Takashi Japan", "KoHo", "Trebuchet MS", "Segoe UI", sans-serif;
   --jv-font-mono: "KoHo", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --jv-leading-display: 1.85;
+  --jv-title-gradient: linear-gradient(180deg, #f7efdd 0%, #ead29d 55%, #d6b26a 100%);
+  --jv-title-gradient-inverse: linear-gradient(180deg, #fff6e2 0%, #f8e2b0 52%, #f0d48e 100%);
 
   --jv-jade-panel-1: #1d3b35;
   --jv-jade-panel-2: #14302b;
@@ -130,7 +153,7 @@
   --jv-gold-bright: #f0d48e;
   --jv-gold-deep: #8c6b30;
   --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-noche.webp");
-  --jv-escena-portada: url("/art/jade-vi/escenas/camara-estrategia-noche.webp");
+  --jv-escena-portada: url("/art/jade-vi/escenas/portada-v3-noche.webp");
   --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-noche.webp");
   --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-noche.webp");
   --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
@@ -180,6 +203,8 @@
     --jv-surface-3: #e4d2b3;
     --jv-text: #2a211b;
     --jv-text-soft: #5a4a3d;
+    --jv-title-gradient: linear-gradient(180deg, #2a211b 0%, #3d2d1f 55%, #7a5518 100%);
+    --jv-title-gradient-inverse: linear-gradient(180deg, #fff6e2 0%, #f8e2b0 52%, #f0d48e 100%);
     --jv-text-tenue: #6e5c4c;
     --jv-border: #b79b73;
     --jv-border-strong: #8e6f45;
@@ -197,6 +222,9 @@
     --jv-defeat: #8f2323;
     --jv-draw: #5a4a3d;
     --jv-overlay: rgba(42, 33, 27, 0.56);
+    --jv-scroll-track: #e7d8bd;
+    --jv-scroll-thumb: #7a5518;
+    --jv-scroll-thumb-hover: #2f6f63;
 
     --jv-board-frame: #241c14;
     --jv-board-border: #8a6420;
@@ -226,7 +254,7 @@
     --jv-gold-bright: #b98a2e;
     --jv-gold-deep: #5e4214;
     --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
-    --jv-escena-portada: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
+    --jv-escena-portada: url("/art/jade-vi/escenas/portada-v3-dia.webp");
     --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.webp");
     --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-dia.webp");
     --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
@@ -259,6 +287,8 @@
   --jv-surface-3: #e4d2b3;
   --jv-text: #2a211b;
   --jv-text-soft: #5a4a3d;
+  --jv-title-gradient: linear-gradient(180deg, #2a211b 0%, #3d2d1f 55%, #7a5518 100%);
+  --jv-title-gradient-inverse: linear-gradient(180deg, #fff6e2 0%, #f8e2b0 52%, #f0d48e 100%);
   --jv-text-tenue: #6e5c4c;
   --jv-border: #b79b73;
   --jv-border-strong: #8e6f45;
@@ -276,6 +306,9 @@
   --jv-defeat: #8f2323;
   --jv-draw: #5a4a3d;
   --jv-overlay: rgba(42, 33, 27, 0.56);
+  --jv-scroll-track: #e7d8bd;
+  --jv-scroll-thumb: #7a5518;
+  --jv-scroll-thumb-hover: #2f6f63;
 
   --jv-board-frame: #241c14;
   --jv-board-border: #8a6420;
@@ -305,7 +338,7 @@
   --jv-gold-bright: #b98a2e;
   --jv-gold-deep: #5e4214;
   --jv-escena-duelo: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
-  --jv-escena-portada: url("/art/jade-vi/escenas/camara-estrategia-dia.webp");
+  --jv-escena-portada: url("/art/jade-vi/escenas/portada-v3-dia.webp");
   --jv-escena-biblioteca: url("/art/jade-vi/escenas/biblioteca-imperial-dia.webp");
   --jv-escena-honores: url("/art/jade-vi/escenas/sala-honores-dia.webp");
   --jv-textura-pergamino: url("/art/jade-vi/texturas/pergamino.webp");
@@ -361,24 +394,28 @@ h1,
 h2,
 h3 {
   margin-block: 0 0.45em;
+  background-image: var(--jv-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: var(--jv-text);
-  font-family: var(--jv-font-title);
+  font-family: var(--jv-font-display);
   font-weight: 700;
-  line-height: 1.14;
+  line-height: var(--jv-leading-display);
   letter-spacing: 0.01em;
   text-wrap: balance;
+  -webkit-text-fill-color: transparent;
 }
 
 h1 {
-  font-size: clamp(1.9rem, 1.45rem + 1.6vw, 2.75rem);
+  font-size: clamp(1.55rem, 1.22rem + 1.15vw, 2.05rem);
 }
 
 h2 {
-  font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.95rem);
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
 }
 
 h3 {
-  font-size: 1.18rem;
+  font-size: 0.98rem;
   letter-spacing: 0.02em;
 }
 
@@ -396,6 +433,38 @@ body::before {
   opacity: 0.16;
   background-image: var(--jv-grano);
   background-size: 160px 160px;
+}
+
+html {
+  scrollbar-color: var(--jv-scroll-thumb) var(--jv-scroll-track);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--jv-scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--jv-scroll-track);
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--jv-scroll-thumb) 86%, var(--jv-scroll-track)),
+    var(--jv-scroll-thumb)
+  );
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--jv-scroll-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--jv-scroll-track);
 }
 
 button,
@@ -463,6 +532,7 @@ a {
 }
 
 .etiqueta {
+  background-image: none;
   color: var(--jv-gold);
   font-family: var(--jv-font-mono);
   font-size: 0.78rem;
@@ -470,6 +540,7 @@ a {
   line-height: 1.3;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  -webkit-text-fill-color: currentColor;
 }
 
 .boton {

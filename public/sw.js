@@ -7,7 +7,7 @@
  * cache-first. Las búsquedas ignoran `Vary` para que el offline no quede en
  * blanco. Sin backend ni servicios externos.
  */
-const CACHE = "jade-vi-v4";
+const CACHE = "jade-vi-v6";
 const FIJOS = [
   "/",
   "/index.html",
@@ -21,8 +21,15 @@ const FIJOS = [
   "/fonts/koho-500.woff2",
   "/fonts/koho-600.woff2",
   "/fonts/koho-700.woff2",
+  "/fonts/takashi-japan-400.ttf",
   "/art/jade-vi/emblema.webp",
-  "/art/jade-vi/footer.webp",
+  "/art/jade-vi/escenas/portada-v3-dia.webp",
+  "/art/jade-vi/escenas/portada-v3-noche.webp",
+  "/art/jade-vi/accesos/jugar.webp",
+  "/art/jade-vi/accesos/academia.webp",
+  "/art/jade-vi/accesos/progreso.webp",
+  "/art/jade-vi/pie/izquierda.webp",
+  "/art/jade-vi/pie/derecha.webp",
   "/art/jade-vi/esquina.svg",
   "/art/jade-vi/filigrana.svg",
   "/art/jade-vi/celosia.svg",

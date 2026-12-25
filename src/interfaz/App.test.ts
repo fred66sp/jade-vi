@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Pruebas de integración de la App de Jade VI: portada de diez bloques,
- * navegación, preparación, partida contra la máquina con gestor de IA,
+ * Pruebas de integración de la App de Jade VI: portada editorial, cabecera y
+ * pie, navegación, preparación, partida contra la máquina con gestor de IA,
  * persistencia y recuperación tras recarga, serie al mejor de tres, fallos
  * parciales de escritura, sonido, tema y vistas de Academia y Progreso.
  */
@@ -133,22 +133,27 @@ afterEach(() => {
 });
 
 describe("portada de Jade VI", () => {
-  it("muestra marca, navegación, título, variante y las cinco cifras reales", () => {
+  it("muestra marca, navegación, hero editorial, cuatro cifras reales y pie con texto HTML", () => {
     sembrarPreferencias();
     const app = montar();
     expect(app.get(".marca-imagen").attributes("src")).toBe("/art/jade-vi/emblema.webp");
     expect(app.get(".marca-imagen").attributes("alt")).toContain("Jade VI");
     expect(app.get(".marca-imagen").attributes("fetchpriority")).toBe("high");
     expect(app.get(".marca-imagen").attributes("decoding")).toBe("async");
+    expect(app.get(".marca-imagen").attributes("width")).toBe("442");
+    expect(app.get(".marca-imagen").attributes("height")).toBe("236");
     expect(CIELOS_CABECERA).toHaveLength(5);
     expect(new Set(CIELOS_CABECERA).size).toBe(5);
     expect(CIELOS_CABECERA).toContain(app.get(".cabecera-sky").attributes("src"));
-    expect(app.get(".pie-arte").attributes("src")).toBe("/art/jade-vi/footer.webp");
-    expect(app.get(".pie-arte").attributes("width")).toBe("1600");
-    expect(app.get(".pie-arte").attributes("height")).toBe("533");
-    expect(app.get(".pie-arte").attributes("loading")).toBe("lazy");
-    expect(app.get("#titulo-inicio").text()).toBe("La estrategia nace en el tablero de jade.");
-    expect(app.get(".hero-texto .etiqueta").text()).toBe("Capítulo I · El palacio de jade");
+    expect(app.get(".hero-escena").attributes("aria-hidden")).toBe("true");
+    expect(app.get("#titulo-inicio").text()).toBe("El arte del ajedrez en su forma esencial.");
+    expect(app.get(".hero-texto .etiqueta").text()).toBe("El Palacio de Jade");
+    expect(app.get(".hero-descripcion").text()).toContain("Ajedrez 6 × 6. Tres variantes");
+
+    const acciones = app.get(".hero-acciones");
+    expect(acciones.text()).toContain("Jugar ahora");
+    expect(acciones.text()).toContain("Entrar en la Academia");
+    expect(acciones.text()).toContain("Configurar partida");
 
     const navegacion = app.findAll(".nav-boton");
     expect(navegacion).toHaveLength(5);
@@ -161,82 +166,70 @@ describe("portada de Jade VI", () => {
     ]);
     expect(navegacion[0]?.attributes("aria-current")).toBe("page");
 
-    const indicadores = app.get(".hero-indicadores");
+    const indicadores = app.get(".identidad-indicadores");
     expect(indicadores.attributes("aria-label")).toBe("El palacio en cifras");
-    expect(indicadores.findAll(".hero-indicador-cifra").map((item) => item.text())).toEqual([
-      "5",
-      "5",
-      "4",
-      "4",
-      "8",
+    expect(indicadores.findAll(".identidad-cifra").map((item) => item.text())).toEqual(["3", "5", "5", "8"]);
+    expect(indicadores.findAll(".identidad-etiqueta").map((item) => item.text())).toEqual([
+      "Variantes",
+      "Personalidades",
+      "Adversarios",
+      "Condecoraciones",
     ]);
-    expect(app.findAll(".rejilla-modos .tarjeta.modo .modo-nombre").map((item) => item.text())).toEqual([
-      "Clásica",
-      "Rápida",
-      "Mejor de tres",
-      "Entrenamiento",
-    ]);
-    expect(app.get(".como-jugar").findAll("ol li")).toHaveLength(3);
-    expect(app.get(".hero-variante").text()).toContain("Imperial");
-    expect(app.get(".hero-variante").text()).toContain("Blancas");
-    expect(app.find(".hero-tablero .tablero.compacto").exists()).toBe(true);
+
+    expect(app.get(".pie-izquierda img").attributes("src")).toBe("/art/jade-vi/pie/izquierda.webp");
+    expect(app.get(".pie-derecha img").attributes("src")).toBe("/art/jade-vi/pie/derecha.webp");
+    expect(app.get(".pie-izquierda img").attributes("width")).toBe("600");
+    expect(app.get(".pie-izquierda img").attributes("height")).toBe("533");
+    expect(app.get(".pie-izquierda img").attributes("alt")).toBe("");
+    expect(app.get(".pie-izquierda img").attributes("loading")).toBe("lazy");
+    expect(app.get(".pie-centro .pie-marca").text()).toBe("JADE VI");
+    expect(app.get(".pie-centro .pie-lema").text()).toBe("El Palacio de la Estrategia");
+    expect(app.get(".pie-centro .pie-info").text()).toContain("se guardan solo en este navegador");
+    expect(app.findAll(".pie-ornamento")).toHaveLength(2);
     expect(app.get('[aria-live="polite"]').classes()).toContain("sr-only");
   });
 
-  it("presenta las cinco personalidades, los cinco rivales y las cuatro portadas de Academia", () => {
+  it("presenta las tres entradas ilustradas, las tres variantes con tableros reales y la vitrina de honores", () => {
     sembrarPreferencias();
     const app = montar();
-    const personajes = app.get(".protagonistas-panel.personalidades");
-    expect(personajes.findAll(".protagonista")).toHaveLength(5);
-    expect(personajes.findAll(".protagonista-retrato").map((img) => img.attributes("src"))).toEqual([
-      "/art/jade-vi/retratos/estratega.webp",
-      "/art/jade-vi/retratos/ingeniera.webp",
-      "/art/jade-vi/retratos/profesor.webp",
-      "/art/jade-vi/retratos/aristocrata.webp",
-      "/art/jade-vi/retratos/capitan.webp",
+    const caminos = app.findAll(".camino-tarjeta");
+    expect(caminos).toHaveLength(3);
+    expect(caminos.map((camino) => camino.attributes("data-camino"))).toEqual([
+      "jugar",
+      "academia",
+      "progreso",
     ]);
-    expect(personajes.findAll(".protagonista-nombre").map((item) => item.text())).toEqual([
-      "El Estratega",
-      "La Ingeniera",
-      "El Profesor",
-      "La Aristócrata",
-      "El Capitán",
+    expect(caminos.map((camino) => camino.get(".camino-titulo").text())).toEqual([
+      "Jugar",
+      "Academia",
+      "Progreso",
     ]);
-    expect(personajes.findAll(".protagonista.seleccionado")).toHaveLength(1);
-    expect(personajes.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("El Estratega");
+    expect(caminos.map((camino) => camino.get("img").attributes("src"))).toEqual([
+      "/art/jade-vi/accesos/jugar.webp",
+      "/art/jade-vi/accesos/academia.webp",
+      "/art/jade-vi/accesos/progreso.webp",
+    ]);
+    for (const camino of caminos) {
+      expect(camino.get("img").attributes("alt")).toBeTruthy();
+      expect(camino.get(".camino-desc").text().length).toBeGreaterThan(20);
+    }
 
-    const adversarios = app.get(".protagonistas-panel.adversarios");
-    expect(adversarios.findAll(".protagonista")).toHaveLength(5);
-    expect(adversarios.findAll(".protagonista-retrato").map((img) => img.attributes("src"))).toEqual([
-      "/art/jade-vi/retratos/aprendiz.webp",
-      "/art/jade-vi/retratos/erudito.webp",
-      "/art/jade-vi/retratos/general.webp",
-      "/art/jade-vi/retratos/emperador.webp",
-      "/art/jade-vi/retratos/emperatriz.webp",
+    const variantes = app.findAll(".variante-vista");
+    expect(variantes).toHaveLength(3);
+    expect(variantes.map((variante) => variante.attributes("data-variante"))).toEqual([
+      "imperial",
+      "caballeria",
+      "los-alamos",
     ]);
-    expect(adversarios.findAll(".protagonista-nivel").map((item) => item.text())).toEqual([
-      "Principiante",
-      "Fácil",
-      "Normal",
-      "Difícil",
-      "Experto",
+    expect(variantes.map((variante) => variante.get("h3").text())).toEqual([
+      "Imperial",
+      "Caballería",
+      "Los Álamos",
     ]);
-    expect(adversarios.findAll(".protagonista.seleccionado")).toHaveLength(1);
-
-    const tratados = app.findAll(".inicio-tratado");
-    expect(tratados).toHaveLength(4);
-    expect(tratados.map((tratado) => tratado.get("img").attributes("src"))).toEqual([
-      "/art/jade-vi/academia-tablero-y-piezas.webp",
-      "/art/jade-vi/academia-desarrollo-y-centro.webp",
-      "/art/jade-vi/academia-jaque-y-jaque-mate.webp",
-      "/art/jade-vi/academia-promocion-y-finales.webp",
-    ]);
-    expect(tratados.map((tratado) => tratado.get(".inicio-tratado-numero").text())).toEqual([
-      "I",
-      "II",
-      "III",
-      "IV",
-    ]);
+    for (const variante of variantes) {
+      expect(variante.findAll(".tablero.compacto g.pieza")).toHaveLength(24);
+      expect(variante.findAll(".chip")).toHaveLength(2);
+    }
 
     const vitrina = app.get(".inicio-honores .vitrina");
     expect(vitrina.findAll(".vitrina-logro")).toHaveLength(8);
@@ -244,60 +237,33 @@ describe("portada de Jade VI", () => {
     expect(app.get(".inicio-honores-contador").text()).toBe("0 de 8 condecoraciones conseguidas.");
   });
 
-  it("enfrenta en el hero al personaje y rival seleccionados, con separadores decorativos", async () => {
+  it("mantiene separadores decorativos, escena de portada y hojas del hero accesibles", async () => {
     sembrarPreferencias({ nivel: "normal" });
     const app = montar();
-    expect(app.get(".hero-escena").attributes("aria-hidden")).toBe("true");
-    expect(app.get(".hero-personaje-humano .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/retratos/estratega.webp",
-    );
-    expect(app.get(".hero-personaje-humano .hero-personaje-nombre").text()).toBe("El Estratega");
-    expect(app.get(".hero-personaje-rival .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/retratos/general.webp",
-    );
-    expect(app.get(".hero-personaje-rival .hero-personaje-nombre").text()).toBe("El General");
-    expect(app.get(".hero-personaje-rival .hero-personaje-nivel").text()).toBe("Normal");
-
-    await app.get(".protagonistas-panel.personalidades").findAll(".protagonista")[4]?.trigger("click");
-    await app.get(".protagonistas-panel.adversarios").findAll(".protagonista")[4]?.trigger("click");
-    expect(app.get(".hero-personaje-humano .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/retratos/capitan.webp",
-    );
-    expect(app.get(".hero-personaje-humano .hero-personaje-nombre").text()).toBe("El Capitán");
-    expect(app.get(".hero-personaje-rival .hero-retrato").attributes("src")).toBe(
-      "/art/jade-vi/retratos/emperatriz.webp",
-    );
-    expect(app.get(".hero-personaje-rival .hero-personaje-nombre").text()).toBe("La Emperatriz");
-    expect(app.get(".hero-personaje-rival .hero-personaje-nivel").text()).toBe("Experto");
-
     const separadores = app.findAll(".separador-ornamental");
-    expect(separadores).toHaveLength(4);
+    expect(separadores).toHaveLength(2);
     for (const separador of separadores) {
       expect(separador.attributes("aria-hidden")).toBe("true");
       const imagen = separador.get("img");
       expect(imagen.attributes("alt")).toBe("");
       expect(imagen.attributes("src")).toBe("/art/jade-vi/ornamentos/separador.webp");
     }
-    expect(app.get(".inicio-academia-escena").attributes("aria-hidden")).toBe("true");
+    await app.get(".hero-acciones .boton.academia").trigger("click");
+    expect(app.get("#titulo-academia").text()).toBe("Academia de Estrategia");
+    await app.get(".marca").trigger("click");
     expect(app.find(".inicio-honores .vitrina").exists()).toBe(true);
   });
 
-  it("selecciona personaje y rival desde la portada y los persiste", async () => {
+  it("abrir una variante desde la portada la preselecciona y abre Configuración", async () => {
     sembrarPreferencias();
     const app = montar();
-    const personajes = app.get(".protagonistas-panel.personalidades");
-    await personajes.findAll(".protagonista")[4]?.trigger("click");
-    const adversarios = app.get(".protagonistas-panel.adversarios");
-    await adversarios.findAll(".protagonista")[4]?.trigger("click");
-    const guardado = leerRegistro("jade-vi.preferencias");
-    expect(guardado?.datos).toMatchObject({ personaje: "capitan", nivel: "experto" });
-    expect(app.get(".protagonistas-panel.personalidades .protagonista.seleccionado").text()).toContain(
-      "El Capitán",
+    await app.get('.variante-vista[data-variante="caballeria"] .variante-accion').trigger("click");
+    expect(expuesta(app).vista).toBe("configuracion");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ variante: "caballeria" });
+    expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
+    expect((app.get('input[name="variante"][value="caballeria"]').element as HTMLInputElement).checked).toBe(
+      true,
     );
-    expect(app.get(".protagonistas-panel.adversarios .protagonista.seleccionado").text()).toContain(
-      "Experto",
-    );
-    expect(app.get(".hero-variante").text()).toContain("Experto");
   });
 
   it("pulsar la cabecera navega a Inicio y cambia el paisaje sin repetir el actual", async () => {

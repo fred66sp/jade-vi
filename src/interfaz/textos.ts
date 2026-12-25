@@ -22,16 +22,17 @@ const TEXTOS_ES = {
   "nav.apariencia": "Cambiar apariencia",
   "nav.inicioCabecera": "Ir a Inicio y cambiar el paisaje",
 
-  "inicio.capitulo": "Capítulo I · El palacio de jade",
+  "inicio.capitulo": "El Palacio de Jade",
   "inicio.indicadores": "El palacio en cifras",
+  "inicio.indicador.variantes": "Variantes",
   "inicio.indicador.personalidades": "Personalidades",
   "inicio.indicador.adversarios": "Adversarios",
   "inicio.indicador.modos": "Modos",
   "inicio.indicador.tratados": "Tratados",
   "inicio.indicador.condecoraciones": "Condecoraciones",
-  "inicio.titulo": "La estrategia nace en el tablero de jade.",
+  "inicio.titulo": "El arte del ajedrez en su forma esencial.",
   "inicio.descripcion":
-    "Elige tu personalidad, desafía a cinco adversarios, perfecciona tu táctica en la Academia y conquista tus condecoraciones.",
+    "Ajedrez 6 × 6. Tres variantes, cinco adversarios, una academia de estrategia y un camino de condecoraciones que pondrá a prueba tu ingenio.",
   "inicio.jugar": "Jugar ahora",
   "inicio.configurar": "Configurar partida",
   "inicio.continuar": "Continuar partida",
@@ -54,13 +55,28 @@ const TEXTOS_ES = {
   "inicio.academiaTitulo": "El conocimiento afina el cálculo.",
   "inicio.academiaDesc":
     "Cuatro lecciones breves con una demostración sobre el tablero y un ejercicio interactivo para practicar sin consecuencias.",
-  "inicio.academiaAccion": "Entrar en la Academia.",
+  "inicio.academiaAccion": "Entrar en la Academia",
   "inicio.vitrinaTitulo": "La vitrina de honores.",
   "inicio.vitrinaSubtitulo": "Cada victoria escribe una página de tu historia.",
   "inicio.vitrinaContador": "{n} de {total} condecoraciones conseguidas.",
   "inicio.vitrinaAccion": "Consultar mi progreso.",
-  "inicio.varianteTitulo": "Elige la variante",
+  "inicio.caminosTitulo": "Elige tu camino",
+  "inicio.caminosDesc": "Tres puertas al palacio: la partida, el estudio y la memoria de tus victorias.",
+  "inicio.camino.jugar": "Jugar",
+  "inicio.camino.jugarDesc":
+    "Entra en la Cámara de Estrategia y disputa una partida sobre el tablero de jade.",
+  "inicio.camino.jugarAlt": "Piezas de ajedrez en la Cámara de Estrategia.",
+  "inicio.camino.academia": "Academia",
+  "inicio.camino.academiaDesc": "Tratados imperiales y lecciones breves para afinar el cálculo y la táctica.",
+  "inicio.camino.academiaAlt": "Tratados imperiales y libros de estrategia.",
+  "inicio.camino.progreso": "Progreso",
+  "inicio.camino.progresoDesc":
+    "Tu camino de condecoraciones, estadísticas y crónicas guardadas en este navegador.",
+  "inicio.camino.progresoAlt": "Condecoración imperial sobre jade y cinabrio.",
+  "inicio.varianteTitulo": "Las variantes de Jade VI",
   "inicio.varianteDesc": "Tres disposiciones iniciales sobre el mismo tablero de 6 × 6.",
+  "inicio.varianteAccion": "Elegir en Configuración",
+  "inicio.variantePrevia": "Previsualización de la variante {nombre}",
 
   "modo.clasica": "Clásica",
   "modo.clasica.desc": "Una partida contra la máquina con la variante, el nivel y las ayudas que elijas.",
@@ -355,6 +371,10 @@ const TEXTOS_ES = {
   "logro.diez_partidas.desc": "Completa diez partidas.",
   "logro.serie_ganada": "Serie ganada",
   "logro.serie_ganada.desc": "Gana una serie al mejor de tres.",
+
+  "pie.lema": "El Palacio de la Estrategia",
+  "pie.info":
+    "Ajedrez 6 × 6 · Juego local, sin cuentas ni servidor. Tus partidas y preferencias se guardan solo en este navegador.",
 
   "general.cerrar": "Cerrar",
   "general.volver": "Volver",

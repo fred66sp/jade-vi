@@ -82,16 +82,30 @@ describe("service worker", () => {
     expect(serviceWorker).not.toMatch(/https?:\/\//);
   });
 
-  it("precarga el marcador y los recursos v4 de Jade VI sin arte obsoleto", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v4"');
+  it("precarga el marcador y los recursos v6 de Jade VI sin arte obsoleto", () => {
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v6"');
     for (const familia of ["niramit", "koho"]) {
       for (const peso of [400, 500, 600, 700]) {
         expect(serviceWorker).toContain(`"/fonts/${familia}-${peso}.woff2"`);
       }
     }
     expect(serviceWorker).not.toMatch(/alegreya|cinzel|inconsolata/i);
+    expect(serviceWorker).toContain('"/fonts/takashi-japan-400.ttf"');
+    const licenciaTakashi = readFileSync("public/fonts/TakashiJapan-LICENSE.txt", "utf8");
+    expect(licenciaTakashi).toContain("Freeware, Non-Commercial");
+    expect(licenciaTakashi).toContain("https://www.fontspace.com/takashi-japan-font-f163898");
     expect(serviceWorker).toContain('"/art/jade-vi/emblema.webp"');
-    expect(serviceWorker).toContain('"/art/jade-vi/footer.webp"');
+    for (const nuevo of [
+      "escenas/portada-v3-dia",
+      "escenas/portada-v3-noche",
+      "accesos/jugar",
+      "accesos/academia",
+      "accesos/progreso",
+      "pie/izquierda",
+      "pie/derecha",
+    ]) {
+      expect(serviceWorker, nuevo).toContain(`"/art/jade-vi/${nuevo}.webp"`);
+    }
 
     for (const ornamento of ["esquina", "filigrana", "celosia"]) {
       expect(serviceWorker).toContain(`"/art/jade-vi/${ornamento}.svg"`);
@@ -106,6 +120,13 @@ describe("service worker", () => {
       "cabeceras/montanas",
       "escenas/camara-estrategia-dia",
       "escenas/camara-estrategia-noche",
+      "escenas/portada-v3-dia",
+      "escenas/portada-v3-noche",
+      "accesos/jugar",
+      "accesos/academia",
+      "accesos/progreso",
+      "pie/izquierda",
+      "pie/derecha",
       "escenas/biblioteca-imperial-dia",
       "escenas/biblioteca-imperial-noche",
       "escenas/sala-honores-dia",

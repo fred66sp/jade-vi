@@ -545,16 +545,16 @@ export default defineComponent({
 h1,
 h2 {
   margin: 0;
-  font-family: var(--jv-font-title);
-  line-height: 1.15;
+  font-family: var(--jv-font-display);
+  line-height: var(--jv-leading-display);
 }
 
 h1 {
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-size: clamp(1.4rem, 2.7vw, 1.95rem);
 }
 
 h2 {
-  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
 }
 
 p {
@@ -593,7 +593,18 @@ p {
 
 .cabecera h1,
 .leccion-cabecera h1 {
+  background-image: var(--jv-title-gradient-inverse);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: var(--jv-jade-panel-text);
+  -webkit-text-fill-color: transparent;
+}
+
+.practicar h2 {
+  background-image: var(--jv-title-gradient-inverse);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .cabecera .etiqueta,
@@ -707,10 +718,14 @@ p {
 }
 
 .libro-titulo {
-  font-family: var(--jv-font-title);
-  font-size: clamp(1.12rem, 1.4vw, 1.3rem);
+  background-image: var(--jv-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-family: var(--jv-font-display);
+  font-size: clamp(0.94rem, 1.05vw, 1.04rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--jv-leading-display);
+  -webkit-text-fill-color: transparent;
 }
 
 .libro-resumen {

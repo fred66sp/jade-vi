@@ -1,9 +1,10 @@
 # Inventario de arte servido de Jade VI
 
 Inventario de los recursos gráficos servidos desde `public/art/jade-vi/` y
-`public/favicon.svg`. Las integraciones artísticas `jv-15`, `jv-19` y `jv-24`
-sustituyeron los recursos provisionales por los paquetes v2 entregados por el
-PO. El arte se sirve en local, sin recursos externos en ejecución.
+`public/favicon.svg`. Las integraciones artísticas `jv-15`, `jv-19`, `jv-24` y el refinamiento
+artístico v3 `jv-26` sustituyeron los recursos provisionales por los paquetes
+entregados por el PO. El arte se sirve en local, sin recursos externos en
+ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
 sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
@@ -11,22 +12,29 @@ en bytes y kibibytes (1 KiB = 1024 bytes). La conversión a WebP se realizó con
 la codificación WebP de Chromium (canvas) desde los PNG originales, sin
 reampliación artificial; las excepciones de normalización se indican en cada
 sección. La verificación de carga en render real de `jv-23` confirmó que el arte
-servido carga sin errores y sin peticiones externas (detalle en
-[`verificacion.md`](verificacion.md), sección 21); la aceptación visual del PO
-queda pendiente para esta entrega.
+servido carga sin errores y sin peticiones externas; el refinamiento v3
+(`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md).
+La aceptación visual del PO queda pendiente para esta entrega.
 
 ## 1. Clasificación
 
-- **Disponible e integrado**: recursos v2 servidos y consumidos por la
-  interfaz (cabeceras, escenas, piezas, retratos, condecoraciones, emblema,
-  pie, separador, portadas de Academia y texturas aplicadas a tokens).
+- **Disponible e integrado**: recursos v2 consumidos por la interfaz
+  (cabeceras, escenas, piezas, retratos, condecoraciones, pie, separador,
+  portadas de Academia y texturas aplicadas a tokens) y recursos v3 de `jv-26`
+  (emblema, escena de portada día/noche, ilustraciones de acceso y mitades del
+  pie).
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
   `bambu`, `cinabrio` y `oro`). Quedan disponibles para las vistas posteriores
   de la épica.
-- **Descartado**: portadas `jade-vi-tratados-v2.zip` y recortes de ornamentos
-  con bordes cortados; se detalla el motivo en la sección 4.
+- **Fuente no consumida directamente**: `footer.webp` (1600 × 533) se conserva
+  en el directorio servido como fuente de los recortes `pie/izquierda.webp` y
+  `pie/derecha.webp`; la interfaz no lo carga.
+- **Descartado**: portadas `jade-vi-tratados-v2.zip`, recortes de ornamentos
+  con bordes cortados y recursos descartados del paquete v3 (`paisajes`,
+  `footer.png`, hojas de referencia y heroes de baja resolución); se detalla el
+  motivo en la sección 4.
 - **Retirado del directorio servido**: los SVG provisionales de `cabeceras/`,
   `escenas/` y `ornamentos/`, las medallas, retratos y paisajes sustituidos, y
   los derivados `sky.webp` y `cartela.webp`. Las hojas fuente originales se
@@ -53,10 +61,10 @@ del PO decidirá ajustes de encuadre.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
-| `escenas/camara-estrategia-dia.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-claro.png` | Escena diurna de la portada y del duelo (`--jv-escena-portada`, `--jv-escena-duelo`) | 1672 × 941 | WebP sin alfa | 347 020 | 338,9 | Disponible e integrado |
-| `escenas/camara-estrategia-noche.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-oscuro.png` | Escena nocturna de la portada y del duelo | 1672 × 941 | WebP sin alfa | 313 478 | 306,1 | Disponible e integrado |
-| `escenas/biblioteca-imperial-dia.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-claro.png` | Escena diurna del bloque de Academia en la portada y base de la vista Academia | 1672 × 941 | WebP sin alfa | 353 944 | 345,6 | Disponible e integrado |
-| `escenas/biblioteca-imperial-noche.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-oscuro.png` | Escena nocturna del bloque de Academia y de la vista Academia | 1672 × 941 | WebP sin alfa | 330 004 | 322,3 | Disponible e integrado |
+| `escenas/camara-estrategia-dia.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-claro.png` | Escena diurna del duelo (`--jv-escena-duelo`) | 1672 × 941 | WebP sin alfa | 347 020 | 338,9 | Disponible e integrado |
+| `escenas/camara-estrategia-noche.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-oscuro.png` | Escena nocturna del duelo | 1672 × 941 | WebP sin alfa | 313 478 | 306,1 | Disponible e integrado |
+| `escenas/biblioteca-imperial-dia.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-claro.png` | Escena diurna de la vista Academia (`--jv-escena-biblioteca`) | 1672 × 941 | WebP sin alfa | 353 944 | 345,6 | Disponible e integrado |
+| `escenas/biblioteca-imperial-noche.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-oscuro.png` | Escena nocturna de la vista Academia | 1672 × 941 | WebP sin alfa | 330 004 | 322,3 | Disponible e integrado |
 | `escenas/sala-honores-dia.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-claro.png` | Escena diurna de Progreso y Configuración (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 372 288 | 363,6 | Disponible; integrada en Progreso (`jv-22`) y Configuración (`jv-23`) |
 | `escenas/sala-honores-noche.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-oscuro.png` | Escena nocturna de Progreso y Configuración | 1672 × 941 | WebP sin alfa | 358 910 | 350,5 | Disponible; integrada en Progreso (`jv-22`) y Configuración (`jv-23`) |
 
@@ -170,8 +178,8 @@ coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
-| `emblema.webp` | Derivado de `docs/art-originals/source/cartela.png` | Emblema transparente de marca | 1100 × 417 | WebP con alfa | 87 686 | 85,6 | Disponible e integrado |
-| `footer.webp` | `docs/art-originals/source/footer-original.png` | Pie ilustrado | 1600 × 533 | WebP sin alfa | 148 594 | 145,1 | Disponible e integrado |
+| `emblema.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/emblema.png` (444 × 236 RGB, fondo negro) limpiado por flood-fill desde bordes, banda de borde suave y color desmultiplicado; sin ampliar | Emblema transparente de marca | 442 × 236 | WebP con alfa (VP8X/ALPH) | 55 928 | 54,6 | Disponible e integrado |
+| `footer.webp` | `docs/art-originals/source/footer-original.png` | Fuente de los recortes `pie/izquierda.webp` y `pie/derecha.webp`; la interfaz no lo carga | 1600 × 533 | WebP sin alfa | 148 594 | 145,1 | Fuente no consumida directamente |
 | `ornamentos/separador.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/separador.png` | Separador ornamental de secciones | 256 × 34 | WebP con alfa | 2 286 | 2,2 | Disponible e integrado |
 | `ornamentos/cartela.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/cartela.png` | Cartela ornamental; disponible para vistas posteriores | 139 × 58 | WebP con alfa | 3 552 | 3,5 | Disponible y preparado |
 | `ornamentos/dragon.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/dragon.png` | Motivo de dragón; disponible para vistas posteriores | 108 × 108 | WebP con alfa | 4 010 | 3,9 | Disponible y preparado |
@@ -181,9 +189,11 @@ coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4
 | `celosia.svg` | Vector local | Motivo de celosía de fondo | 72 × 72 (`viewBox`) | SVG | 427 | 0,4 | Disponible e integrado |
 | `public/favicon.svg` | Vector local propio | Icono de la aplicación y del manifiesto | 64 × 64 (`viewBox`) | SVG | 1 287 | 1,3 | Disponible e integrado |
 
-Limitaciones: `ornamentos/cartela.webp` conserva un borde superior muy
-ajustado; `ornamentos/separador.webp` es una línea horizontal estrecha. Se
-descartaron otros recortes del paquete por bordes cortados (sección 4).
+Limitaciones: el emblema v3 toca el borde superior y derecho del original; el
+margen se aplica por la izquierda y por abajo. `ornamentos/cartela.webp`
+conserva un borde superior muy ajustado; `ornamentos/separador.webp` es una
+línea horizontal estrecha. Se descartaron otros recortes del paquete por bordes
+cortados (sección 4).
 
 ### 2.8 Texturas de material
 
@@ -204,6 +214,29 @@ aplican con `background-blend-mode` y tamaños de repetición contenidos; si el
 PO desea texturas de fondo más extensas, se solicitarán mosaicos sin costura de
 512 × 512 px.
 
+### 2.9 Recursos de portada v3 (`jv-26`)
+
+Los recursos nuevos de la portada y el pie se incorporan sin ampliación y con
+la codificación WebP indicada. La escena de portada procede de los originales
+aportados por el PO en `docs/art-originals/`; los accesos proceden del paquete
+v3, ya sin cartela ni título incrustados; las dos mitades del pie son recortes
+de `public/art/jade-vi/footer.webp`.
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `escenas/portada-v3-dia.webp` | `docs/art-originals/portada-v3-dia-original.png` | Escena diurna de la portada (`--jv-escena-portada`), a ancho completo bajo la navegación | 1983 × 793 | WebP sin alfa (calidad 88) | 501 576 | 489,8 | Disponible e integrado |
+| `escenas/portada-v3-noche.webp` | `docs/art-originals/portada-v3-noche-original.png` | Escena nocturna de la portada, a ancho completo bajo la navegación | 1983 × 793 | WebP sin alfa (calidad 88) | 394 328 | 385,1 | Disponible e integrado |
+| `accesos/jugar.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-jugar.png` | Entrada ilustrada «Jugar» de «Elige tu camino» | 455 × 141 | WebP sin alfa | 23 560 | 23,0 | Disponible e integrado |
+| `accesos/academia.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-academia.png` | Entrada ilustrada «Academia» de «Elige tu camino» | 452 × 141 | WebP sin alfa | 32 356 | 31,6 | Disponible e integrado |
+| `accesos/progreso.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-progreso.png` | Entrada ilustrada «Progreso» de «Elige tu camino» | 452 × 141 | WebP sin alfa | 32 876 | 32,1 | Disponible e integrado |
+| `pie/izquierda.webp` | Recorte x 0–600 de `public/art/jade-vi/footer.webp` (1600 × 533) | Ilustración lateral izquierda del pie común | 600 × 533 | WebP sin alfa | 77 462 | 75,6 | Disponible e integrado |
+| `pie/derecha.webp` | Recorte x 1000–1600 de `public/art/jade-vi/footer.webp` (1600 × 533) | Ilustración lateral derecha del pie común | 600 × 533 | WebP sin alfa | 73 256 | 71,5 | Disponible e integrado |
+
+Limitaciones: la escena de portada es opaca y la interfaz la integra con
+veladuras localizadas y fundido inferior para sostener el texto HTML; el
+emblema v3 se documenta en 2.7. `footer.webp` no se carga en la interfaz: el
+pie compone las dos mitades con texto HTML central y ornamento.
+
 ## 3. Originales conservados fuera del directorio servido
 
 Las hojas fuente y los paquetes entregados por el PO no se sirven desde
@@ -215,10 +248,12 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
   bytes), `docs/art-originals/source/personajes-sheet.png` (2172 × 724,
   3 084 379 bytes), `docs/art-originals/source/rivales-sheet.png` (2172 × 724,
   2 879 362 bytes) y `docs/art-originals/source/academia-medallas-sheet.png`
-  (1774 × 887, 3 199 936 bytes).
-- En `docs/` permanecen intactos los diez ZIP entregados y los ocho PNG
-  originales descargados individualmente. El destino de cada paquete es el
-  siguiente:
+  (1774 × 887, 3 199 936 bytes), más los originales de la portada v3
+  `docs/art-originals/portada-v3-dia-original.png` y
+  `docs/art-originals/portada-v3-noche-original.png` (1983 × 793, 3 250 013
+  y 2 898 273 bytes; ver «Original individual en `docs/`»).
+- En `docs/` permanecen intactos los once ZIP entregados y los diez PNG
+  originales individuales. El destino de cada paquete es el siguiente:
 
 | Original en `docs/` | Peso (bytes) | Contenido y destino | Estado |
 |---|---:|---|---|
@@ -232,6 +267,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `jade-vi-condecoraciones-v2.zip` | 463 144 | Ocho condecoraciones y sus bloqueadas; `condecoraciones/*.webp` reconstruidas | Conservado; procesado |
 | `jade-vi-tratados-v2.zip` | 313 056 | Cuatro portadas de 135 × 250; descartadas | Conservado; no integrado |
 | `jade-vi-ornamentos-v2.zip` | 239 141 | Texturas y ornamentos; `texturas/*.webp` y `ornamentos/*.webp` seleccionados | Conservado; procesado parcialmente |
+| `jade-vi-portada-v3-assets.zip` | 4 854 142 | Emblema, accesos, hojas de referencia y recortes de portada v3; ver secciones 2.7, 2.9 y 4 | Conservado; procesado parcialmente |
 
 | Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
 |---|---:|---|---:|---|---|
@@ -243,6 +279,8 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `Salón Imperial de Honores en Jade y Oro-6.png` | 1672 × 941 | PNG RGB | 2 879 861 | Idéntico a `sala-honores-oscuro.png` | Conservado; no se sirve |
 | `Piezas de ajedrez de jade y oro-1.png` | 2172 × 724 | PNG RGB | 1 955 273 | Lámina fuente sobre fondo blanco, misma escala nativa que el ZIP | Conservado; no se sirve |
 | `Catálogo Imperial de JADE VI 6×6-2.png` | 1671 × 941 | PNG RGBA | 3 576 856 | Lámina de catálogo con etiquetas | Conservado; no se sirve |
+| `art-originals/portada-v3-dia-original.png` | 1983 × 793 | PNG RGB | 3 250 013 | Original diurno de la portada v3; `escenas/portada-v3-dia.webp` | Conservado; procesado |
+| `art-originals/portada-v3-noche-original.png` | 1983 × 793 | PNG RGB | 2 898 273 | Original nocturno de la portada v3; `escenas/portada-v3-noche.webp` | Conservado; procesado |
 
 Comprobación de duplicados: los seis PNG individuales de escenas son
 byte a byte idénticos a los PNG de sus ZIP (mismo SHA-256); el PNG de piezas
@@ -263,6 +301,10 @@ interfaz.
 | `ornamentos/nube.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte cortado en los bordes superior, izquierdo y derecho (77 × 46 px) | Descartado |
 | `Piezas de ajedrez de jade y oro-1.png` | PNG individual en `docs/` | Lámina RGB sobre fondo blanco sin transparencia, misma escala nativa que los recortes del ZIP | No se sirve; se usa el ZIP de piezas transparente |
 | `Catálogo Imperial de JADE VI 6×6-2.png` | PNG individual en `docs/` | Lámina de catálogo con etiquetas y muchos recursos juntos; no es un recurso de interfaz | No se sirve; queda como original de consulta |
+| `paisaje-01.png` a `paisaje-05.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/` | Recortes de 302 × 102, 283 × 102, 292 × 102, 285 × 102 y 304 × 102 px; menor resolución que los cinco paisajes v2 de 1672 × 941 conservados | Descartados; se mantienen las `cabeceras/` v2 |
+| `footer.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/footer.png` | 855 × 171 px con texto incrustado y menor resolución que `footer.webp` (1600 × 533); el pie se compone con ilustraciones laterales y texto HTML | Descartado; no se sirve |
+| `ornamentos.png`, `texturas.png`, `iconos.png`, `botones-referencia.png`, `marcos-referencia.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/` | Hojas de referencia visual (333 × 176, 261 × 176, 496 × 109, 515 × 108 y 444 × 108 px); no son recursos de interfaz | Descartados como referencias; no se sirven |
+| `hero-claro.png`, `hero-oscuro.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/` | Recortes de 524 × 239 y 530 × 239 px; sustituidos por los originales de 1983 × 793 aportados en `docs/art-originals/` | Descartados; no se sirven |
 
 ### 4.2 Correcciones de recortes y limitaciones
 
@@ -284,6 +326,11 @@ interfaz.
 - **Texturas**: las ocho muestras de 87 × 75 px son pequeñas; si se usan como
   fondos extensos, se solicitan mosaicos sin costura de 512 × 512 px en WebP
   opaco o PNG.
+- **Recursos v3**: el README del paquete advierte de que los recortes no son
+  originales independientes de alta resolución. Si el PO necesita los emblemas,
+  accesos, escena de portada o pie a mayor resolución para impresión o pantallas
+  de alta densidad, se solicitan los originales a esa resolución sin reescalado
+  artificial.
 
 ## 5. Límites
 
@@ -293,8 +340,10 @@ interfaz.
   768 y 1440 px en temas claro y oscuro, sin desbordamiento horizontal, sin
   errores de consola y con las imágenes cargadas; el refinamiento transversal
   (`jv-23`) volvió a comprobar la carga de los recursos servidos y el contraste
-  de texto sobre el arte en `verificacion.md` (sección 21). La aceptación
-  visual corresponde al PO.
+  de texto sobre el arte en `verificacion.md` (sección 21). El refinamiento
+  artístico v3 (`jv-26`) se verificó en Chromium headless a 1440, 1024, 768,
+  390 y 320 px en ambos temas, sin desbordamiento ni imágenes rotas
+  (`verificacion.md`, sección 22). La aceptación visual corresponde al PO.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.
 - El inventario cubre todo el arte servido por la interfaz; no se referencia

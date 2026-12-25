@@ -14,11 +14,17 @@ composición en dos columnas con resumen visual, la Academia (`jv-21`) adopta
 la composición editorial de la Biblioteca Imperial con escenario propio y el
 Progreso (`jv-22`) adopta la Sala de Honores. El refinamiento transversal
 (`jv-23`) corrige la navegación a 320 px y ajusta el contraste del tema claro en
-paneles de jade, cabecera del duelo y pie. La verificación visual de estas
-vistas en Chromium headless está registrada en
-[`verificacion.md`](verificacion.md); la medición de contraste sobre el render
-final se registra en la sección 21 y la aceptación visual del PO queda
-pendiente. La fuente
+paneles de jade, cabecera del duelo y pie. El refinamiento artístico v3
+(`jv-26`) renueva la portada con una escena protagonista a ancho completo,
+contenido editorial HTML, indicadores reales, accesos ilustrados, tres
+previsualizaciones de variantes y una vitrina de honores en jade oscuro; sustituye
+el emblema, las mitades del pie y precarga los recursos nuevos en la PWA. La
+tipografía de titulares incorpora Takashi Japan Demo para uso no comercial, con
+KoHo como respaldo de los glifos ausentes de la demo. La
+verificación visual de estas vistas en Chromium headless está registrada en
+[`verificacion.md`](verificacion.md) (sección 22 para `jv-26`); la medición de
+contraste sobre el render final se registra en la sección 21 y la aceptación
+visual del PO queda pendiente. La fuente
 normativa de reglas y variantes es
 [`rules-and-variants.md`](rules-and-variants.md) y los requisitos de producto
 están en [`PRD.md`](PRD.md).
@@ -137,17 +143,39 @@ noche en los dos bloques claros), así como las texturas
   licencia OFL (`public/fonts/niramit-400.woff2`, `-500`, `-600`, `-700` y
   `OFL-Niramit.txt`), con tamaño base de 16 px e interlineado cómodo para
   lectura sostenida; jerarquía por tamaño, peso y espaciado.
-- **Títulos y etiquetas de sección**: KoHo de Google Fonts, servida localmente
-  bajo licencia OFL (`public/fonts/koho-400.woff2`, `-500`, `-600`, `-700` y
-  `OFL-KoHo.txt`), con tracking contenido y sin sustituir la jerarquía por
-  decoración.
+- **Titulares**: Takashi Japan Demo (Yoga Letter) asume `--jv-font-display`
+  para `h1`, `h2`, `h3`, títulos de tarjeta, nombres de variante, títulos de
+  lección, marca del pie y títulos de diálogo de promoción. Los titulares usan
+  un cuerpo más contenido y un interlineado amplio del 185 %
+  (`--jv-leading-display: 1.85`, con 1 rem de margen superior bajo el
+  antetítulo en portada) para evitar que los trazos inferiores de `y`, `j`, `q`
+  y `g` se corten. El color se resuelve con degradado recortado a la
+  tipografía: `--jv-title-gradient` (pergamino a oro en claro; marfil a oro en
+  oscuro) sobre superficies de página y `--jv-title-gradient-inverse` (marfil
+  cálido a oro) sobre la portada, paneles de jade y pie; las etiquetas,
+  vitrina y controles conservan color sólido. Se sirve localmente
+  como `public/fonts/takashi-japan-400.ttf` con declaraciones de peso 400 y 700
+  sobre el mismo archivo para evitar el engrosado sintético. Su licencia
+  Freeware, Non-Commercial y el aviso del autor están en
+  `public/fonts/TakashiJapan-LICENSE.txt`; el PO autoriza su uso únicamente no
+  comercial. La descarga gratuita es una demo con juego de caracteres limitado
+  (`Í`, `Ó`, `Ñ` mayúsculas y símbolos como `¿ ¡ « » × · — –` ausentes): el
+  fallback de la pila es KoHo y los diálogos mantienen KoHo para no depender de
+  glifos ausentes. No se sirve la variante Itálica porque ningún titular la usa.
+- **Títulos funcionales y etiquetas de sección**: KoHo de Google Fonts, servida
+  localmente bajo licencia OFL (`public/fonts/koho-400.woff2`, `-500`, `-600`,
+  `-700` y `OFL-KoHo.txt`), cubre etiquetas, controles, diálogos, vitrina y
+  textos de interfaz; también es el respaldo de los glifos ausentes de Takashi
+  Japan.
 - **Coordenadas, notación e historial**: KoHo asume también el rol de
   `--jv-font-mono` para coordenadas de casilla, notación de jugadas, contadores
-  y listas de movimientos; toda la interfaz emplea solo Niramit y KoHo.
+  y listas de movimientos. La interfaz emplea Niramit para prosa, KoHo para
+  etiquetas, controles y mono, y Takashi Japan para titulares con KoHo como
+  respaldo.
 - Sin fuentes externas ni CDN. Los textos de interfaz mantienen tamaño y
   contraste legibles en ambos temas y en los anchos soportados; los tokens
-  `--jv-font`, `--jv-font-title` y `--jv-font-mono` son la fuente única y
-  declaran las ocho caras locales con `font-display: swap`.
+  `--jv-font`, `--jv-font-title`, `--jv-font-display` y `--jv-font-mono` son la
+  fuente única y declaran las caras locales con `font-display: swap`.
 
 ## 4. Forma y profundidad
 
@@ -170,6 +198,12 @@ noche en los dos bloques claros), así como las texturas
   niveles y sin materiales ajenos a la dirección de palacios de la China
   imperial. El tema oscuro tiene paleta, escenas nocturnas y paneles propios;
   no es un filtro de oscurecimiento del tema claro.
+- **Barras de desplazamiento**: pistas y pulgares propios con los tokens
+  `--jv-scroll-track`, `--jv-scroll-thumb` y `--jv-scroll-thumb-hover`; en
+  tema claro son pergamino y oro envejecido con jade al pasar el cursor, y en
+  oscuro laca y oro con celadón al pasar el cursor. Se aplican con
+  `scrollbar-color`/`scrollbar-width: thin` y `::-webkit-scrollbar-*`, con
+  contraste mínimo 3:1 frente a la pista y sin animación.
 
 ## 5. Componentes
 
@@ -226,16 +260,20 @@ mientras que la aceptación visual del PO queda pendiente.
 ### 5.3 Primera entrega artística: cabecera, navegación, pie y Cámara de Estrategia
 
 - **Cabecera dinámica**: cabecera panorámica de altura contenida con cinco
-  paisajes WebP (`public/art/jade-vi/cabeceras/*.webp`), uno elegido al azar al
-  iniciar la aplicación. Pulsar la cabecera navega a Inicio y cambia de paisaje
-  sin repetir el actual. El emblema es independiente y transparente
-  (`emblema.webp`), sin halo rectangular, y la lógica de rotación no depende
-  del recurso concreto; cada paisaje define su posición vertical de encuadre.
-- **Navegación y controles**: barra de jade oscuro con detalles dorados donde
-  conviven los cinco destinos, el sonido y la apariencia; el foco y los estados
-  activos mantienen contraste en ambos temas.
-- **Pie**: ilustración local integrada con el tema mediante degradado y fundido
-  superior, sin bloques ajenos a la página.
+  paisajes WebP v2 (`public/art/jade-vi/cabeceras/*.webp`), uno elegido al azar
+  al iniciar la aplicación. Pulsar la cabecera navega a Inicio y cambia de
+  paisaje sin repetir el actual. El emblema es independiente y transparente
+  (`emblema.webp`, 442 × 236, WebP con alfa VP8X/ALPH), sin halo rectangular,
+  y la lógica de rotación no depende del recurso concreto; cada paisaje define
+  su posición vertical de encuadre.
+- **Navegación y controles**: barra de jade oscuro con textura de celosía y
+  detalles dorados donde conviven los cinco destinos, el sonido y la
+  apariencia; el foco y los estados activos mantienen contraste en ambos temas.
+- **Pie**: pie común con dos recursos independientes
+  (`pie/izquierda.webp` y `pie/derecha.webp`, 600 × 533 cada uno), texto HTML
+  central con marca, lema e información, ornamento `separador.webp` y
+  adaptación móvil; `footer.webp` se conserva como fuente no consumida
+  directamente.
 - **Cámara de Estrategia**: escena ambiental imperial anclada al borde inferior
   de la barra de navegación, con altura controlada y fundido inferior
   (`--jv-escena-duelo`, día y noche). El tablero funcional queda en el centro,
@@ -243,46 +281,45 @@ mientras que la aceptación visual del PO queda pendiente.
   agrupan en el panel del adversario, el historial se integra bajo el
   personaje y la vitrina de condecoraciones se sitúa bajo el tablero. El
   tablero sigue siendo un componente SVG funcional, no una imagen rasterizada.
-- **Portada (`jv-19`, recursos v2 en `jv-24`, escena unificada en `jv-23`)**:
-  mantiene sus diez bloques en orden. El hero usa la misma escena que la vista
-  de juego (`camara-estrategia-dia/noche.webp`) y comparte con ella el bloque de
-  geometría: ancho completo, misma altura, encuadre superior, máscara y fundido,
-  sin capa de opacidad ni velo; añade un panel editorial para el titular, la
-  descripción, las acciones y los
-  indicadores, y una composición central con el tablero funcional flanqueado
-  por los retratos v2 del personaje y del rival seleccionados. Los modos se
-  presentan en una rejilla compacta, las personalidades y los rivales ocupan
-  dos paneles de jade equilibrados, la Academia usa la escena
-  `biblioteca-imperial-dia/noche.webp` con panel propio, la vitrina de honores
-  ocupa todo el ancho del contenedor (ocho columnas desde 900 px) y cuatro
-  separadores `ornamentos/separador.webp` marcan el ritmo entre secciones. Las
-  piezas del tablero son imágenes WebP dentro del SVG funcional; los retratos
-  son tarjetas rectangulares enmarcadas y las condecoraciones usan su
-  ilustración propia por logro y estado. La configuración de partida incorpora
-  la composición en dos columnas descrita en 5.2 (`jv-20`), la Academia
-  incorpora la composición editorial descrita en 5.8 (`jv-21`) y el Progreso
-  adopta la composición de la Sala de Honores descrita en 5.9 (`jv-22`).
+- **Portada (`jv-19`, recursos v2 en `jv-24`, refinamiento v3 en `jv-26`)**:
+  la portada actual se describe en 5.4. Las piezas del tablero son imágenes
+  WebP dentro del SVG funcional; los retratos son tarjetas rectangulares
+  enmarcadas y las condecoraciones usan su ilustración propia por logro y
+  estado. La configuración de partida incorpora la composición en dos columnas
+  descrita en 5.2 (`jv-20`), la Academia incorpora la composición editorial
+  descrita en 5.8 (`jv-21`) y el Progreso adopta la composición de la Sala de
+  Honores descrita en 5.9 (`jv-22`).
 
 ### 5.4 Secciones de la portada
 
-- Cabecera panorámica con marca central y emblema de la marca con «Ajedrez 6×6».
-- Navegación principal con Inicio, Jugar/Duelo, Academia, Progreso y
-  Configuración.
-- Hero con tablero y controles de juego.
-- Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento.
-- Franja de instrucciones sobre piezas, casillas, movimientos, capturas,
-  turnos, jaque, jaque mate, tablas, promoción, variante e historial.
-- Selector de personalidades y selector de rivales/IA con arte local; la
-  personalidad es solo estética. Se usan los retratos y textos aprobados sin
-  introducir nombres nuevos desde este documento.
-- Academia con cuatro lecciones: tablero y piezas, desarrollo y centro, jaque y
-  jaque mate, promoción y finales.
-- Vitrina de honores y progreso con logros y medallas.
-- Footer ilustrado.
+- **Escena protagonista**: un solo fondo día/noche a ancho completo bajo la
+  navegación (`--jv-escena-portada`,
+  `escenas/portada-v3-dia.webp`/`portada-v3-noche.webp`), sin mezclar escenas.
+- **Contenido editorial HTML**: a la izquierda sobre veladuras localizadas,
+  con antetítulo «El Palacio de Jade», título «El arte del ajedrez en su forma
+  esencial», descripción y acciones «Jugar ahora», «Entrar en la Academia» y
+  «Configurar partida».
+- **Indicadores reales**: cuatro cifras derivadas del dominio y del catálogo:
+  3 variantes, 5 personalidades, 5 adversarios y 8 condecoraciones.
+- **«Elige tu camino»**: tres entradas ilustradas con título HTML: «Jugar»,
+  «Academia» y «Progreso», con sus recursos `accesos/*.webp`.
+- **«Las variantes de Jade VI»**: tres previsualizaciones reales de
+  `TableroAjedrez` derivadas del catálogo (`imperial`, `caballeria`,
+  `los-alamos`) y botón «Elegir en Configuración».
+- **Vitrina de honores**: vitrina compartida en jade oscuro con marco dorado y
+  ocho condecoraciones, en ambos temas.
+- **Pie común**: dos recursos independientes, texto HTML central, ornamento y
+  adaptación móvil; en Inicio la vitrina y el pie quedan separados por un
+  margen vertical y las ilustraciones laterales se alinean a los bordes
+  izquierdo y derecho del pie.
 
-La portada de diez bloques y las cinco vistas están implementadas en `App.vue`;
-la portada ya incorpora el lenguaje artístico de la Cámara de Estrategia y su
-aceptación visual y la de los recursos definitivos quedan pendientes del PO.
+Se retiraron de la portada los paneles redundantes de modos, instrucciones,
+protagonistas y Academia, sin eliminar su funcionalidad: los modos, el color,
+el personaje, el rival y los ajustes siguen en la configuración de partida. La
+cabecera conserva los cinco paisajes v2, la rotación aleatoria, el clic a
+Inicio sin repetir y el emblema independiente; la navegación es de jade con
+textura y oro. La portada y las cinco vistas están implementadas en `App.vue`;
+la aceptación visual queda pendiente del PO.
 
 ### 5.5 Iconografía, ornamentos y gráficos
 
@@ -302,13 +339,19 @@ componentes `Progreso*.vue`, el módulo de rutas `arte.ts` y los recursos de
 El arte servido y optimizado que consume la interfaz está en
 `public/art/jade-vi/`:
 
-- `emblema.webp` y `footer.webp`: emblema transparente y pie ilustrado.
+- `emblema.webp` (442 × 236, WebP con alfa VP8X/ALPH) y las mitades del pie
+  `pie/izquierda.webp` y `pie/derecha.webp` (600 × 533 cada una); `footer.webp`
+  se conserva como fuente no consumida directamente.
 - `cabeceras/palacio.webp`, `palacio-nocturno.webp`, `jardin-amanecer.webp`,
-  `jardin-ocaso.webp` y `montanas.webp`: los cinco paisajes panorámicos de la
-  cabecera dinámica.
-- `escenas/camara-estrategia-dia/noche.webp`,
-  `escenas/biblioteca-imperial-dia/noche.webp` y
-  `escenas/sala-honores-dia/noche.webp`: escenas ambientales por vista.
+  `jardin-ocaso.webp` y `montanas.webp`: los cinco paisajes panorámicos v2 de
+  la cabecera dinámica.
+- `escenas/camara-estrategia-dia/noche.webp` (duelo),
+  `escenas/biblioteca-imperial-dia/noche.webp` (Academia),
+  `escenas/sala-honores-dia/noche.webp` (Progreso y Configuración) y
+  `escenas/portada-v3-dia/noche.webp`
+  (`--jv-escena-portada`, 1983 × 793): escenas ambientales por vista.
+- `accesos/jugar.webp`, `accesos/academia.webp` y `accesos/progreso.webp`:
+  ilustraciones de las tres entradas de «Elige tu camino».
 - `piezas/<bando>-<tipo>.webp`: las doce piezas normalizadas sobre un lienzo
   común con transparencia.
 - `retratos/<nombre>.webp`: los cinco retratos de `PERSONAJES_HUMANOS` y los
@@ -327,19 +370,22 @@ El arte servido y optimizado que consume la interfaz está en
 - Icono propio en `public/favicon.svg`.
 
 Las hojas fuente originales se conservan fuera del directorio servido en
-`docs/art-originals/` (`sky-original.png` y `source/*`), y los paquetes
-entregados por el PO permanecen en `docs/`. El origen, las dimensiones, el peso
-real, las decisiones de descarte y las solicitudes pendientes están en
-[`art-inventory.md`](art-inventory.md).
+`docs/art-originals/` (`sky-original.png`, `source/*` y los originales de la
+portada v3), y los paquetes entregados por el PO permanecen en `docs/`. El
+origen, las dimensiones, el peso real, las decisiones de descarte y las
+solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v4`, precarga de las fuentes locales Niramit y KoHo,
-  el emblema, el pie, los cinco paisajes, las seis escenas, las doce piezas,
-  los diez retratos, las dieciséis condecoraciones, las portadas de Academia,
-  los ornamentos y las texturas servidas, sin recursos externos; icono local
-  `public/favicon.svg`.
+  Jade VI, caché `jade-vi-v5`, precarga de las fuentes locales Niramit y KoHo,
+  el emblema, la escena de portada día/noche, los cinco paisajes, las ocho
+  escenas, los tres accesos ilustrados, las dos mitades del pie, las doce
+  piezas, los diez retratos, las dieciséis condecoraciones, las portadas de
+  Academia, los ornamentos y las texturas servidas, sin `footer.webp` ni
+  recursos externos; icono local `public/favicon.svg`. Los siete recursos
+  nuevos (`portada-v3-dia/noche`, `accesos/*` y `pie/*`) se añadieron a la
+  precarga en `jv-26`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -389,7 +435,9 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   sola; las tarjetas de variante, nivel y modo solo aparecen cuando existen
   partidas reales del grupo.
 - **Condecoraciones**: la vitrina superior resume las ocho condecoraciones y el
-  detalle las presenta en rejilla de cuatro, dos o una columna; las conseguidas
+  detalle las presenta en rejilla de cuatro, dos o una columna; la vitrina
+  compartida usa jade oscuro con borde y marco dorados en ambos temas y mantiene
+  la coherencia con la portada y con la vitrina bajo el tablero. Las conseguidas
   usan borde y fondo dorados con estado en texto, y las bloqueadas usan borde
   discontinuo, fondo apagado y candado, sin depender solo del color.
 - **Historial**: tabla con cabecera diferenciada, filas alternas, chips de
@@ -423,29 +471,32 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   ni desplazamiento horizontal.
 - El tablero es la pieza central en todos los anchos; las secciones se apilan
   sin perder el orden de lectura ni la legibilidad de coordenadas.
-- La portada conserva la estructura de diez bloques en este orden:
+- La portada presenta esta estructura:
 
-1. **Cabecera panorámica con marca central**: ilustración de cabecera y
-   emblema de la marca con «Ajedrez 6×6».
+1. **Cabecera panorámica con marca central**: uno de los cinco paisajes v2 y
+   el emblema v3 con «Ajedrez 6×6»; pulsar navega a Inicio sin repetir paisaje.
 2. **Navegación principal**: acceso a Inicio, Jugar/Duelo, Academia, Progreso y
-   Configuración.
-3. **Hero con tablero y controles de juego**: tablero 6 × 6, estado de la
-   partida y controles inmediatos; incluye o da acceso al selector de variante
-   y al de color/figura.
-4. **Cuatro modos de juego**: clásica, rápida, mejor de tres y entrenamiento.
-5. **Franja de instrucciones**: explicación breve con el vocabulario de
-   piezas, casillas, movimientos, capturas, turnos, jaque, jaque mate, tablas,
-   promoción, variante e historial.
-6. **Selector de personalidades**: cinco personalidades humanas con arte local;
-   solo estética.
-7. **Selector de rivales/IA**: cinco rivales correspondientes a los cinco
-   niveles con arte local.
-8. **Academia con cuatro lecciones**: lecciones con demostración guiada y
-   ejercicio interactivo.
-9. **Vitrina de honores/progreso**: logros, medallas y acceso al progreso
-   derivado de partidas reales.
-10. **Footer ilustrado**: composición de pie con la textura e ilustración
-    propias.
+   Configuración, con textura de jade y detalles dorados.
+3. **Escena protagonista y contenido editorial**: un solo fondo día/noche a
+   ancho completo bajo la navegación, con antetítulo «El Palacio de Jade»,
+   título «El arte del ajedrez en su forma esencial», descripción y acciones
+   «Jugar ahora», «Entrar en la Academia» y «Configurar partida» sobre
+   veladuras localizadas.
+4. **Cuatro indicadores reales**: 3 variantes, 5 personalidades, 5 adversarios
+   y 8 condecoraciones.
+5. **«Elige tu camino»**: tres entradas ilustradas con título HTML: Jugar,
+   Academia y Progreso.
+6. **«Las variantes de Jade VI»**: tres previsualizaciones reales de
+   `TableroAjedrez` derivadas del catálogo y botón «Elegir en Configuración».
+7. **Vitrina de honores y pie común**: vitrina compartida en jade oscuro con
+   marco dorado y ocho condecoraciones; pie con dos recursos independientes,
+   texto HTML central y ornamento, con las ilustraciones laterales alineadas a
+   los bordes del pie y separado de la vitrina por margen vertical en Inicio.
+
+- Los modos, instrucciones, personalidades y rivales no ocupan paneles propios
+  en la portada; su configuración y selección viven en Configuración y en la
+  preparación de partida (`PreparacionPartida.vue`), que conserva variante,
+  color, modo, personaje, rival y ajustes.
 
 - El selector de variantes y el de color/figura aparecen también en la
   configuración y en la preparación de partida, con las mismas
@@ -483,13 +534,19 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   configuración su composición en dos columnas (`jv-20`), el Progreso su
   composición de la Sala de Honores (`jv-22`) y el refinamiento transversal
   (`jv-23`) revisó todas las vistas en Chromium headless en 1440, 390 y 320 px
-  en ambos temas. La aceptación visual del PO queda pendiente.
+  en ambos temas. El refinamiento artístico v3 (`jv-26`) revisó la portada en
+  1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px en ambos temas,
+  sin desplazamiento horizontal, sin imágenes rotas, con movimiento reducido y
+  foco visible en la navegación (sección 22 de `verificacion.md`). La
+  aceptación visual del PO queda pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.
 - El contraste calculado sobre los tokens de `tema.css` y la medición sobre
   píxeles del render final están registrados en [`verificacion.md`](verificacion.md)
   (sección 21); la revisión responsive se hizo en Chromium headless en 1440,
-  1024, 768, 390 y 320 px en ambos temas. Quedan pendientes el lector de
-  pantalla, el dispositivo táctil real, otros navegadores y la aceptación visual
-  del PO. Este documento no declara verificaciones no ejecutadas.
+  1024, 768, 390 y 320 px en ambos temas, y la revisión v3 (`jv-26`) de la
+  portada se registra en la sección 22 del mismo documento. Quedan pendientes
+  el lector de pantalla, el dispositivo táctil real, otros navegadores y la
+  aceptación visual del PO. Este documento no declara verificaciones no
+  ejecutadas.

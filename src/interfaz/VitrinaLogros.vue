@@ -135,26 +135,27 @@ export default defineComponent({
   max-width: 602px;
   margin: clamp(20px, 2.4vw, 32px) auto clamp(26px, 3.4vw, 42px);
   padding: clamp(10px, 1.5vw, 14px) clamp(14px, 2.4vw, 24px) clamp(12px, 1.8vw, 16px);
-  color: var(--jv-text);
+  color: var(--jv-jade-panel-text);
   background:
     var(--jv-grano),
-    var(--jv-textura-panel) center / 130px repeat,
+    var(--jv-textura-jade) center / 150px repeat,
     radial-gradient(
       ellipse at 50% 0%,
-      color-mix(in srgb, var(--jv-accent-jade) 16%, transparent),
-      transparent 58%
+      color-mix(in srgb, var(--jv-gold-bright) 14%, transparent),
+      transparent 60%
     ),
     linear-gradient(
       166deg,
-      color-mix(in srgb, var(--jv-surface-2) 92%, var(--jv-accent-jade)),
-      var(--jv-surface)
+      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)),
+      var(--jv-jade-panel-2) 48%,
+      var(--jv-jade-panel-3)
     );
   background-blend-mode: soft-light, soft-light, normal, normal;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 62%, var(--jv-border));
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 78%, #5e4214);
   border-radius: var(--jv-radius-l);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 26%, transparent),
-    inset 0 0 22px color-mix(in srgb, var(--jv-lacquer) 38%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 34%, transparent),
+    inset 0 0 26px rgba(0, 0, 0, 0.42),
     var(--jv-shadow-soft);
 }
 .vitrina::before,
@@ -162,19 +163,19 @@ export default defineComponent({
   content: "";
   position: absolute;
   z-index: 0;
-  width: 17px;
-  height: 17px;
+  width: 24px;
+  height: 24px;
   background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.75;
+  opacity: 0.88;
 }
 .vitrina::before {
-  top: 5px;
-  left: 5px;
+  top: 7px;
+  left: 7px;
 }
 .vitrina::after {
-  right: 5px;
-  bottom: 5px;
+  right: 7px;
+  bottom: 7px;
   transform: rotate(180deg);
 }
 .vitrina-cabecera {
@@ -201,14 +202,14 @@ export default defineComponent({
   content: "";
   flex: 0 1 clamp(14px, 8cqi, 48px);
   height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--jv-gold) 72%, transparent));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--jv-gold-bright) 72%, transparent));
 }
 .vitrina-titulo-fila::after {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--jv-gold) 72%, transparent), transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--jv-gold-bright) 72%, transparent), transparent);
 }
 .vitrina-subtitulo {
   margin: 0;
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   font-family: var(--jv-font);
   font-size: 13.5px;
   font-style: italic;
@@ -216,16 +217,18 @@ export default defineComponent({
   line-height: 1.4;
 }
 .vitrina-titulo {
-  color: var(--jv-gold);
+  background-image: none;
+  color: var(--jv-jade-panel-gold);
   font-family: var(--jv-font-title);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1.3;
   text-transform: uppercase;
+  -webkit-text-fill-color: currentColor;
 }
 .vitrina-contador {
-  color: var(--jv-text);
+  color: var(--jv-jade-panel-gold);
   font-family: var(--jv-font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -298,6 +301,20 @@ export default defineComponent({
   height: 100%;
   border-radius: 50%;
   object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  transition:
+    filter var(--jv-dur-micro) var(--jv-curva),
+    transform var(--jv-dur-micro) var(--jv-curva),
+    opacity var(--jv-dur-micro) var(--jv-curva);
+}
+.vitrina-logro.bloqueada .vitrina-imagen {
+  opacity: 0.82;
+  filter: saturate(0.52) brightness(0.9) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+.vitrina-logro.desbloqueada .vitrina-ficha:hover .vitrina-imagen,
+.vitrina-logro.desbloqueada .vitrina-ficha:focus-visible .vitrina-imagen {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--jv-gold-bright) 62%, transparent));
+  transform: translateY(-2px);
 }
 .vitrina-halo {
   position: absolute;

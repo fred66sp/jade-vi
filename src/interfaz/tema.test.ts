@@ -60,6 +60,11 @@ const NUEVOS_TOKENS = [
   "--jv-textura-cinabrio",
   "--jv-textura-oro",
   "--jv-cielo-filtro",
+  "--jv-title-gradient",
+  "--jv-title-gradient-inverse",
+  "--jv-scroll-track",
+  "--jv-scroll-thumb",
+  "--jv-scroll-thumb-hover",
 ];
 
 function luminancia(hex: string): number {
@@ -129,6 +134,15 @@ describe("tema", () => {
         expect(cara).toContain(`url("/fonts/${familia.toLowerCase()}-${peso}.woff2") format("woff2")`);
       }
     }
+    const takashi = caras.filter((texto) => texto.includes('font-family: "Takashi Japan"'));
+    expect(takashi).toHaveLength(2);
+    for (const peso of [400, 700]) {
+      const cara = takashi.find((texto) => texto.includes(`font-weight: ${peso};`));
+      expect(cara, `Takashi Japan ${peso}`).toBeTruthy();
+      expect(cara).toContain("font-style: normal");
+      expect(cara).toContain("font-display: swap");
+      expect(cara).toContain('url("/fonts/takashi-japan-400.ttf") format("truetype")');
+    }
     expect(css).not.toMatch(/Alegreya|Cinzel|Inconsolata/i);
     expect(css).not.toContain("/fonts/alegreya-latin.woff2");
     expect(css).not.toContain("/fonts/cinzel-latin.woff2");
@@ -137,9 +151,14 @@ describe("tema", () => {
     const oscuro = declaraciones(bloque(":root {"));
     expect(oscuro.get("--jv-font")).toContain('"Niramit"');
     expect(oscuro.get("--jv-font-title")).toContain('"KoHo"');
+    expect(oscuro.get("--jv-font-display")).toContain('"Takashi Japan"');
+    expect(oscuro.get("--jv-font-display")).toContain('"KoHo"');
     expect(oscuro.get("--jv-font-mono")).toContain('"KoHo"');
+    expect(oscuro.get("--jv-leading-display")).toBe("1.85");
     expect(oscuro.get("--jv-font")).not.toContain("Inconsolata");
     expect(css).toContain("h1,\nh2,\nh3");
+    expect(css).toContain("font-family: var(--jv-font-display)");
+    expect(css).toContain("line-height: var(--jv-leading-display)");
   });
 
   it("declara los tokens de materiales, escena y filtro en ambos temas", () => {
@@ -151,10 +170,8 @@ describe("tema", () => {
     }
     expect(oscuro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-noche.webp")');
     expect(claro.get("--jv-escena-duelo")).toBe('url("/art/jade-vi/escenas/camara-estrategia-dia.webp")');
-    expect(oscuro.get("--jv-escena-portada")).toBe(
-      'url("/art/jade-vi/escenas/camara-estrategia-noche.webp")',
-    );
-    expect(claro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/camara-estrategia-dia.webp")');
+    expect(oscuro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/portada-v3-noche.webp")');
+    expect(claro.get("--jv-escena-portada")).toBe('url("/art/jade-vi/escenas/portada-v3-dia.webp")');
     expect(oscuro.get("--jv-escena-biblioteca")).toBe(
       'url("/art/jade-vi/escenas/biblioteca-imperial-noche.webp")',
     );
@@ -186,6 +203,22 @@ describe("tema", () => {
       expect(
         contraste(color(tema, "--jv-jade-panel-gold"), color(tema, "--jv-jade-panel-1")),
       ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("personaliza las barras de desplazamiento con los tokens del tema", () => {
+    expect(css).toContain("scrollbar-color: var(--jv-scroll-thumb) var(--jv-scroll-track)");
+    expect(css).toContain("scrollbar-width: thin");
+    expect(css).toContain("::-webkit-scrollbar-thumb");
+    expect(css).toContain("::-webkit-scrollbar-track");
+    expect(css).toContain("::-webkit-scrollbar-corner");
+    for (const tema of [declaraciones(bloque(":root {")), declaraciones(bloque('[data-theme="light"]'))]) {
+      expect(
+        contraste(color(tema, "--jv-scroll-thumb"), color(tema, "--jv-scroll-track")),
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        contraste(color(tema, "--jv-scroll-thumb-hover"), color(tema, "--jv-scroll-track")),
+      ).toBeGreaterThanOrEqual(3);
     }
   });
 

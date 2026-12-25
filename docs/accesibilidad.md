@@ -117,6 +117,16 @@ al cerrar, la reducción de movimiento y la carga de recursos sin errores. Esta
 medición no declara conformidad WCAG ni cubre estados transitorios no
 recorridos.
 
+En la revisión v3 (`jv-26`) se comprobó en Chromium headless, sobre el servidor
+local y con perfil en memoria, el foco visible en la navegación con contorno
+sólido, el uso de controles HTML nativos, la vigencia del contraste en los
+tokens de `tema.css` y el respeto del movimiento reducido (`transitionDuration`
+`1e-05s`) en 1440, 1024, 768, 390 y 320 px y ambos temas. Quedan como límites
+la aceptación visual pendiente del PO, la ausencia de datos reales en la sesión
+y la falta de lector de pantalla, dispositivo táctil real, otros navegadores y
+auditoría WCAG completa; el detalle está en
+[`verificacion.md`](verificacion.md), sección 22.
+
 Queda pendiente de verificación sobre la interfaz implementada de Jade VI:
 
 - auditoría con lector de pantalla real (por ejemplo NVDA o VoiceOver);
@@ -135,3 +145,16 @@ documento.
 - Reglamento y catálogo: [`rules-and-variants.md`](rules-and-variants.md).
 - Sistema visual y criterios de interfaz: [`DESIGN.md`](DESIGN.md).
 - Estado de verificación: [`verificacion.md`](verificacion.md).
+
+
+Las barras de desplazamiento personalizadas usan los tokens
+`--jv-scroll-thumb`/`--jv-scroll-track` con contraste ≥ 3:1 en ambos temas y
+mantienen el ancho nativo (`scrollbar-width: thin`); se comprueban en
+`tema.test.ts`.
+
+En `jv-26`, la tipografía de titulares Takashi Japan Demo (uso no comercial)
+mantiene KoHo como fallback para los glifos ausentes de la demo y los diálogos
+conservan KoHo; la revisión en Chromium headless comprobó que la fuente carga y
+que no aparece desbordamiento horizontal a 390 px. La licencia y las
+limitaciones de glifos están en `public/fonts/TakashiJapan-LICENSE.txt` y en
+[`verificacion.md`](verificacion.md), sección 23.

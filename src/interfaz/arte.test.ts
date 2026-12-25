@@ -44,6 +44,27 @@ describe("arte de Jade VI", () => {
     expect(rutas.size).toBe(12);
   });
 
+  it("sirve el emblema v3 con transparencia real y los recursos de portada y pie", () => {
+    const emblema = bytes("/art/jade-vi/emblema.webp");
+    expect(emblema.slice(0, 4)).toBe("RIFF");
+    expect(emblema.slice(8, 12)).toBe("WEBP");
+    expect(emblema).toContain("ALPH");
+    for (const ruta of [
+      "/art/jade-vi/escenas/portada-v3-dia.webp",
+      "/art/jade-vi/escenas/portada-v3-noche.webp",
+      "/art/jade-vi/accesos/jugar.webp",
+      "/art/jade-vi/accesos/academia.webp",
+      "/art/jade-vi/accesos/progreso.webp",
+      "/art/jade-vi/pie/izquierda.webp",
+      "/art/jade-vi/pie/derecha.webp",
+    ]) {
+      const contenido = bytes(ruta);
+      expect(contenido.slice(0, 4), ruta).toBe("RIFF");
+      expect(contenido.slice(8, 12), ruta).toBe("WEBP");
+      expect(contenido.length, ruta).toBeLessThan(900_000);
+    }
+  });
+
   it("resuelve los dieciséis estados de las ocho condecoraciones reales", () => {
     expect(IDS_LOGROS).toEqual(LOGROS.map((logro) => logro.id));
     for (const logro of IDS_LOGROS) {

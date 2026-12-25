@@ -1042,3 +1042,130 @@ compartida de portada y juego se ajustaron después de la última sesión de
 navegador; la persona confirmó visualmente que el tamaño y encuadre de portada y
 juego coinciden tras el ajuste. La aceptación visual global del PO queda
 pendiente y la tarea no se cierra hasta recibirla.
+
+## 22. Refinamiento artístico v3 (`jv-26`)
+
+Ejecutada sobre la rama `style/portada-v3`. Alcance: renovación del emblema
+(`emblema.webp`), escena de portada día/noche (`escenas/portada-v3-*`),
+accesos ilustrados (`accesos/*`), mitades del pie (`pie/*`), retirada de los
+paneles redundantes de modos, instrucciones, protagonistas y Academia de la
+portada, vitrina compartida en jade oscuro y actualización de la PWA a la caché
+`jade-vi-v5` con los siete recursos nuevos y sin `footer.webp`. Los recursos se
+codificaron desde los originales o recortes sin ampliación; origen, dimensiones
+y pesos están en [`art-inventory.md`](art-inventory.md) (secciones 2.7 a 2.9 y
+4). Sin cambios en `src/motor/`, `src/ia/`, `src/dominio/`,
+`src/persistencia/`, `src/progresion/`, `src/academia/`, textos funcionales ni
+datos.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | salida 0 |
+| `npm test` | 24 ficheros y 310 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 24 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 85 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Sesión de Chromium headless | servidor de desarrollo local `http://localhost:5174`, perfil en memoria; 1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px en temas claro y oscuro: `scrollWidth` igual a `clientWidth` en todos los casos; capturas full-page en `/tmp/opencode/capturas-jade` (`portada-<ancho>-<tema>.png`), `cabecera-1..5.png` con los cinco paisajes y `pie-<vista>-1440.png` para academia, progreso, configuracion y juego; sin imágenes rotas en la página tras recorrerla; movimiento reducido verificado (`transitionDuration` `1e-05s`); foco visible en navegación (`outline` sólido) |
+
+- **Portada**: escena protagonista a ancho completo bajo la navegación con un
+  solo fondo día/noche y sin mezclar escenas; contenido editorial HTML a la
+  izquierda sobre veladuras localizadas (antetítulo «El Palacio de Jade»,
+  título «El arte del ajedrez en su forma esencial», descripción y acciones
+  «Jugar ahora», «Entrar en la Academia» y «Configurar partida»); sección de
+  cuatro indicadores reales (3 variantes, 5 personalidades, 5 adversarios y 8
+  condecoraciones); «Elige tu camino» con tres entradas ilustradas (Jugar,
+  Academia, Progreso) y título HTML; «Las variantes de Jade VI» con tres
+  previsualizaciones reales de `TableroAjedrez` y botón «Elegir en
+  Configuración»; vitrina de honores en jade oscuro con marco dorado y ocho
+  condecoraciones; footer común con dos recursos independientes, texto HTML
+  central, ornamento y adaptación móvil. En Inicio la vitrina y el pie quedan
+  separados por un margen vertical y las ilustraciones laterales se alinean a
+  los bordes izquierdo y derecho del footer; la configuración conserva
+  selección de variante, color, modo,
+  personaje, rival y ajustes.
+- **Cabecera y vitrina compartida**: la cabecera conserva los cinco paisajes
+  v2, la rotación aleatoria, el clic a Inicio sin repetir el paisaje y el
+  emblema independiente; la navegación mantiene textura de jade y detalles
+  dorados. La vitrina compartida usa jade oscuro en ambos temas y mantiene la
+  coherencia con Progreso y con la vitrina bajo el tablero.
+- **PWA**: `public/sw.js` elevado a `jade-vi-v5`, con precarga de los siete
+  recursos nuevos (escena de portada día/noche, tres accesos y dos mitades del
+  pie), el emblema v3 y sin `footer.webp`; pruebas de la PWA y del arte en
+  verde.
+
+Límites declarados: la aceptación visual del PO queda pendiente. La sesión se
+realizó contra el servidor de desarrollo local `http://localhost:5174` con un
+perfil en memoria, sin datos reales ni perfil personal. La revisión cubre los
+anchos y temas indicados, la ausencia de imágenes rotas en la página tras
+recorrerla, el movimiento reducido y el foco visible en navegación; no sustituye
+la auditoría WCAG completa, el lector de pantalla, el dispositivo táctil real ni
+otros navegadores, y no incluye una nueva medición de contraste sobre píxeles
+del render final (se mantiene la de la sección 21).
+
+
+## 23. Tipografía de titulares Takashi Japan (`jv-26`)
+
+Ejecutada en la rama `style/portada-v3` como ampliación de `jv-26`. Alcance:
+incorporación local de Takashi Japan Demo (Regular) para titulares, con
+`--jv-font-display: "Takashi Japan", "KoHo", ...`; se aplica a `h1`, `h2`,
+`h3`, títulos de tarjeta, nombres de variante, títulos de lección, marca del pie
+y título de promoción, manteniendo KoHo en etiquetas, controles, vitrina,
+diálogos y `--jv-font-mono`. Tras la revisión visual se redujo el cuerpo de los
+titulares y se fijó un interlineado del 185 % (`--jv-leading-display: 1.85`,
+con 1 rem de margen superior bajo el antetítulo en portada) para evitar que se
+corten los trazos inferiores de `y`, `j`, `q` y `g`, y se añadieron los degradados
+`--jv-title-gradient` y `--jv-title-gradient-inverse` recortados a la
+tipografía para evitar el blanco puro y el solapamiento de trazos. La fuente se sirve en
+`public/fonts/takashi-japan-400.ttf` (41 348 B) con dos declaraciones
+`@font-face` (400 y 700) sobre el mismo archivo para evitar engrosado
+sintético. La licencia Freeware, Non-Commercial y el aviso del autor se
+conservan en `public/fonts/TakashiJapan-LICENSE.txt`; el PO autorizó el uso no
+comercial. La descarga gratuita es una demo con glifos ausentes (`Í`, `Ó`, `Ñ`
+mayúsculas y `¿ ¡ « » × · — –`), por lo que KoHo actúa como fallback y los
+diálogos mantienen KoHo. La PWA sube a `jade-vi-v6` para precargar la fuente.
+Sin cambios en motor, IA, dominio, persistencia, progresión, Academia ni datos.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | salida 0 |
+| `npm test` | 24 ficheros y 310 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 24 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 85 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+| Sesión breve de Chromium headless | `http://localhost:5174`, perfil en memoria; 1440 px claro/oscuro, Academia 1440 px y 390 px claro/oscuro; `document.fonts.check` y `fontFamily` calculada confirman Takashi Japan cargada; a 1440 px el título de portada mide 44 px con interlineado 81,4 px (185 %) y 16 px de margen superior, y a 390 px 24 px con 44,4 px de interlineado; en el duelo el `h1` mide 28 px y las etiquetas `HISTORIAL`/`ACCIONES` vuelven a KoHo a 12,48 px; degradado calculado con `background-clip: text` y relleno transparente; `scrollWidth` igual a `clientWidth` a 390 px; capturas en `/tmp/opencode/capturas-jade/takashi-*-v2.png`, `takashi-*-v3.png`, `portada-1440-takashi-ajustado.png` y `duelo-takashi-ajustado.png` revisadas; sin solapamiento de líneas y fallback KoHo en glifos ausentes |
+
+- `tema.test.ts` comprueba las dos caras de Takashi Japan, la pila de
+  `--jv-font-display`, los degradados `--jv-title-gradient` y
+  `--jv-title-gradient-inverse` en ambos temas y que KoHo sigue siendo el
+  respaldo y la fuente de `--jv-font-title`/`--jv-font-mono`; `pwa.test.ts` comprueba la caché
+  `jade-vi-v6`, la precarga de la fuente y el archivo de licencia.
+
+Límites declarados: la licencia no comercial es una decisión del PO y el archivo
+gratuito es una demo con glifos limitados; si el producto cambia a uso comercial
+o se necesita cobertura completa de signos, debe adquirirse la licencia y el
+paquete completo del autor. La captura se hizo con servidor de desarrollo local
+y perfil en memoria; no se reauditó contraste píxel a píxel y la aceptación
+visual del PO queda pendiente.
+
+
+## 24. Barras de desplazamiento personalizadas (`jv-26`)
+
+Ejecutada en la rama `style/portada-v3`. Alcance: estilizado global de barras
+de desplazamiento con los tokens `--jv-scroll-track`, `--jv-scroll-thumb` y
+`--jv-scroll-thumb-hover` en ambos temas (pergamino/oro/jade en claro;
+laca/oro/celadón en oscuro), mediante `scrollbar-color`/`scrollbar-width: thin`
+para Firefox y `::-webkit-scrollbar-*` para Chromium/WebKit. Sin cambios en
+lógica, datos ni contratos funcionales.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | salida 0 |
+| `npm test` | 24 ficheros y 310 pruebas en verde, salida 0 |
+| `npm run lint` | 0 errores, 24 avisos y 1 informativo, salida 0 |
+| `npm run build` | correcto, 85 módulos transformados, salida 0 |
+| `git diff --check` | limpio, salida 0 |
+
+- `tema.test.ts` comprueba las reglas `scrollbar-color`,
+  `scrollbar-width`, `::-webkit-scrollbar-track/thumb/corner` y el contraste
+  ≥ 3:1 de pulgar y pulgar hover frente a la pista en ambos temas. La
+  comprobación visual de la barra del documento depende del renderizador
+  headless y no sustituye la prueba en navegador de escritorio.

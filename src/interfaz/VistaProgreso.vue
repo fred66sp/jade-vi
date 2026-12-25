@@ -471,10 +471,14 @@ export default defineComponent({
 }
 .cabecera h1 {
   margin: 0;
+  background-image: var(--jv-title-gradient-inverse);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: var(--jv-jade-panel-text);
-  font-family: var(--jv-font-title);
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  line-height: 1.15;
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.4rem, 2.7vw, 1.95rem);
+  line-height: var(--jv-leading-display);
+  -webkit-text-fill-color: transparent;
 }
 .descripcion {
   margin: 0;
@@ -491,8 +495,9 @@ export default defineComponent({
 }
 .vacio h2 {
   margin: 0;
-  font-family: var(--jv-font-title);
-  font-size: 1.5rem;
+  font-family: var(--jv-font-display);
+  font-size: 1.15rem;
+  line-height: var(--jv-leading-display);
 }
 .vacio p {
   margin: 0;
@@ -545,8 +550,9 @@ export default defineComponent({
 }
 .bloque h2 {
   margin: 0;
-  font-family: var(--jv-font-title);
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  font-family: var(--jv-font-display);
+  font-size: clamp(0.9rem, 1.2vw, 1rem);
+  line-height: var(--jv-leading-display);
 }
 .panel-descripcion {
   margin: -0.2rem 0 0;
