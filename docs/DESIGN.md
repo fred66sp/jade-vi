@@ -283,7 +283,9 @@ mientras que la aceptación visual del PO queda pendiente.
   pantallas estrechas la composición se apila en una columna. La vista comparte
   el escenario de la Sala de Honores de Progreso (`--jv-escena-honores`) anclado
   al borde inferior de la barra de navegación, con la misma máscara, fundido y
-  cabecera de panel de jade.
+  cabecera de panel de jade; su escena usa la clase compartida
+  `.escena-ambiental` con la misma geometría y tratamiento que la Cámara de
+  Estrategia del duelo.
 - Implementado en `PreparacionPartida.vue` y `App.vue`: variantes con
   previsualización real del catálogo, color, personaje, nivel, ayudas, modos y
   controles de partida, ayuda, deshacer y abandono.
@@ -361,7 +363,10 @@ mientras que la aceptación visual del PO queda pendiente.
   44 px en móvil (60 px hasta el pie). El escenario de la Cámara se extiende hasta
   `clamp(720px, 112svh, 1020px)` (1008 px a 1440 × 900), con fundido iniciado
   al 74 % y un velo progresivo que evita el corte prematuro a negro uniforme y
-  conserva el encuadre sin ampliar desproporcionadamente la ilustración. El
+  conserva el encuadre sin ampliar desproporcionadamente la ilustración. Esa
+  geometría y tratamiento se definen una sola vez en `.escena-ambiental`
+  (`tema.css`) y los comparten las escenas de Academia, Progreso y
+  Configuración, que conservan su imagen y encuadre propios. El
   final de partida usa una cartela imperial con titular Takashi Japan,
   ornamentos, cromática por resultado, motivo real y acciones existentes,
   situada abajo con velo atenuado para no ocultar innecesariamente la posición
@@ -519,8 +524,10 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 ### 5.8 Academia editorial: Biblioteca Imperial (`jv-21`)
 
 - **Escenario propio**: la vista usa `--jv-escena-biblioteca` (día y noche)
-  anclada al borde inferior de la barra de navegación, con altura contenida y
-  fundido hacia `--jv-bg`; la cabecera
+  anclada al borde inferior de la barra de navegación, con la clase compartida
+  `.escena-ambiental` que iguala su tamaño y tratamiento a la Cámara de
+  Estrategia del duelo (`clamp(720px, 112svh, 1020px)`, ancho de ventana,
+  máscara al 74 % y fundido hacia `--jv-bg`); la cabecera
   se presenta sobre un panel de jade con `--jv-jade-panel-text` y
   `--jv-jade-panel-text-soft`, legible en ambos temas.
 - **Índice de lecciones**: los cuatro tratados conservan sus portadas
@@ -545,8 +552,10 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 ### 5.9 Progreso: Sala de Honores (`jv-22`)
 
 - **Escenario propio**: la vista usa `--jv-escena-honores` (día y noche) anclada
-  al borde inferior de la barra de navegación, con máscara y fundido hacia
-  `--jv-bg`; la cabecera se presenta sobre un
+  al borde inferior de la barra de navegación, con la clase compartida
+  `.escena-ambiental` que iguala su tamaño y tratamiento a la Cámara de
+  Estrategia del duelo (`clamp(720px, 112svh, 1020px)`, ancho de ventana,
+  máscara al 74 % y fundido hacia `--jv-bg`); la cabecera se presenta sobre un
   panel de jade con `--jv-jade-panel-text` y `--jv-jade-panel-text-soft`,
   legible en ambos temas. La vista de Configuración reutiliza el mismo escenario
   y tratamiento de cabecera.

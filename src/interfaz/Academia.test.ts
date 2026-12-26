@@ -133,6 +133,7 @@ describe("Academia de Estrategia", () => {
   it("muestra la escena ambiental y la navegación con los títulos de destino", async () => {
     const app = montar();
     expect(app.get(".academia-escena").attributes("aria-hidden")).toBe("true");
+    expect(app.get(".academia-escena").classes()).toContain("escena-ambiental");
     expect(app.find(".academia > .contenedor").exists()).toBe(true);
     await abrir(app, 0);
     expect(app.get(".academia-escena").attributes("aria-hidden")).toBe("true");

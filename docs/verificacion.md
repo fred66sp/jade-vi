@@ -1592,3 +1592,37 @@ correcto (`index-CenYBnVr.css` 158,58 kB, 25,86 kB gzip;
 Límites: el medallón de los originales ya llega recortado por el borde superior
 e inferior de la tarjeta; no se inventa arte fuera de la ilustración existente.
 El PO revisó visualmente el resultado y lo dio por bueno el 2026-12-26.
+
+## 29. Escenas de Academia, Progreso y Configuración al tamaño del duelo (`jv-40`)
+
+Fecha: 2026-12-26. Alcance: presentación de las escenas ambientales en
+`src/interfaz/tema.css`, `src/interfaz/App.vue`, `src/interfaz/Academia.vue` y
+`src/interfaz/VistaProgreso.vue`, con pruebas de clase compartida en
+`src/interfaz/App.test.ts`, `src/interfaz/Academia.test.ts` y
+`src/interfaz/VistaProgreso.test.ts`, además de `docs/DESIGN.md`. Sin cambios
+en recursos gráficos, motor, IA, dominio, persistencia, progresión, textos ni
+dependencias.
+
+- La geometría y el tratamiento común de escena se concentran en la clase
+  global `.escena-ambiental` de `tema.css`: posición absoluta con `top:
+  -1.5rem`, ancho `100vw` centrado con `translateX(-50%)`, altura
+  `clamp(720px, 112svh, 1020px)`, máscara opaca hasta el 74 % y velo inferior
+  progresivo con `--jv-bg`. La clase se aplica a las escenas de Jugar,
+  Academia, Progreso y Configuración; cada vista conserva solo su imagen y
+  encuadre propios. Se retiró la reducción móvil específica de Academia.
+- Verificación en Chromium headless con `localhost:5174`, temas claro y oscuro,
+  a 1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px: las cuatro
+  escenas miden exactamente lo mismo en cada viewport (`1440 × 1008`,
+  `1024 × 860`, `768 × 1008`, `390 × 945` y `320 × 720` px) y comparten
+  posición, `transform`, máscara y velo inferior; `scrollWidth` igual a
+  `clientWidth`, sin imágenes rotas, sin errores de consola y solo peticiones a
+  `localhost:5174`. Capturas de referencia en
+  `/tmp/opencode/escenas-jv40-*.png`.
+
+Puerta técnica: `npm run typecheck` sin errores; `npm test` con 25 ficheros y
+328 pruebas en verde; `npm run lint` con 0 errores, 36 avisos y 1 informativo
+preexistentes; `npm run build` correcto (`index-C5ZcAJdu.css` 157,20 kB;
+`index-C6nud43J.js` 267,11 kB).
+
+Límites: la aceptación visual y el commit quedan pendientes de confirmación
+del PO.

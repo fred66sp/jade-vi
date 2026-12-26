@@ -431,6 +431,7 @@ describe("portada de Jade VI", () => {
     expect(app.find(".preparacion").exists()).toBe(true);
     expect(app.find(".vista-configuracion .contenedor").exists()).toBe(true);
     expect(app.get(".vista-configuracion-escena").attributes("aria-hidden")).toBe("true");
+    expect(app.get(".vista-configuracion-escena").classes()).toContain("escena-ambiental");
     expect(app.get(".vista-configuracion .vista-cabecera").classes()).toContain("panel");
   });
 });
@@ -480,6 +481,7 @@ describe("preparación de partida", () => {
     const empezar = app.findAll(".preparacion button").find((b) => b.text() === "Empezar partida");
     await empezar?.trigger("click");
     expect(expuesta(app).vista).toBe("juego");
+    expect(app.get(".vista-juego-escena").classes()).toContain("escena-ambiental");
     expect(app.find(".tablero").exists()).toBe(true);
     expect(app.get(".arena-chips").text()).toContain("Caballería");
     expect(app.get(".arena-chips").text()).toContain("Experto");

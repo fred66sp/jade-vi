@@ -114,6 +114,7 @@ afterEach(() => {
 describe("VistaProgreso sin partidas", () => {
   it("muestra el estado vacío honesto sin cifras ni gráficos y emite jugar", async () => {
     const app = montar({ historial: [], logros: [], hoy: "2026-12-10" });
+    expect(app.get(".vista-progreso-escena").classes()).toContain("escena-ambiental");
     expect(app.get("h1").text()).toBe("Tu progreso");
     expect(app.text()).toContain("Aún no hay partidas registradas");
     expect(app.find(".kpis").exists()).toBe(false);

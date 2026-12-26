@@ -166,7 +166,7 @@ export default defineComponent({
 
 <template>
   <section class="vista-progreso" aria-labelledby="titulo-progreso">
-    <div class="vista-progreso-escena" aria-hidden="true" />
+    <div class="vista-progreso-escena escena-ambiental" aria-hidden="true" />
     <div class="contenedor vista-progreso-contenido">
       <header class="cabecera panel">
         <p class="etiqueta">{{ texto("progreso.capitulo") }}</p>
@@ -399,25 +399,7 @@ export default defineComponent({
   color: var(--jv-text);
 }
 .vista-progreso-escena {
-  position: absolute;
-  inset: -1.5rem 0 auto 0;
-  z-index: -1;
-  height: min(62svh, 600px);
-  pointer-events: none;
   background: var(--jv-escena-honores) center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
-}
-.vista-progreso-escena::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
-    var(--jv-bg) 100%
-  );
 }
 .vista-progreso-contenido {
   display: grid;

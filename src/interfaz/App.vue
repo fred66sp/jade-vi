@@ -1892,7 +1892,7 @@ export default defineComponent({
         class="vista-configuracion"
         aria-labelledby="titulo-configuracion"
       >
-        <div class="vista-configuracion-escena" aria-hidden="true" />
+        <div class="vista-configuracion-escena escena-ambiental" aria-hidden="true" />
         <div class="contenedor">
           <header class="vista-cabecera panel">
             <p class="etiqueta">{{ texto("config.capitulo") }}</p>
@@ -1926,7 +1926,7 @@ export default defineComponent({
 
       <!-- Vista Jugar / Duelo: Cámara de Estrategia -->
       <section v-else class="vista-juego" aria-labelledby="titulo-juego">
-        <div class="vista-juego-escena" aria-hidden="true" />
+        <div class="vista-juego-escena escena-ambiental" aria-hidden="true" />
         <div class="contenedor">
           <div class="arena" :inert="modal !== null ? 'true' : undefined">
             <header class="arena-cabecera">
@@ -3084,29 +3084,7 @@ p {
 }
 
 .vista-juego-escena {
-  position: absolute;
-  top: -1.5rem;
-  left: 50%;
-  z-index: -1;
-  width: 100vw;
-  height: clamp(720px, 112svh, 1020px);
-  transform: translateX(-50%);
-  pointer-events: none;
   background: var(--jv-escena-duelo) center 28% / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
-}
-.vista-juego-escena::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--jv-bg) 4%, transparent) 60%,
-    color-mix(in srgb, var(--jv-bg) 68%, transparent) 88%,
-    var(--jv-bg) 100%
-  );
 }
 
 .inicio-identidad {
@@ -3911,25 +3889,7 @@ p {
   color: var(--jv-text);
 }
 .vista-configuracion-escena {
-  position: absolute;
-  inset: -1.5rem 0 auto 0;
-  z-index: -1;
-  height: min(62svh, 600px);
-  pointer-events: none;
   background: var(--jv-escena-honores) center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 56%, transparent 100%);
-}
-.vista-configuracion-escena::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
-    var(--jv-bg) 100%
-  );
 }
 .vista-configuracion *,
 .vista-configuracion *::before,

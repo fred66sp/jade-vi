@@ -244,7 +244,7 @@ export default defineComponent({
 
 <template>
   <section class="academia" :aria-labelledby="leccion ? 'titulo-leccion' : 'titulo-academia'">
-    <div class="academia-escena" aria-hidden="true" />
+    <div class="academia-escena escena-ambiental" aria-hidden="true" />
     <div class="contenedor academia-contenido">
       <template v-if="!leccion">
         <header class="cabecera panel">
@@ -525,26 +525,7 @@ export default defineComponent({
 }
 
 .academia-escena {
-  position: absolute;
-  inset: -1.5rem 0 auto 0;
-  z-index: -1;
-  height: min(64svh, 620px);
-  pointer-events: none;
   background: var(--jv-escena-biblioteca) center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
-}
-
-.academia-escena::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
-    var(--jv-bg) 100%
-  );
 }
 
 .academia-contenido {
@@ -1230,10 +1211,6 @@ p {
 @media (max-width: 640px) {
   .catalogo {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .academia-escena {
-    height: min(52svh, 460px);
   }
 }
 
