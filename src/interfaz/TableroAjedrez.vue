@@ -758,35 +758,41 @@ export default defineComponent({
   fill: var(--jv-board-dark);
 }
 .marca-ultima {
-  fill: none;
+  fill: color-mix(in srgb, var(--jv-board-last) 16%, transparent);
   stroke: var(--jv-board-last);
-  stroke-width: 3;
-  stroke-dasharray: 8 5;
+  stroke-width: 2.6;
+  stroke-dasharray: 7 4;
 }
 .marca-seleccion {
-  fill: none;
+  fill: color-mix(in srgb, var(--jv-board-select) 20%, transparent);
   stroke: var(--jv-board-select);
-  stroke-width: 5;
+  stroke-width: 4.5;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--jv-board-select) 65%, transparent));
 }
 .marca-jaque {
-  fill: none;
+  fill: color-mix(in srgb, var(--jv-board-check) 18%, transparent);
   stroke: var(--jv-board-check);
-  stroke-width: 4;
+  stroke-width: 4.2;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--jv-board-check) 75%, transparent));
 }
 .marca-legal {
   fill: var(--jv-board-legal);
   stroke: var(--jv-board-coord);
-  stroke-width: 2;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--jv-board-frame) 70%, transparent));
 }
 .marca-captura circle {
-  fill: none;
+  fill: color-mix(in srgb, var(--jv-board-capture) 16%, transparent);
   stroke: var(--jv-board-capture);
   stroke-width: 4;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--jv-board-capture) 55%, transparent));
 }
 .marca-captura .marca-captura-exterior {
-  stroke-width: 1.6;
+  fill: none;
+  stroke-width: 1.8;
   stroke-dasharray: 4 4;
-  opacity: 0.85;
+  opacity: 0.9;
+  filter: none;
 }
 .pieza {
   pointer-events: none;

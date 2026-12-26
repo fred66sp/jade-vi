@@ -102,7 +102,12 @@ y arena) en `App.vue`; región
 `aria-live="polite"` para anuncios; piezas, casillas, logros y estados con texto
 o símbolo además del color; `prefers-reduced-motion` en `tema.css` y los
 componentes; sonido opcional que no construye `AudioContext` si está desactivado.
-El detalle de tokens y componentes está en [`DESIGN.md`](DESIGN.md).
+En el refinamiento de El duelo (`jv-37`) las bandejas de capturas exponen el
+tipo y la cantidad de piezas con texto accesible, la cartela de turno y los
+paneles alternan texto e indicadores además del color, y la Crónica del duelo
+mantiene la notación y añade marcas de bando y de última jugada; los diálogos
+modales se conservan con fondo inerte y foco gestionado. El detalle de tokens y
+componentes está en [`DESIGN.md`](DESIGN.md).
 
 En la sesión real de Chromium headless registrada en
 [`verificacion.md`](verificacion.md) (sección 6.6) se observó teclado real en el

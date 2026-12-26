@@ -68,7 +68,7 @@ import {
 } from "../progresion/index.ts";
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
-import { imagenCondecoracion, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
+import { imagenCondecoracion, imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
 import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
@@ -84,6 +84,13 @@ export { RETRATO_PERSONAJE, RETRATO_RIVAL };
 
 type Vista = "inicio" | "configuracion" | "juego" | "progreso" | "academia";
 type Confirmacion = "nueva" | "abandono" | null;
+
+interface CapturaVista {
+  readonly clave: string;
+  readonly imagen: string;
+  readonly etiqueta: string;
+  readonly cantidad: number;
+}
 
 export const DURACION_CELEBRACION_MS = 1600;
 export const DURACION_RESPLANDOR_MS = 1100;
@@ -399,29 +406,82 @@ export default defineComponent({
       if (!serie) return 0;
       return serieTerminada(serie) ? Math.min(3, serie.ronda) : Math.min(3, serie.ronda + 1);
     },
-    capturas(): { blancas: string[]; negras: string[] } {
+    bandoRival(): Bando {
+      const colorHumano = this.partida?.colorHumano ?? "blancas";
+      return colorHumano === "blancas" ? "negras" : "blancas";
+    },
+    resultadoTipo(): Resultado | null {
       const partida = this.partida;
-      if (!partida) return { blancas: [], negras: [] };
+      if (!partida || !partidaTerminada(partida)) return null;
+      return resultadoPartida(partida);
+    },
+    turnoDesafiante(): boolean {
+      return this.partida !== null && esTurnoHumano(this.partida) && !this.pensando;
+    },
+    turnoAdversario(): boolean {
+      return this.partida !== null && esTurnoMaquina(this.partida);
+    },
+    etiquetaTurno(): ClaveTexto {
+      if (this.partida && partidaTerminada(this.partida)) return "juego.partidaFinalizada";
+      if (this.turnoAdversario) return "juego.turnoAdversario";
+      return "juego.turnoDesafiante";
+    },
+    clasesEstadoTurno(): Record<string, boolean> {
+      const partida = this.partida;
+      return {
+        [`turno-${partida?.estado.turno ?? "blancas"}`]: true,
+        "turno-desafiante": this.turnoDesafiante,
+        "turno-adversario": this.turnoAdversario,
+        "turno-pensando": this.pensando || this.turnoAdversario,
+        "turno-jaque": this.enJaque,
+        "turno-final": this.resultadoTipo !== null,
+        [`resultado-${this.resultadoTipo ?? "en-curso"}`]: this.resultadoTipo !== null,
+      };
+    },
+    estadoDesafianteTexto(): string {
+      const partida = this.partida;
+      if (!partida) return "";
+      if (!partidaTerminada(partida) && (this.pensando || esTurnoMaquina(partida))) {
+        return this.texto("juego.enEspera");
+      }
+      return this.estadoTexto;
+    },
+    estadoRivalTexto(): string {
+      const partida = this.partida;
+      if (!partida) return "";
+      if (partidaTerminada(partida)) return this.texto("juego.partidaFinalizada");
+      if (this.pensando || esTurnoMaquina(partida)) return this.texto("juego.turnoMaquina");
+      return this.texto("juego.enEspera");
+    },
+    capturasVista(): { desafiante: CapturaVista[]; adversario: CapturaVista[] } {
+      const partida = this.partida;
+      if (!partida) return { desafiante: [], adversario: [] };
       let estado = crearEstadoInicial(partida.estado.variante);
-      const blancas: string[] = [];
-      const negras: string[] = [];
+      const desafiante: Pieza[] = [];
+      const adversario: Pieza[] = [];
       for (const movimiento of partida.estado.historial) {
         const capturada: Pieza | null = estado.tablero[movimiento.hasta] ?? null;
-        if (capturada) {
-          const nombre = nombrePieza(capturada.tipo);
-          if (capturada.bando === "blancas") blancas.push(nombre);
-          else negras.push(nombre);
+        const movedora: Pieza | null = estado.tablero[movimiento.desde] ?? null;
+        if (capturada && movedora) {
+          if (movedora.bando === partida.colorHumano) desafiante.push(capturada);
+          else adversario.push(capturada);
         }
         const resultado = aplicarMovimiento(estado, movimiento);
         if (!resultado.ok) break;
         estado = resultado.estado;
       }
-      return { blancas, negras };
+      return {
+        desafiante: this.agruparCapturas(desafiante),
+        adversario: this.agruparCapturas(adversario),
+      };
     },
-    movimientosVista(): { indice: number; notacion: string }[] {
-      return (this.partida?.estado.historial ?? []).map((movimiento, indice) => ({
+    movimientosVista(): { indice: number; notacion: string; bando: Bando; esUltima: boolean }[] {
+      const historial = this.partida?.estado.historial ?? [];
+      return historial.map((movimiento, indice) => ({
         indice: indice + 1,
         notacion: notacionMovimiento(movimiento),
+        bando: indice % 2 === 0 ? "blancas" : "negras",
+        esUltima: indice === historial.length - 1,
       }));
     },
     logrosVista(): LogroVitrina[] {
@@ -476,9 +536,6 @@ export default defineComponent({
         "--p-dur": `${1000 + ((indice * 137) % 401)}ms`,
       }));
     },
-    colorTurno(): string {
-      return this.partida?.estado.turno ?? "blancas";
-    },
     retratoHumano(): string {
       return this.partida
         ? this.retratoPersonaje(this.partida.personaje)
@@ -491,7 +548,7 @@ export default defineComponent({
       return this.partida ? this.nombrePersonaje(this.partida.personaje) : "";
     },
     nombreRivalActual(): string {
-      return this.nombreNivel(this.partida?.nivel ?? this.nivel);
+      return this.nombreRival(this.partida?.nivel ?? this.nivel);
     },
   },
   watch: {
@@ -526,6 +583,13 @@ export default defineComponent({
     },
     vista(nueva: Vista) {
       if (nueva === "juego" && this.modal === null) this.dispararResplandor();
+      if (nueva === "juego") this.desplazarHistorial();
+    },
+    movimientosVista: {
+      flush: "post",
+      handler(): void {
+        this.desplazarHistorial();
+      },
     },
     logroActual: {
       flush: "post",
@@ -613,6 +677,38 @@ export default defineComponent({
     },
     nombreBando(bando: Bando): string {
       return this.texto(bando === "blancas" ? "juego.blancas" : "juego.negras");
+    },
+    desplazarHistorial(): void {
+      void this.$nextTick().then(() => {
+        const lista = this.$refs.historialLista as HTMLOListElement | null | undefined;
+        if (lista) lista.scrollTop = lista.scrollHeight;
+      });
+    },
+    agruparCapturas(piezas: readonly Pieza[]): CapturaVista[] {
+      const orden: readonly Pieza["tipo"][] = ["Q", "R", "B", "N", "P", "K"];
+      const cuenta = new Map<Pieza["tipo"], { bando: Bando; cantidad: number }>();
+      for (const pieza of piezas) {
+        const actual = cuenta.get(pieza.tipo);
+        if (actual) actual.cantidad += 1;
+        else cuenta.set(pieza.tipo, { bando: pieza.bando, cantidad: 1 });
+      }
+      const grupos: CapturaVista[] = [];
+      for (const tipo of orden) {
+        const grupo = cuenta.get(tipo);
+        if (!grupo) continue;
+        const bando = grupo.bando;
+        grupos.push({
+          clave: `${bando}-${tipo}`,
+          imagen: imagenPieza(bando, tipo),
+          etiqueta: this.texto("juego.capturaAccesible", {
+            pieza: nombrePieza(tipo),
+            bando: this.nombreBando(bando),
+            cantidad: grupo.cantidad,
+          }),
+          cantidad: grupo.cantidad,
+        });
+      }
+      return grupos;
     },
     cambiarVista(vista: Vista, leccionAcademia: string | null = null): void {
       if (vista === "juego") {
@@ -1829,22 +1925,45 @@ export default defineComponent({
         <div class="contenedor">
           <div class="arena" :inert="modal !== null ? 'true' : undefined">
             <header class="arena-cabecera">
-              <div class="arena-titulo">
-                <p class="etiqueta">{{ texto("juego.duelo") }}</p>
+              <p class="etiqueta arena-capitulo">{{ texto("juego.capitulo") }}</p>
+              <div class="arena-titulo-fila">
+                <img
+                  class="arena-ornamento"
+                  src="/art/jade-vi/ornamentos/separador.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width="256"
+                  height="34"
+                  decoding="async"
+                >
                 <h1 id="titulo-juego">{{ texto("juego.duelo") }}</h1>
+                <img
+                  class="arena-ornamento arena-ornamento-der"
+                  src="/art/jade-vi/ornamentos/separador.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width="256"
+                  height="34"
+                  decoding="async"
+                >
               </div>
-              <div v-if="partida" class="arena-chips">
-                <span class="chip">{{ nombreVariante(partida.estado.variante) }}</span>
-                <span class="chip">{{ nombreModo(partida.modo) }}</span>
-                <span class="chip">{{ nombreNivel(partida.nivel) }}</span>
-                <span class="chip">{{ texto("juego.color") }}: {{ nombreBando(partida.colorHumano) }}</span>
-              </div>
+              <p v-if="partida" class="arena-chips">
+                <span class="arena-dato">{{ nombreVariante(partida.estado.variante) }}</span>
+                <span class="arena-dato">{{ nombreModo(partida.modo) }}</span>
+                <span class="arena-dato">{{ nombreNivel(partida.nivel) }}</span>
+                <span class="arena-dato"
+                  >{{ texto("juego.color") }}: {{ nombreBando(partida.colorHumano) }}</span
+                >
+              </p>
             </header>
 
             <div class="arena-disposicion">
-              <div class="arena-columna">
-                <aside v-if="partida" class="panel-jugador humano panel">
-                  <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
+              <div class="arena-columna arena-columna-izq">
+                <aside v-if="partida" class="panel-jugador humano panel" :class="{ activo: turnoDesafiante }">
+                  <div class="jugador-cabecera">
+                    <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
+                    <span v-if="turnoDesafiante" class="jugador-turno-sello" aria-hidden="true">◆</span>
+                  </div>
                   <div class="retrato-marco">
                     <img
                       class="retrato"
@@ -1855,7 +1974,10 @@ export default defineComponent({
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
-                  <p class="estado">{{ estadoTexto }}</p>
+                  <p class="jugador-meta">
+                    {{ texto("juego.color") }}: {{ nombreBando(partida.colorHumano) }}
+                  </p>
+                  <p class="estado">{{ estadoDesafianteTexto }}</p>
                   <dl class="jugador-datos">
                     <div>
                       <dt>{{ texto("juego.tiempo") }}</dt>
@@ -1874,22 +1996,72 @@ export default defineComponent({
                   </dl>
                 </aside>
 
+                <section
+                  v-if="partida"
+                  class="bandeja-capturas bandeja-desafiante"
+                  :aria-label="texto('juego.capturasDesafiante')"
+                >
+                  <h2 class="etiqueta bandeja-titulo">{{ texto("juego.capturasDesafiante") }}</h2>
+                  <p v-if="capturasVista.desafiante.length === 0" class="bandeja-vacio">
+                    {{ texto("juego.sinCapturas") }}
+                  </p>
+                  <ul v-else class="bandeja-lista">
+                    <li v-for="captura in capturasVista.desafiante" :key="captura.clave" class="captura">
+                      <img
+                        class="captura-pieza"
+                        :src="captura.imagen"
+                        alt=""
+                        aria-hidden="true"
+                        width="256"
+                        height="360"
+                        loading="lazy"
+                        decoding="async"
+                      >
+                      <span v-if="captura.cantidad > 1" class="captura-contador" aria-hidden="true">
+                        ×{{ captura.cantidad }}
+                      </span>
+                      <span class="sr-only">{{ captura.etiqueta }}</span>
+                    </li>
+                  </ul>
+                </section>
+
                 <section v-if="partida" class="juego-historial panel" aria-labelledby="titulo-historial">
-                  <h2 id="titulo-historial" class="etiqueta">{{ texto("juego.historial") }}</h2>
-                  <p v-if="movimientosVista.length === 0">{{ texto("juego.historialVacio") }}</p>
-                  <ol v-else class="historial-lista">
-                    <li v-for="movimiento in movimientosVista" :key="movimiento.indice">
+                  <header class="cronica-cabecera">
+                    <h2 id="titulo-historial" class="cronica-titulo">{{ texto("juego.cronica") }}</h2>
+                    <span class="cronica-filete" aria-hidden="true" />
+                  </header>
+                  <div v-if="movimientosVista.length === 0" class="cronica-vacia">
+                    <span class="cronica-vacia-marca" aria-hidden="true">◆</span>
+                    <p>{{ texto("juego.historialVacio") }}</p>
+                  </div>
+                  <ol v-else ref="historialLista" class="historial-lista">
+                    <li
+                      v-for="movimiento in movimientosVista"
+                      :key="movimiento.indice"
+                      class="historial-fila"
+                      :class="[`historial-${movimiento.bando}`, { 'historial-ultima': movimiento.esUltima }]"
+                    >
                       <span class="historial-numero">{{ movimiento.indice }}.</span>
+                      <span
+                        class="historial-marca"
+                        :class="`historial-marca-${movimiento.bando}`"
+                        aria-hidden="true"
+                      />
                       <span class="historial-notacion">{{ movimiento.notacion }}</span>
+                      <span class="sr-only">{{ nombreBando(movimiento.bando) }}</span>
+                      <span v-if="movimiento.esUltima" class="sr-only">
+                        {{ texto("juego.ultimaJugada") }}
+                      </span>
                     </li>
                   </ol>
                 </section>
               </div>
 
               <div class="mesa-juego">
-                <div class="estado-turno" :class="`turno-${colorTurno}`">
+                <div class="estado-turno" :class="clasesEstadoTurno">
                   <span class="estado-punto" aria-hidden="true" />
-                  <span>{{ estadoTexto }}</span>
+                  <span class="estado-turno-rol">{{ texto(etiquetaTurno) }}</span>
+                  <span class="estado-turno-texto">{{ estadoTexto }}</span>
                   <span v-if="enJaque" class="chip aviso-jaque">{{ texto("juego.enJaque") }}</span>
                   <span v-if="pensando" class="chip calculando">{{ texto("juego.calculando") }}</span>
                 </div>
@@ -1930,9 +2102,12 @@ export default defineComponent({
                 />
               </div>
 
-              <div class="arena-columna">
-                <aside v-if="partida" class="panel-jugador rival panel">
-                  <span class="etiqueta">{{ texto("juego.adversario") }}</span>
+              <div class="arena-columna arena-columna-der">
+                <aside v-if="partida" class="panel-jugador rival panel" :class="{ activo: turnoAdversario }">
+                  <div class="jugador-cabecera">
+                    <span class="etiqueta">{{ texto("juego.adversario") }}</span>
+                    <span v-if="turnoAdversario" class="jugador-turno-sello" aria-hidden="true">◆</span>
+                  </div>
                   <div class="retrato-marco">
                     <img
                       class="retrato"
@@ -1943,63 +2118,112 @@ export default defineComponent({
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
-                  <p class="estado">{{ texto("juego.adversario") }} · {{ nombreNivel(partida.nivel) }}</p>
-                  <div class="capturas">
-                    <span class="etiqueta">{{ texto("juego.piezasCapturadas") }}</span>
-                    <p v-if="capturas.blancas.length === 0 && capturas.negras.length === 0">
-                      {{ texto("juego.sinCapturas") }}
-                    </p>
-                    <div v-else>
-                      <p v-if="capturas.blancas.length > 0">
-                        {{ texto("juego.capturasBlancas") }}: {{ capturas.blancas.join(", ") }}
-                      </p>
-                      <p v-if="capturas.negras.length > 0">
-                        {{ texto("juego.capturasNegras") }}: {{ capturas.negras.join(", ") }}
-                      </p>
+                  <p class="jugador-nivel">{{ nombreNivel(partida.nivel) }}</p>
+                  <p class="estado">{{ estadoRivalTexto }}</p>
+                  <dl class="jugador-datos">
+                    <div>
+                      <dt>{{ texto("juego.color") }}</dt>
+                      <dd>{{ nombreBando(bandoRival) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ texto("juego.movimientos") }}</dt>
+                      <dd>{{ partida.estado.historial.length }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ texto("juego.tiempo") }}</dt>
+                      <dd>{{ formatearDuracion(duracionTranscurrida()) }}</dd>
+                    </div>
+                  </dl>
+                </aside>
+
+                <section
+                  v-if="partida"
+                  class="bandeja-capturas bandeja-adversario"
+                  :aria-label="texto('juego.capturasAdversario')"
+                >
+                  <h2 class="etiqueta bandeja-titulo">{{ texto("juego.capturasAdversario") }}</h2>
+                  <p v-if="capturasVista.adversario.length === 0" class="bandeja-vacio">
+                    {{ texto("juego.sinCapturas") }}
+                  </p>
+                  <ul v-else class="bandeja-lista">
+                    <li v-for="captura in capturasVista.adversario" :key="captura.clave" class="captura">
+                      <img
+                        class="captura-pieza"
+                        :src="captura.imagen"
+                        alt=""
+                        aria-hidden="true"
+                        width="256"
+                        height="360"
+                        loading="lazy"
+                        decoding="async"
+                      >
+                      <span v-if="captura.cantidad > 1" class="captura-contador" aria-hidden="true">
+                        ×{{ captura.cantidad }}
+                      </span>
+                      <span class="sr-only">{{ captura.etiqueta }}</span>
+                    </li>
+                  </ul>
+                </section>
+
+                <section v-if="partida" class="acciones-panel" aria-labelledby="titulo-acciones">
+                  <h2 id="titulo-acciones" class="etiqueta acciones-titulo">{{ texto("juego.acciones") }}</h2>
+                  <div class="juego-acciones">
+                    <div class="acciones-grupo">
+                      <h3 class="etiqueta acciones-grupo-titulo">{{ texto("juego.ayudasJuego") }}</h3>
+                      <button
+                        class="boton accion-ayuda accion-jade"
+                        type="button"
+                        :disabled="!sugerirDisponible"
+                        @click="pedirSugerencia"
+                      >
+                        <Icono nombre="flecha" />
+                        <span>{{ texto("juego.sugerir") }}</span>
+                      </button>
+                      <button
+                        class="boton accion-ayuda accion-oro"
+                        type="button"
+                        :disabled="!avisoDisponible"
+                        @click="pedirAviso"
+                      >
+                        <Icono nombre="pista" />
+                        <span>{{ texto("juego.aviso") }}</span>
+                      </button>
+                      <button
+                        class="boton accion-ayuda accion-laca"
+                        type="button"
+                        :disabled="!deshacerDisponible"
+                        @click="deshacer"
+                      >
+                        <Icono nombre="deshacer" />
+                        <span>{{ texto("juego.deshacer") }}</span>
+                      </button>
+                    </div>
+                    <div class="acciones-grupo">
+                      <h3 class="etiqueta acciones-grupo-titulo">{{ texto("juego.gestionPartida") }}</h3>
+                      <button
+                        v-if="serie && serieCompleta && !resultadoAbierto"
+                        class="boton primario accion-jade"
+                        type="button"
+                        @click="siguienteRonda"
+                      >
+                        <Icono nombre="jugar" />
+                        <span>{{ texto("juego.otraPartida") }}</span>
+                      </button>
+                      <button
+                        class="boton accion-gestion accion-laca"
+                        type="button"
+                        @click="solicitarNuevaPartida"
+                      >
+                        <Icono nombre="reiniciar" />
+                        <span>{{ texto("juego.nuevaPartida") }}</span>
+                      </button>
+                      <button class="boton accion-abandonar" type="button" @click="solicitarAbandono">
+                        <Icono nombre="cerrar" />
+                        <span>{{ texto("juego.abandonar") }}</span>
+                      </button>
                     </div>
                   </div>
-                  <h3 class="acciones-titulo etiqueta">{{ texto("juego.acciones") }}</h3>
-                  <div class="juego-acciones">
-                    <button
-                      v-if="serie && serieCompleta && !resultadoAbierto"
-                      class="boton primario"
-                      type="button"
-                      @click="siguienteRonda"
-                    >
-                      {{ texto("juego.otraPartida") }}
-                    </button>
-                    <button class="boton secundario" type="button" @click="solicitarNuevaPartida">
-                      {{ texto("juego.nuevaPartida") }}
-                    </button>
-                    <button class="boton secundario" type="button" @click="solicitarAbandono">
-                      {{ texto("juego.abandonar") }}
-                    </button>
-                    <button
-                      class="boton secundario"
-                      type="button"
-                      :disabled="!sugerirDisponible"
-                      @click="pedirSugerencia"
-                    >
-                      {{ texto("juego.sugerir") }}
-                    </button>
-                    <button
-                      class="boton secundario"
-                      type="button"
-                      :disabled="!avisoDisponible"
-                      @click="pedirAviso"
-                    >
-                      {{ texto("juego.aviso") }}
-                    </button>
-                    <button
-                      class="boton secundario"
-                      type="button"
-                      :disabled="!deshacerDisponible"
-                      @click="deshacer"
-                    >
-                      {{ texto("juego.deshacer") }}
-                    </button>
-                  </div>
-                </aside>
+                </section>
               </div>
             </div>
 
@@ -2014,105 +2238,114 @@ export default defineComponent({
             </div>
           </div>
         </div>
-
-        <!-- Diálogos modales -->
-        <div v-if="modal" class="velo" aria-hidden="true" />
-
-        <section
-          v-if="modal === 'confirmacion'"
-          class="dialogo confirmacion panel"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-confirmacion"
-          ref="dialogoConfirmacion"
-          tabindex="-1"
-          @keydown.esc="cancelarConfirmacion"
-          @keydown="alPulsarDialogo"
-        >
-          <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
-          <h2 id="titulo-confirmacion">
-            {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandono" : "juego.confirmarNueva") }}
-          </h2>
-          <div class="dialogo-acciones">
-            <button
-              class="boton secundario"
-              type="button"
-              ref="cancelarConfirmacion"
-              @click="cancelarConfirmacion"
-            >
-              {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandonoNo" : "juego.confirmarNo") }}
-            </button>
-            <button
-              class="boton primario"
-              type="button"
-              @click="confirmacion === 'abandono' ? confirmarAbandono() : confirmarNueva()"
-            >
-              {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandonoSi" : "juego.confirmarSi") }}
-            </button>
-          </div>
-        </section>
-
-        <section
-          v-if="modal === 'logro' && logroActualVista"
-          class="dialogo desbloqueo panel"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-desbloqueo"
-          ref="dialogoLogro"
-          tabindex="-1"
-          @keydown.esc="cerrarLogro"
-          @keydown="alPulsarDialogo"
-        >
-          <p class="etiqueta">{{ texto("desbloqueo.etiqueta") }}</p>
-          <h2 id="titulo-desbloqueo">{{ logroActualVista.nombre }}</h2>
-          <img
-            class="desbloqueo-medalla"
-            :src="logroActualVista.imagen"
-            alt=""
-            aria-hidden="true"
-            width="128"
-            height="128"
-          >
-          <p>{{ logroActualVista.descripcion }}</p>
-          <p class="etiqueta">{{ texto("desbloqueo.distincion") }}</p>
-          <button class="boton primario" type="button" @click="cerrarLogro">
-            {{ texto("desbloqueo.continuar") }}
-          </button>
-        </section>
-
-        <section
-          v-if="modal === 'resultado' && resultadoVista"
-          class="dialogo resultado panel"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-resultado"
-          ref="dialogoResultado"
-          tabindex="-1"
-          @keydown.esc="cerrarResultado"
-          @keydown="alPulsarDialogo"
-        >
-          <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
-          <h2 id="titulo-resultado">{{ resultadoVista.titulo }}</h2>
-          <p>{{ resultadoVista.texto }}</p>
-          <p v-if="resultadoVista.motivo" class="chip">
-            {{ texto("resultado.motivo", { motivo: resultadoVista.motivo }) }}
-          </p>
-          <p v-if="serieTerminadaVista" class="serie-resultado">{{ serieTerminadaVista }}</p>
-          <div class="dialogo-acciones">
-            <button
-              class="boton primario"
-              type="button"
-              @click="serieAbierta ? siguienteRonda() : empezarPartida()"
-            >
-              {{ texto(serieAbierta ? "juego.siguienteRonda" : "juego.otraPartida") }}
-            </button>
-            <button class="boton secundario" type="button" @click="cerrarResultado">
-              {{ texto("resultado.cerrar") }}
-            </button>
-          </div>
-        </section>
       </section>
     </main>
+    <!-- Diálogos modales -->
+    <div v-if="modal" class="velo" :class="{ 'velo-resultado': modal === 'resultado' }" aria-hidden="true" />
+
+    <section
+      v-if="modal === 'confirmacion'"
+      class="dialogo confirmacion panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-confirmacion"
+      ref="dialogoConfirmacion"
+      tabindex="-1"
+      @keydown.esc="cancelarConfirmacion"
+      @keydown="alPulsarDialogo"
+    >
+      <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
+      <h2 id="titulo-confirmacion">
+        {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandono" : "juego.confirmarNueva") }}
+      </h2>
+      <div class="dialogo-acciones">
+        <button
+          class="boton secundario"
+          type="button"
+          ref="cancelarConfirmacion"
+          @click="cancelarConfirmacion"
+        >
+          {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandonoNo" : "juego.confirmarNo") }}
+        </button>
+        <button
+          class="boton primario"
+          type="button"
+          @click="confirmacion === 'abandono' ? confirmarAbandono() : confirmarNueva()"
+        >
+          {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandonoSi" : "juego.confirmarSi") }}
+        </button>
+      </div>
+    </section>
+
+    <section
+      v-if="modal === 'logro' && logroActualVista"
+      class="dialogo desbloqueo panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-desbloqueo"
+      ref="dialogoLogro"
+      tabindex="-1"
+      @keydown.esc="cerrarLogro"
+      @keydown="alPulsarDialogo"
+    >
+      <p class="etiqueta">{{ texto("desbloqueo.etiqueta") }}</p>
+      <h2 id="titulo-desbloqueo">{{ logroActualVista.nombre }}</h2>
+      <img
+        class="desbloqueo-medalla"
+        :src="logroActualVista.imagen"
+        alt=""
+        aria-hidden="true"
+        width="128"
+        height="128"
+      >
+      <p>{{ logroActualVista.descripcion }}</p>
+      <p class="etiqueta">{{ texto("desbloqueo.distincion") }}</p>
+      <button class="boton primario" type="button" @click="cerrarLogro">
+        {{ texto("desbloqueo.continuar") }}
+      </button>
+    </section>
+
+    <section
+      v-if="modal === 'resultado' && resultadoVista"
+      class="dialogo resultado panel"
+      :class="resultadoTipo ? `resultado-${resultadoTipo}` : undefined"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-resultado"
+      ref="dialogoResultado"
+      tabindex="-1"
+      @keydown.esc="cerrarResultado"
+      @keydown="alPulsarDialogo"
+    >
+      <img
+        class="dialogo-ornamento"
+        src="/art/jade-vi/ornamentos/separador.webp"
+        alt=""
+        aria-hidden="true"
+        width="256"
+        height="34"
+        decoding="async"
+      >
+      <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
+      <h2 id="titulo-resultado">{{ resultadoVista.titulo }}</h2>
+      <p class="resultado-texto">{{ resultadoVista.texto }}</p>
+      <p v-if="resultadoVista.motivo" class="chip resultado-motivo">
+        {{ texto("resultado.motivo", { motivo: resultadoVista.motivo }) }}
+      </p>
+      <p v-if="serieTerminadaVista" class="serie-resultado">{{ serieTerminadaVista }}</p>
+      <div class="dialogo-acciones">
+        <button
+          class="boton primario"
+          type="button"
+          @click="serieAbierta ? siguienteRonda() : empezarPartida()"
+        >
+          {{ texto(serieAbierta ? "juego.siguienteRonda" : "juego.otraPartida") }}
+        </button>
+        <button class="boton secundario" type="button" @click="cerrarResultado">
+          {{ texto("resultado.cerrar") }}
+        </button>
+      </div>
+    </section>
 
     <footer
       class="pie"
@@ -3716,186 +3949,631 @@ p {
 }
 
 .vista-juego {
+  --mesa-padding: 8px;
   position: relative;
   isolation: isolate;
-  padding-block: 0.65rem 2.5rem;
+  padding-block: 0.15rem 0.35rem;
 }
-
+.vista-juego .contenedor {
+  width: min(100% - 2rem, 1360px);
+}
 .arena {
   position: relative;
 }
 .arena-cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.55rem 1.2rem;
-  margin-bottom: 0.9rem;
-  padding: 0.65rem 0.95rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-border));
-  border-radius: var(--jv-radius-l);
-  background: color-mix(in srgb, var(--jv-bg) 92%, transparent);
-  box-shadow: var(--jv-shadow-soft);
-  backdrop-filter: blur(7px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  margin-bottom: 0.35rem;
+  padding: 0.12rem 1rem 0.08rem;
+  text-align: center;
 }
-.arena-titulo h1 {
-  margin: 0.1rem 0 0;
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  line-height: var(--jv-leading-display);
+.arena-cabecera::before {
+  content: "";
+  position: absolute;
+  inset: -0.4rem 5% -0.3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(8, 20, 17, 0.74) 0%,
+    rgba(8, 20, 17, 0.46) 48%,
+    transparent 82%
+  );
 }
-.arena-titulo .etiqueta {
+.arena-capitulo {
   margin: 0;
+  color: #f0d48e;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  letter-spacing: 0.22em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+}
+.arena-titulo-fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.65rem, 2vw, 1.4rem);
+  width: 100%;
+}
+.arena-ornamento {
+  display: block;
+  flex: 0 1 clamp(54px, 11vw, 150px);
+  min-width: 0;
+  height: auto;
+  opacity: 0.88;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+}
+.arena-ornamento-der {
+  transform: scaleX(-1);
+}
+.arena-titulo-fila h1 {
+  flex: 0 1 auto;
+  margin: 0;
+  padding-inline: 0.15rem;
+  background-image: var(--jv-title-gradient-inverse);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #fbf5e8;
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.7rem);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
 }
 .arena-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem 0;
+  margin: 0.22rem 0 0;
+  color: #f2e6cf;
+  font-family: var(--jv-font-mono);
+  font-size: clamp(0.68rem, 0.64rem + 0.16vw, 0.76rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.78);
+}
+.arena-dato {
+  display: inline-flex;
+  align-items: center;
+}
+.arena-dato + .arena-dato::before {
+  content: "·";
+  margin-inline: 0.55rem;
+  color: #f0d48e;
 }
 .arena-disposicion {
   display: grid;
-  grid-template-columns: minmax(190px, 232px) minmax(0, 580px) minmax(190px, 232px);
+  grid-template-columns: minmax(210px, 272px) minmax(0, 678px) minmax(210px, 272px);
   justify-content: center;
   align-items: start;
-  gap: clamp(0.75rem, 1.5vw, 1.15rem);
+  gap: clamp(0.75rem, 1.4vw, 1.15rem);
 }
 .arena-columna {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.65rem;
   min-width: 0;
+  align-content: start;
 }
 .panel-jugador.panel {
+  --panel-1: var(--jv-jade-panel-1);
+  --panel-2: var(--jv-jade-panel-2);
+  --panel-3: var(--jv-jade-panel-3);
+  --panel-texto: var(--jv-jade-panel-text);
+  --panel-texto-suave: var(--jv-jade-panel-text-soft);
+  --panel-oro: var(--jv-jade-panel-gold);
+  --panel-textura: var(--jv-textura-jade);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.95rem 0.8rem;
-  color: var(--jv-jade-panel-text);
+  gap: 0.18rem;
+  min-width: 0;
+  padding: 0.72rem 0.75rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 68%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
   background:
-    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.05), transparent 58%),
+    var(--jv-grano),
     linear-gradient(
-      165deg,
-      var(--jv-jade-panel-1) 0%,
-      var(--jv-jade-panel-2) 52%,
-      var(--jv-jade-panel-3) 100%
-    );
-  background-blend-mode: soft-light, normal, normal;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+      160deg,
+      color-mix(in srgb, var(--panel-1) 50%, transparent),
+      color-mix(in srgb, var(--panel-3) 58%, transparent)
+    ),
+    var(--panel-textura) center / 190px repeat,
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--jv-gold-bright) 16%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(165deg, var(--panel-1) 0%, var(--panel-2) 52%, var(--panel-3) 100%);
+  background-blend-mode: soft-light, normal, soft-light, normal, normal;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 32%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--panel-3) 44%, transparent),
     inset 0 0 24px rgba(0, 0, 0, 0.3),
-    0 18px 42px -28px rgba(0, 0, 0, 0.78);
+    var(--jv-shadow-soft);
+  color: var(--panel-texto);
   text-align: center;
+  transition:
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva);
+}
+.panel-jugador.panel::before,
+.panel-jugador.panel::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 26px;
+  height: 26px;
+  background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.panel-jugador.panel::before {
+  top: 6px;
+  left: 6px;
+}
+.panel-jugador.panel::after {
+  right: 6px;
+  bottom: 6px;
+  transform: rotate(180deg);
+}
+.panel-jugador.panel > * {
+  position: relative;
+  z-index: 1;
+}
+.panel-jugador.rival.panel {
+  --panel-1: #742821;
+  --panel-2: #521814;
+  --panel-3: #320c0a;
+  --panel-texto: #fbf0dd;
+  --panel-texto-suave: #f0d9be;
+  --panel-oro: #f3d89a;
+  --panel-textura: var(--jv-textura-cinabrio);
+}
+.panel-jugador.activo {
+  border-color: var(--panel-oro);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 42%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--panel-3) 32%, transparent),
+    inset 0 0 24px rgba(0, 0, 0, 0.24),
+    0 0 0 2px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
+    0 12px 26px -20px rgba(0, 0, 0, 0.75);
+}
+.panel-jugador :focus-visible {
+  outline-color: #f7dfa6;
+}
+.jugador-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
 }
 .panel-jugador .etiqueta {
   margin: 0;
-  color: var(--jv-jade-panel-gold);
-  font-size: 0.68rem;
+  color: var(--panel-oro);
+  font-size: 0.66rem;
   letter-spacing: 0.16em;
 }
+.jugador-turno-sello {
+  color: var(--panel-oro);
+  font-size: 0.62rem;
+  line-height: 1;
+}
 .retrato-marco {
+  position: relative;
+  width: clamp(108px, 10.5vw, 146px);
+  padding: 3px;
   overflow: hidden;
-  border-radius: var(--jv-radius-m);
-  box-shadow: 0 9px 18px -12px rgba(0, 0, 0, 0.7);
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 54%, transparent);
+  border-radius: calc(var(--jv-radius-m) + 1px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel-oro) 22%, transparent), transparent 55%),
+    color-mix(in srgb, var(--panel-3) 58%, transparent);
+  box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.85);
 }
 .panel-jugador .retrato {
   display: block;
-  width: clamp(124px, 11vw, 168px);
+  width: 100%;
   height: auto;
   aspect-ratio: 434 / 362;
   border-radius: var(--jv-radius-m);
   object-fit: cover;
 }
 .jugador-nombre {
-  margin: 0.15rem 0 0;
+  margin: 0.12rem 0 0;
   background-image: none;
-  color: var(--jv-jade-panel-gold);
+  color: var(--panel-oro);
   font-family: var(--jv-font-display);
-  font-size: clamp(0.84rem, 0.95vw, 0.92rem);
+  font-size: clamp(0.88rem, 0.96vw, 1rem);
   font-weight: 700;
-  line-height: 2;
+  line-height: 1.78;
   -webkit-text-fill-color: currentColor;
 }
-.estado {
+.jugador-nivel {
   margin: 0;
-  color: var(--jv-jade-panel-gold);
+  color: var(--panel-oro);
   font-family: var(--jv-font-title);
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 600;
   line-height: 1.25;
+}
+.jugador-meta {
+  margin: 0;
+  color: var(--panel-texto-suave);
+  font-family: var(--jv-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  margin: 0;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 48%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-3) 46%, transparent);
+  color: var(--panel-oro);
+  font-family: var(--jv-font-title);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.estado::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.panel-jugador.activo .estado {
+  border-color: var(--panel-oro);
+  background: color-mix(in srgb, var(--panel-1) 52%, transparent);
 }
 .jugador-datos {
   display: grid;
-  gap: 0.2rem;
+  gap: 0.08rem;
   width: 100%;
-  margin: 0.45rem 0 0;
+  margin: 0.25rem 0 0;
 }
 .jugador-datos > div {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-top: 0.22rem;
-  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 42%, transparent);
-  font-size: 0.8rem;
+  padding-top: 0.16rem;
+  border-top: 1px solid color-mix(in srgb, var(--panel-oro) 32%, transparent);
+  font-size: 0.74rem;
+  line-height: 1.25;
 }
 .jugador-datos dt {
-  color: var(--jv-jade-panel-text-soft);
+  color: var(--panel-texto-suave);
 }
 .jugador-datos dd {
   margin: 0;
-  color: var(--jv-jade-panel-text);
+  color: var(--panel-texto);
   font-family: var(--jv-font-mono);
 }
-.capturas {
-  width: 100%;
-  padding-top: 0.45rem;
-  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 42%, transparent);
-  color: var(--jv-jade-panel-text-soft);
+.bandeja-capturas {
+  --panel-1: var(--jv-jade-panel-1);
+  --panel-2: var(--jv-jade-panel-2);
+  --panel-3: var(--jv-jade-panel-3);
+  --panel-texto: var(--jv-jade-panel-text);
+  --panel-texto-suave: var(--jv-jade-panel-text-soft);
+  --panel-oro: var(--jv-jade-panel-gold);
+  --panel-textura: var(--jv-textura-jade);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 96px;
+  padding: 0.5rem 0.65rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 58%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--panel-1) 42%, transparent),
+      color-mix(in srgb, var(--panel-3) 62%, transparent)
+    ),
+    var(--panel-textura) center / 170px repeat,
+    linear-gradient(165deg, var(--panel-1) 0%, var(--panel-2) 55%, var(--panel-3) 100%);
+  background-blend-mode: soft-light, normal, soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
+    inset 0 0 18px rgba(0, 0, 0, 0.26),
+    var(--jv-shadow-soft);
+  color: var(--panel-texto);
+}
+.bandeja-adversario {
+  --panel-1: #742821;
+  --panel-2: #521814;
+  --panel-3: #320c0a;
+  --panel-texto: #fbf0dd;
+  --panel-texto-suave: #f0d9be;
+  --panel-oro: #f3d89a;
+  --panel-textura: var(--jv-textura-cinabrio);
+}
+.bandeja-titulo {
+  margin: 0;
+  color: var(--panel-oro);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+}
+.bandeja-vacio {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: 0;
+  color: var(--panel-texto-suave);
   font-size: 0.78rem;
-  text-align: left;
-  overflow-wrap: anywhere;
+  font-style: italic;
+  line-height: 1.3;
+  text-align: center;
 }
-.capturas .etiqueta {
-  color: var(--jv-jade-panel-gold);
+.bandeja-lista {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 0.25rem 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.capturas p {
-  margin: 0.15rem 0;
+.captura {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 26px;
+  padding: 2px 3px 1px;
+  border-radius: var(--jv-radius-s);
+  background: color-mix(in srgb, var(--panel-3) 38%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 18%, transparent);
+}
+.captura-pieza {
+  display: block;
+  width: auto;
+  height: 42px;
+  max-width: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+.captura-contador {
+  margin-left: 0.12rem;
+  color: var(--panel-oro);
+  font-family: var(--jv-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.acciones-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.65rem 0.7rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 68%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano),
+    linear-gradient(160deg, color-mix(in srgb, var(--jv-jade-panel-1) 34%, transparent), transparent 62%),
+    var(--jv-textura-jade) center / 200px repeat,
+    linear-gradient(165deg, #1b302b 0%, #12211e 52%, #0b1311 100%);
+  background-blend-mode: soft-light, normal, soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 28%, transparent),
+    inset 0 0 22px rgba(0, 0, 0, 0.32),
+    var(--jv-shadow-soft);
+  color: var(--jv-jade-panel-text);
+}
+.acciones-panel::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 0;
+  width: 24px;
+  height: 24px;
+  background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
 }
 .acciones-titulo {
-  margin: 0.45rem 0 0;
-  font-size: 0.68rem;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--jv-jade-panel-gold);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-align: center;
 }
 .juego-acciones {
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.5rem;
   width: 100%;
+}
+.acciones-grupo {
+  display: grid;
+  gap: 0.32rem;
+}
+.acciones-grupo + .acciones-grupo {
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 36%, transparent);
+}
+.acciones-grupo-titulo {
+  margin: 0 0 0.04rem;
+  color: var(--jv-jade-panel-text-soft);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
 }
 .juego-acciones .boton {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
   width: 100%;
   min-height: 40px;
-  padding: 0.4rem 0.65rem;
-  border-color: color-mix(in srgb, var(--jv-gold) 58%, var(--jv-jade-panel-1));
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.1), rgba(0, 0, 0, 0.16));
-  color: var(--jv-jade-panel-text);
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--jv-radius-m);
+  font-family: var(--jv-font);
   font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  transition:
+    transform var(--jv-dur-micro) var(--jv-curva),
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva),
+    background-color var(--jv-dur-micro) var(--jv-curva),
+    filter var(--jv-dur-micro) var(--jv-curva);
 }
-.juego-acciones .boton:hover:not(:disabled) {
+.juego-acciones .boton .icono {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  width: 17px;
+  height: 17px;
+}
+.juego-acciones .boton > span {
+  position: relative;
+  z-index: 1;
+}
+.juego-acciones .boton.accion-jade {
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 78%, #6b4f1e);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 42%),
+    radial-gradient(120% 100% at 50% 0%, #25755f 0%, #1b6251 46%, #0f3b31 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 208, 0.28),
+    inset 0 -8px 12px rgba(3, 20, 16, 0.4),
+    0 7px 14px -10px rgba(0, 0, 0, 0.7);
+  color: #f6edd8;
+  text-shadow: 0 1px 1px rgba(4, 25, 20, 0.6);
+}
+.juego-acciones .boton.accion-jade:hover:not(:disabled) {
+  border-color: #f7dfa6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 44%),
+    radial-gradient(120% 100% at 50% 0%, #287560 0%, #1e6a58 46%, #12453a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 208, 0.36),
+    inset 0 -8px 12px rgba(3, 20, 16, 0.36),
+    0 9px 16px -10px rgba(0, 0, 0, 0.76);
+  color: #f8f0de;
+  transform: translateY(-1px);
+}
+.juego-acciones .boton.accion-jade:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 7px rgba(3, 20, 16, 0.48),
+    inset 0 0 0 1px rgba(255, 244, 208, 0.2);
+}
+.juego-acciones .boton.accion-oro {
+  border: 1px solid color-mix(in srgb, var(--jv-gold-deep) 82%, #5a3f14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
+    linear-gradient(180deg, #f1e4c9 0%, #dfc28c 52%, #b99157 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 232, 0.5),
+    inset 0 -8px 12px rgba(103, 70, 24, 0.28),
+    0 7px 14px -10px rgba(0, 0, 0, 0.62);
+  color: #2a1b08;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.5);
+}
+.juego-acciones .boton.accion-oro:hover:not(:disabled) {
+  border-color: #5e4214;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 46%),
+    linear-gradient(180deg, #f7ecd7 0%, #e8ce9b 52%, #c39c61 100%);
+  color: #211506;
+  transform: translateY(-1px);
+}
+.juego-acciones .boton.accion-oro:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 3px 7px rgba(103, 70, 24, 0.34),
+    inset 0 0 0 1px rgba(255, 250, 232, 0.42);
+}
+.juego-acciones .boton.accion-laca {
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 46%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 55%), rgba(7, 22, 19, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f1e9d6;
+}
+.juego-acciones .boton.accion-laca:hover:not(:disabled) {
   border-color: var(--jv-gold-bright);
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.18), rgba(0, 0, 0, 0.1));
-  color: var(--jv-paper-1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 55%), rgba(7, 22, 19, 0.72);
+  color: #f5ecd6;
+  transform: translateY(-1px);
 }
-.juego-acciones .boton.primario {
-  background: linear-gradient(180deg, var(--jv-gold-bright), var(--jv-gold) 55%, var(--jv-gold-deep));
-  color: var(--jv-gold-ink);
+.juego-acciones .boton.accion-laca:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.juego-acciones .boton.accion-abandonar {
+  border-color: color-mix(in srgb, #e07a63 54%, transparent);
+  background: rgba(120, 35, 25, 0.22);
+  color: #f4b5a6;
+}
+.juego-acciones .boton.accion-abandonar:hover:not(:disabled) {
+  border-color: #e07a63;
+  background: rgba(150, 45, 32, 0.32);
+  color: #ffe3d9;
+}
+.juego-acciones .boton.accion-abandonar:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.juego-acciones .boton:disabled,
+.juego-acciones .boton[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(0.55) brightness(0.86);
+  opacity: 0.52;
+  box-shadow: none;
+  transform: none;
+}
+.juego-acciones .boton:focus-visible {
+  outline: 3px solid #f7dfa6;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(240, 212, 142, 0.18);
 }
 
 .mesa-juego {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.5rem;
   min-width: 0;
   justify-items: stretch;
+  width: 100%;
+  max-width: 678px;
+  margin-inline: auto;
 }
 .mesa-tablero {
-  padding: clamp(0.4rem, 1vw, 0.75rem);
+  width: min(100%, 678px);
+  margin-inline: auto;
+  padding: var(--mesa-padding);
   border: 1px solid color-mix(in srgb, var(--jv-gold) 58%, var(--jv-border));
   border-radius: var(--jv-radius-xl);
   background:
@@ -3912,46 +4590,130 @@ p {
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
     var(--jv-shadow);
 }
-.mesa-tablero :deep(.tablero) {
+.mesa-tablero :deep(.tablero.tablero) {
   width: 100%;
-  max-width: 560px;
+  max-width: 660px;
   margin-inline: auto;
 }
 .estado-turno {
+  --cartela-1: var(--jv-jade-panel-1);
+  --cartela-2: var(--jv-jade-panel-2);
+  --cartela-3: var(--jv-jade-panel-3);
+  --cartela-texto: var(--jv-jade-panel-text);
+  --cartela-oro: var(--jv-jade-panel-gold);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  width: 100%;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 52%, var(--jv-border));
+  gap: 0.35rem 0.5rem;
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  margin-inline: auto;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--cartela-oro) 72%, var(--jv-border));
   border-radius: var(--jv-radius-m);
-  background: color-mix(in srgb, var(--jv-bg) 92%, transparent);
-  box-shadow: var(--jv-shadow-soft);
-  backdrop-filter: blur(6px);
+  background:
+    var(--jv-grano), linear-gradient(165deg, var(--cartela-1) 0%, var(--cartela-2) 52%, var(--cartela-3) 100%);
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    var(--jv-shadow-soft);
+  color: var(--cartela-texto);
   font-family: var(--jv-font-title);
   font-weight: 700;
+  transition:
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva);
+}
+.estado-turno.turno-adversario {
+  --cartela-1: #742821;
+  --cartela-2: #521814;
+  --cartela-3: #320c0a;
+  --cartela-texto: #fbf0dd;
+  --cartela-oro: #f3d89a;
+}
+.estado-turno.turno-jaque {
+  border-color: color-mix(in srgb, #e07a63 78%, #f0d48e);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
+    0 0 0 2px rgba(224, 122, 99, 0.18),
+    var(--jv-shadow-soft);
+}
+.estado-turno.resultado-victoria {
+  --cartela-1: #1f4a40;
+  --cartela-2: #163a32;
+  --cartela-3: #0c211c;
+  --cartela-texto: #fbf5e8;
+  --cartela-oro: #f3d89a;
+  border-color: var(--cartela-oro);
+}
+.estado-turno.resultado-derrota {
+  --cartela-1: #5a201b;
+  --cartela-2: #3d1512;
+  --cartela-3: #240b09;
+  --cartela-texto: #fbf0dd;
+  --cartela-oro: #f0b29f;
+  border-color: #e07a63;
+}
+.estado-turno.resultado-tablas {
+  --cartela-1: #2a3b36;
+  --cartela-2: #1e2c28;
+  --cartela-3: #131d1a;
+  --cartela-texto: #f2e8d5;
+  --cartela-oro: #e7c47d;
+  border-color: var(--cartela-oro);
 }
 .estado-punto {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--jv-ivory);
-  border: 2px solid var(--jv-lacquer);
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--cartela-oro);
+  border-radius: 2px;
+  background: var(--cartela-oro);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cartela-oro) 55%, transparent);
+  transform: rotate(45deg);
 }
-.turno-negras .estado-punto {
-  background: var(--jv-lacquer);
-  border-color: var(--jv-gold);
+.turno-adversario .estado-punto {
+  background: #e08a75;
 }
-.aviso-jaque {
-  border-color: var(--jv-accent-cinnabar);
-  color: var(--jv-accent-cinnabar);
+.estado-turno-rol {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.42rem;
+  border: 1px solid color-mix(in srgb, var(--cartela-oro) 48%, transparent);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--cartela-oro);
+  font-family: var(--jv-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.estado-turno-texto {
+  color: var(--cartela-texto);
+  font-family: var(--jv-font-title);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.estado-turno .chip {
+  padding: 0.1rem 0.45rem;
+  border-color: color-mix(in srgb, var(--cartela-oro) 60%, transparent);
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: none;
+  color: var(--cartela-oro);
+  font-size: 0.68rem;
   font-weight: 700;
 }
-.calculando {
-  border-color: var(--jv-gold);
-  color: var(--jv-gold);
+.estado-turno .aviso-jaque {
+  border-color: #e07a63;
+  color: #ffd6cc;
+}
+.estado-turno .calculando {
+  border-color: var(--cartela-oro);
+  color: var(--cartela-oro);
 }
 .error-ia {
   display: flex;
@@ -3959,20 +4721,21 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  width: 100%;
-  margin: 0;
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  margin: 0 auto;
   padding: 0.6rem 0.8rem;
   border-color: color-mix(in srgb, var(--jv-accent-cinnabar) 60%, var(--jv-border));
   color: var(--jv-text);
   font-size: 0.9rem;
 }
 .mensaje-ayuda {
-  width: 100%;
-  margin: 0;
-  padding: 0.55rem 0.8rem;
-  border-color: color-mix(in srgb, var(--jv-accent-jade) 50%, var(--jv-border));
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  margin: 0 auto;
+  padding: 0.5rem 0.8rem;
+  border-color: color-mix(in srgb, var(--jv-accent-jade) 55%, var(--jv-border));
+  border-left: 3px solid var(--jv-accent-jade);
   color: var(--jv-text);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   text-align: center;
 }
 .serie {
@@ -3981,22 +4744,63 @@ p {
   align-items: center;
   justify-content: center;
   gap: 0.35rem 0.9rem;
-  width: 100%;
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  margin: 0 auto;
   padding: 0.5rem 0.75rem;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
 }
 .vitrina-arena {
-  width: 100%;
-  max-width: 100%;
-  margin: 0.15rem 0 0;
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  max-width: 660px;
+  margin: 0.15rem auto 0;
 }
 .juego-historial {
-  padding: 0.7rem 0.8rem;
+  position: relative;
+  padding: 0.65rem 0.7rem 0.6rem;
+  border-color: color-mix(in srgb, var(--jv-gold) 64%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
+    var(--jv-shadow-soft);
 }
-.juego-historial h2 {
-  margin: 0 0 0.35rem;
+.cronica-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
 }
-.juego-historial p {
+.cronica-titulo {
+  margin: 0;
+  background-image: var(--jv-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--jv-text);
+  font-family: var(--jv-font-display);
+  font-size: clamp(0.98rem, 1.05vw, 1.12rem);
+  font-weight: 700;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  -webkit-text-fill-color: transparent;
+}
+.cronica-filete {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--jv-gold) 68%, transparent), transparent);
+}
+.cronica-vacia {
+  display: grid;
+  align-content: center;
+  place-items: center;
+  gap: 0.25rem;
+  height: clamp(150px, 21vh, 220px);
+  text-align: center;
+}
+.cronica-vacia-marca {
+  color: var(--jv-gold);
+  font-size: 0.65rem;
+  line-height: 1;
+}
+.cronica-vacia p {
   margin: 0;
   color: var(--jv-text-soft);
   font-size: 0.84rem;
@@ -4004,21 +4808,64 @@ p {
 .historial-lista {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.16rem;
-  max-height: 190px;
+  align-content: start;
+  gap: 0.12rem;
+  height: clamp(150px, 21vh, 220px);
   margin: 0;
-  padding: 0;
+  padding: 0.05rem 0.2rem 0.05rem 0;
   overflow-y: auto;
   list-style: none;
   font-family: var(--jv-font-mono);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
+  scrollbar-width: thin;
 }
-.historial-lista li {
-  display: flex;
+.historial-fila {
+  display: grid;
+  grid-template-columns: 2.1em 0.55em minmax(0, 1fr);
+  align-items: center;
   gap: 0.45rem;
+  padding: 0.18rem 0.4rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--jv-radius-s) var(--jv-radius-s) 0;
+  color: var(--jv-text);
+}
+.historial-fila.historial-blancas {
+  background: color-mix(in srgb, var(--jv-ivory) 12%, transparent);
+}
+.historial-fila.historial-negras {
+  background: color-mix(in srgb, var(--jv-lacquer) 7%, transparent);
 }
 .historial-numero {
   color: var(--jv-text-tenue);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.historial-marca {
+  display: block;
+  width: 8px;
+  height: 8px;
+  justify-self: center;
+}
+.historial-marca-blancas {
+  border: 1px solid var(--jv-border-strong);
+  border-radius: 50%;
+  background: var(--jv-ivory);
+}
+.historial-marca-negras {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--jv-gold);
+  border-radius: 2px;
+  background: var(--jv-lacquer);
+  transform: rotate(45deg);
+}
+.historial-notacion {
+  overflow-wrap: anywhere;
+}
+.historial-ultima {
+  border-left-color: var(--jv-gold-bright);
+  background: color-mix(in srgb, var(--jv-gold) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 18%, transparent);
 }
 
 .celebracion-victoria {
@@ -4136,6 +4983,111 @@ p {
   color: var(--jv-gold);
   font-family: var(--jv-font-title);
   font-weight: 700;
+}
+.velo-resultado {
+  background: color-mix(in srgb, var(--jv-overlay) 58%, transparent);
+}
+.dialogo.resultado {
+  top: auto;
+  bottom: clamp(1rem, 4vh, 2.25rem);
+  width: min(92vw, 520px);
+  max-height: min(72vh, 540px);
+  gap: 0.45rem;
+  padding: 1.1rem 1.35rem 1.2rem;
+  border: 2px solid #e6c47d;
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(240, 212, 142, 0.16), transparent 60%),
+    linear-gradient(165deg, #1b3a32 0%, #0c1f1c 58%, #0b1110 100%);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 212, 142, 0.34),
+    inset 0 0 0 4px rgba(12, 31, 28, 0.6),
+    inset 0 0 26px rgba(0, 0, 0, 0.38),
+    0 24px 60px -28px rgba(0, 0, 0, 0.95);
+  color: #f5f0e2;
+  transform: translateX(-50%);
+  transition: border-color var(--jv-dur-micro) var(--jv-curva);
+}
+.dialogo.resultado.resultado-derrota {
+  border-color: #c96a58;
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(224, 122, 99, 0.2), transparent 60%),
+    linear-gradient(165deg, #3a1815 0%, #1d0d0b 55%, #120908 100%);
+  background-blend-mode: soft-light, normal, normal;
+}
+.dialogo.resultado.resultado-tablas {
+  border-color: #cbb27a;
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgba(127, 199, 182, 0.14), transparent 60%),
+    linear-gradient(165deg, #20332d 0%, #142320 55%, #0c1614 100%);
+  background-blend-mode: soft-light, normal, normal;
+}
+.dialogo-ornamento {
+  display: block;
+  width: min(190px, 54%);
+  height: auto;
+  opacity: 0.88;
+}
+.dialogo.resultado .dialogo-marca {
+  color: var(--jv-jade-panel-gold);
+}
+.dialogo.resultado h2 {
+  margin: 0;
+  background-image: linear-gradient(180deg, #fff5df 0%, #f4dda9 52%, #e7c47d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #fbf5e8;
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  -webkit-text-fill-color: transparent;
+}
+.dialogo.resultado.resultado-derrota h2 {
+  background-image: linear-gradient(180deg, #fff0e8 0%, #f1b29f 55%, #d87e68 100%);
+}
+.dialogo.resultado.resultado-tablas h2 {
+  background-image: linear-gradient(180deg, #f7edd8 0%, #f4dda9 52%, #d6b26a 100%);
+}
+.dialogo.resultado .resultado-texto {
+  margin: 0;
+  color: #f2e6cf;
+  font-size: 0.95rem;
+}
+.dialogo.resultado .resultado-motivo {
+  border-color: color-mix(in srgb, #f0d48e 54%, transparent);
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: none;
+  color: #f3d89a;
+  font-family: var(--jv-font-mono);
+}
+.dialogo.resultado .serie-resultado {
+  margin: 0;
+  color: #f0d48e;
+}
+.dialogo.resultado .dialogo-acciones {
+  margin-top: 0.25rem;
+}
+.dialogo.resultado .dialogo-acciones .boton.secundario {
+  border-color: color-mix(in srgb, #f0d48e 52%, transparent);
+  background: rgba(7, 22, 19, 0.5);
+  color: #f1e9d6;
+}
+.dialogo.resultado .dialogo-acciones .boton.secundario:hover:not(:disabled) {
+  border-color: #f7dfa6;
+  background: rgba(7, 22, 19, 0.72);
+  color: #f5ecd6;
+}
+.dialogo.resultado .dialogo-acciones .boton.primario {
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, #6b4f1e);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 208, 0.28),
+    0 8px 16px -10px rgba(0, 0, 0, 0.7);
+}
+.dialogo.resultado :focus-visible {
+  outline-color: #f7dfa6;
 }
 
 .pie {
@@ -4271,40 +5223,100 @@ p {
   line-height: 1.5;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
+  .vista-juego .contenedor {
+    width: min(100% - 2rem, 1020px);
+  }
   .arena-disposicion {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 980px;
+    margin-inline: auto;
   }
+  .arena-columna,
   .mesa-juego {
-    order: -1;
+    display: contents;
   }
-  .arena-columna {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  .estado-turno {
+    order: 1;
+  }
+  .mesa-tablero {
+    order: 2;
+  }
+  .error-ia,
+  .mensaje-ayuda,
+  .serie {
+    order: 3;
+  }
+  .panel-jugador.humano,
+  .panel-jugador.rival {
+    order: 4;
+  }
+  .bandeja-desafiante,
+  .bandeja-adversario {
+    order: 5;
+  }
+  .acciones-panel {
+    order: 6;
+  }
+  .juego-historial {
+    order: 7;
+  }
+  .vitrina-arena {
+    order: 8;
+    grid-column: 1 / -1;
+  }
+  .estado-turno,
+  .mesa-tablero,
+  .error-ia,
+  .mensaje-ayuda,
+  .serie {
+    grid-column: 1 / -1;
   }
   .panel-jugador.panel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
+    column-gap: 0.6rem;
+    padding: 0.5rem 0.55rem;
     text-align: left;
-    column-gap: 0.8rem;
   }
   .panel-jugador .retrato-marco {
-    grid-row: span 3;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+    width: 68px;
+    margin: 0;
   }
-  .panel-jugador .estado,
-  .jugador-datos,
-  .capturas,
-  .juego-acciones,
-  .acciones-titulo {
+  .jugador-cabecera {
     grid-column: 2;
+    justify-content: flex-start;
   }
-  .juego-acciones {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .panel-jugador .jugador-nombre,
+  .jugador-nivel,
+  .jugador-meta,
+  .estado,
+  .jugador-datos {
+    grid-column: 2;
+    justify-self: start;
   }
-  .juego-acciones .boton:first-child:nth-last-child(1),
-  .juego-acciones .boton:first-child:nth-last-child(2),
-  .juego-acciones .boton:first-child:nth-last-child(3) {
-    grid-column: 1 / -1;
+  .jugador-datos {
+    width: 100%;
+    gap: 0;
+    margin-top: 0.08rem;
+  }
+  .jugador-datos > div {
+    padding-top: 0.08rem;
+    font-size: 0.7rem;
+  }
+  .bandeja-capturas {
+    min-height: 84px;
+    padding: 0.45rem 0.55rem;
+  }
+  .captura-pieza {
+    height: 32px;
+  }
+  .acciones-panel {
+    align-self: start;
   }
 }
 
@@ -4461,7 +5473,10 @@ p {
     font-size: 0.84rem;
   }
   .arena-cabecera {
-    padding: 0.55rem 0.7rem;
+    padding-inline: 0.25rem;
+  }
+  .arena-ornamento {
+    flex-basis: clamp(38px, 14vw, 84px);
   }
   .identidad-indicador {
     padding: 0.55rem 0.6rem;
@@ -4482,11 +5497,61 @@ p {
     width: 100%;
     max-width: none;
   }
+  .vista-juego {
+    --mesa-padding: 6px;
+  }
   .panel-jugador.panel {
     grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.45rem;
+    padding: 0.45rem 0.45rem;
   }
-  .juego-acciones {
+  .panel-jugador .retrato-marco {
+    width: 52px;
+  }
+  .panel-jugador .jugador-nombre {
+    font-size: 0.84rem;
+  }
+  .jugador-nivel,
+  .jugador-meta,
+  .estado {
+    font-size: 0.72rem;
+  }
+  .jugador-datos > div {
+    font-size: 0.66rem;
+  }
+  .bandeja-capturas {
+    min-height: 78px;
+    padding: 0.4rem 0.45rem;
+  }
+  .bandeja-titulo {
+    font-size: 0.58rem;
+  }
+  .captura-pieza {
+    height: 27px;
+  }
+  .captura {
+    min-width: 20px;
+  }
+  .acciones-panel,
+  .juego-historial {
+    grid-column: 1 / -1;
+  }
+  .acciones-panel {
+    padding: 0.55rem 0.6rem 0.6rem;
+  }
+  .juego-acciones .boton {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .arena-disposicion {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .acciones-panel,
+  .juego-historial,
+  .vitrina-arena {
+    grid-column: auto;
   }
 }
 

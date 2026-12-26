@@ -4,8 +4,9 @@ Inventario de los recursos gráficos servidos desde `public/art/jade-vi/` y
 `public/favicon.svg`. Las integraciones artísticas `jv-15`, `jv-19`, `jv-24` y los refinamientos
 artísticos v3 `jv-26` y v4 `jv-27` sustituyeron los recursos provisionales por
 los paquetes entregados por el PO; `jv-27` no añadió recursos nuevos y reutilizó
-los retratos, portadas, escenas, ornamentos y texturas existentes. El arte se sirve en local, sin recursos externos en
-ejecución.
+los retratos, portadas, escenas, ornamentos y texturas existentes. El
+refinamiento de El duelo (`jv-37`) reutiliza esos mismos recursos y no añade
+arte nuevo. El arte se sirve en local, sin recursos externos en ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
 sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco

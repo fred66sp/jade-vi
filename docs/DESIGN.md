@@ -21,7 +21,10 @@ previsualizaciones de variantes y una vitrina de honores en jade oscuro; sustitu
 el emblema, las mitades del pie y precarga los recursos nuevos en la PWA. El
 refinamiento v4 (`jv-27`) recupera los paneles de protagonistas y la Biblioteca
 Imperial, refina los botones del hero, la vitrina, la jerarquía tipográfica, el
-fondo de laca con matiz de jade y el pie. La
+fondo de laca con matiz de jade y el pie. El refinamiento `jv-37` eleva la
+Cámara de Estrategia con cabecera editorial, tablero ampliado, paneles de jade y
+cinabrio, bandejas de capturas, cartela de turno, acciones y Crónica del duelo.
+La
 tipografía de titulares incorpora Takashi Japan Demo para uso no comercial, con
 KoHo como respaldo de los glifos ausentes de la demo. La
 verificación visual de estas vistas en Chromium headless está registrada en
@@ -289,12 +292,38 @@ mientras que la aceptación visual del PO queda pendiente.
   adaptación móvil; `footer.webp` se conserva fuera del directorio servido
   como fuente no consumida directamente.
 - **Cámara de Estrategia**: escena ambiental imperial anclada al borde inferior
-  de la barra de navegación, con altura controlada y fundido inferior
-  (`--jv-escena-duelo`, día y noche). El tablero funcional queda en el centro,
-  flanqueado por los paneles de personajes en jade; los controles de juego se
-  agrupan en el panel del adversario, el historial se integra bajo el
-  personaje y la vitrina de condecoraciones se sitúa bajo el tablero. El
-  tablero sigue siendo un componente SVG funcional, no una imagen rasterizada.
+  de la barra de navegación, con altura fija según viewport y fundido inferior
+  (`--jv-escena-duelo`, día y noche), sin escalar con la altura del contenido.
+  El refinamiento `jv-37` compone la vista en tres columnas de escritorio con un
+  contenedor de hasta 1360 px y un tablero SVG funcional de hasta 660 px, un
+  19,1 % mayor en tamaño lineal que los 554 px anteriores; conserva la
+  proporción cuadrada y la geometría de las 36 casillas. La cabecera es una
+  composición editorial integrada en la escena con antetítulo «Cámara de
+  Estrategia», título «El duelo» en Takashi Japan entre ornamentos `separador` y
+  línea secundaria con variante, modo, nivel y color. Los paneles de
+  contrincantes comparten estructura, retratos actuales y ornamentos: Desafiante
+  en jade imperial y Adversario en cinabrio y laca roja, con nombre real y nivel
+  debajo (`El Aprendiz` / `Principiante`), color de piezas, estado de turno e
+  indicador discreto del bando activo sin animación. Bajo cada contrincante hay
+  una bandeja independiente de capturas con las piezas reales del tablero,
+  agrupación con contador, altura estable, estado vacío y texto accesible; los
+  datos se derivan del historial real sin estado paralelo. La cartela de turno
+  comparte exactamente la anchura del tablero y distingue turno del desafiante,
+  turno del adversario, adversario pensando, jaque y partida finalizada mediante
+  jade, cinabrio, textos y transiciones breves. Las acciones viven en un panel
+  propio con dos grupos (Ayudas de juego y Gestión de partida), botones de jade,
+  oro, laca y cinabrio discreto para abandonar, conservando estados y
+  confirmaciones. La Crónica del duelo presenta numeración, notación existente,
+  marcas de bando, última jugada resaltada, estado vacío y desplazamiento interno
+  con altura estable; la vitrina de condecoraciones se adapta al ancho del
+  tablero y mantiene las ocho condecoraciones reales. El final de partida usa
+  una cartela imperial con titular Takashi Japan, ornamentos, cromática por
+  resultado, motivo real y acciones existentes, situada abajo con velo atenuado
+  para no ocultar innecesariamente la posición final. En tableta (hasta 1120 px)
+  el tablero conserva hasta 660 px y los paneles pasan a rejilla; en móvil el
+  orden prioriza cartela de turno, tablero a máxima anchura, contrincantes
+  compactos, capturas, acciones, crónica y vitrina, con una columna por debajo
+  de 380 px.
 - **Portada (`jv-19`, recursos v2 en `jv-24`, refinamientos v3 en `jv-26` y v4 en `jv-27`)**:
   la portada actual se describe en 5.4. Las piezas del tablero son imágenes
   WebP dentro del SVG funcional; los retratos son tarjetas rectangulares
@@ -561,7 +590,9 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   estados en ambos temas.
 - No depender solo del color: piezas con forma/símbolo y texto; casillas
   legales, capturas, selección, última jugada y jaque con marcas y texto;
-  variantes con nombre y fila principal; estados con etiqueta.
+  las bandejas de capturas de la Cámara de Estrategia agrupan las piezas reales
+  con contador visible y etiqueta accesible de tipo y cantidad; variantes con
+  nombre y fila principal; estados con etiqueta.
 - Textos de anuncios y mensajes de estado accesibles para lectores de pantalla;
   diálogos modales con nombre, foco atrapado y cierre por teclado.
 - Respeto de `prefers-reduced-motion`, objetivos táctiles suficientes y
@@ -592,8 +623,11 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   ambos temas, con detalle de botones, protagonistas, Biblioteca Imperial,
   vitrina y pie, y comprobó selección persistente, acceso directo a lecciones,
   cartela de continuación, foco, movimiento reducido y ausencia de
-  desbordamientos (sección 25 de `verificacion.md`). La aceptación visual del PO
-  queda pendiente.
+  desbordamientos (sección 25 de `verificacion.md`). El refinamiento `jv-37`
+  verificó la Cámara de Estrategia en 1920, 1440, 1024, 768, 390 y 320 px en
+  ambos temas, con capturas, selección, jaque, turno adversario, promoción,
+  resultados y variantes (sección 26 de `verificacion.md`). La aceptación visual
+  del PO queda pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.

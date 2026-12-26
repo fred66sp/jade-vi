@@ -1,6 +1,6 @@
 # Verificación de Jade VI
 
-Estado de verificación honesto de Jade VI. Fecha de este estado: 2026-12-25.
+Estado de verificación honesto de Jade VI. Fecha de este estado: 2026-12-26.
 Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
 
 ## 1. Estado general
@@ -1239,3 +1239,106 @@ navegadores. La medición de contraste de los elementos nuevos es calculada
 sobre colores finales y no una nueva medición píxel a píxel de toda la página;
 se mantiene la de la sección 21 para el resto. No se ha creado commit, no se ha
 integrado en `main`, no se ha publicado ni incrementado la versión.
+
+
+## 26. Refinamiento artístico de El duelo (`jv-37`)
+
+Fecha: 2026-12-26. Alcance: refinamiento de la pantalla El duelo (Cámara de
+Estrategia) en `src/interfaz/App.vue`, `src/interfaz/TableroAjedrez.vue`,
+`src/interfaz/textos.ts` y dos pruebas nuevas en `src/interfaz/App.test.ts`,
+con documentación e inventario actualizados en lo cambiado. No se tocan portada, cabecera, navegación, footer, motor, reglas, IA,
+dominio, persistencia, estadísticas, concesión de condecoraciones, Academia ni
+`VitrinaLogros.vue`; no se añaden dependencias ni recursos gráficos. Se
+reutilizan las escenas de la Cámara, las doce piezas, los diez retratos, las
+dieciséis imágenes de condecoraciones, las texturas, `separador.webp`,
+`esquina.svg` y los tokens y tipografías existentes.
+
+| Comando o comprobación | Resultado observado |
+|---|---|
+| `npm run typecheck` | salida 0 |
+| `npm test` | 25 ficheros y 325 pruebas en verde, salida 0 (incluye nombre y nivel del adversario y agrupación de capturas desde historial real) |
+| `npm run lint` | 0 errores, 31 avisos y 1 informativo, salida 0 (sin avisos nuevos respecto a `jv-27`) |
+| `npm run build` | correcto, 85 módulos transformados, salida 0; aviso preexistente de importación dinámica de `src/motor/index.ts` en `App.vue` |
+| `git diff --check` | limpio, salida 0 |
+| Capturas antes | worktree limpio de `HEAD` en `http://localhost:5175`, perfil en memoria, 1440 × 900 y 390 × 844 en claro y oscuro: `/tmp/opencode/capturas-jade-duelo/before/duelo-{light,dark}-{1440,390}.png` |
+| Chromium headless después | servidor local `http://localhost:5174`, perfil en memoria; 1920 × 1080, 1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px en claro y oscuro; `scrollWidth` igual a `clientWidth` en los doce casos; sin errores de consola; capturas completas en `/tmp/opencode/capturas-jade-duelo/after/duelo-{light,dark}-{1920,1440,1024,768,390,320}.png` |
+| Detalle de estados | capturas de capturas y selección (`duelo-capturas-seleccion-{light-1440,dark-1440,dark-390}.png`), turno del adversario (`duelo-turno-adversario-light-1440.png`), jaque (`duelo-jaque-light-1440.png`), promoción (`duelo-promocion-light-1440-vista.png`), resultados (`duelo-resultado-{victoria-light-1440,derrota-dark-1440,tablas-light-390}-vista.png`), confirmación (`duelo-confirmacion-light-1440-vista.png`) y entrenamiento con negras y Caballería (`duelo-entrenamiento-negras-light-768.png`) en la misma carpeta `after` |
+
+- **Dimensiones y composición**: a 1440 px el tablero pasó de 554 × 554 px a
+  660 × 660 px (+19,1 % lineal), el contenedor de 1180 a 1360 px, la cabecera de
+  92 a 78 px (−15,2 %), los paneles laterales de 232 a 272 px y la cartela de
+  turno y la vitrina adoptan exactamente los 660 px del tablero. A 1024 y
+  768 px el tablero conserva 660 px en composición de tableta; a 390 px mide
+  344 px con cartela de 344 px; a 320 px mide 274 px con cartela de 274 px y
+  paneles en una columna. La escena mantiene 702 px de alto a 1440 px y
+  `background-size: cover` tanto con el historial vacío como con diez jugadas,
+  sin escalar con el contenido.
+- **Cabecera y paneles**: antetítulo «Cámara de Estrategia», título «El duelo»
+  en Takashi Japan entre dos `separador.webp`, y línea variante/modo/nivel/color
+  con veladura radial localizada y sombra de texto. Desafiante en jade y
+  Adversario en cinabrio/laca con retratos actuales; el adversario muestra
+  nombre real y nivel debajo (`El Aprendiz` / `Principiante` a nivel
+  principiante, `El General` / `Normal` a nivel normal) sin repetir el nivel
+  como nombre. El panel activo se marca con borde dorado y sello discreto sin
+  animación continua; el estado del desafiante muestra «En espera» mientras
+  piensa la máquina.
+- **Capturas**: bandejas independientes bajo cada contrincante con piezas
+  reales de `public/art/jade-vi/piezas/`; secuencia de diez jugadas con capturas
+  de ambos bandos mostró `Dama de Negras ×1`, `Peón de Negras ×1` y
+  `Peón de Blancas ×3` con contador visible y texto accesible; con el humano en
+  negras las bandejas intercambian correctamente los bandos de las piezas. Los
+  datos se derivan del historial con `crearEstadoInicial` y `aplicarMovimiento`
+  en un `computed`, sin estado paralelo ni puntuación nueva; el estado vacío
+  muestra «Sin capturas».
+- **Cartela de turno y tablero**: la cartela comparte anchura exacta con el
+  tablero en todos los anchos medidos y distingue turno del desafiante (jade),
+  turno del adversario y pensando (cinabrio, «La máquina piensa…» y «Calculando
+  jugada…»), jaque («En jaque» y borde cinabrio) y finalizado por resultado
+  (jade/oro, cinabrio o neutro). En selección se observaron 1 marca de
+  selección, 5 destinos legales, 3 capturas y 2 marcas de última jugada; en
+  jaque, 1 marca de rey. Las marcas se revisaron sobre casillas de jade y
+  marfil. Promoción abrió el diálogo con Dama, Torre, Alfil y Caballo y foco en
+  Dama. El mensaje de sugerencia y el aviso se muestran en la cartela
+  `.mensaje-ayuda` bajo el tablero.
+- **Acciones y Crónica**: panel independiente con grupos «Ayudas de juego»
+  (Sugerir jugada en jade, Aviso en oro, Deshacer en laca) y «Gestión de
+  partida» (Nueva partida en laca, Abandonar en cinabrio discreto; Otra partida
+  cuando la serie lo permite), con estados habilitados, deshabilitados,
+  hover, pulsación y foco visible (`outline` sólido de 3 px `rgb(247, 223, 166)`
+  comprobado por programa). La Crónica del duelo tiene altura fija, numeración,
+  notación existente, marcas de bando con forma y texto accesible, última jugada
+  resaltada, estado vacío cuidado y desplazamiento interno; con diez jugadas
+  muestra las últimas y mantiene `scrollTop` al final tras cada actualización.
+  La confirmación de Nueva partida conserva `role="dialog"`, foco inicial en
+  «Seguir jugando» y `inert` en arena y pie.
+- **Final de partida y vitrina**: cartela imperial inferior con titular Takashi
+  Japan, ornamento `separador.webp`, borde y tinte por resultado (victoria jade
+  y oro; derrota cinabrio y laca; tablas neutro y oro), motivo real y acciones
+  existentes. Los diálogos se movieron fuera de `<main>` para que el footer no
+  los cubra al desplazarse; en victoria la cartela midió 276 px de alto y sus
+  acciones quedaron dentro del viewport de 900 px; en móvil de 390 × 844 la
+  cartela de tablas midió 262 px con acciones visibles. La vitrina conserva las
+  ocho condecoraciones reales y su contraste entre conseguidas y bloqueadas, con
+  anchura igual a la del tablero.
+- **Temas y contraste calculado**: los nuevos paneles usan las mismas parejas
+  de tokens en ambos temas. Contraste calculado sobre colores finales: panel
+  jade claro texto/fondo 5,41–10,68 y oro 5,32; jade oscuro texto 10,67 y oro
+  8,39; cinabrio texto 9,00–12,41, oro 7,30 y texto suave 7,43; panel de
+  acciones texto 13,76, oro 11,50, Sugerir 4,76–6,19, Aviso 9,72–13,25 y
+  Abandonar 9,06 (hover 11,68); Crónica claro texto 14,51, suave 7,79, tenue
+  5,86; Crónica oscuro texto 12,70, suave 7,85, tenue 5,44. No se detectaron
+  desbordamientos horizontales en ninguno de los doce casos ancho/tema.
+- **Movimiento y regresiones**: con `prefers-reduced-motion: reduce` las
+  transiciones calculadas de cartela, paneles y botones quedaron en `1e-05s`.
+  Portada, Academia (tablero de lección 551 px), Configuración (previa 360 px),
+  Progreso y el tablero de El duelo se recorrieron sin errores de consola ni
+  desbordamiento; las previsualizaciones de variantes de portada conservan
+  250 px y la puerta de pruebas cubre los componentes reutilizados.
+
+Límites declarados: la aceptación visual corresponde al PO y queda pendiente.
+La sesión se realizó con servidor local y perfil en memoria, sin datos reales;
+no sustituye la auditoría WCAG completa, el lector de pantalla, el dispositivo
+táctil real ni otros navegadores. El contraste de los elementos nuevos es
+calculado sobre colores finales y no una nueva medición píxel a píxel de toda la
+página; se mantiene la sección 21 para el resto. No se ha creado commit, no se
+ha integrado en `main`, no se ha publicado ni incrementado la versión.

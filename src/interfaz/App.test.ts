@@ -8,7 +8,12 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarMovimientoHumano } from "../dominio/index.ts";
-import { indiceDeCasilla } from "../motor/index.ts";
+import {
+  aplicarMovimiento,
+  crearEstadoInicial,
+  indiceDeCasilla,
+  movimientosLegales,
+} from "../motor/index.ts";
 import App, {
   CIELOS_CABECERA,
   DURACION_CELEBRACION_MS,
@@ -506,6 +511,65 @@ describe("partida contra la máquina", () => {
     expect(app.get(".historial-lista").findAll("li")).toHaveLength(2);
     expect(app.get(".panel-jugador.humano .estado").text()).toBe("Tu turno");
     expect(app.get(".arena .vitrina").findAll(".vitrina-logro")).toHaveLength(8);
+  });
+
+  it("muestra el nombre real del adversario con su nivel debajo y la cartela de turno", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    expect(app.get(".panel-jugador.rival .jugador-nombre").text()).toBe("El Aprendiz");
+    expect(app.get(".panel-jugador.rival .jugador-nivel").text()).toBe("Principiante");
+    expect(app.get(".estado-turno .estado-turno-rol").text()).toBe("Turno del desafiante");
+    expect(app.get(".estado-turno .estado-turno-texto").text()).toBe("Tu turno");
+  });
+
+  it("agrupa las capturas de ambos bandos desde el historial real", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    let estado = crearEstadoInicial("imperial");
+    const jugadas = [
+      "c2-c3",
+      "d5-d4",
+      "c3-d4",
+      "c5-d4",
+      "e2-e3",
+      "d4-e3",
+      "d1-a4",
+      "d6-d2",
+      "b1-d2",
+      "b5-b4",
+    ];
+    for (const jugada of jugadas) {
+      const desde = indiceDeCasilla(jugada.slice(0, 2));
+      const hasta = indiceDeCasilla(jugada.slice(3, 5));
+      expect(desde).not.toBeNull();
+      expect(hasta).not.toBeNull();
+      if (desde === null || hasta === null) return;
+      const movimiento = movimientosLegales(estado).find(
+        (candidato) => candidato.desde === desde && candidato.hasta === hasta,
+      );
+      expect(movimiento).toBeDefined();
+      if (!movimiento) return;
+      const resultado = aplicarMovimiento(estado, movimiento);
+      expect(resultado.ok).toBe(true);
+      if (!resultado.ok) return;
+      estado = resultado.estado;
+    }
+    (expuesta(app) as unknown as { partida: { estado: typeof estado } }).partida.estado = estado;
+    await app.vm.$nextTick();
+
+    const desafiante = app.findAll(".bandeja-desafiante .captura");
+    const adversario = app.findAll(".bandeja-adversario .captura");
+    expect(desafiante).toHaveLength(2);
+    expect(adversario).toHaveLength(1);
+    expect(desafiante.map((captura) => captura.get("img").attributes("src"))).toEqual([
+      "/art/jade-vi/piezas/negras-dama.webp",
+      "/art/jade-vi/piezas/negras-peon.webp",
+    ]);
+    expect(adversario[0]?.get("img").attributes("src")).toBe("/art/jade-vi/piezas/blancas-peon.webp");
+    expect(adversario[0]?.get(".captura-contador").text()).toBe("×3");
+    expect(adversario[0]?.get(".sr-only").text()).toBe("Peón de Blancas ×3.");
   });
 
   it("la sugerencia se calcula en el gestor, se muestra y contabiliza la ayuda", async () => {
