@@ -346,6 +346,24 @@ describe("portada de Jade VI", () => {
     );
     await cartela.trigger("click");
     expect(expuesta(otra).vista).toBe("juego");
+    await irA(otra, "Inicio");
+    expect(otra.find(".hero-continuar").exists()).toBe(true);
+  });
+
+  it("mantiene la cartela de Continuar partida al volver a Inicio con una partida en curso", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas", variante: "imperial" });
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    await irA(app, "Inicio");
+    const cartela = app.get(".hero-continuar");
+    expect(cartela.get(".hero-continuar-titulo").text()).toBe("Continuar partida");
+    expect(cartela.get(".hero-continuar-detalle").text()).toMatch(
+      /^Imperial · Principiante · Clásica · (Tú|La máquina)$/,
+    );
+    await cartela.trigger("click");
+    expect(expuesta(app).vista).toBe("juego");
   });
 
   it("abrir una variante desde la portada la preselecciona y abre Configuración", async () => {

@@ -448,10 +448,16 @@ export default defineComponent({
         imagen: imagenCondecoracion(id, true),
       };
     },
+    partidaReanudable(): Partida | null {
+      if (this.instantaneaPendiente) return this.instantaneaPendiente.partida;
+      const partida = this.partida;
+      if (!partida) return null;
+      if (!partidaTerminada(partida)) return partida;
+      return this.serie !== null && !serieTerminada(this.serie) ? partida : null;
+    },
     etiquetaReanudar(): string {
-      const instantanea = this.instantaneaPendiente;
-      if (!instantanea) return "";
-      const partida = instantanea.partida;
+      const partida = this.partidaReanudable;
+      if (!partida) return "";
       return this.texto("inicio.continuarDetalle", {
         variante: this.nombreVariante(partida.estado.variante),
         nivel: this.nombreNivel(partida.nivel),
@@ -1206,6 +1212,13 @@ export default defineComponent({
       });
       if (!ok) this.almacenLleno = true;
     },
+    reanudarPartida(): void {
+      if (this.instantaneaPendiente) {
+        this.continuarPartida();
+        return;
+      }
+      this.abrirJuego();
+    },
     continuarPartida(): void {
       const instantanea = this.instantaneaPendiente;
       if (!instantanea) return;
@@ -1417,10 +1430,10 @@ export default defineComponent({
                   <span>{{ texto("inicio.configurar") }}</span>
                 </button>
                 <button
-                  v-if="instantaneaPendiente"
+                  v-if="partidaReanudable"
                   class="continuar hero-continuar"
                   type="button"
-                  @click="continuarPartida"
+                  @click="reanudarPartida"
                 >
                   <span class="hero-continuar-icono" aria-hidden="true">
                     <Icono nombre="flecha" />
