@@ -453,11 +453,13 @@ La portada (`jv-19`, refinada en `jv-26` y `jv-27`) presenta esta estructura:
 2. Escena protagonista día/noche a ancho completo bajo la navegación, con
    contenido editorial HTML sobre veladuras localizadas: antetítulo «El Palacio
    de Jade», título «El arte del ajedrez en su forma esencial», descripción y
-   acciones «Jugar ahora», «Entrar en la Academia» y «Configurar partida» con
-   tratamiento imperial y estados interactivos; cartela «Continuar partida»
-   solo cuando hay una partida recuperable, con variante, nivel, modo y turno.
-3. Cuatro indicadores reales: 3 variantes, 5 personalidades, 5 adversarios y 8
-   condecoraciones.
+   acciones «Jugar ahora», «Entrar en la Academia», «Configurar partida» y
+   «Continuar partida» (esta última solo cuando hay una partida recuperable),
+   con iconos propios, tratamiento imperial, estados interactivos y una botonera
+   común de rejilla adaptable.
+3. Cuatro paneles de resumen con su medallón, título, descripción breve y acción
+   hacia Configuración o Progreso: 3 variantes, 5 personalidades, 5 adversarios
+   y 8 condecoraciones.
 4. «Elige tu camino» con tres entradas ilustradas (Jugar, Academia, Progreso).
 5. «Las variantes de Jade VI» con tres previsualizaciones reales de
    `TableroAjedrez` derivadas del catálogo y botón «Elegir en Configuración».

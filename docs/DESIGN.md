@@ -398,13 +398,27 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   esencial», descripción y acciones refinadas: «Jugar ahora» como botón
   principal de jade esmaltado con borde dorado y relieve, «Entrar en la
   Academia» en marfil y oro envejecido con icono de libro y la misma altura, y
-  «Configurar partida» como acción discreta de laca o jade translúcido. Los tres
+  «Configurar partida» como acción discreta de laca o jade translúcido. Sus
+  iconos son WebP de jade y oro (`portada/botones/*.webp`, 40 px en las dos
+  acciones principales y 34 px en la secundaria, sin máscara ni filtros), y la
+  cartela «Continuar partida» usa el suyo de 40 px. Los tres
   comparten estados de reposo, hover, pulsación, foco visible y deshabilitado y
-  respetan `prefers-reduced-motion`. Cuando existe partida recuperable aparece
-  la cartela «Continuar partida» con icono, variante, nivel, modo y turno; nunca
-  se muestra sin partida.
-- **Indicadores reales**: cuatro cifras derivadas del dominio y del catálogo:
-  3 variantes, 5 personalidades, 5 adversarios y 8 condecoraciones.
+  respetan `prefers-reduced-motion`. La botonera forma una rejilla de dos
+  columnas y dos filas en escritorio (una columna en móvil), con botones de
+  76 px de alto, etiquetas Niramit de 18 px y peso 700, iconos de 44 × 44 px,
+  12 px de separación y contenido alineado a la izquierda; los colores
+  diferencian jade (Jugar ahora), marfil (Entrar en la Academia) y laca oscura
+  (Configurar partida y Continuar partida). Cuando existe partida recuperable
+  aparece el botón «Continuar partida» con su icono; nunca se muestra sin
+  partida.
+- **Paneles de resumen (`jv-41`)**: cuatro tarjetas equilibradas bajo el hero
+  con su medallón WebP (`portada/*-medallion.webp`, sin recorte ni
+  deformación), una cifra real derivada del dominio y del catálogo —3
+  variantes, 5 personalidades, 5 adversarios y 8 condecoraciones—, título HTML,
+  descripción breve y una acción discreta. Las tres primeras conducen a
+  Configuración y la de condecoraciones a Progreso reutilizando
+  `cambiarVista`; la rejilla muestra cuatro columnas en escritorio, dos en
+  tablet y una en móvil, con ambos temas coherentes.
 - **«Elige tu camino»**: tres entradas ilustradas con título HTML: «Jugar»,
   «Academia» y «Progreso», con sus recursos `accesos/*.webp`.
 - **«Las variantes de Jade VI»**: tres previsualizaciones reales de
@@ -614,8 +628,9 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
    refinadas «Jugar ahora», «Entrar en la Academia» y «Configurar partida» sobre
    veladuras localizadas; cartela «Continuar partida» solo si hay partida
    recuperable.
-3. **Cuatro indicadores reales**: 3 variantes, 5 personalidades, 5 adversarios
-   y 8 condecoraciones.
+3. **Cuatro paneles de resumen**: medallón, cifra real (3 variantes,
+   5 personalidades, 5 adversarios y 8 condecoraciones), título, descripción
+   breve y acción hacia Configuración o Progreso; rejilla 4/2/1 columnas.
 4. **«Elige tu camino»**: tres entradas ilustradas con título HTML: Jugar,
    Academia y Progreso.
 5. **«Las variantes de Jade VI»**: tres previsualizaciones reales de

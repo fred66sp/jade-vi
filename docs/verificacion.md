@@ -1626,3 +1626,53 @@ preexistentes; `npm run build` correcto (`index-C5ZcAJdu.css` 157,20 kB;
 
 Límites: la aceptación visual y el commit quedan pendientes de confirmación
 del PO.
+
+## 30. Paneles de resumen de la portada (`jv-41`)
+
+Fecha: 2026-12-26. Alcance: portada de `src/interfaz/App.vue` (sección
+`.inicio-identidad` y computed `indicadoresInicio`), `public/sw.js`,
+`src/pwa.test.ts`, `src/interfaz/App.test.ts`, los cuatro medallones WebP
+servidos en `public/art/jade-vi/portada/` y la documentación
+(`docs/art-inventory.md`, `docs/DESIGN.md`). Sin cambios en reglas, motor, IA,
+dominio, persistencia, progresión ni textos.
+
+- Los cuatro indicadores de la portada pasan a cuatro paneles de resumen con
+  medallón WebP de 256 × 256 px derivado de los PNG originales de 1254 × 1254
+  del paquete v2 `docs/jade-vi-portada-cuatro-bloques-assets-v2.zip` con sharp
+  (sin recorte ni deformación; los PNG originales se conservan como fuente en
+  `docs/art-originals/portada-medallones/` y no se sirven), cifra real
+  (3 variantes, 5 personalidades, 5 adversarios y 8 condecoraciones), título y
+  descripción HTML y acción discreta. Las tres primeras acciones abren
+  Configuración y la de condecoraciones abre Progreso con `cambiarVista`; los
+  textos reutilizan claves existentes de `textos.ts`.
+- Verificación en Chromium headless con `localhost:5174`, temas claro y oscuro,
+  a 1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px: rejilla de
+  4 columnas a 1440 y 1024 px, 2 a 768 px y 1 a 390 y 320 px; las cuatro
+  imágenes cargan (`naturalWidth > 0`) a 56 px (1440) y 44 px (resto) sin
+  distorsión; `scrollWidth` igual a `clientWidth`, sin errores de consola y con
+  las cifras 3, 5, 5 y 8. Capturas en `/tmp/opencode/paneles-*.png`.
+- Los iconos de los tres botones del hero y de la cartela «Continuar partida»
+  pasan a WebP de 128 × 128 con alfa derivados de los PNG 1254 × 1254 de
+  `docs/jade-vi-portada-iconos-botones.zip` (originales en
+  `docs/art-originals/portada-iconos-botones/`), sin máscara ni filtros, dentro
+  de una rejilla común de dos columnas y dos filas en escritorio (una columna
+  en móvil), con botones de 279 × 76 px a 1440 px (362 × 76 a 768 px),
+  etiquetas Niramit de 18 px y peso 700, iconos de 44 × 44 px, separación de
+  12 px y contenido alineado a la izquierda. La cartela «Continuar partida»
+  muestra solo su etiqueta con icono, sin línea secundaria. Verificado en
+  Chromium a 1440, 1024, 768, 390 y 320 px en ambos temas con y sin partida
+  reanudable: iconos e imágenes cargados, sin desbordamiento y sin errores de
+  consola; capturas en `/tmp/opencode/hero-refinado-*.png`.
+- Precache PWA actualizado a `jade-vi-v11` con las cuatro rutas WebP de
+  `portada/*-medallion.webp` y las cuatro de `portada/botones/*.webp`.
+- Catálogo gráfico `.explanations/art-catalog/` regenerado: 106 recursos
+  servidos (97 en uso y 9 sin uso), 106 miniaturas, ocho originales nuevos en
+  la tabla de fuentes y PDF recompilado en 19 páginas.
+
+Puerta técnica: `npm run typecheck` sin errores; `npm run test` con 25 ficheros
+y 329 pruebas en verde; `npm run lint` con 0 errores (33 avisos y 1 informativo
+preexistentes); `npm run build` correcto (`index-Cyzj6M4L.css` 156,36 kB,
+25,62 kB gzip; `index-DtVJ7G-i.js` 268,13 kB, 82,09 kB gzip).
+
+Límites: la aceptación visual final y cualquier integración o publicación
+quedan pendientes de confirmación del PO.

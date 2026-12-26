@@ -36,7 +36,6 @@ const TEXTOS_ES = {
   "inicio.jugar": "Jugar ahora",
   "inicio.configurar": "Configurar partida",
   "inicio.continuar": "Continuar partida",
-  "inicio.continuarDetalle": "{variante} · {nivel} · {modo} · {turno}",
   "inicio.modosTitulo": "Elige cómo jugar",
   "inicio.comoJugar": "Cómo se juega",
   "inicio.regla1": "Las blancas mueven siempre primero; cada bando mueve una pieza por turno.",

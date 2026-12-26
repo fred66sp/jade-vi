@@ -165,6 +165,17 @@ describe("portada de Jade VI", () => {
     expect(acciones.text()).toContain("Jugar ahora");
     expect(acciones.text()).toContain("Entrar en la Academia");
     expect(acciones.text()).toContain("Configurar partida");
+    expect(acciones.findAll(".hero-boton-icono").map((item) => item.attributes("src"))).toEqual([
+      "/art/jade-vi/portada/botones/jugar.webp",
+      "/art/jade-vi/portada/botones/academia.webp",
+      "/art/jade-vi/portada/botones/configurar.webp",
+    ]);
+    for (const icono of acciones.findAll(".hero-boton-icono")) {
+      expect(icono.attributes("alt")).toBe("");
+      expect(icono.attributes("width")).toBe("128");
+      expect(icono.attributes("height")).toBe("128");
+    }
+    expect(acciones.findAll(".icono")).toHaveLength(0);
 
     const navegacion = app.findAll(".nav-boton");
     expect(navegacion).toHaveLength(5);
@@ -186,6 +197,29 @@ describe("portada de Jade VI", () => {
       "Adversarios",
       "Condecoraciones",
     ]);
+    expect(indicadores.findAll(".identidad-medallon img").map((item) => item.attributes("src"))).toEqual([
+      "/art/jade-vi/portada/variants-medallion.webp",
+      "/art/jade-vi/portada/personalities-medallion.webp",
+      "/art/jade-vi/portada/opponents-medallion.webp",
+      "/art/jade-vi/portada/honors-medallion.webp",
+    ]);
+    for (const medallon of indicadores.findAll(".identidad-medallon img")) {
+      expect(medallon.attributes("alt")).toBe("");
+      expect(medallon.attributes("width")).toBe("256");
+      expect(medallon.attributes("height")).toBe("256");
+    }
+    expect(indicadores.findAll(".identidad-desc").map((item) => item.text())).toEqual([
+      "Tres disposiciones iniciales sobre el mismo tablero de 6 × 6.",
+      "Cinco personalidades para representar tu estilo en el palacio.",
+      "Cinco rivales. Cinco niveles de dificultad.",
+      "Cada victoria escribe una página de tu historia.",
+    ]);
+    expect(indicadores.findAll(".identidad-accion").map((item) => item.text())).toEqual([
+      "Elegir en Configuración",
+      "Elegir personaje",
+      "Elegir adversario",
+      "Consultar mi progreso",
+    ]);
 
     expect(app.get(".pie-izquierda img").attributes("src")).toBe("/art/jade-vi/pie/izquierda.webp");
     expect(app.get(".pie-derecha img").attributes("src")).toBe("/art/jade-vi/pie/derecha.webp");
@@ -198,6 +232,22 @@ describe("portada de Jade VI", () => {
     expect(app.get(".pie-centro .pie-info").text()).toContain("se guardan solo en este navegador");
     expect(app.findAll(".pie-ornamento")).toHaveLength(2);
     expect(app.get('[aria-live="polite"]').classes()).toContain("sr-only");
+  });
+
+  it("orienta cada panel de resumen a la sección existente relacionada", async () => {
+    sembrarPreferencias();
+    const app = montar();
+    const paneles = app.findAll(".identidad-panel");
+    expect(paneles).toHaveLength(4);
+    const destinos = ["configuracion", "configuracion", "configuracion", "progreso"];
+    for (const [indice, destino] of destinos.entries()) {
+      await enIndice(app.findAll(".identidad-panel"), indice).trigger("click");
+      expect(expuesta(app).vista).toBe(destino);
+      if (indice < destinos.length - 1) {
+        await app.get(".marca").trigger("click");
+        expect(expuesta(app).vista).toBe("inicio");
+      }
+    }
   });
 
   it("presenta las tres entradas ilustradas, las tres variantes con tableros reales y la vitrina de honores", () => {
@@ -259,7 +309,7 @@ describe("portada de Jade VI", () => {
       expect(imagen.attributes("alt")).toBe("");
       expect(imagen.attributes("src")).toBe("/art/jade-vi/ornamentos/separador.webp");
     }
-    await app.get(".hero-acciones .boton.academia").trigger("click");
+    await app.get(".hero-acciones .hero-boton-marfil").trigger("click");
     expect(app.get("#titulo-academia").text()).toBe("Academia de Estrategia");
     await app.get(".marca").trigger("click");
     expect(app.find(".inicio-honores .vitrina").exists()).toBe(true);
@@ -334,21 +384,19 @@ describe("portada de Jade VI", () => {
     expect(app.find("#titulo-academia").exists()).toBe(true);
   });
 
-  it("muestra la cartela de Continuar partida con variante, nivel, modo y turno cuando hay partida", async () => {
+  it("muestra la cartela de Continuar partida cuando hay una partida recuperable", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas", variante: "imperial" });
     const app = montar();
     expect(app.find(".hero-continuar").exists()).toBe(false);
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     await jugarCasilla(app, "e2", "e3");
     await asentar();
     wrapper?.unmount();
     wrapper = null;
     const otra = montar();
     const cartela = otra.get(".hero-continuar");
-    expect(cartela.get(".hero-continuar-titulo").text()).toBe("Continuar partida");
-    expect(cartela.get(".hero-continuar-detalle").text()).toMatch(
-      /^Imperial · Principiante · Clásica · (Tú|La máquina)$/,
-    );
+    expect(cartela.text()).toBe("Continuar partida");
+    expect(cartela.find(".hero-boton-detalle").exists()).toBe(false);
     await cartela.trigger("click");
     expect(expuesta(otra).vista).toBe("juego");
     await irA(otra, "Inicio");
@@ -358,14 +406,14 @@ describe("portada de Jade VI", () => {
   it("mantiene la cartela de Continuar partida al volver a Inicio con una partida en curso", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas", variante: "imperial" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     await jugarCasilla(app, "e2", "e3");
     await asentar();
     await irA(app, "Inicio");
     const cartela = app.get(".hero-continuar");
-    expect(cartela.get(".hero-continuar-titulo").text()).toBe("Continuar partida");
-    expect(cartela.get(".hero-continuar-detalle").text()).toMatch(
-      /^Imperial · Principiante · Clásica · (Tú|La máquina)$/,
+    expect(cartela.text()).toBe("Continuar partida");
+    expect(cartela.get(".hero-continuar .hero-boton-icono").attributes("src")).toBe(
+      "/art/jade-vi/portada/botones/continuar.webp",
     );
     await cartela.trigger("click");
     expect(expuesta(app).vista).toBe("juego");
@@ -440,7 +488,7 @@ describe("preparación de partida", () => {
   it("presenta las tres variantes derivadas del catálogo con previsualizaciones reales", async () => {
     sembrarPreferencias();
     const app = montar();
-    await app.get(".hero-acciones .boton.secundario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-configurar").trigger("click");
     expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
     const variantes = app.findAll(".tarjeta.variante");
     expect(variantes).toHaveLength(3);
@@ -466,7 +514,7 @@ describe("preparación de partida", () => {
   it("guarda los cambios de configuración y arranca la partida desde Empezar partida", async () => {
     sembrarPreferencias();
     const app = montar();
-    await app.get(".hero-acciones .boton.secundario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-configurar").trigger("click");
     await app.get('input[name="variante"][value="caballeria"]').setValue(true);
     await app.get('input[name="color"][value="negras"]').setValue(true);
     await app.get('input[name="personaje"][value="capitan"]').setValue(true);
@@ -501,7 +549,7 @@ describe("partida contra la máquina", () => {
   it("juega una jugada humana por el tablero, persiste y la máquina responde en asíncrono", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     expect(app.findAll(".boton-casilla")).toHaveLength(36);
     expect(app.findAll("g.pieza")).toHaveLength(24);
     expect(app.get(".estado-turno").text()).toContain("Tu turno");
@@ -523,7 +571,7 @@ describe("partida contra la máquina", () => {
   it("reúne tiempo, turno y movimientos en la barra y simplifica los paneles con el rey asignado", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     expect(app.get(".panel-jugador.rival .jugador-nombre").text()).toBe("El Aprendiz");
     expect(app.get(".panel-jugador.rival .jugador-nivel").text()).toBe("Principiante");
     expect(app.get(".estado-turno .estado-turno-rol").text()).toBe("Turno del desafiante");
@@ -564,7 +612,7 @@ describe("partida contra la máquina", () => {
   it("agrupa las capturas de ambos bandos desde el historial real", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     let estado = crearEstadoInicial("imperial");
     const jugadas = [
       "c2-c3",
@@ -613,7 +661,7 @@ describe("partida contra la máquina", () => {
   it("la sugerencia se calcula en el gestor, se muestra y contabiliza la ayuda", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     const sugerir = botonTexto(app, "Sugerir jugada");
     await sugerir?.trigger("click");
     expect(app.get(".mensaje-ayuda").text()).toContain("Calculando jugada");
@@ -626,7 +674,7 @@ describe("partida contra la máquina", () => {
   it("descarta una sugerencia obsoleta si la persona juega antes de que responda", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     const sugerir = botonTexto(app, "Sugerir jugada");
     await sugerir?.trigger("click");
     await jugarCasilla(app, "e2", "e3");
@@ -639,7 +687,7 @@ describe("partida contra la máquina", () => {
   it("el aviso usa el dominio, informa y contabiliza la ayuda", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     const aviso = botonTexto(app, "Aviso");
     await aviso?.trigger("click");
     expect(app.get(".mensaje-ayuda").text().length).toBeGreaterThan(10);
@@ -662,7 +710,7 @@ describe("partida contra la máquina", () => {
     try {
       sembrarPreferencias({ nivel: "principiante", color: "negras" });
       const app = montar();
-      await app.get(".hero-acciones .boton.primario").trigger("click");
+      await app.get(".hero-acciones .hero-boton-jade").trigger("click");
       await asentar(3);
       expect(app.find(".error-ia").exists()).toBe(true);
       const retry = app.get(".error-ia .boton");
@@ -681,7 +729,7 @@ describe("partida contra la máquina", () => {
   it("el entrenamiento permite deshacer la última jugada humana y su respuesta", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas", modo: "entrenamiento" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     await jugarCasilla(app, "e2", "e3");
     await asentar();
     expect(app.get(".historial-lista").findAll("li")).toHaveLength(2);
@@ -695,7 +743,7 @@ describe("partida contra la máquina", () => {
   it("en entrenamiento no permite deshacer una partida ya terminada y cerrada", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas", modo: "entrenamiento" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     await jugarCasilla(app, "e2", "e3");
     await asentar();
     const abandonar = botonTexto(app, "Abandonar partida");
@@ -727,7 +775,7 @@ describe("diálogos y cierre de partida", () => {
   it("pide confirmación antes de empezar otra partida y cierra con Escape", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     const nueva = botonTexto(app, "Nueva partida");
     (nueva?.element as HTMLElement | undefined)?.focus();
     await nueva?.trigger("click");
@@ -756,7 +804,7 @@ describe("diálogos y cierre de partida", () => {
   it("al abandonar registra la derrota una sola vez, muestra resultado y borra la instantánea", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     const abandonar = app.findAll(".juego-acciones .boton").find((b) => b.text() === "Abandonar partida");
     await abandonar?.trigger("click");
     const confirmar = app
@@ -775,7 +823,7 @@ describe("diálogos y cierre de partida", () => {
     vi.useFakeTimers();
     sembrarPreferencias({ nivel: "normal", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     expuesta(app).partida = {
       ...(expuesta(app).partida as Record<string, unknown>),
       estado: {
@@ -820,7 +868,7 @@ describe("diálogos y cierre de partida", () => {
     try {
       sembrarPreferencias({ sonido: false, nivel: "normal", color: "blancas" });
       const app = montar();
-      await app.get(".hero-acciones .boton.primario").trigger("click");
+      await app.get(".hero-acciones .hero-boton-jade").trigger("click");
       expuesta(app).partida = {
         ...(expuesta(app).partida as Record<string, unknown>),
         estado: {
@@ -844,7 +892,7 @@ describe("recuperación tras recargar", () => {
   it("recupera la partida en curso y continúa desde el tablero", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     await jugarCasilla(app, "e2", "e3");
     await asentar();
     const historialAntes = app.get(".historial-lista").findAll("li").length;
@@ -853,7 +901,7 @@ describe("recuperación tras recargar", () => {
     wrapper = null;
 
     const otra = montar();
-    const continuar = otra.get(".continuar");
+    const continuar = otra.get(".hero-continuar");
     expect(continuar.text()).toContain("Continuar partida");
     await continuar.trigger("click");
     expect(expuesta(otra).vista).toBe("juego");
@@ -863,13 +911,13 @@ describe("recuperación tras recargar", () => {
   it("recupera una partida al recargar durante el turno de la máquina y la máquina retoma", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     await jugarCasilla(app, "d2", "d3");
     wrapper?.unmount();
     wrapper = null;
 
     const otra = montar();
-    const continuar = otra.get(".continuar");
+    const continuar = otra.get(".hero-continuar");
     await continuar.trigger("click");
     await asentar();
     expect(otra.get(".historial-lista").findAll("li")).toHaveLength(2);
@@ -879,7 +927,7 @@ describe("recuperación tras recargar", () => {
   it("ante un fallo al guardar el historial conserva la instantánea y repara el cierre al recargar", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     fallarClave = "jade-vi.historial";
     const abandonar = app.findAll(".juego-acciones .boton").find((b) => b.text() === "Abandonar partida");
     await abandonar?.trigger("click");
@@ -905,7 +953,7 @@ describe("recuperación tras recargar", () => {
   it("si el cierre sigue fallando al recargar conserva la instantánea y reintenta", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     fallarClave = "jade-vi.historial";
     const abandonar = app.findAll(".juego-acciones .boton").find((b) => b.text() === "Abandonar partida");
     await abandonar?.trigger("click");
@@ -939,7 +987,7 @@ describe("recuperación tras recargar", () => {
       modo: "mejor_de_tres",
     });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     const abandonar = app.findAll(".juego-acciones .boton").find((b) => b.text() === "Abandonar partida");
     await abandonar?.trigger("click");
     const confirmar = app
@@ -960,7 +1008,7 @@ describe("recuperación tras recargar", () => {
 
     const otra = montar();
     expect(longitudHistorialGuardado()).toBe(1);
-    await otra.get(".continuar").trigger("click");
+    await otra.get(".hero-continuar").trigger("click");
     expect(otra.get("#titulo-resultado").text()).toBe("Derrota");
     expect(expuesta(otra).serie?.ronda).toBe(1);
     const siguiente = otra
@@ -978,7 +1026,7 @@ describe("recuperación tras recargar", () => {
   it("una serie ganada al mejor de tres registra el resultado final y no duplica entradas", async () => {
     sembrarPreferencias({ nivel: "normal", color: "blancas", modo: "mejor_de_tres" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     const primerId = expuesta(app).partida?.id ?? "";
     expect(primerId).toMatch(/-r1$/);
     expuesta(app).partida = {
@@ -1089,7 +1137,7 @@ describe("lógica de partida y formato", () => {
     vi.useFakeTimers();
     sembrarPreferencias({ nivel: "normal", color: "blancas" });
     const app = montar();
-    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
     expuesta(app).partida = {
       ...(expuesta(app).partida as Record<string, unknown>),
       estado: {

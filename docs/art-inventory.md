@@ -12,7 +12,15 @@ arte nuevo. El refinamiento posterior de El duelo (`jv-38`) integra en
 paneles, barras de turno y botones, más una esquina ornamental SVG propia. La
 corrección `jv-39` añade diez retratos medallón transparentes derivados de los
 retratos originales para su presentación en El duelo, sin modificar los
-originales. El arte se sirve en local, sin recursos externos en ejecución.
+originales. La integración `jv-41` añade cuatro medallones de resumen para la
+portada en `public/art/jade-vi/portada/`, derivados de los PNG de la v2
+(`docs/jade-vi-portada-cuatro-bloques-assets-v2.zip`); los PNG originales de
+1254 × 1254 se conservan como fuente en `docs/art-originals/portada-medallones/`
+y no se sirven. La misma tarea `jv-41` incorpora cuatro iconos para los botones
+del hero en `public/art/jade-vi/portada/botones/`, derivados de los PNG de
+`docs/jade-vi-portada-iconos-botones.zip`, con los originales conservados en
+`docs/art-originals/portada-iconos-botones/`. El arte se sirve en local, sin
+recursos externos en ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
 sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
@@ -34,8 +42,10 @@ registrada el 2026-12-26.
   (cabeceras, escenas, piezas, retratos, condecoraciones, pie, separador,
   portadas de Academia y texturas aplicadas a tokens), recursos v3 de `jv-26`
   (emblema, escena de portada día/noche, ilustraciones de acceso y mitades del
-  pie), materiales de El duelo de `jv-38` (`duelo/*`) y retratos medallón con
-  alfa de `jv-39` (`retratos/medallones/*`, consumidos en El duelo).
+  pie), materiales de El duelo de `jv-38` (`duelo/*`), retratos medallón con
+  alfa de `jv-39` (`retratos/medallones/*`, consumidos en El duelo) y
+  medallones de resumen de portada de `jv-41` (`portada/*-medallion.webp`) e
+  iconos de los botones del hero de `jv-41` (`portada/botones/*.webp`).
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
@@ -321,6 +331,54 @@ enriquecido con grecas y las bandejas se construyen con las texturas de panel,
 borde dorado y `esquina-imperial.svg` para evitar deformaciones y mantener
 altura estable en escritorio y móvil.
 
+### 2.11 Medallones de resumen de portada (`jv-41`)
+
+Cuatro emblemas circulares independientes del paquete v2
+`docs/jade-vi-portada-cuatro-bloques-assets-v2.zip`: PNG individuales de
+1254 × 1254 con canal alfa y fondo exterior transparente, sin SVG ni
+ampliaciones (sustituye al paquete v1, descartado). Se sirven convertidos con
+libvips (sharp) a WebP con alfa de 256 × 256 px, tamaño suficiente para el
+render (44–56 px CSS) y DPR alto, sin recorte ni deformación (reescalado
+uniforme y `fit: contain`), calidad 84, alfa 100 y `effort` 6; los medallones
+ya incluyen su forma circular y no se les aplica máscara, `border-radius` ni
+recorte CSS. Los PNG originales se conservan como fuente en
+`docs/art-originals/portada-medallones/` y no se sirven. El texto y las cifras
+de los paneles son HTML accesible.
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `portada/variants-medallion.webp` | `docs/art-originals/portada-medallones/variants-medallion.png` (ZIP v2) | Panel «Variantes» de la portada; torre imperial | 256 × 256 | WebP con alfa | 17 348 | 16,9 | Disponible e integrado |
+| `portada/personalities-medallion.webp` | `docs/art-originals/portada-medallones/personalities-medallion.png` (ZIP v2) | Panel «Personalidades» de la portada; tres figuras | 256 × 256 | WebP con alfa | 16 678 | 16,3 | Disponible e integrado |
+| `portada/opponents-medallion.webp` | `docs/art-originals/portada-medallones/opponents-medallion.png` (ZIP v2) | Panel «Adversarios» de la portada; espadas cruzadas | 256 × 256 | WebP con alfa | 17 586 | 17,2 | Disponible e integrado |
+| `portada/honors-medallion.webp` | `docs/art-originals/portada-medallones/honors-medallion.png` (ZIP v2) | Panel «Condecoraciones» de la portada; medalla con roseta | 256 × 256 | WebP con alfa | 20 504 | 20,0 | Disponible e integrado |
+
+Limitaciones: los originales de 1254 px quedan fuera de lo servido; el recorte
+web se hace una sola vez a 256 px uniformes. La aceptación visual corresponde
+al PO.
+
+### 2.12 Iconos de los botones del hero (`jv-41`)
+
+Cuatro iconos independientes del paquete
+`docs/jade-vi-portada-iconos-botones.zip`: PNG nativos de 1254 × 1254 con fondo
+exterior transparente, sin SVG ni ampliaciones. Se sirven convertidos con
+libvips (sharp) a WebP con alfa de 128 × 128 px (suficiente para 34–40 px CSS
+a DPR alto), calidad 84, alfa 100 y `effort` 6, con `object-fit: contain`,
+alineación vertical centrada y sin máscara circular ni filtros. Los PNG
+originales se conservan como fuente en
+`docs/art-originals/portada-iconos-botones/` y no se sirven. Las etiquetas HTML
+y las acciones de los botones no cambian.
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `portada/botones/jugar.webp` | `docs/art-originals/portada-iconos-botones/jugar.png` (ZIP) | Botón «Jugar ahora»; triángulo dorado | 128 × 128 | WebP con alfa | 6 824 | 6,7 | Disponible e integrado |
+| `portada/botones/academia.webp` | `docs/art-originals/portada-iconos-botones/academia.png` (ZIP) | Botón «Entrar en la Academia»; libro abierto | 128 × 128 | WebP con alfa | 6 874 | 6,7 | Disponible e integrado |
+| `portada/botones/configurar.webp` | `docs/art-originals/portada-iconos-botones/configurar.png` (ZIP) | Botón «Configurar partida»; engranaje | 128 × 128 | WebP con alfa | 7 060 | 6,9 | Disponible e integrado |
+| `portada/botones/continuar.webp` | `docs/art-originals/portada-iconos-botones/continuar.png` (ZIP) | Cartela «Continuar partida»; flecha hacia la derecha | 128 × 128 | WebP con alfa | 6 538 | 6,4 | Disponible e integrado |
+
+Limitaciones: los originales de 1254 px quedan fuera de lo servido; el recorte
+web se hace una sola vez a 128 px uniformes. La aceptación visual corresponde
+al PO.
+
 ## 3. Originales conservados fuera del directorio servido
 
 Las hojas fuente y los paquetes entregados por el PO no se sirven desde
@@ -380,6 +438,9 @@ interfaz.
 
 | Recurso | Origen | Motivo | Decisión |
 |---|---|---|---|
+| Paquete de medallones v1 completo (`*-medallion.svg`, PNG de 512 × 512 y `vista-previa.png`) | `docs/jade-vi-portada-cuatro-bloques-assets.zip` | Sustituido por el paquete v2 de 1254 × 1254 (sección 2.11) | Descartado; no se sirve ni se conserva |
+| `LEEME.txt` (v2) | `docs/jade-vi-portada-cuatro-bloques-assets-v2.zip` | Nota de entrega del paquete de medallones; los PNG originales se conservan en `docs/art-originals/portada-medallones/` | No se sirve |
+| `LEEME.txt` | `docs/jade-vi-portada-iconos-botones.zip` | Nota de entrega de los iconos de botones; los PNG originales se conservan en `docs/art-originals/portada-iconos-botones/` | No se sirve |
 | `fundamentos.png`, `planes.png`, `tactica.png`, `finales.png` | `docs/jade-vi-tratados-v2.zip` | 135 × 250 px, RGBA con alfa casi opaco; menor resolución y detalle que las portadas existentes de 480 × 581 px, que conservan la identidad temática | Se conservan las cuatro portadas actuales |
 | `ornamentos/esquina-superior.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte con borde derecho e inferior cortados (63 × 62 px) | Descartado; se mantiene `esquina.svg` |
 | `ornamentos/loto.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte cortado en los bordes superior y derecho (105 × 48 px) | Descartado |
