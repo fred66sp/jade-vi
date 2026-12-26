@@ -9,8 +9,10 @@ refinamiento de El duelo (`jv-37`) reutiliza esos mismos recursos y no añade
 arte nuevo. El refinamiento posterior de El duelo (`jv-38`) integra en
 `public/art/jade-vi/duelo/` una selección optimizada de
 `docs/jade-vi-duelo-texturas.zip`: casillas de jade y marfil, texturas de
-paneles, barras de turno y botones, más una esquina ornamental SVG propia. El
-arte se sirve en local, sin recursos externos en ejecución.
+paneles, barras de turno y botones, más una esquina ornamental SVG propia. La
+corrección `jv-39` añade diez retratos medallón transparentes derivados de los
+retratos originales para su presentación en El duelo, sin modificar los
+originales. El arte se sirve en local, sin recursos externos en ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
 sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
@@ -21,9 +23,10 @@ sin reampliación artificial; las excepciones de normalización se indican en ca
 sección. La verificación de carga en render real de `jv-23` confirmó que el arte
 servido carga sin errores y sin peticiones externas; el refinamiento v3
 (`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md),
-el v4 (`jv-27`), que reutiliza los recursos existentes, en la sección 25 y el
-refinamiento de El duelo (`jv-38`) en la sección 27. La aceptación visual del PO
-queda pendiente para esta entrega.
+el v4 (`jv-27`), que reutiliza los recursos existentes, en la sección 25, el
+refinamiento de El duelo (`jv-38`) en la sección 27 y la corrección de retratos
+medallón (`jv-39`) en la sección 28. La aceptación visual del PO de `jv-39` quedó
+registrada el 2026-12-26.
 
 ## 1. Clasificación
 
@@ -31,7 +34,8 @@ queda pendiente para esta entrega.
   (cabeceras, escenas, piezas, retratos, condecoraciones, pie, separador,
   portadas de Academia y texturas aplicadas a tokens), recursos v3 de `jv-26`
   (emblema, escena de portada día/noche, ilustraciones de acceso y mitades del
-  pie) y materiales de El duelo de `jv-38` (`duelo/*`).
+  pie), materiales de El duelo de `jv-38` (`duelo/*`) y retratos medallón con
+  alfa de `jv-39` (`retratos/medallones/*`, consumidos en El duelo).
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
@@ -113,8 +117,10 @@ bandos se comprueba en `src/interfaz/arte.test.ts`.
 
 Los diez retratos v2 son tarjetas rectangulares opacas con marco y motivos
 propios; se normalizaron a 434 × 362 px (recortando 1 px del borde derecho en
-los originales de 435 px). No se usa transparencia ni un marco circular
-adicional en la interfaz.
+los originales de 435 px). Se conservan intactos y se usan en Portada,
+Configuración y el resto de vistas. En El duelo se consumen los retratos
+medallón con alfa descritos en 2.4.1, sin marco circular ni recorte CSS
+adicional.
 
 | Fichero | Origen | Correspondencia | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
@@ -134,6 +140,35 @@ Limitaciones: los PNG originales tienen canal alfa completamente opaco
 correspondencia con las identidades existentes se verificó por orden de las
 láminas y por `NIVELES_IA`/`PERSONAJES_HUMANOS`; la revisión estética queda
 para el PO.
+
+### 2.4.1 Retratos medallón con alfa para El duelo (`jv-39`)
+
+Derivados de los diez retratos originales de 434 × 362 px, que se conservan sin
+cambios. Cada ficha aisla el medallón completo (marco dorado, incrustaciones de
+jade y motivos) mediante una máscara individual ajustada a su contorno real,
+con alfa suavizado y sin halo del fondo exterior. El lienzo se normaliza a
+448 × 448 px, con el medallón centrado y un ancho visual homogéneo de 400 px
+sin deformar la imagen (reescalado uniforme de ≈3 %); el recorte superior e
+inferior ya presente en los originales se conserva. En El duelo se muestran con `object-fit: contain`, sin
+`border-radius`, máscaras CSS ni recortes adicionales.
+
+| Fichero | Origen | Correspondencia | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `retratos/medallones/estratega.webp` | `retratos/estratega.webp` | `PERSONAJES_HUMANOS`: `estratega` | 448 × 448 | WebP con alfa | 54 542 | 53,3 | Disponible e integrado en El duelo |
+| `retratos/medallones/ingeniera.webp` | `retratos/ingeniera.webp` | `PERSONAJES_HUMANOS`: `ingeniera` | 448 × 448 | WebP con alfa | 51 158 | 50,0 | Disponible e integrado en El duelo |
+| `retratos/medallones/profesor.webp` | `retratos/profesor.webp` | `PERSONAJES_HUMANOS`: `profesor` | 448 × 448 | WebP con alfa | 55 578 | 54,3 | Disponible e integrado en El duelo |
+| `retratos/medallones/aristocrata.webp` | `retratos/aristocrata.webp` | `PERSONAJES_HUMANOS`: `aristocrata` | 448 × 448 | WebP con alfa | 51 164 | 50,0 | Disponible e integrado en El duelo |
+| `retratos/medallones/capitan.webp` | `retratos/capitan.webp` | `PERSONAJES_HUMANOS`: `capitan` | 448 × 448 | WebP con alfa | 54 342 | 53,1 | Disponible e integrado en El duelo |
+| `retratos/medallones/aprendiz.webp` | `retratos/aprendiz.webp` | `NIVELES_IA`: `principiante` (El Aprendiz) | 448 × 448 | WebP con alfa | 52 486 | 51,3 | Disponible e integrado en El duelo |
+| `retratos/medallones/erudito.webp` | `retratos/erudito.webp` | `NIVELES_IA`: `facil` (El Erudito) | 448 × 448 | WebP con alfa | 51 664 | 50,5 | Disponible e integrado en El duelo |
+| `retratos/medallones/general.webp` | `retratos/general.webp` | `NIVELES_IA`: `normal` (El General) | 448 × 448 | WebP con alfa | 54 666 | 53,4 | Disponible e integrado en El duelo |
+| `retratos/medallones/emperador.webp` | `retratos/emperador.webp` | `NIVELES_IA`: `dificil` (El Emperador) | 448 × 448 | WebP con alfa | 53 722 | 52,5 | Disponible e integrado en El duelo |
+| `retratos/medallones/emperatriz.webp` | `retratos/emperatriz.webp` | `NIVELES_IA`: `experto` (La Emperatriz) | 448 × 448 | WebP con alfa | 57 758 | 56,4 | Disponible e integrado en El duelo |
+
+Limitaciones: el medallón de los originales ya llega recortado por el borde
+superior e inferior de la tarjeta; no se rellena arte fuera de la ilustración
+existente. Las máscaras se verificaron sobre fondo a cuadros y sobre jade
+oscuro; el PO revisó el resultado y lo aceptó visualmente el 2026-12-26.
 
 ### 2.5 Condecoraciones de logro
 

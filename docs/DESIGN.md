@@ -327,10 +327,14 @@ mientras que la aceptación visual del PO queda pendiente.
   desafiante, turno del adversario, adversario pensando, jaque y partida
   finalizada) y número de movimientos en placa derecha, sobre marcos de jade o
   cinabrio con ribetes dorados. Los paneles de contrincantes se simplifican y
-  ganan presencia: retrato circular ampliado (hasta 168 px), nombre, nivel del
-  adversario o contador discreto de ayudas del desafiante y el rey del color
-  asignado con las piezas existentes, sin tiempo, movimientos, indicador de
-  turno ni texto de color; Desafiante en jade y Adversario en cinabrio con
+  ganan presencia: medallón transparente ampliado hasta 168 px de caja cuadrada
+  (`retratos/medallones/*`, 448 × 448 px con alfa, máscara individual ajustada
+  al contorno real y medallón visible normalizado a 400 px), mostrado con
+  `object-fit: contain`, sin `border-radius`, máscaras CSS ni recortes
+  adicionales; nombre, nivel del adversario o contador discreto de ayudas del
+  desafiante y el rey del color asignado con las piezas existentes, sin tiempo,
+  movimientos, indicador de turno ni texto de color; Desafiante en jade y
+  Adversario en cinabrio con
   texturas de panel, borde dorado reforzado, doble filete y esquinas
   ornamentales de 36 px. Bajo cada contrincante hay una bandeja independiente de
   capturas —«Capturas al adversario» a la izquierda y «Capturas al desafiante» a
@@ -362,11 +366,12 @@ mientras que la aceptación visual del PO queda pendiente.
   ornamentos, cromática por resultado, motivo real y acciones existentes,
   situada abajo con velo atenuado para no ocultar innecesariamente la posición
   final. En tableta (hasta 1120 px) el tablero conserva hasta 690 px, los
-  paneles pasan a rejilla horizontal con retrato circular de 72 px y el rey a la
-  derecha, la Crónica y las acciones quedan igualadas y la vitrina se ajusta a
+  paneles pasan a rejilla horizontal con medallón de 72 px de caja cuadrada y
+  el rey a la derecha, la Crónica y las acciones quedan igualadas y la vitrina
+  se ajusta a
   690 px; en móvil el orden prioriza cartela de turno, tablero a máxima anchura,
-  contrincantes compactos con retrato circular de 42 px, capturas, acciones,
-  crónica y vitrina, con una columna por debajo de 380 px.
+  contrincantes compactos con medallón de 42 px de caja cuadrada, capturas,
+  acciones, crónica y vitrina, con una columna por debajo de 380 px.
 - **Portada (`jv-19`, recursos v2 en `jv-24`, refinamientos v3 en `jv-26` y v4 en `jv-27`)**:
   la portada actual se describe en 5.4. Las piezas del tablero son imágenes
   WebP dentro del SVG funcional; los retratos son tarjetas rectangulares
@@ -491,15 +496,18 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v7`, precarga de las fuentes locales Niramit y KoHo,
+  Jade VI, caché `jade-vi-v8`, precarga de las fuentes locales Niramit y KoHo,
   el emblema, la escena de portada día/noche, los cinco paisajes, las ocho
   escenas, los tres accesos ilustrados, las dos mitades del pie, las doce
-  piezas, los diez retratos, las dieciséis condecoraciones, las portadas de
-  Academia, los ornamentos, las texturas servidas y los materiales de El duelo
-  (`duelo/*`, `jv-38`), sin `footer.webp` ni recursos externos; icono local
-  `public/favicon.svg`. Los siete recursos nuevos (`portada-v3-dia/noche`,
-  `accesos/*` y `pie/*`) se añadieron a la precarga en `jv-26`; `jv-38` añade
-  los once materiales de El duelo y eleva la caché a `jade-vi-v7`.
+  piezas, los diez retratos originales, los diez retratos medallón
+  (`retratos/medallones/*`, `jv-39`), las dieciséis condecoraciones, las
+  portadas de Academia, los ornamentos, las texturas servidas y los materiales
+  de El duelo (`duelo/*`, `jv-38`), sin `footer.webp` ni recursos externos;
+  icono local `public/favicon.svg`. Los siete recursos nuevos
+  (`portada-v3-dia/noche`, `accesos/*` y `pie/*`) se añadieron a la precarga en
+  `jv-26`; `jv-38` añade los once materiales de El duelo y eleva la caché a
+  `jade-vi-v7`; `jv-39` añade los diez retratos medallón y eleva la caché a
+  `jade-vi-v8`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía

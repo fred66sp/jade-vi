@@ -4,7 +4,14 @@ import { describe, expect, it } from "vitest";
 import { PERSONAJES_HUMANOS } from "../dominio/index.ts";
 import { NIVELES_IA } from "../ia/index.ts";
 import { IDS_LOGROS, LOGROS } from "../progresion/index.ts";
-import { imagenCondecoracion, imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
+import {
+  imagenCondecoracion,
+  imagenPieza,
+  RETRATO_MEDALLON_PERSONAJE,
+  RETRATO_MEDALLON_RIVAL,
+  RETRATO_PERSONAJE,
+  RETRATO_RIVAL,
+} from "./arte.ts";
 
 function bytes(ruta: string): string {
   return readFileSync(`public${ruta}`, "latin1");
@@ -29,6 +36,35 @@ describe("arte de Jade VI", () => {
       expect(contenido.slice(8, 12)).toBe("WEBP");
     }
     expect(new Set([...Object.values(RETRATO_PERSONAJE), ...Object.values(RETRATO_RIVAL)]).size).toBe(10);
+  });
+
+  it("sirve los retratos medallón con alfa real y conserva los originales", () => {
+    for (const personaje of PERSONAJES_HUMANOS) {
+      expect(RETRATO_MEDALLON_PERSONAJE[personaje]).toBe(
+        `/art/jade-vi/retratos/medallones/${personaje}.webp`,
+      );
+    }
+    expect(NIVELES_IA.map((nivel) => RETRATO_MEDALLON_RIVAL[nivel])).toEqual([
+      "/art/jade-vi/retratos/medallones/aprendiz.webp",
+      "/art/jade-vi/retratos/medallones/erudito.webp",
+      "/art/jade-vi/retratos/medallones/general.webp",
+      "/art/jade-vi/retratos/medallones/emperador.webp",
+      "/art/jade-vi/retratos/medallones/emperatriz.webp",
+    ]);
+    const medallones = [
+      ...Object.values(RETRATO_MEDALLON_PERSONAJE),
+      ...Object.values(RETRATO_MEDALLON_RIVAL),
+    ];
+    expect(new Set(medallones).size).toBe(10);
+    for (const ruta of medallones) {
+      const contenido = bytes(ruta);
+      expect(contenido.slice(0, 4), ruta).toBe("RIFF");
+      expect(contenido.slice(8, 12), ruta).toBe("WEBP");
+      expect(contenido, ruta).toContain("ALPH");
+    }
+    for (const ruta of [...Object.values(RETRATO_PERSONAJE), ...Object.values(RETRATO_RIVAL)]) {
+      expect(ruta).not.toContain("/medallones/");
+    }
   });
 
   it("resuelve las doce piezas con nombres normalizados y ficheros distintos", () => {

@@ -1533,3 +1533,62 @@ contador de portada.
 El PO revisó visualmente la iteración y la dio por buena. La aceptación
 visual queda registrada; sin autorización expresa no se ha hecho commit,
 integración, despliegue ni cierre de `jv-38`.
+
+## 28. Retratos medallón transparentes en El duelo (`jv-39`)
+
+Fecha: 2026-12-26. Alcance: corrección de la presentación de los retratos en El
+duelo sobre `src/interfaz/App.vue`, `src/interfaz/arte.ts`,
+`public/art/jade-vi/retratos/medallones/`, `public/sw.js`,
+`src/interfaz/arte.test.ts`, `src/interfaz/App.test.ts`, `src/pwa.test.ts`,
+`docs/art-inventory.md`, `docs/DESIGN.md` y el catálogo gráfico
+`.explanations/art-catalog/` (`jade-vi-asset-catalog.tex`, `.pdf` y `thumbs/`).
+Sin modificar los diez retratos originales de 434 × 362 px ni el resto del
+diseño.
+
+### 28.1 Recursos
+
+- Diez WebP nuevos en `public/art/jade-vi/retratos/medallones/` derivados de
+  los originales: el medallón completo (marco dorado, incrustaciones de jade y
+  motivos) se aisló con una máscara radial individual ajustada al contorno real
+  de cada retrato, con alfa suavizado y decontaminación de borde; sin recorte
+  circular común, sin marco rectangular de la tarjeta y sin halo de fondo.
+- Lienzo normalizado a 448 × 448 px, medallón centrado y ancho visual homogéneo
+  de 400 px sin deformar la imagen; esquinas y fondo exterior con alfa 0.
+- Los originales se conservan sin cambios y siguen alimentando Portada,
+  Configuración y el resto de vistas; El duelo consume el catálogo nuevo
+  `RETRATO_MEDALLON_PERSONAJE` / `RETRATO_MEDALLON_RIVAL`.
+- PWA: los diez medallones se añadieron a la precarga y la caché se elevó a
+  `jade-vi-v8`.
+- Catálogo gráfico regenerado con `jv-39`: 98 recursos servidos (89 en uso y 9
+  sin uso), 20 retratos (10 originales y 10 medallones), miniaturas actualizadas
+  y PDF recompilado en 18 páginas.
+
+### 28.2 Presentación en El duelo
+
+- `.retrato-marco` queda como caja cuadrada sin borde, radio, fondo, relleno,
+  recorte ni sombra; `.panel-jugador .retrato` usa `object-fit: contain`, sin
+  `border-radius`, transformación ni máscara CSS. Las dimensiones declaradas
+  pasan a 448 × 448 px.
+- En Chromium headless con `localhost:5174`, tema claro y oscuro a 1440 × 900,
+  tableta a 768 × 900 y móvil a 390 × 844 y 320 × 640: las dos imágenes del
+  duelo cargan a 448 × 448 px; el estilo calculado del retrato es
+  `object-fit: contain`, `border-radius: 0px`, `mask-image: none`,
+  `clip-path: none` y `transform: none`, y el marco no tiene borde, relleno,
+  fondo ni recorte. Las dos imágenes cargan completas en todos los casos.
+- Capturas revisadas en `/tmp/opencode/capturas-retratos/`:
+  `medallones-contacto.png`, `duelo-light-1440.png`, `duelo-dark-1440.png`,
+  `duelo-light-768-paneles.png`, `duelo-light-390-paneles.png` y
+  `duelo-light-320-paneles.png`.
+
+### 28.3 Puerta técnica
+
+`npm test`: 25 ficheros y 328 pruebas en verde, incluidas las comprobaciones de
+los diez medallones con alfa (`ALPH`), la conservación de los originales, la
+precarga PWA v8 y el uso de medallones en El duelo. `npm run typecheck` sin
+errores. `npm run lint`: 0 errores y 36 avisos existentes. `npm run build`
+correcto (`index-CenYBnVr.css` 158,58 kB, 25,86 kB gzip;
+`index-D4KWTkQH.js` 267,04 kB, 81,87 kB gzip).
+
+Límites: el medallón de los originales ya llega recortado por el borde superior
+e inferior de la tarjeta; no se inventa arte fuera de la ilustración existente.
+El PO revisó visualmente el resultado y lo dio por bueno el 2026-12-26.

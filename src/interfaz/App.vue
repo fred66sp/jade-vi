@@ -68,7 +68,14 @@ import {
 } from "../progresion/index.ts";
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
-import { imagenCondecoracion, imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
+import {
+  imagenCondecoracion,
+  imagenPieza,
+  RETRATO_MEDALLON_PERSONAJE,
+  RETRATO_MEDALLON_RIVAL,
+  RETRATO_PERSONAJE,
+  RETRATO_RIVAL,
+} from "./arte.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
 import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
@@ -522,12 +529,10 @@ export default defineComponent({
       }));
     },
     retratoHumano(): string {
-      return this.partida
-        ? this.retratoPersonaje(this.partida.personaje)
-        : this.retratoPersonaje(this.personaje);
+      return RETRATO_MEDALLON_PERSONAJE[this.partida?.personaje ?? this.personaje];
     },
     retratoRivalActual(): string {
-      return this.retratoRival((this.partida?.nivel ?? this.nivel) as NivelIa);
+      return RETRATO_MEDALLON_RIVAL[(this.partida?.nivel ?? this.nivel) as NivelIa];
     },
     imagenReyHumano(): string {
       return imagenPieza(this.partida?.colorHumano ?? "blancas", "K");
@@ -1966,8 +1971,8 @@ export default defineComponent({
                       class="retrato"
                       :src="retratoHumano"
                       :alt="texto('retrato.personaje', { personaje: nombreHumano })"
-                      width="434"
-                      height="362"
+                      width="448"
+                      height="448"
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
@@ -2117,8 +2122,8 @@ export default defineComponent({
                       class="retrato"
                       :src="retratoRivalActual"
                       :alt="texto('retrato.rival', { rival: nombreRivalActual })"
-                      width="434"
-                      height="362"
+                      width="448"
+                      height="448"
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
@@ -4167,30 +4172,16 @@ p {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 .retrato-marco {
-  position: relative;
+  display: grid;
+  place-items: center;
   width: clamp(132px, 12vw, 168px);
   aspect-ratio: 1 / 1;
-  padding: 3px;
-  overflow: hidden;
-  border: 1.5px solid color-mix(in srgb, var(--panel-oro) 82%, #5e4214);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--panel-oro) 28%, transparent), transparent 62%),
-    color-mix(in srgb, var(--panel-3) 76%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 34%, transparent),
-    inset 0 0 0 2px color-mix(in srgb, var(--jv-gold) 44%, transparent),
-    0 10px 20px -12px rgba(0, 0, 0, 0.9),
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-lacquer) 50%, transparent);
 }
 .panel-jugador .retrato {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center;
-  transform: scale(1.03);
+  object-fit: contain;
 }
 .jugador-nombre {
   margin: 0.1rem 0 0;

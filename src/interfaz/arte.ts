@@ -20,6 +20,22 @@ export const RETRATO_RIVAL: Readonly<Record<NivelIa, string>> = {
   experto: "/art/jade-vi/retratos/emperatriz.webp",
 };
 
+export const RETRATO_MEDALLON_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
+  estratega: "/art/jade-vi/retratos/medallones/estratega.webp",
+  ingeniera: "/art/jade-vi/retratos/medallones/ingeniera.webp",
+  profesor: "/art/jade-vi/retratos/medallones/profesor.webp",
+  aristocrata: "/art/jade-vi/retratos/medallones/aristocrata.webp",
+  capitan: "/art/jade-vi/retratos/medallones/capitan.webp",
+};
+
+export const RETRATO_MEDALLON_RIVAL: Readonly<Record<NivelIa, string>> = {
+  principiante: "/art/jade-vi/retratos/medallones/aprendiz.webp",
+  facil: "/art/jade-vi/retratos/medallones/erudito.webp",
+  normal: "/art/jade-vi/retratos/medallones/general.webp",
+  dificil: "/art/jade-vi/retratos/medallones/emperador.webp",
+  experto: "/art/jade-vi/retratos/medallones/emperatriz.webp",
+};
+
 const NOMBRE_PIEZA: Readonly<Record<TipoPieza, string>> = {
   K: "rey",
   Q: "dama",

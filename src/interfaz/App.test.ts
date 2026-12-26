@@ -484,9 +484,14 @@ describe("preparación de partida", () => {
     expect(app.get(".arena-chips").text()).toContain("Caballería");
     expect(app.get(".arena-chips").text()).toContain("Experto");
     expect(app.get(".panel-jugador.humano .jugador-nombre").text()).toBe("El Capitán");
-    expect(app.get(".panel-jugador.rival .retrato").attributes("src")).toBe(
-      "/art/jade-vi/retratos/emperatriz.webp",
-    );
+    const retratoHumano = app.get(".panel-jugador.humano .retrato");
+    const retratoRival = app.get(".panel-jugador.rival .retrato");
+    expect(retratoHumano.attributes("src")).toBe("/art/jade-vi/retratos/medallones/capitan.webp");
+    expect(retratoRival.attributes("src")).toBe("/art/jade-vi/retratos/medallones/emperatriz.webp");
+    expect(retratoHumano.attributes("width")).toBe("448");
+    expect(retratoHumano.attributes("height")).toBe("448");
+    expect(retratoRival.attributes("width")).toBe("448");
+    expect(retratoRival.attributes("height")).toBe("448");
   });
 });
 
