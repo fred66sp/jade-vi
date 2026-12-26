@@ -106,8 +106,15 @@ En el refinamiento de El duelo (`jv-37`) las bandejas de capturas exponen el
 tipo y la cantidad de piezas con texto accesible, la cartela de turno y los
 paneles alternan texto e indicadores además del color, y la Crónica del duelo
 mantiene la notación y añade marcas de bando y de última jugada; los diálogos
-modales se conservan con fondo inerte y foco gestionado. El detalle de tokens y
-componentes está en [`DESIGN.md`](DESIGN.md).
+modales se conservan con fondo inerte y foco gestionado. En `jv-38` la barra
+sobre el tablero concentra tiempo, turno y movimientos con texto y no depende
+solo del color; los paneles simplificados muestran el rey del color asignado con
+texto alternativo accesible y el dato de ayudas o nivel; las bandejas mantienen
+los nombres de bando y cantidad; las casillas de jade y marfil conservan las
+marcas de selección, destino legal, captura, última jugada y jaque con formas,
+contornos y texto accesible; y los botones de acciones sin iconos mantienen su
+nombre textual, foco visible de 3 px y estados deshabilitados distinguibles. El
+detalle de tokens y componentes está en [`DESIGN.md`](DESIGN.md).
 
 En la sesión real de Chromium headless registrada en
 [`verificacion.md`](verificacion.md) (sección 6.6) se observó teclado real en el

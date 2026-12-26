@@ -165,6 +165,16 @@
   --jv-textura-cinabrio: url("/art/jade-vi/texturas/cinabrio.webp");
   --jv-textura-oro: url("/art/jade-vi/texturas/oro.webp");
   --jv-textura-panel: var(--jv-textura-jade);
+  --jv-textura-casilla-jade: url("/art/jade-vi/duelo/casilla-jade.webp");
+  --jv-textura-casilla-marfil: url("/art/jade-vi/duelo/casilla-marfil.webp");
+  --jv-textura-panel-jade: url("/art/jade-vi/duelo/panel-jade.webp");
+  --jv-textura-panel-cinabrio: url("/art/jade-vi/duelo/panel-cinabrio.webp");
+  --jv-barra-turno-jade: url("/art/jade-vi/duelo/barra-turno-jade.webp");
+  --jv-barra-turno-cinabrio: url("/art/jade-vi/duelo/barra-turno-cinabrio.webp");
+  --jv-boton-jade: url("/art/jade-vi/duelo/boton-jade.webp");
+  --jv-boton-marfil: url("/art/jade-vi/duelo/boton-marfil.webp");
+  --jv-boton-oscuro: url("/art/jade-vi/duelo/boton-oscuro.webp");
+  --jv-boton-cinabrio: url("/art/jade-vi/duelo/boton-cinabrio.webp");
   --jv-cielo-filtro: saturate(0.85) brightness(0.68) contrast(1.06);
 
   --jv-radius-s: 4px;
@@ -272,6 +282,16 @@
     --jv-textura-cinabrio: url("/art/jade-vi/texturas/cinabrio.webp");
     --jv-textura-oro: url("/art/jade-vi/texturas/oro.webp");
     --jv-textura-panel: var(--jv-textura-pergamino);
+    --jv-textura-casilla-jade: url("/art/jade-vi/duelo/casilla-jade.webp");
+    --jv-textura-casilla-marfil: url("/art/jade-vi/duelo/casilla-marfil.webp");
+    --jv-textura-panel-jade: url("/art/jade-vi/duelo/panel-jade.webp");
+    --jv-textura-panel-cinabrio: url("/art/jade-vi/duelo/panel-cinabrio.webp");
+    --jv-barra-turno-jade: url("/art/jade-vi/duelo/barra-turno-jade.webp");
+    --jv-barra-turno-cinabrio: url("/art/jade-vi/duelo/barra-turno-cinabrio.webp");
+    --jv-boton-jade: url("/art/jade-vi/duelo/boton-jade.webp");
+    --jv-boton-marfil: url("/art/jade-vi/duelo/boton-marfil.webp");
+    --jv-boton-oscuro: url("/art/jade-vi/duelo/boton-oscuro.webp");
+    --jv-boton-cinabrio: url("/art/jade-vi/duelo/boton-cinabrio.webp");
     --jv-cielo-filtro: saturate(0.96) brightness(0.98);
 
     --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);
@@ -359,6 +379,16 @@
   --jv-textura-cinabrio: url("/art/jade-vi/texturas/cinabrio.webp");
   --jv-textura-oro: url("/art/jade-vi/texturas/oro.webp");
   --jv-textura-panel: var(--jv-textura-pergamino);
+  --jv-textura-casilla-jade: url("/art/jade-vi/duelo/casilla-jade.webp");
+  --jv-textura-casilla-marfil: url("/art/jade-vi/duelo/casilla-marfil.webp");
+  --jv-textura-panel-jade: url("/art/jade-vi/duelo/panel-jade.webp");
+  --jv-textura-panel-cinabrio: url("/art/jade-vi/duelo/panel-cinabrio.webp");
+  --jv-barra-turno-jade: url("/art/jade-vi/duelo/barra-turno-jade.webp");
+  --jv-barra-turno-cinabrio: url("/art/jade-vi/duelo/barra-turno-cinabrio.webp");
+  --jv-boton-jade: url("/art/jade-vi/duelo/boton-jade.webp");
+  --jv-boton-marfil: url("/art/jade-vi/duelo/boton-marfil.webp");
+  --jv-boton-oscuro: url("/art/jade-vi/duelo/boton-oscuro.webp");
+  --jv-boton-cinabrio: url("/art/jade-vi/duelo/boton-cinabrio.webp");
   --jv-cielo-filtro: saturate(0.96) brightness(0.98);
 
   --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);

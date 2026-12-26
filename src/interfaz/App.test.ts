@@ -501,7 +501,7 @@ describe("partida contra la máquina", () => {
 
     await jugarCasilla(app, "e2", "e3");
     expect(app.get(".historial-lista").text()).toContain("e2-e3");
-    expect(app.get(".jugador-datos").text()).toContain("1");
+    expect(app.get(".estado-turno-movimientos .estado-turno-valor").text()).toBe("1");
     const instantanea = leerRegistro("jade-vi.instantanea");
     expect(instantanea?.datos).toBeTruthy();
     const datos = instantanea?.datos as { partida: { historial: unknown[] } };
@@ -509,11 +509,11 @@ describe("partida contra la máquina", () => {
 
     await asentar();
     expect(app.get(".historial-lista").findAll("li")).toHaveLength(2);
-    expect(app.get(".panel-jugador.humano .estado").text()).toBe("Tu turno");
+    expect(app.get(".estado-turno .estado-turno-texto").text()).toBe("Tu turno");
     expect(app.get(".arena .vitrina").findAll(".vitrina-logro")).toHaveLength(8);
   });
 
-  it("muestra el nombre real del adversario con su nivel debajo y la cartela de turno", async () => {
+  it("reúne tiempo, turno y movimientos en la barra y simplifica los paneles con el rey asignado", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });
     const app = montar();
     await app.get(".hero-acciones .boton.primario").trigger("click");
@@ -521,6 +521,37 @@ describe("partida contra la máquina", () => {
     expect(app.get(".panel-jugador.rival .jugador-nivel").text()).toBe("Principiante");
     expect(app.get(".estado-turno .estado-turno-rol").text()).toBe("Turno del desafiante");
     expect(app.get(".estado-turno .estado-turno-texto").text()).toBe("Tu turno");
+    expect(app.get(".estado-turno-tiempo .estado-turno-etiqueta").text()).toBe("Tiempo");
+    expect(app.get(".estado-turno-tiempo .estado-turno-valor").text()).toMatch(/^\d+:\d{2}$/);
+    expect(app.get(".estado-turno-movimientos .estado-turno-etiqueta").text()).toBe("Movimientos");
+    expect(app.get(".estado-turno-movimientos .estado-turno-valor").text()).toBe("0");
+    expect(app.findAll(".panel-jugador")).toHaveLength(2);
+    expect(app.find(".panel-jugador .estado").exists()).toBe(false);
+    expect(app.find(".panel-jugador .jugador-datos").exists()).toBe(false);
+    expect(app.find(".panel-jugador .jugador-meta:not(.jugador-ayudas):not(.jugador-nivel)").exists()).toBe(
+      false,
+    );
+    expect(app.get(".panel-jugador.humano .jugador-rey").attributes("src")).toBe(
+      "/art/jade-vi/piezas/blancas-rey.webp",
+    );
+    expect(app.get(".panel-jugador.rival .jugador-rey").attributes("src")).toBe(
+      "/art/jade-vi/piezas/negras-rey.webp",
+    );
+    expect(app.get(".panel-jugador.humano .jugador-ayudas-cifra").text()).toBe("0");
+    expect(app.get(".bandeja-desafiante .bandeja-titulo").text()).toBe("Capturas al adversario");
+    expect(app.get(".bandeja-adversario .bandeja-titulo").text()).toBe("Capturas al desafiante");
+    expect(app.get(".bandeja-desafiante").attributes("aria-label")).toBe("Capturas al adversario");
+    expect(app.get(".bandeja-adversario").attributes("aria-label")).toBe("Capturas al desafiante");
+    expect(app.findAll(".juego-acciones .boton .icono")).toHaveLength(0);
+    expect(app.get(".arena .vitrina-titulo").text()).toBe("La Vitrina de Honores");
+    expect(app.get(".arena .vitrina-subtitulo").text()).toBe(
+      "Cada victoria escribe una página de tu historia.",
+    );
+    expect(app.find(".arena .vitrina-pie").exists()).toBe(false);
+    expect(app.get(".arena .vitrina").text()).not.toContain("condecoraciones conseguidas");
+    expect(app.get(".arena .separador-duelo img").attributes("src")).toBe(
+      "/art/jade-vi/ornamentos/separador.webp",
+    );
   });
 
   it("agrupa las capturas de ambos bandos desde el historial real", async () => {
@@ -581,7 +612,7 @@ describe("partida contra la máquina", () => {
     expect(app.get(".mensaje-ayuda").text()).toContain("Calculando jugada");
     await asentar();
     expect(app.get(".mensaje-ayuda").text()).toContain("Sugerencia:");
-    expect(app.get(".jugador-datos").text()).toContain("1");
+    expect(app.get(".jugador-ayudas-cifra").text()).toBe("1");
     expect(leerRegistro("jade-vi.instantanea")?.datos).toBeTruthy();
   });
 
@@ -595,7 +626,7 @@ describe("partida contra la máquina", () => {
     await asentar();
     expect(app.get(".historial-lista").findAll("li")).toHaveLength(2);
     expect(app.find(".mensaje-ayuda").exists()).toBe(false);
-    expect(app.get(".jugador-datos").text()).toContain("0");
+    expect(app.get(".jugador-ayudas-cifra").text()).toBe("0");
   });
 
   it("el aviso usa el dominio, informa y contabiliza la ayuda", async () => {
@@ -605,7 +636,7 @@ describe("partida contra la máquina", () => {
     const aviso = botonTexto(app, "Aviso");
     await aviso?.trigger("click");
     expect(app.get(".mensaje-ayuda").text().length).toBeGreaterThan(10);
-    expect(app.get(".jugador-datos").text()).toContain("1");
+    expect(app.get(".jugador-ayudas-cifra").text()).toBe("1");
   });
 
   it("rechaza la interacción mientras piensa la máquina y recupera tras un error de worker", async () => {
@@ -633,7 +664,7 @@ describe("partida contra la máquina", () => {
       await asentar();
       expect(app.find(".error-ia").exists()).toBe(false);
       expect(app.get(".historial-lista").findAll("li")).toHaveLength(1);
-      expect(app.get(".panel-jugador.humano .estado").text()).toBe("Tu turno");
+      expect(app.get(".estado-turno .estado-turno-texto").text()).toBe("Tu turno");
     } finally {
       if (original === undefined) delete (globalThis as { Worker?: unknown }).Worker;
       else (globalThis as { Worker?: unknown }).Worker = original;
@@ -651,7 +682,7 @@ describe("partida contra la máquina", () => {
     expect(deshacer?.attributes("disabled")).toBeUndefined();
     await deshacer?.trigger("click");
     expect(app.get(".juego-historial").text()).toContain("Aún no hay jugadas.");
-    expect(app.get(".jugador-datos").text()).toContain("1");
+    expect(app.get(".jugador-ayudas-cifra").text()).toBe("1");
   });
 
   it("en entrenamiento no permite deshacer una partida ya terminada y cerrada", async () => {
@@ -835,7 +866,7 @@ describe("recuperación tras recargar", () => {
     await continuar.trigger("click");
     await asentar();
     expect(otra.get(".historial-lista").findAll("li")).toHaveLength(2);
-    expect(otra.get(".panel-jugador.humano .estado").text()).toBe("Tu turno");
+    expect(otra.get(".estado-turno .estado-turno-texto").text()).toBe("Tu turno");
   });
 
   it("ante un fallo al guardar el historial conserva la instantánea y repara el cierre al recargar", async () => {

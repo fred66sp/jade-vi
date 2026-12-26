@@ -24,6 +24,15 @@ Imperial, refina los botones del hero, la vitrina, la jerarquía tipográfica, e
 fondo de laca con matiz de jade y el pie. El refinamiento `jv-37` eleva la
 Cámara de Estrategia con cabecera editorial, tablero ampliado, paneles de jade y
 cinabrio, bandejas de capturas, cartela de turno, acciones y Crónica del duelo.
+El refinamiento `jv-38` incorpora los materiales de `jade-vi-duelo-texturas.zip`
+(casillas de jade y marfil, texturas de paneles, barras y botones), redimensiona
+la mesa a 690 px con un 90 % de superficie de juego y marco de grecas, rediseña
+la barra de información como cartela de tres zonas, simplifica los paneles con
+retratos circulares ampliados y el rey del color asignado, renombra las capturas
+a «Capturas al adversario» y «Capturas al desafiante», elimina los iconos de la
+botonera, dota a la Crónica de separador ornamental y altura equilibrada con la
+columna derecha, amplía la vitrina al 74 % del conjunto de tres columnas
+(máximo 930 px) y extiende el escenario ambiental con un fundido más tardío.
 La
 tipografía de titulares incorpora Takashi Japan Demo para uso no comercial, con
 KoHo como respaldo de los glifos ausentes de la demo. La
@@ -68,9 +77,14 @@ ambientales (`--jv-escena-duelo`, `--jv-escena-portada`,
 noche en los dos bloques claros), los fondos del pie `--jv-pie-fondo-1..3`, así como las texturas
 `--jv-textura-pergamino`, `--jv-textura-jade`, `--jv-textura-madera`,
 `--jv-textura-celosia`, `--jv-textura-ondas`, `--jv-textura-bambu`,
-`--jv-textura-cinabrio` y `--jv-textura-oro`, viven en ese fichero. El contraste se ha calculado sobre los tokens de
+`--jv-textura-cinabrio`, `--jv-textura-oro`, además de los materiales del duelo
+`--jv-textura-casilla-jade`, `--jv-textura-casilla-marfil`,
+`--jv-textura-panel-jade`, `--jv-textura-panel-cinabrio`,
+`--jv-barra-turno-jade`, `--jv-barra-turno-cinabrio`, `--jv-boton-jade`,
+`--jv-boton-marfil`, `--jv-boton-oscuro` y `--jv-boton-cinabrio`, viven en ese
+fichero. El contraste se ha calculado sobre los tokens de
 `tema.css` y se ha medido sobre el render final en Chromium headless (detalle en
-[`verificacion.md`](verificacion.md), sección 21).
+[`verificacion.md`](verificacion.md), secciones 21 y 27).
 
 ### 2.1 Tema claro «palacio de día»
 
@@ -295,35 +309,64 @@ mientras que la aceptación visual del PO queda pendiente.
   de la barra de navegación, con altura fija según viewport y fundido inferior
   (`--jv-escena-duelo`, día y noche), sin escalar con la altura del contenido.
   El refinamiento `jv-37` compone la vista en tres columnas de escritorio con un
-  contenedor de hasta 1360 px y un tablero SVG funcional de hasta 660 px, un
-  19,1 % mayor en tamaño lineal que los 554 px anteriores; conserva la
-  proporción cuadrada y la geometría de las 36 casillas. La cabecera es una
-  composición editorial integrada en la escena con antetítulo «Cámara de
-  Estrategia», título «El duelo» en Takashi Japan entre ornamentos `separador` y
-  línea secundaria con variante, modo, nivel y color. Los paneles de
-  contrincantes comparten estructura, retratos actuales y ornamentos: Desafiante
-  en jade imperial y Adversario en cinabrio y laca roja, con nombre real y nivel
-  debajo (`El Aprendiz` / `Principiante`), color de piezas, estado de turno e
-  indicador discreto del bando activo sin animación. Bajo cada contrincante hay
-  una bandeja independiente de capturas con las piezas reales del tablero,
-  agrupación con contador, altura estable, estado vacío y texto accesible; los
-  datos se derivan del historial real sin estado paralelo. La cartela de turno
-  comparte exactamente la anchura del tablero y distingue turno del desafiante,
-  turno del adversario, adversario pensando, jaque y partida finalizada mediante
-  jade, cinabrio, textos y transiciones breves. Las acciones viven en un panel
-  propio con dos grupos (Ayudas de juego y Gestión de partida), botones de jade,
-  oro, laca y cinabrio discreto para abandonar, conservando estados y
-  confirmaciones. La Crónica del duelo presenta numeración, notación existente,
-  marcas de bando, última jugada resaltada, estado vacío y desplazamiento interno
-  con altura estable; la vitrina de condecoraciones se adapta al ancho del
-  tablero y mantiene las ocho condecoraciones reales. El final de partida usa
-  una cartela imperial con titular Takashi Japan, ornamentos, cromática por
-  resultado, motivo real y acciones existentes, situada abajo con velo atenuado
-  para no ocultar innecesariamente la posición final. En tableta (hasta 1120 px)
-  el tablero conserva hasta 660 px y los paneles pasan a rejilla; en móvil el
-  orden prioriza cartela de turno, tablero a máxima anchura, contrincantes
-  compactos, capturas, acciones, crónica y vitrina, con una columna por debajo
-  de 380 px.
+  contenedor de hasta 1360 px; `jv-38` reduce cada columna lateral 15 px (de
+  272 a 257 px) y destina los 30 px recuperados al tablero central: 708 px de
+  mesa y 690 px de tablero SVG funcional cuadrado. La superficie de juego ocupa
+  el 90 % del ancho del tablero y el 87,7 % del ancho exterior de la mesa: las
+  casillas pasan de 80 a 90 unidades con margen de 30, las coordenadas se
+  mantienen en la banda del marco y el marco SVG conserva doble filete dorado,
+  línea interior y grecas ornamentales en las cuatro esquinas. Las casillas
+  conservan las texturas de jade y marfil con patrones deterministas de
+  rotación, espejo y recorte; las piezas se escalan a 60 × 84 dentro de la
+  casilla de 90. La cabecera es una composición editorial integrada en la escena
+  con antetítulo «Cámara de Estrategia», título «El duelo» en Takashi Japan
+  entre ornamentos `separador` y línea secundaria con variante, modo, nivel y
+  color. La barra situada sobre el tablero comparte su anchura exacta y se
+  organiza como cartela imperial en tres zonas: tiempo transcurrido en placa
+  izquierda, turno dominante en el centro con resplandor dorado (turno del
+  desafiante, turno del adversario, adversario pensando, jaque y partida
+  finalizada) y número de movimientos en placa derecha, sobre marcos de jade o
+  cinabrio con ribetes dorados. Los paneles de contrincantes se simplifican y
+  ganan presencia: retrato circular ampliado (hasta 168 px), nombre, nivel del
+  adversario o contador discreto de ayudas del desafiante y el rey del color
+  asignado con las piezas existentes, sin tiempo, movimientos, indicador de
+  turno ni texto de color; Desafiante en jade y Adversario en cinabrio con
+  texturas de panel, borde dorado reforzado, doble filete y esquinas
+  ornamentales de 36 px. Bajo cada contrincante hay una bandeja independiente de
+  capturas —«Capturas al adversario» a la izquierda y «Capturas al desafiante» a
+  la derecha— con las piezas reales del tablero, agrupación con contador, altura
+  fija (92 px escritorio, 90 px móvil), estado vacío y texto accesible; los
+  datos se derivan del historial real sin estado paralelo. Las acciones viven en
+  un panel propio con dos grupos (Ayudas de juego y Gestión de partida) y
+  botones sin iconos con marcos gráficos de jade (Sugerir jugada, Deshacer y
+  Otra partida), marfil y oro (Aviso), laca oscura (Nueva partida) y cinabrio
+  (Abandonar partida); los textos son HTML y las esquinas no se deforman, con
+  hover, foco visible, activo y deshabilitado propios. La Crónica del duelo
+  comparte el acabado de jade, esquinas y oro de los paneles, con título
+  editorial centrado, separador ornamental `separador.webp`, numeración,
+  notación existente, marcas de bando, última jugada resaltada y desplazamiento
+  interno; en escritorio estira su altura para igualar la columna de acciones
+  (≈331–333 px). La vitrina de condecoraciones mantiene las ocho condecoraciones
+  reales con el mismo bloque «La Vitrina de Honores» y subtítulo de la portada,
+  heredando el estilo propio de `VitrinaLogros` (textura de jade, doble filete y
+  esquinas), sin la línea del contador ni el botón de portada, ampliada al
+  74 % del conjunto visual de tres columnas (930 px a 1440, 74 % de 1259 px) y
+  precedida por un separador ornamental `separador.webp` (separador-duelo),
+  centrada bajo el conjunto, con 52 px hasta el separador, 24 px entre este y la
+  vitrina y 58 px inferiores (74 px hasta el pie) en escritorio; 32 px, 20 px y
+  44 px en móvil (60 px hasta el pie). El escenario de la Cámara se extiende hasta
+  `clamp(720px, 112svh, 1020px)` (1008 px a 1440 × 900), con fundido iniciado
+  al 74 % y un velo progresivo que evita el corte prematuro a negro uniforme y
+  conserva el encuadre sin ampliar desproporcionadamente la ilustración. El
+  final de partida usa una cartela imperial con titular Takashi Japan,
+  ornamentos, cromática por resultado, motivo real y acciones existentes,
+  situada abajo con velo atenuado para no ocultar innecesariamente la posición
+  final. En tableta (hasta 1120 px) el tablero conserva hasta 690 px, los
+  paneles pasan a rejilla horizontal con retrato circular de 72 px y el rey a la
+  derecha, la Crónica y las acciones quedan igualadas y la vitrina se ajusta a
+  690 px; en móvil el orden prioriza cartela de turno, tablero a máxima anchura,
+  contrincantes compactos con retrato circular de 42 px, capturas, acciones,
+  crónica y vitrina, con una columna por debajo de 380 px.
 - **Portada (`jv-19`, recursos v2 en `jv-24`, refinamientos v3 en `jv-26` y v4 en `jv-27`)**:
   la portada actual se describe en 5.4. Las piezas del tablero son imágenes
   WebP dentro del SVG funcional; los retratos son tarjetas rectangulares
@@ -448,14 +491,15 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v5`, precarga de las fuentes locales Niramit y KoHo,
+  Jade VI, caché `jade-vi-v7`, precarga de las fuentes locales Niramit y KoHo,
   el emblema, la escena de portada día/noche, los cinco paisajes, las ocho
   escenas, los tres accesos ilustrados, las dos mitades del pie, las doce
   piezas, los diez retratos, las dieciséis condecoraciones, las portadas de
-  Academia, los ornamentos y las texturas servidas, sin `footer.webp` ni
-  recursos externos; icono local `public/favicon.svg`. Los siete recursos
-  nuevos (`portada-v3-dia/noche`, `accesos/*` y `pie/*`) se añadieron a la
-  precarga en `jv-26`.
+  Academia, los ornamentos, las texturas servidas y los materiales de El duelo
+  (`duelo/*`, `jv-38`), sin `footer.webp` ni recursos externos; icono local
+  `public/favicon.svg`. Los siete recursos nuevos (`portada-v3-dia/noche`,
+  `accesos/*` y `pie/*`) se añadieron a la precarga en `jv-26`; `jv-38` añade
+  los once materiales de El duelo y eleva la caché a `jade-vi-v7`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía

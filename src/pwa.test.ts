@@ -71,7 +71,7 @@ function ejecutarServiceWorker(
   };
   runInNewContext(serviceWorker, {
     self,
-    caches: { open: async () => cache, keys: async () => ["jade-vi-v6"] },
+    caches: { open: async () => cache, keys: async () => ["jade-vi-v7"] },
     fetch: fetchFalso,
     URL,
     Promise,
@@ -221,8 +221,8 @@ describe("service worker", () => {
     expect(serviceWorker).not.toMatch(/https?:\/\//);
   });
 
-  it("precarga el marcador y los recursos v6 de Jade VI sin arte obsoleto", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v6"');
+  it("precarga el marcador y los recursos v7 de Jade VI sin arte obsoleto", () => {
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v7"');
     for (const familia of ["niramit", "koho"]) {
       for (const peso of [400, 500, 600, 700]) {
         expect(serviceWorker).toContain(`"/fonts/${familia}-${peso}.woff2"`);
@@ -246,7 +246,7 @@ describe("service worker", () => {
       expect(serviceWorker, nuevo).toContain(`"/art/jade-vi/${nuevo}.webp"`);
     }
 
-    for (const ornamento of ["esquina", "filigrana", "celosia"]) {
+    for (const ornamento of ["esquina", "filigrana", "celosia", "duelo/esquina-imperial"]) {
       expect(serviceWorker).toContain(`"/art/jade-vi/${ornamento}.svg"`);
       expect(readFileSync(`public/art/jade-vi/${ornamento}.svg`, "utf8")).toContain("<svg");
     }
@@ -312,6 +312,16 @@ describe("service worker", () => {
       "texturas/bambu",
       "texturas/cinabrio",
       "texturas/oro",
+      "duelo/casilla-jade",
+      "duelo/casilla-marfil",
+      "duelo/panel-jade",
+      "duelo/panel-cinabrio",
+      "duelo/barra-turno-jade",
+      "duelo/barra-turno-cinabrio",
+      "duelo/boton-jade",
+      "duelo/boton-marfil",
+      "duelo/boton-oscuro",
+      "duelo/boton-cinabrio",
     ];
 
     for (const nombre of webp) {

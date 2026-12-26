@@ -1342,3 +1342,194 @@ táctil real ni otros navegadores. El contraste de los elementos nuevos es
 calculado sobre colores finales y no una nueva medición píxel a píxel de toda la
 página; se mantiene la sección 21 para el resto. No se ha creado commit, no se
 ha integrado en `main`, no se ha publicado ni incrementado la versión.
+
+## 27. Refinamiento de El duelo: materiales, composición y simplificación (`jv-38`)
+
+Alcance: intervención artística y de presentación de El duelo sobre `App.vue`,
+`TableroAjedrez.vue`, `tema.css`, `textos.ts`, `public/art/jade-vi/duelo/`,
+`public/sw.js` y pruebas asociadas (`App.test.ts`, `TableroAjedrez.test.ts`,
+`arte.test.ts`, `tema.test.ts`, `pwa.test.ts`). Se integraron los materiales
+seleccionados de `docs/jade-vi-duelo-texturas.zip` con libvips (sharp) —el CLI
+`vips` no estaba en el `PATH` de la sesión— y se mantuvieron intactos motor,
+reglas, IA, dominio, persistencia, estadísticas, lógica de condecoraciones y
+portada.
+
+### 27.1 Materiales y cambios
+
+- Once recursos nuevos servidos en `public/art/jade-vi/duelo/` (48 981 bytes en
+  total): dos casillas WebP (224 × 224, jade aclarado y desaturado con contraste
+  comprimido y marfil recortado y ajustado), dos paneles WebP, dos barras de
+  turno WebP con alfa, cuatro botones WebP con alfa y `esquina-imperial.svg`.
+  Barras y botones retiraron el fondo exterior claro por inundación desde los
+  bordes, conservaron solo el componente conexo principal, recortaron filas de
+  fleco sueltas y se ajustaron al marco; se usan como `border-image` con `fill`
+  (botones `slice` 20 y borde 12 px; barras `slice` 14 y borde 9 px).
+- El tablero SVG funcional sustituyó los colores planos por 16 patrones
+  deterministas (ocho de jade y ocho de marfil: rotaciones, espejos y recortes
+  con zoom) alineados a la rejilla de 80 unidades; se conservaron las 36
+  casillas, coordenadas, botones, selección, marcas, promoción y accesibilidad.
+  El marco añadió grecas doradas en las cuatro esquinas.
+- La barra sobre el tablero pasó a tres zonas (tiempo a la izquierda, turno
+  dominante al centro con rol, estado y chips de jaque/calculando, movimientos a
+  la derecha) con la anchura exacta del tablero y marcos de jade o cinabrio.
+- Los paneles de contrincantes quedaron reducidos a retrato, nombre, nivel del
+  adversario o contador discreto de ayudas del desafiante y el rey del color
+  asignado reutilizando `imagenPieza(bando, "K")`; se retiraron tiempo,
+  movimientos, indicador de turno y texto de color.
+- Las bandejas se renombraron a «Capturas al adversario» y «Capturas al
+  desafiante», mantienen las piezas reales del tablero y una altura fija (92 px
+  en escritorio, 90 px en móvil). La botonera perdió todos los iconos y usa los
+  cuatro acabados del paquete (jade, marfil, laca oscura, cinabrio) con grupos
+  Ayudas de juego y Gestión de partida. La Crónica y la vitrina comparten la
+  textura de jade, doble filete y esquinas imperiales; la separación medida
+  entre el tablero y la vitrina es de 18 px.
+- Dimensiones de escritorio: columnas laterales 257 px, columna central 708 px,
+  mesa de 708 px y tablero de 690 × 690 px; la barra mide 690 × 58 px en
+  escritorio y 54 px de alto en móvil. Sin desbordamiento horizontal.
+
+### 27.2 Puerta técnica
+
+| Comando | Resultado observado |
+|---|---|
+| `npm run typecheck` | sin errores, salida 0 |
+| `npm test` | 25 ficheros y 327 pruebas superadas, incluidas las nuevas comprobaciones de patrones de casilla, materiales del duelo, paneles simplificados, textos de capturas y precarga v7 |
+| `npm run lint` | 0 errores; 35 avisos de reglas existentes (`noDescendingSpecificity`, `noImportantStyles`) sin nuevas faltas bloqueantes |
+| `npm run build` | build correcto; `dist/assets/index-BAJETD7p.css` 158,22 kB (25,62 kB gzip) e `index-CYDwmPsB.js` 266,25 kB (81,78 kB gzip) |
+
+### 27.3 Verificación en navegador real
+
+Sesión de Chromium headless contra el servidor local `http://localhost:5174`,
+perfil en memoria y sin datos reales. Se recorrieron los temas claro y oscuro a
+1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px, y los estados de
+partida inicial, capturas de ambos bandos, selección con movimientos legales y
+captura posible, jaque, turno del adversario con worker detenido, historial de
+70 movimientos, botones habilitados/deshabilitados/hover/foco y finalización por
+abandono.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Tablero y alineación a 1440 | tablero 690 × 690 px; barra 690 × 58 px; columnas 257 / 708 / 257 px; vitrina 690 × 133 px; separación tablero-vitrina 18 px |
+| Tableta y móvil | a 1024 y 768 px el tablero conserva 690 px y los paneles pasan a rejilla; a 390 px tablero 344 px, paneles 173 × 87 px, bandejas 173 × 90 px; a 320 px tablero 274 px, paneles y bandejas a una columna; `scrollWidth === clientWidth` en los diez casos |
+| Capturas | con cinco grupos por bando (44 movimientos) las bandejas mantienen 257 × 92 px en escritorio y 173 × 90 px a 390 px; etiquetas y piezas sin recorte; los títulos nuevos se leen completos y los `aria-label` coinciden |
+| Selección y jaque | una selección, seis destinos legales y una captura posible visibles sobre jade y marfil; el rey en jaque muestra anillo cinabrio, chip «En jaque» y la barra con clase `turno-jaque` |
+| Turno del adversario | barra cinabria con «La máquina piensa…» y chip «Calculando jugada…»; Sugerir jugada, Aviso y Deshacer deshabilitados; sin desbordamiento a 1440 y 390 px |
+| Historial extenso y finalización | 70 filas con desplazamiento interno al final (`scrollTop + clientHeight = scrollHeight`), última jugada resaltada; el abandono abre el diálogo de derrota y la barra muestra «Partida finalizada / La máquina gana» |
+| Interacción y foco | botones sin elementos `.icono`; hover con `filter: brightness(1.13) saturate(1.04)` y desplazamiento de −1 px; foco de teclado con `outline` sólido de 3 px `rgb(247, 223, 166)` a 3 px; Deshacer deshabilitado con opacidad 0,56 y filtro de escala de grises |
+| Recursos y consola | 0 imágenes rotas, 0 errores de consola o de página y 0 peticiones externas en los recorridos; fuentes y arte local cargados |
+| Contraste calculado sobre materiales servidos | paneles: texto 12,09 (jade) y 12,56 (cinabrio), oro 9,51 y 10,19; barras (media/p95): texto 12,42/10,24 (jade) y 13,24/11,69 (cinabrio), oro 9,77/8,06 y 10,75/9,48; botones: jade 9,54 (p95 4,80), marfil 10,17 (p05 7,24), laca 13,17 (p05 8,70), cinabrio 11,54 (p05 7,78); jade medio frente a pieza negra `#1c1816` 3,94 (mediana 3,60), marfil frente a negra 11,91 y jade frente a blanca 4,00; las blancas sobre marfil (1,33 de cuerpo) mantienen el contorno dorado y la sombra propios de la pieza existente |
+
+Evidencias visuales guardadas fuera del repositorio en
+`/tmp/opencode/capturas-jv38/`: `duelo-light-1440.png`, `duelo-dark-1440.png`,
+`capturas-light-1440.png`, `capturas-dark-1440.png`, `seleccion-light-1440.png`,
+`jaque-light-1440.png`, `turno-adversario-light-1440.png`,
+`historial-largo-light-1440.png`, `final-light-1440.png`,
+`final-dark-1440.png`, `acciones-foco-light.png`, `acciones-foco-dark.png`, los
+detalles de bandejas, barra y paneles, y las capturas móviles de 390 y 320 px.
+
+Límites declarados: la aceptación visual corresponde al PO; la comprobación no
+sustituye una auditoría WCAG completa, lector de pantalla, dispositivo táctil
+real ni otros navegadores. El contraste de los materiales nuevos es calculado
+sobre las texturas servidas y los colores finales, no una medición píxel a píxel
+de toda la página. Las pruebas de `public/sw.js` cubren la precarga v7 y la
+política cache-first, pero no se repitió una sesión offline manual en preview.
+No se ha creado commit, no se ha publicado y la revisión permanece abierta hasta
+la aceptación expresa del PO.
+
+### 27.4 Revisión técnica final y aceptación
+
+El PO revisó la captura final, se declaró satisfecho con la dirección artística
+alcanzada y fijó como decisiones conservar las texturas de jade y marfil, los
+paneles, botones, barras y ornamentos actuales, las soluciones CSS existentes y
+no solicitar imágenes adicionales para completar el catálogo; la calidad se
+valora por el resultado en pantalla. No se introdujeron cambios estéticos
+adicionales tras esa revisión. Se completó únicamente la limpieza técnica del
+recorte de botones y barras (sin restos de fondo ni filas sueltas) y se ajustó
+el `border-image` de las barras para evitar estiramientos del patrón.
+
+Puerta ejecutada tras la limpieza final: `npm run typecheck` sin errores;
+`npm test` con 25 ficheros y 327 pruebas en verde; `npm run lint` con 0 errores y
+35 avisos existentes; `npm run build` correcto (`index-BAJETD7p.css` 158,22 kB,
+25,62 kB gzip; `index-CYDwmPsB.js` 266,25 kB, 81,78 kB gzip). La última pasada de
+navegador real, previa a esta revisión documental, mantuvo sin cambios los
+resultados de la sección 27.3: tablero 690 × 690 px, barra 690 × 58 px (54 px en
+móvil), separación tablero-vitrina de 18 px, sin desbordamientos, imágenes
+rotas, errores de consola ni peticiones externas, y solo el host local
+`localhost:5174`.
+
+No se detectó ningún recurso con calidad visual insuficiente que requiera
+solicitar imágenes al PO. La revisión queda detenida en la aceptación visual del
+PO: sin commit, sin integración, sin despliegue y con `jv-38` en curso.
+
+### 27.5 Segunda ronda de aceptación visual: composición y jerarquía
+
+El PO aclaró que la aceptación visual no estaba concedida y que la decisión de
+conservar los recursos no congelaba el diseño. Se retomó la implementación
+visual con los recursos existentes y CSS, sin añadir dependencias ni recursos
+gráficos nuevos, y sin tocar funcionalidad, temas, otras vistas ni el motor.
+
+Cambios aplicados:
+
+- **Tablero**: casillas de 90 unidades con margen de 30 en el mismo `viewBox`
+  600 × 600; la superficie de juego pasa del 80 % al 90 % del tablero (87,7 %
+  del ancho exterior de la mesa de 708 px), con coordenadas en la banda del
+  marco, piezas escaladas a 60 × 84, cuadrícula interactiva al 5 % y marco SVG
+  con doble filete dorado, línea interior y grecas en las cuatro esquinas.
+- **Paneles**: retratos circulares ampliados hasta 168 px de diámetro (72 px en
+  tableta y 42 px en móvil) con recorte circular sobre la composición existente;
+  borde dorado reforzado, doble filete interior y esquinas de 36 px; se
+  conservan nombre, nivel o ayudas y el rey del color.
+- **Barra de turno**: placas laterales con borde dorado para tiempo y
+  movimientos, centro con resplandor dorado y tamaño dominante del estado,
+  manteniendo los datos reales y los marcos de jade/cinabrio.
+- **Crónica del duelo**: cabecera editorial centrada con `separador.webp` como
+  ornamento; en escritorio la columna izquierda estira la Crónica hasta igualar
+  la altura de acciones (331 px frente a 333 px con partida inicial) y el
+  historial largo mantiene desplazamiento interno (`scrollTop` al final) sin
+  agrandar la columna.
+- **Condecoraciones**: vitrina fuera de la columna central, centrada bajo el
+  conjunto de tres columnas, con 930 px de ancho a 1440 (74 % del conjunto
+  visual de 1259 px; máximo 930 px) y 690 px en tableta/móvil; separación de
+  26 px de margen superior y 24 px inferior (22 px y 20 px en móvil); 40 px y 36 px hasta el pie respectivamente.
+- **Escenario ambiental**: altura `clamp(720px, 112svh, 1020px)` (1008 px a
+  1440 × 900), máscara con tramo opaco hasta el 74 % y velo progresivo; sin
+  deformar la ilustración y con continuidad visual bajo el tablero, la Crónica
+  y la vitrina en ambos temas.
+- **Composición general**: `main` de El duelo sin relleno inferior y pie con
+  margen superior de 16 px; se reduce el espacio entre conjunto, condecoraciones
+  y pie sin afectar a otras vistas.
+
+Verificación de esta ronda: `npm run typecheck` sin errores; `npm test` con
+25 ficheros y 327 pruebas en verde (incluida la nueva comprobación de proporción
+de casilla ≥ 85 %); `npm run lint` con 0 errores y 35 avisos existentes;
+`npm run build` correcto. En Chromium headless (claro y oscuro) a 1440 × 900,
+1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px: tablero 690 × 690 px en
+escritorio, 344 px a 390 y 274 px a 320; barra de 690 × 59 px (54 px en móvil);
+columnas laterales 257 px y central 708 px; superficie de juego 87,7 % de la
+mesa; Crónica 331 px frente a acciones 333 px; vitrina 930 × 158 px; sin
+desbordamientos horizontales, sin imágenes rotas, sin errores de consola y solo
+peticiones a `localhost:5174`. La selección por clic sobre la nueva cuadrícula
+produce 1 selección, 6 destinos legales y 1 captura posible; capturas de cinco
+grupos por bando mantienen bandejas de 92 px; turno del adversario, jaque,
+historial de 70 jugadas y borrador de finalización se conservan. Capturas nuevas
+en `/tmp/opencode/capturas-jv38-r2/`.
+
+Límites: la aceptación visual sigue pendiente del PO; no se ha hecho commit,
+integración ni despliegue. No se identificó ningún recurso con calidad
+insuficiente que requiera petición gráfica.
+
+### 27.6 Ajuste de la vitrina de Condecoraciones
+
+La vitrina de El duelo adopta el mismo bloque de portada «La Vitrina de
+Honores» con su subtítulo «Cada victoria escribe una página de tu historia.»,
+hereda el estilo propio de `VitrinaLogros` y omite en esta pantalla la línea
+«N de 8 condecoraciones conseguidas.» y el botón «Consultar mi progreso» (sin
+slot `pie`). Conserva el ancho ampliado de 930 px en escritorio. Se añadió un separador
+ornamental `separador.webp` antes del bloque, con 52 px desde el conjunto de
+juego, 24 px hasta la vitrina y 58 px inferiores (74 px hasta el pie) en
+escritorio; en móvil 32 px, 20 px y 44 px (60 px hasta el pie). `App.test.ts`
+comprueba título, subtítulo, separador y ausencia del pie y del texto del
+contador de portada.
+
+El PO revisó visualmente la iteración y la dio por buena. La aceptación
+visual queda registrada; sin autorización expresa no se ha hecho commit,
+integración, despliegue ni cierre de `jv-38`.

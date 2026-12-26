@@ -438,21 +438,6 @@ export default defineComponent({
         [`resultado-${this.resultadoTipo ?? "en-curso"}`]: this.resultadoTipo !== null,
       };
     },
-    estadoDesafianteTexto(): string {
-      const partida = this.partida;
-      if (!partida) return "";
-      if (!partidaTerminada(partida) && (this.pensando || esTurnoMaquina(partida))) {
-        return this.texto("juego.enEspera");
-      }
-      return this.estadoTexto;
-    },
-    estadoRivalTexto(): string {
-      const partida = this.partida;
-      if (!partida) return "";
-      if (partidaTerminada(partida)) return this.texto("juego.partidaFinalizada");
-      if (this.pensando || esTurnoMaquina(partida)) return this.texto("juego.turnoMaquina");
-      return this.texto("juego.enEspera");
-    },
     capturasVista(): { desafiante: CapturaVista[]; adversario: CapturaVista[] } {
       const partida = this.partida;
       if (!partida) return { desafiante: [], adversario: [] };
@@ -543,6 +528,17 @@ export default defineComponent({
     },
     retratoRivalActual(): string {
       return this.retratoRival((this.partida?.nivel ?? this.nivel) as NivelIa);
+    },
+    imagenReyHumano(): string {
+      return imagenPieza(this.partida?.colorHumano ?? "blancas", "K");
+    },
+    imagenReyRival(): string {
+      return imagenPieza(this.bandoRival, "K");
+    },
+    ayudasUsadasHumano(): number {
+      const ayudas = this.partida?.ayudas;
+      if (!ayudas) return 0;
+      return ayudas.sugerencias + ayudas.avisos + ayudas.deshaceres;
     },
     nombreHumano(): string {
       return this.partida ? this.nombrePersonaje(this.partida.personaje) : "";
@@ -1498,7 +1494,11 @@ export default defineComponent({
       {{ texto("general.noGuardado") }}
     </p>
 
-    <main id="contenido-principal" class="vistas" :class="{ 'vistas-inicio': vista === 'inicio' }">
+    <main
+      id="contenido-principal"
+      class="vistas"
+      :class="{ 'vistas-inicio': vista === 'inicio', 'vistas-juego': vista === 'juego' }"
+    >
       <!-- Portada editorial: escena protagonista, identidad, caminos, variantes y vitrina -->
       <div v-if="vista === 'inicio'" class="inicio">
         <section class="hero hero-portada" aria-labelledby="titulo-inicio">
@@ -1959,11 +1959,8 @@ export default defineComponent({
 
             <div class="arena-disposicion">
               <div class="arena-columna arena-columna-izq">
-                <aside v-if="partida" class="panel-jugador humano panel" :class="{ activo: turnoDesafiante }">
-                  <div class="jugador-cabecera">
-                    <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
-                    <span v-if="turnoDesafiante" class="jugador-turno-sello" aria-hidden="true">◆</span>
-                  </div>
+                <aside v-if="partida" class="panel-jugador humano panel">
+                  <span class="etiqueta jugador-rol">{{ texto("juego.desafiante") }}</span>
                   <div class="retrato-marco">
                     <img
                       class="retrato"
@@ -1974,26 +1971,23 @@ export default defineComponent({
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
-                  <p class="jugador-meta">
-                    {{ texto("juego.color") }}: {{ nombreBando(partida.colorHumano) }}
+                  <p class="jugador-meta jugador-ayudas">
+                    <span>{{ texto("juego.ayudasUsadas") }}</span>
+                    <strong class="jugador-ayudas-cifra">{{ ayudasUsadasHumano }}</strong>
                   </p>
-                  <p class="estado">{{ estadoDesafianteTexto }}</p>
-                  <dl class="jugador-datos">
-                    <div>
-                      <dt>{{ texto("juego.tiempo") }}</dt>
-                      <dd>{{ formatearDuracion(duracionTranscurrida()) }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ texto("juego.movimientos") }}</dt>
-                      <dd>{{ partida.estado.historial.length }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ texto("juego.ayudasUsadas") }}</dt>
-                      <dd>
-                        {{ partida.ayudas.sugerencias + partida.ayudas.avisos + partida.ayudas.deshaceres }}
-                      </dd>
-                    </div>
-                  </dl>
+                  <div class="jugador-color">
+                    <img
+                      class="jugador-rey"
+                      :src="imagenReyHumano"
+                      alt=""
+                      aria-hidden="true"
+                      width="256"
+                      height="360"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                    <span class="sr-only">{{ texto("pieza.K") }} {{ nombreBando(partida.colorHumano) }}</span>
+                  </div>
                 </aside>
 
                 <section
@@ -2028,7 +2022,15 @@ export default defineComponent({
                 <section v-if="partida" class="juego-historial panel" aria-labelledby="titulo-historial">
                   <header class="cronica-cabecera">
                     <h2 id="titulo-historial" class="cronica-titulo">{{ texto("juego.cronica") }}</h2>
-                    <span class="cronica-filete" aria-hidden="true" />
+                    <img
+                      class="cronica-ornamento"
+                      src="/art/jade-vi/ornamentos/separador.webp"
+                      alt=""
+                      aria-hidden="true"
+                      width="256"
+                      height="34"
+                      decoding="async"
+                    >
                   </header>
                   <div v-if="movimientosVista.length === 0" class="cronica-vacia">
                     <span class="cronica-vacia-marca" aria-hidden="true">◆</span>
@@ -2059,11 +2061,23 @@ export default defineComponent({
 
               <div class="mesa-juego">
                 <div class="estado-turno" :class="clasesEstadoTurno">
-                  <span class="estado-punto" aria-hidden="true" />
-                  <span class="estado-turno-rol">{{ texto(etiquetaTurno) }}</span>
-                  <span class="estado-turno-texto">{{ estadoTexto }}</span>
-                  <span v-if="enJaque" class="chip aviso-jaque">{{ texto("juego.enJaque") }}</span>
-                  <span v-if="pensando" class="chip calculando">{{ texto("juego.calculando") }}</span>
+                  <div class="estado-turno-zona estado-turno-tiempo">
+                    <span class="estado-turno-etiqueta">{{ texto("juego.tiempo") }}</span>
+                    <span class="estado-turno-valor">{{ formatearDuracion(duracionTranscurrida()) }}</span>
+                  </div>
+                  <div class="estado-turno-centro">
+                    <span class="estado-punto" aria-hidden="true" />
+                    <div class="estado-turno-estado">
+                      <span class="estado-turno-rol">{{ texto(etiquetaTurno) }}</span>
+                      <span class="estado-turno-texto">{{ estadoTexto }}</span>
+                    </div>
+                    <span v-if="enJaque" class="chip aviso-jaque">{{ texto("juego.enJaque") }}</span>
+                    <span v-if="pensando" class="chip calculando">{{ texto("juego.calculando") }}</span>
+                  </div>
+                  <div class="estado-turno-zona estado-turno-movimientos">
+                    <span class="estado-turno-etiqueta">{{ texto("juego.movimientos") }}</span>
+                    <span class="estado-turno-valor">{{ partida?.estado.historial.length ?? 0 }}</span>
+                  </div>
                 </div>
                 <p v-if="errorMaquina" class="error-ia panel" role="alert">
                   {{ texto("general.errorIa") }}
@@ -2093,21 +2107,11 @@ export default defineComponent({
                   <span>{{ texto("juego.serieMarcador", { a: serie.victorias, b: serie.derrotas }) }}</span>
                   <span v-if="serieTerminadaVista">{{ serieTerminadaVista }}</span>
                 </div>
-                <VitrinaLogros
-                  v-if="partida"
-                  class="vitrina-arena"
-                  :logros="logrosVista"
-                  :desbloqueados="logrosDesbloqueados"
-                  :resaltados="logrosResaltados"
-                />
               </div>
 
               <div class="arena-columna arena-columna-der">
-                <aside v-if="partida" class="panel-jugador rival panel" :class="{ activo: turnoAdversario }">
-                  <div class="jugador-cabecera">
-                    <span class="etiqueta">{{ texto("juego.adversario") }}</span>
-                    <span v-if="turnoAdversario" class="jugador-turno-sello" aria-hidden="true">◆</span>
-                  </div>
+                <aside v-if="partida" class="panel-jugador rival panel">
+                  <span class="etiqueta jugador-rol">{{ texto("juego.adversario") }}</span>
                   <div class="retrato-marco">
                     <img
                       class="retrato"
@@ -2118,22 +2122,20 @@ export default defineComponent({
                     >
                   </div>
                   <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
-                  <p class="jugador-nivel">{{ nombreNivel(partida.nivel) }}</p>
-                  <p class="estado">{{ estadoRivalTexto }}</p>
-                  <dl class="jugador-datos">
-                    <div>
-                      <dt>{{ texto("juego.color") }}</dt>
-                      <dd>{{ nombreBando(bandoRival) }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ texto("juego.movimientos") }}</dt>
-                      <dd>{{ partida.estado.historial.length }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ texto("juego.tiempo") }}</dt>
-                      <dd>{{ formatearDuracion(duracionTranscurrida()) }}</dd>
-                    </div>
-                  </dl>
+                  <p class="jugador-meta jugador-nivel">{{ nombreNivel(partida.nivel) }}</p>
+                  <div class="jugador-color">
+                    <img
+                      class="jugador-rey"
+                      :src="imagenReyRival"
+                      alt=""
+                      aria-hidden="true"
+                      width="256"
+                      height="360"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                    <span class="sr-only">{{ texto("pieza.K") }} {{ nombreBando(bandoRival) }}</span>
+                  </div>
                 </aside>
 
                 <section
@@ -2176,25 +2178,22 @@ export default defineComponent({
                         :disabled="!sugerirDisponible"
                         @click="pedirSugerencia"
                       >
-                        <Icono nombre="flecha" />
                         <span>{{ texto("juego.sugerir") }}</span>
                       </button>
                       <button
-                        class="boton accion-ayuda accion-oro"
+                        class="boton accion-ayuda accion-marfil"
                         type="button"
                         :disabled="!avisoDisponible"
                         @click="pedirAviso"
                       >
-                        <Icono nombre="pista" />
                         <span>{{ texto("juego.aviso") }}</span>
                       </button>
                       <button
-                        class="boton accion-ayuda accion-laca"
+                        class="boton accion-ayuda accion-jade"
                         type="button"
                         :disabled="!deshacerDisponible"
                         @click="deshacer"
                       >
-                        <Icono nombre="deshacer" />
                         <span>{{ texto("juego.deshacer") }}</span>
                       </button>
                     </div>
@@ -2206,19 +2205,20 @@ export default defineComponent({
                         type="button"
                         @click="siguienteRonda"
                       >
-                        <Icono nombre="jugar" />
                         <span>{{ texto("juego.otraPartida") }}</span>
                       </button>
                       <button
-                        class="boton accion-gestion accion-laca"
+                        class="boton accion-gestion accion-oscura"
                         type="button"
                         @click="solicitarNuevaPartida"
                       >
-                        <Icono nombre="reiniciar" />
                         <span>{{ texto("juego.nuevaPartida") }}</span>
                       </button>
-                      <button class="boton accion-abandonar" type="button" @click="solicitarAbandono">
-                        <Icono nombre="cerrar" />
+                      <button
+                        class="boton accion-abandonar accion-cinabrio"
+                        type="button"
+                        @click="solicitarAbandono"
+                      >
                         <span>{{ texto("juego.abandonar") }}</span>
                       </button>
                     </div>
@@ -2226,6 +2226,27 @@ export default defineComponent({
                 </section>
               </div>
             </div>
+
+            <div class="separador-ornamental separador-duelo" aria-hidden="true">
+              <img
+                src="/art/jade-vi/ornamentos/separador.webp"
+                alt=""
+                width="256"
+                height="34"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
+
+            <VitrinaLogros
+              v-if="partida"
+              class="vitrina-arena"
+              :logros="logrosVista"
+              :desbloqueados="logrosDesbloqueados"
+              :titulo="texto('inicio.vitrinaTitulo')"
+              :subtitulo="texto('inicio.vitrinaSubtitulo')"
+              :resaltados="logrosResaltados"
+            />
 
             <div v-if="celebracionVictoria" class="celebracion-victoria" aria-hidden="true">
               <span class="cartel-victoria">{{ texto("juego.victoria") }}</span>
@@ -2349,7 +2370,7 @@ export default defineComponent({
 
     <footer
       class="pie"
-      :class="{ 'pie-inicio': vista === 'inicio' }"
+      :class="{ 'pie-inicio': vista === 'inicio', 'pie-juego': vista === 'juego' }"
       :inert="modal !== null ? 'true' : undefined"
     >
       <div class="pie-composicion">
@@ -2670,6 +2691,9 @@ export default defineComponent({
   padding-block: 1.5rem 2.5rem;
 }
 .vistas-inicio {
+  padding-bottom: 0;
+}
+.vistas-juego {
   padding-bottom: 0;
 }
 
@@ -3060,12 +3084,12 @@ p {
   left: 50%;
   z-index: -1;
   width: 100vw;
-  height: min(78svh, 780px);
+  height: clamp(720px, 112svh, 1020px);
   transform: translateX(-50%);
   pointer-events: none;
-  background: var(--jv-escena-duelo) center top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  background: var(--jv-escena-duelo) center 28% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
 }
 .vista-juego-escena::after {
   content: "";
@@ -3074,7 +3098,8 @@ p {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    color-mix(in srgb, var(--jv-bg) 8%, transparent) 52%,
+    color-mix(in srgb, var(--jv-bg) 4%, transparent) 60%,
+    color-mix(in srgb, var(--jv-bg) 68%, transparent) 88%,
     var(--jv-bg) 100%
   );
 }
@@ -3952,7 +3977,7 @@ p {
   --mesa-padding: 8px;
   position: relative;
   isolation: isolate;
-  padding-block: 0.15rem 0.35rem;
+  padding-block: 0.15rem 0;
 }
 .vista-juego .contenedor {
   width: min(100% - 2rem, 1360px);
@@ -4050,9 +4075,9 @@ p {
 }
 .arena-disposicion {
   display: grid;
-  grid-template-columns: minmax(210px, 272px) minmax(0, 678px) minmax(210px, 272px);
+  grid-template-columns: minmax(210px, 257px) minmax(0, 708px) minmax(210px, 257px);
   justify-content: center;
-  align-items: start;
+  align-items: stretch;
   gap: clamp(0.75rem, 1.4vw, 1.15rem);
 }
 .arena-columna {
@@ -4068,62 +4093,50 @@ p {
   --panel-texto: var(--jv-jade-panel-text);
   --panel-texto-suave: var(--jv-jade-panel-text-soft);
   --panel-oro: var(--jv-jade-panel-gold);
-  --panel-textura: var(--jv-textura-jade);
+  --panel-textura: var(--jv-textura-panel-jade);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.18rem;
+  gap: 0.24rem;
   min-width: 0;
-  padding: 0.72rem 0.75rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 68%, var(--jv-border));
+  padding: 0.78rem 0.8rem 0.74rem;
+  border: 1.5px solid color-mix(in srgb, var(--jv-gold-bright) 82%, #5e4214);
   border-radius: var(--jv-radius-l);
   background:
-    var(--jv-grano),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--panel-1) 50%, transparent),
-      color-mix(in srgb, var(--panel-3) 58%, transparent)
-    ),
-    var(--panel-textura) center / 190px repeat,
-    radial-gradient(
-      ellipse at 50% 0%,
-      color-mix(in srgb, var(--jv-gold-bright) 16%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(165deg, var(--panel-1) 0%, var(--panel-2) 52%, var(--panel-3) 100%);
-  background-blend-mode: soft-light, normal, soft-light, normal, normal;
+    linear-gradient(180deg, rgba(4, 18, 14, 0.08), rgba(3, 14, 11, 0.38)),
+    var(--panel-textura) center / 148px auto repeat;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
-    inset 0 0 0 4px color-mix(in srgb, var(--panel-3) 44%, transparent),
-    inset 0 0 24px rgba(0, 0, 0, 0.3),
+    0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 42%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 54%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--panel-3) 55%, transparent),
+    inset 0 0 0 6.5px color-mix(in srgb, var(--jv-gold) 46%, transparent),
+    inset 0 0 28px rgba(0, 0, 0, 0.36),
     var(--jv-shadow-soft);
   color: var(--panel-texto);
   text-align: center;
-  transition:
-    border-color var(--jv-dur-micro) var(--jv-curva),
-    box-shadow var(--jv-dur-micro) var(--jv-curva);
 }
 .panel-jugador.panel::before,
 .panel-jugador.panel::after {
   content: "";
   position: absolute;
   z-index: 0;
-  width: 26px;
-  height: 26px;
-  background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
+  width: 36px;
+  height: 36px;
+  background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.8;
+  opacity: 0.96;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 .panel-jugador.panel::before {
-  top: 6px;
-  left: 6px;
+  top: 4px;
+  left: 4px;
 }
 .panel-jugador.panel::after {
-  right: 6px;
-  bottom: 6px;
+  right: 4px;
+  bottom: 4px;
   transform: rotate(180deg);
 }
 .panel-jugador.panel > * {
@@ -4133,135 +4146,122 @@ p {
 .panel-jugador.rival.panel {
   --panel-1: #742821;
   --panel-2: #521814;
-  --panel-3: #320c0a;
+  --panel-3: #2a0907;
   --panel-texto: #fbf0dd;
   --panel-texto-suave: #f0d9be;
   --panel-oro: #f3d89a;
-  --panel-textura: var(--jv-textura-cinabrio);
-}
-.panel-jugador.activo {
-  border-color: var(--panel-oro);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 42%, transparent),
-    inset 0 0 0 4px color-mix(in srgb, var(--panel-3) 32%, transparent),
-    inset 0 0 24px rgba(0, 0, 0, 0.24),
-    0 0 0 2px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
-    0 12px 26px -20px rgba(0, 0, 0, 0.75);
+  --panel-textura: var(--jv-textura-panel-cinabrio);
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, #5a1a12);
 }
 .panel-jugador :focus-visible {
   outline-color: #f7dfa6;
 }
-.jugador-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-}
-.panel-jugador .etiqueta {
+.jugador-rol {
   margin: 0;
   color: var(--panel-oro);
+  font-family: var(--jv-font-mono);
   font-size: 0.66rem;
-  letter-spacing: 0.16em;
-}
-.jugador-turno-sello {
-  color: var(--panel-oro);
-  font-size: 0.62rem;
-  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  line-height: 1.3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 .retrato-marco {
   position: relative;
-  width: clamp(108px, 10.5vw, 146px);
+  width: clamp(132px, 12vw, 168px);
+  aspect-ratio: 1 / 1;
   padding: 3px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--panel-oro) 54%, transparent);
-  border-radius: calc(var(--jv-radius-m) + 1px);
+  border: 1.5px solid color-mix(in srgb, var(--panel-oro) 82%, #5e4214);
+  border-radius: 50%;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--panel-oro) 22%, transparent), transparent 55%),
-    color-mix(in srgb, var(--panel-3) 58%, transparent);
-  box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.85);
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--panel-oro) 28%, transparent), transparent 62%),
+    color-mix(in srgb, var(--panel-3) 76%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 34%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--jv-gold) 44%, transparent),
+    0 10px 20px -12px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-lacquer) 50%, transparent);
 }
 .panel-jugador .retrato {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 434 / 362;
-  border-radius: var(--jv-radius-m);
+  height: 100%;
+  border-radius: 50%;
   object-fit: cover;
+  object-position: center;
+  transform: scale(1.03);
 }
 .jugador-nombre {
-  margin: 0.12rem 0 0;
+  margin: 0.1rem 0 0;
   background-image: none;
   color: var(--panel-oro);
   font-family: var(--jv-font-display);
-  font-size: clamp(0.88rem, 0.96vw, 1rem);
+  font-size: clamp(0.9rem, 0.98vw, 1.04rem);
   font-weight: 700;
-  line-height: 1.78;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   -webkit-text-fill-color: currentColor;
-}
-.jugador-nivel {
-  margin: 0;
-  color: var(--panel-oro);
-  font-family: var(--jv-font-title);
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.25;
 }
 .jugador-meta {
   margin: 0;
   color: var(--panel-texto-suave);
-  font-family: var(--jv-font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  line-height: 1.25;
-}
-.estado {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  margin: 0;
-  padding: 0.12rem 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--panel-oro) 48%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel-3) 46%, transparent);
-  color: var(--panel-oro);
   font-family: var(--jv-font-title);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
-.estado::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.panel-jugador.activo .estado {
-  border-color: var(--panel-oro);
-  background: color-mix(in srgb, var(--panel-1) 52%, transparent);
-}
-.jugador-datos {
-  display: grid;
-  gap: 0.08rem;
-  width: 100%;
-  margin: 0.25rem 0 0;
-}
-.jugador-datos > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.16rem;
-  border-top: 1px solid color-mix(in srgb, var(--panel-oro) 32%, transparent);
-  font-size: 0.74rem;
-  line-height: 1.25;
-}
-.jugador-datos dt {
-  color: var(--panel-texto-suave);
-}
-.jugador-datos dd {
-  margin: 0;
-  color: var(--panel-texto);
+.jugador-nivel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.04rem 0.5rem 0.06rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 34%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-3) 42%, transparent);
+  color: var(--panel-oro);
   font-family: var(--jv-font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.jugador-ayudas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.04rem 0.5rem 0.06rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 34%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-3) 42%, transparent);
+  font-family: var(--jv-font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.jugador-ayudas-cifra {
+  color: var(--panel-oro);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+.jugador-color {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.08rem;
+  padding-top: 0.16rem;
+  border-top: 1px solid color-mix(in srgb, var(--panel-oro) 24%, transparent);
+}
+.jugador-rey {
+  display: block;
+  width: auto;
+  height: clamp(48px, 4.2vw, 60px);
+  max-width: none;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
 }
 .bandeja-capturas {
   --panel-1: var(--jv-jade-panel-1);
@@ -4270,48 +4270,71 @@ p {
   --panel-texto: var(--jv-jade-panel-text);
   --panel-texto-suave: var(--jv-jade-panel-text-soft);
   --panel-oro: var(--jv-jade-panel-gold);
-  --panel-textura: var(--jv-textura-jade);
+  --panel-textura: var(--jv-textura-panel-jade);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  min-height: 96px;
-  padding: 0.5rem 0.65rem 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 58%, var(--jv-border));
+  gap: 0.28rem;
+  height: 92px;
+  padding: 0.52rem 0.72rem 0.56rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 58%, #4c3612);
   border-radius: var(--jv-radius-l);
   background:
-    var(--jv-grano),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--panel-1) 42%, transparent),
-      color-mix(in srgb, var(--panel-3) 62%, transparent)
-    ),
-    var(--panel-textura) center / 170px repeat,
-    linear-gradient(165deg, var(--panel-1) 0%, var(--panel-2) 55%, var(--panel-3) 100%);
-  background-blend-mode: soft-light, normal, soft-light, normal;
+    linear-gradient(180deg, rgba(4, 18, 14, 0.06), rgba(3, 14, 11, 0.34)),
+    var(--panel-textura) center / 140px auto repeat;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
-    inset 0 0 18px rgba(0, 0, 0, 0.26),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 0 3px color-mix(in srgb, var(--panel-3) 52%, transparent),
+    inset 0 0 18px rgba(0, 0, 0, 0.28),
     var(--jv-shadow-soft);
   color: var(--panel-texto);
+}
+.bandeja-capturas::before,
+.bandeja-capturas::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 22px;
+  height: 22px;
+  background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
+  opacity: 0.78;
+  pointer-events: none;
+}
+.bandeja-capturas::before {
+  top: 5px;
+  left: 5px;
+}
+.bandeja-capturas::after {
+  right: 5px;
+  bottom: 5px;
+  transform: rotate(180deg);
+}
+.bandeja-capturas > * {
+  position: relative;
+  z-index: 1;
 }
 .bandeja-adversario {
   --panel-1: #742821;
   --panel-2: #521814;
-  --panel-3: #320c0a;
+  --panel-3: #2a0907;
   --panel-texto: #fbf0dd;
   --panel-texto-suave: #f0d9be;
   --panel-oro: #f3d89a;
-  --panel-textura: var(--jv-textura-cinabrio);
+  --panel-textura: var(--jv-textura-panel-cinabrio);
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 54%, #5a1a12);
 }
-.bandeja-titulo {
+.bandeja-capturas .bandeja-titulo {
   margin: 0;
   color: var(--panel-oro);
-  font-size: 0.66rem;
+  font-family: var(--jv-font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 .bandeja-vacio {
   display: grid;
@@ -4319,7 +4342,7 @@ p {
   place-items: center;
   margin: 0;
   color: var(--panel-texto-suave);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-style: italic;
   line-height: 1.3;
   text-align: center;
@@ -4330,7 +4353,8 @@ p {
   flex-wrap: wrap;
   align-items: center;
   align-content: center;
-  gap: 0.25rem 0.45rem;
+  justify-content: center;
+  gap: 0.22rem 0.34rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -4340,25 +4364,25 @@ p {
   display: inline-flex;
   align-items: flex-end;
   justify-content: center;
-  min-width: 26px;
+  min-width: 24px;
   padding: 2px 3px 1px;
   border-radius: var(--jv-radius-s);
-  background: color-mix(in srgb, var(--panel-3) 38%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 18%, transparent);
+  background: color-mix(in srgb, var(--panel-3) 36%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 20%, transparent);
 }
 .captura-pieza {
   display: block;
   width: auto;
-  height: 42px;
+  height: 36px;
   max-width: none;
   object-fit: contain;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
 }
 .captura-contador {
-  margin-left: 0.12rem;
+  margin-left: 0.1rem;
   color: var(--panel-oro);
   font-family: var(--jv-font-mono);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   line-height: 1;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
@@ -4368,43 +4392,57 @@ p {
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  gap: 0.45rem;
+  gap: 0.42rem;
   min-width: 0;
-  padding: 0.65rem 0.7rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 68%, var(--jv-border));
+  padding: 0.62rem 0.7rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 58%, #4c3612);
   border-radius: var(--jv-radius-l);
   background:
-    var(--jv-grano),
-    linear-gradient(160deg, color-mix(in srgb, var(--jv-jade-panel-1) 34%, transparent), transparent 62%),
-    var(--jv-textura-jade) center / 200px repeat,
-    linear-gradient(165deg, #1b302b 0%, #12211e 52%, #0b1311 100%);
-  background-blend-mode: soft-light, normal, soft-light, normal;
+    linear-gradient(180deg, rgba(4, 18, 14, 0.05), rgba(3, 14, 11, 0.34)),
+    var(--jv-textura-panel-jade) center / 150px auto repeat;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 28%, transparent),
-    inset 0 0 22px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 36%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--jv-jade-panel-3) 55%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--jv-gold) 26%, transparent),
+    inset 0 0 22px rgba(0, 0, 0, 0.3),
     var(--jv-shadow-soft);
   color: var(--jv-jade-panel-text);
 }
-.acciones-panel::before {
+.acciones-panel::before,
+.acciones-panel::after {
   content: "";
   position: absolute;
-  top: 6px;
-  left: 6px;
   z-index: 0;
-  width: 24px;
-  height: 24px;
-  background: url("/art/jade-vi/esquina.svg") center / contain no-repeat;
-  opacity: 0.8;
+  width: 26px;
+  height: 26px;
+  background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
+  opacity: 0.86;
   pointer-events: none;
 }
-.acciones-titulo {
+.acciones-panel::before {
+  top: 5px;
+  left: 5px;
+}
+.acciones-panel::after {
+  right: 5px;
+  bottom: 5px;
+  transform: rotate(180deg);
+}
+.acciones-panel > * {
+  position: relative;
+  z-index: 1;
+}
+.acciones-panel .acciones-titulo {
   position: relative;
   z-index: 1;
   margin: 0;
   color: var(--jv-jade-panel-gold);
+  font-family: var(--jv-font-mono);
   font-size: 0.66rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 .juego-acciones {
   position: relative;
@@ -4415,150 +4453,102 @@ p {
 }
 .acciones-grupo {
   display: grid;
-  gap: 0.32rem;
+  gap: 0.34rem;
 }
 .acciones-grupo + .acciones-grupo {
-  padding-top: 0.45rem;
+  padding-top: 0.44rem;
   border-top: 1px solid color-mix(in srgb, var(--jv-gold) 36%, transparent);
 }
-.acciones-grupo-titulo {
+.acciones-grupo .acciones-grupo-titulo {
   margin: 0 0 0.04rem;
   color: var(--jv-jade-panel-text-soft);
+  font-family: var(--jv-font-mono);
   font-size: 0.6rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
 }
 .juego-acciones .boton {
+  --boton-textura: var(--jv-boton-jade);
+  --boton-color: #f8f1df;
   position: relative;
   isolation: isolate;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
+  justify-content: center;
   width: 100%;
-  min-height: 40px;
-  padding: 0.42rem 0.65rem;
-  border-radius: var(--jv-radius-m);
+  min-height: 44px;
+  margin: 0;
+  padding: 0.1rem 0.35rem;
+  border: 12px solid transparent;
+  border-image-source: var(--boton-textura);
+  border-image-slice: 20 fill;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--boton-color);
   font-family: var(--jv-font);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  line-height: 1.2;
-  text-align: left;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   transition:
-    transform var(--jv-dur-micro) var(--jv-curva),
-    border-color var(--jv-dur-micro) var(--jv-curva),
-    box-shadow var(--jv-dur-micro) var(--jv-curva),
-    background-color var(--jv-dur-micro) var(--jv-curva),
-    filter var(--jv-dur-micro) var(--jv-curva);
-}
-.juego-acciones .boton .icono {
-  flex: none;
-  position: relative;
-  z-index: 1;
-  width: 17px;
-  height: 17px;
+    filter var(--jv-dur-micro) var(--jv-curva),
+    transform var(--jv-dur-micro) var(--jv-curva);
 }
 .juego-acciones .boton > span {
   position: relative;
   z-index: 1;
+  display: block;
 }
 .juego-acciones .boton.accion-jade {
-  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 78%, #6b4f1e);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 42%),
-    radial-gradient(120% 100% at 50% 0%, #25755f 0%, #1b6251 46%, #0f3b31 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 244, 208, 0.28),
-    inset 0 -8px 12px rgba(3, 20, 16, 0.4),
-    0 7px 14px -10px rgba(0, 0, 0, 0.7);
-  color: #f6edd8;
-  text-shadow: 0 1px 1px rgba(4, 25, 20, 0.6);
+  --boton-textura: var(--jv-boton-jade);
+  --boton-color: #f8f1df;
 }
-.juego-acciones .boton.accion-jade:hover:not(:disabled) {
-  border-color: #f7dfa6;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 44%),
-    radial-gradient(120% 100% at 50% 0%, #287560 0%, #1e6a58 46%, #12453a 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 244, 208, 0.36),
-    inset 0 -8px 12px rgba(3, 20, 16, 0.36),
-    0 9px 16px -10px rgba(0, 0, 0, 0.76);
-  color: #f8f0de;
-  transform: translateY(-1px);
+.juego-acciones .boton.accion-marfil {
+  --boton-textura: var(--jv-boton-marfil);
+  --boton-color: #2a1b08;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.45);
 }
-.juego-acciones .boton.accion-jade:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow:
-    inset 0 3px 7px rgba(3, 20, 16, 0.48),
-    inset 0 0 0 1px rgba(255, 244, 208, 0.2);
+.juego-acciones .boton.accion-oscura {
+  --boton-textura: var(--jv-boton-oscuro);
+  --boton-color: #f1e9d6;
 }
-.juego-acciones .boton.accion-oro {
-  border: 1px solid color-mix(in srgb, var(--jv-gold-deep) 82%, #5a3f14);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
-    linear-gradient(180deg, #f1e4c9 0%, #dfc28c 52%, #b99157 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 250, 232, 0.5),
-    inset 0 -8px 12px rgba(103, 70, 24, 0.28),
-    0 7px 14px -10px rgba(0, 0, 0, 0.62);
-  color: #2a1b08;
-  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.5);
-}
-.juego-acciones .boton.accion-oro:hover:not(:disabled) {
-  border-color: #5e4214;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 46%),
-    linear-gradient(180deg, #f7ecd7 0%, #e8ce9b 52%, #c39c61 100%);
-  color: #211506;
-  transform: translateY(-1px);
-}
-.juego-acciones .boton.accion-oro:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow:
-    inset 0 3px 7px rgba(103, 70, 24, 0.34),
-    inset 0 0 0 1px rgba(255, 250, 232, 0.42);
-}
-.juego-acciones .boton.accion-laca {
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 46%, transparent);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 55%), rgba(7, 22, 19, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  color: #f1e9d6;
-}
-.juego-acciones .boton.accion-laca:hover:not(:disabled) {
-  border-color: var(--jv-gold-bright);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 55%), rgba(7, 22, 19, 0.72);
-  color: #f5ecd6;
-  transform: translateY(-1px);
-}
-.juego-acciones .boton.accion-laca:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
-}
+.juego-acciones .boton.accion-cinabrio,
 .juego-acciones .boton.accion-abandonar {
-  border-color: color-mix(in srgb, #e07a63 54%, transparent);
-  background: rgba(120, 35, 25, 0.22);
-  color: #f4b5a6;
+  --boton-textura: var(--jv-boton-cinabrio);
+  --boton-color: #fbeadf;
 }
-.juego-acciones .boton.accion-abandonar:hover:not(:disabled) {
-  border-color: #e07a63;
-  background: rgba(150, 45, 32, 0.32);
-  color: #ffe3d9;
+.juego-acciones .boton:hover:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: brightness(1.13) saturate(1.04);
+  transform: translateY(-1px);
 }
-.juego-acciones .boton.accion-abandonar:active:not(:disabled) {
+.juego-acciones .boton:active:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: brightness(0.95);
   transform: translateY(1px);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 .juego-acciones .boton:disabled,
 .juego-acciones .boton[aria-disabled="true"] {
   cursor: not-allowed;
-  filter: saturate(0.55) brightness(0.86);
-  opacity: 0.52;
+  background: none;
+  border-color: transparent;
   box-shadow: none;
+  filter: grayscale(0.72) brightness(0.8);
+  opacity: 0.56;
   transform: none;
 }
 .juego-acciones .boton:focus-visible {
   outline: 3px solid #f7dfa6;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px rgba(240, 212, 142, 0.18);
+  outline-offset: 3px;
+  filter: brightness(1.08);
 }
 
 .mesa-juego {
@@ -4567,105 +4557,149 @@ p {
   min-width: 0;
   justify-items: stretch;
   width: 100%;
-  max-width: 678px;
+  max-width: 708px;
   margin-inline: auto;
 }
 .mesa-tablero {
-  width: min(100%, 678px);
+  width: min(100%, 708px);
   margin-inline: auto;
   padding: var(--mesa-padding);
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 58%, var(--jv-border));
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 56%, #4c3612);
   border-radius: var(--jv-radius-xl);
   background:
     var(--jv-grano),
     radial-gradient(
       ellipse at 50% 0%,
-      color-mix(in srgb, var(--jv-accent-jade) 18%, transparent),
+      color-mix(in srgb, var(--jv-accent-jade) 16%, transparent),
       transparent 64%
     ),
     var(--jv-textura-madera) center / 150px repeat,
-    color-mix(in srgb, var(--jv-surface) 92%, transparent);
+    color-mix(in srgb, var(--jv-lacquer) 90%, transparent);
   background-blend-mode: soft-light, normal, soft-light, normal;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
     var(--jv-shadow);
 }
 .mesa-tablero :deep(.tablero.tablero) {
   width: 100%;
-  max-width: 660px;
+  max-width: 690px;
   margin-inline: auto;
 }
 .estado-turno {
-  --cartela-1: var(--jv-jade-panel-1);
-  --cartela-2: var(--jv-jade-panel-2);
-  --cartela-3: var(--jv-jade-panel-3);
   --cartela-texto: var(--jv-jade-panel-text);
   --cartela-oro: var(--jv-jade-panel-gold);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 690px);
+  min-height: 58px;
+  margin-inline: auto;
+  padding: 0;
+  border: 9px solid transparent;
+  border-image-source: var(--jv-barra-turno-jade);
+  border-image-slice: 14 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--cartela-texto);
+  font-family: var(--jv-font-title);
+  font-weight: 700;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3));
+  transition: filter var(--jv-dur-micro) var(--jv-curva);
+}
+.estado-turno.turno-adversario {
+  --cartela-texto: #fbf0dd;
+  --cartela-oro: #f3d89a;
+  border-image-source: var(--jv-barra-turno-cinabrio);
+}
+.estado-turno.turno-jaque {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 6px rgba(224, 122, 99, 0.55));
+}
+.estado-turno.resultado-victoria {
+  --cartela-texto: #fbf5e8;
+  --cartela-oro: #f3d89a;
+  border-image-source: var(--jv-barra-turno-jade);
+}
+.estado-turno.resultado-derrota {
+  --cartela-texto: #fbf0dd;
+  --cartela-oro: #f0b29f;
+  border-image-source: var(--jv-barra-turno-cinabrio);
+}
+.estado-turno.resultado-tablas {
+  --cartela-texto: #f2e8d5;
+  --cartela-oro: #e7c47d;
+  border-image-source: var(--jv-barra-turno-jade);
+}
+.estado-turno-zona {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0.16rem 0.62rem 0.18rem;
+  border: 1px solid color-mix(in srgb, var(--cartela-oro) 30%, transparent);
+  border-radius: calc(var(--jv-radius-m) - 1px);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.26));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  line-height: 1.1;
+}
+.estado-turno-tiempo {
+  align-items: flex-start;
+  justify-self: start;
+  margin-left: 0.7rem;
+}
+.estado-turno-movimientos {
+  align-items: flex-end;
+  justify-self: end;
+  margin-right: 0.7rem;
+}
+.estado-turno-etiqueta {
+  color: var(--cartela-oro);
+  font-family: var(--jv-font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+.estado-turno-valor {
+  color: var(--cartela-texto);
+  font-family: var(--jv-font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.estado-turno-centro {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem 0.5rem;
-  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
-  margin-inline: auto;
-  padding: 0.35rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--cartela-oro) 72%, var(--jv-border));
-  border-radius: var(--jv-radius-m);
-  background:
-    var(--jv-grano), linear-gradient(165deg, var(--cartela-1) 0%, var(--cartela-2) 52%, var(--cartela-3) 100%);
-  background-blend-mode: soft-light, normal;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
-    var(--jv-shadow-soft);
-  color: var(--cartela-texto);
-  font-family: var(--jv-font-title);
-  font-weight: 700;
-  transition:
-    border-color var(--jv-dur-micro) var(--jv-curva),
-    box-shadow var(--jv-dur-micro) var(--jv-curva);
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  padding: 0.08rem clamp(0.8rem, 1.8vw, 1.35rem) 0.08rem;
+  border-inline: 1px solid color-mix(in srgb, var(--cartela-oro) 32%, transparent);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--cartela-oro) 10%, transparent),
+    transparent 72%
+  );
 }
-.estado-turno.turno-adversario {
-  --cartela-1: #742821;
-  --cartela-2: #521814;
-  --cartela-3: #320c0a;
-  --cartela-texto: #fbf0dd;
-  --cartela-oro: #f3d89a;
-}
-.estado-turno.turno-jaque {
-  border-color: color-mix(in srgb, #e07a63 78%, #f0d48e);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
-    0 0 0 2px rgba(224, 122, 99, 0.18),
-    var(--jv-shadow-soft);
-}
-.estado-turno.resultado-victoria {
-  --cartela-1: #1f4a40;
-  --cartela-2: #163a32;
-  --cartela-3: #0c211c;
-  --cartela-texto: #fbf5e8;
-  --cartela-oro: #f3d89a;
-  border-color: var(--cartela-oro);
-}
-.estado-turno.resultado-derrota {
-  --cartela-1: #5a201b;
-  --cartela-2: #3d1512;
-  --cartela-3: #240b09;
-  --cartela-texto: #fbf0dd;
-  --cartela-oro: #f0b29f;
-  border-color: #e07a63;
-}
-.estado-turno.resultado-tablas {
-  --cartela-1: #2a3b36;
-  --cartela-2: #1e2c28;
-  --cartela-3: #131d1a;
-  --cartela-texto: #f2e8d5;
-  --cartela-oro: #e7c47d;
-  border-color: var(--cartela-oro);
+.estado-turno-estado {
+  display: grid;
+  justify-items: center;
+  gap: 0.02rem;
+  min-width: 0;
+  text-align: center;
 }
 .estado-punto {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border: 1px solid var(--cartela-oro);
   border-radius: 2px;
   background: var(--cartela-oro);
@@ -4678,33 +4712,37 @@ p {
 .estado-turno-rol {
   display: inline-flex;
   align-items: center;
-  padding: 0.05rem 0.42rem;
-  border: 1px solid color-mix(in srgb, var(--cartela-oro) 48%, transparent);
+  justify-content: center;
+  padding: 0 0.42rem;
+  border: 1px solid color-mix(in srgb, var(--cartela-oro) 44%, transparent);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.24);
   color: var(--cartela-oro);
   font-family: var(--jv-font-mono);
-  font-size: 0.64rem;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  line-height: 1.35;
+  line-height: 1.4;
   text-transform: uppercase;
   white-space: nowrap;
 }
 .estado-turno-texto {
   color: var(--cartela-texto);
   font-family: var(--jv-font-title);
-  font-size: 0.92rem;
+  font-size: clamp(1.02rem, 0.94rem + 0.32vw, 1.24rem);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.55),
+    0 0 12px color-mix(in srgb, var(--cartela-oro) 26%, transparent);
 }
 .estado-turno .chip {
-  padding: 0.1rem 0.45rem;
+  padding: 0.08rem 0.4rem;
   border-color: color-mix(in srgb, var(--cartela-oro) 60%, transparent);
-  background: rgba(0, 0, 0, 0.24);
+  background: rgba(0, 0, 0, 0.28);
   box-shadow: none;
   color: var(--cartela-oro);
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
 }
 .estado-turno .aviso-jaque {
@@ -4721,7 +4759,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 690px);
   margin: 0 auto;
   padding: 0.6rem 0.8rem;
   border-color: color-mix(in srgb, var(--jv-accent-cinnabar) 60%, var(--jv-border));
@@ -4729,7 +4767,7 @@ p {
   font-size: 0.9rem;
 }
 .mensaje-ayuda {
-  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 690px);
   margin: 0 auto;
   padding: 0.5rem 0.8rem;
   border-color: color-mix(in srgb, var(--jv-accent-jade) 55%, var(--jv-border));
@@ -4744,65 +4782,110 @@ p {
   align-items: center;
   justify-content: center;
   gap: 0.35rem 0.9rem;
-  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
+  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 690px);
   margin: 0 auto;
   padding: 0.5rem 0.75rem;
   font-size: 0.82rem;
 }
-.vitrina-arena {
-  width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 660px);
-  max-width: 660px;
-  margin: 0.15rem auto 0;
+.separador-duelo {
+  margin: clamp(36px, 3.6vw, 52px) auto 0;
+}
+.separador-duelo img {
+  width: min(220px, 62%);
+  opacity: 0.9;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+.vitrina.vitrina-arena {
+  position: relative;
+  width: min(74%, 930px);
+  max-width: 930px;
+  margin: 24px auto clamp(44px, 4vw, 58px);
 }
 .juego-historial {
   position: relative;
-  padding: 0.65rem 0.7rem 0.6rem;
-  border-color: color-mix(in srgb, var(--jv-gold) 64%, var(--jv-border));
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0.68rem 0.74rem 0.66rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 58%, #4c3612);
   border-radius: var(--jv-radius-l);
+  background:
+    linear-gradient(180deg, rgba(4, 18, 14, 0.05), rgba(3, 14, 11, 0.36)),
+    var(--jv-textura-panel-jade) center / 150px auto repeat;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 36%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--jv-jade-panel-3) 55%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--jv-gold) 26%, transparent),
+    inset 0 0 22px rgba(0, 0, 0, 0.3),
     var(--jv-shadow-soft);
+  color: var(--jv-jade-panel-text);
+}
+.juego-historial::before,
+.juego-historial::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 26px;
+  height: 26px;
+  background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
+  opacity: 0.86;
+  pointer-events: none;
+}
+.juego-historial::before {
+  top: 5px;
+  left: 5px;
+}
+.juego-historial::after {
+  right: 5px;
+  bottom: 5px;
+  transform: rotate(180deg);
+}
+.juego-historial > * {
+  position: relative;
+  z-index: 1;
 }
 .cronica-cabecera {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.02rem;
+  margin-bottom: 0.32rem;
+  padding-top: 0.06rem;
+  text-align: center;
 }
 .cronica-titulo {
   margin: 0;
-  background-image: var(--jv-title-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: var(--jv-text);
+  background-image: none;
+  color: var(--jv-jade-panel-gold);
   font-family: var(--jv-font-display);
-  font-size: clamp(0.98rem, 1.05vw, 1.12rem);
+  font-size: clamp(1.04rem, 1.12vw, 1.2rem);
   font-weight: 700;
-  line-height: 1.65;
-  letter-spacing: 0.01em;
-  -webkit-text-fill-color: transparent;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  -webkit-text-fill-color: currentColor;
 }
-.cronica-filete {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--jv-gold) 68%, transparent), transparent);
+.cronica-ornamento {
+  display: block;
+  width: min(158px, 68%);
+  height: auto;
+  opacity: 0.86;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 .cronica-vacia {
   display: grid;
   align-content: center;
   place-items: center;
-  gap: 0.25rem;
-  height: clamp(150px, 21vh, 220px);
+  gap: 0.22rem;
+  height: clamp(120px, 14vh, 156px);
   text-align: center;
 }
 .cronica-vacia-marca {
-  color: var(--jv-gold);
-  font-size: 0.65rem;
+  color: var(--jv-jade-panel-gold);
+  font-size: 0.62rem;
   line-height: 1;
 }
 .cronica-vacia p {
   margin: 0;
-  color: var(--jv-text-soft);
+  color: var(--jv-jade-panel-text-soft);
   font-size: 0.84rem;
 }
 .historial-lista {
@@ -4810,9 +4893,9 @@ p {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.12rem;
-  height: clamp(150px, 21vh, 220px);
+  height: clamp(120px, 14vh, 156px);
   margin: 0;
-  padding: 0.05rem 0.2rem 0.05rem 0;
+  padding: 0.05rem 0.24rem 0.05rem 0;
   overflow-y: auto;
   list-style: none;
   font-family: var(--jv-font-mono);
@@ -4827,18 +4910,19 @@ p {
   padding: 0.18rem 0.4rem;
   border-left: 2px solid transparent;
   border-radius: 0 var(--jv-radius-s) var(--jv-radius-s) 0;
-  color: var(--jv-text);
+  color: var(--jv-jade-panel-text);
 }
 .historial-fila.historial-blancas {
-  background: color-mix(in srgb, var(--jv-ivory) 12%, transparent);
+  background: color-mix(in srgb, var(--jv-ivory) 10%, transparent);
 }
 .historial-fila.historial-negras {
-  background: color-mix(in srgb, var(--jv-lacquer) 7%, transparent);
+  background: color-mix(in srgb, var(--jv-lacquer) 24%, transparent);
 }
 .historial-numero {
-  color: var(--jv-text-tenue);
+  color: var(--jv-jade-panel-text-soft);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  opacity: 0.85;
 }
 .historial-marca {
   display: block;
@@ -4847,14 +4931,14 @@ p {
   justify-self: center;
 }
 .historial-marca-blancas {
-  border: 1px solid var(--jv-border-strong);
+  border: 1px solid var(--jv-jade-panel-gold);
   border-radius: 50%;
   background: var(--jv-ivory);
 }
 .historial-marca-negras {
   width: 7px;
   height: 7px;
-  border: 1px solid var(--jv-gold);
+  border: 1px solid var(--jv-jade-panel-gold);
   border-radius: 2px;
   background: var(--jv-lacquer);
   transform: rotate(45deg);
@@ -4863,9 +4947,26 @@ p {
   overflow-wrap: anywhere;
 }
 .historial-ultima {
-  border-left-color: var(--jv-gold-bright);
-  background: color-mix(in srgb, var(--jv-gold) 13%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 18%, transparent);
+  border-left-color: var(--jv-jade-panel-gold);
+  background: color-mix(in srgb, var(--jv-jade-panel-gold) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jv-jade-panel-gold) 22%, transparent);
+}
+@media (min-width: 1121px) {
+  .arena-columna-izq {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .juego-historial {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .cronica-vacia,
+  .historial-lista {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+  }
 }
 
 .celebracion-victoria {
@@ -5107,6 +5208,9 @@ p {
 .pie-inicio {
   margin-top: clamp(1.25rem, 2.5vw, 2rem);
 }
+.pie-juego {
+  margin-top: 1rem;
+}
 .pie::before {
   content: "";
   position: absolute;
@@ -5265,6 +5369,14 @@ p {
     order: 8;
     grid-column: 1 / -1;
   }
+  .separador-duelo {
+    margin-top: 32px;
+  }
+  .vitrina.vitrina-arena {
+    width: min(calc(100% - 2 * var(--mesa-padding) - 2px), 690px);
+    max-width: 690px;
+    margin: 20px auto 44px;
+  }
   .estado-turno,
   .mesa-tablero,
   .error-ia,
@@ -5274,7 +5386,7 @@ p {
   }
   .panel-jugador.panel {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 0.6rem;
     padding: 0.5rem 0.55rem;
@@ -5284,32 +5396,33 @@ p {
     grid-column: 1;
     grid-row: 1 / -1;
     align-self: center;
-    width: 68px;
+    width: 72px;
     margin: 0;
   }
-  .jugador-cabecera {
-    grid-column: 2;
-    justify-content: flex-start;
-  }
-  .panel-jugador .jugador-nombre,
-  .jugador-nivel,
-  .jugador-meta,
-  .estado,
-  .jugador-datos {
+  .jugador-rol,
+  .jugador-nombre,
+  .jugador-meta {
     grid-column: 2;
     justify-self: start;
   }
-  .jugador-datos {
-    width: 100%;
-    gap: 0;
-    margin-top: 0.08rem;
+  .jugador-nombre {
+    margin: 0;
   }
-  .jugador-datos > div {
-    padding-top: 0.08rem;
-    font-size: 0.7rem;
+  .jugador-color {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    width: auto;
+    margin: 0;
+    padding: 0 0 0 0.45rem;
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, var(--panel-oro) 24%, transparent);
+  }
+  .jugador-rey {
+    height: 48px;
   }
   .bandeja-capturas {
-    min-height: 84px;
+    height: 88px;
     padding: 0.45rem 0.55rem;
   }
   .captura-pieza {
@@ -5500,37 +5613,118 @@ p {
   .vista-juego {
     --mesa-padding: 6px;
   }
-  .panel-jugador.panel {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.45rem;
-    padding: 0.45rem 0.45rem;
+  .estado-turno {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 54px;
+    border-width: 8px;
+    border-image-width: 8px;
   }
-  .panel-jugador .retrato-marco {
-    width: 52px;
+  .estado-turno-zona {
+    margin: 0;
+    padding: 0.02rem 0.1rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
-  .panel-jugador .jugador-nombre {
-    font-size: 0.84rem;
+  .estado-turno-tiempo {
+    padding-left: 0.25rem;
   }
-  .jugador-nivel,
-  .jugador-meta,
-  .estado {
-    font-size: 0.72rem;
+  .estado-turno-movimientos {
+    padding-right: 0.25rem;
   }
-  .jugador-datos > div {
-    font-size: 0.66rem;
+  .estado-turno-etiqueta {
+    font-size: 0.54rem;
+    letter-spacing: 0.04em;
   }
-  .bandeja-capturas {
-    min-height: 78px;
-    padding: 0.4rem 0.45rem;
+  .estado-turno-valor {
+    font-size: 0.74rem;
   }
-  .bandeja-titulo {
+  .estado-turno-centro {
+    gap: 0.15rem 0.25rem;
+    padding: 0.02rem 0.25rem;
+  }
+  .estado-turno-rol {
+    padding: 0 0.24rem;
+    font-size: 0.54rem;
+    letter-spacing: 0.04em;
+  }
+  .estado-turno-texto {
+    font-size: 0.9rem;
+  }
+  .estado-turno .chip {
+    padding: 0.06rem 0.3rem;
     font-size: 0.58rem;
   }
+  .estado-punto {
+    width: 7px;
+    height: 7px;
+  }
+  .panel-jugador.panel {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.25rem;
+    padding: 0.35rem 0.35rem;
+  }
+  .panel-jugador .retrato-marco {
+    width: 42px;
+  }
+  .panel-jugador .jugador-nombre {
+    font-size: 0.7rem;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .jugador-rol {
+    font-size: 0.5rem;
+    letter-spacing: 0.06em;
+  }
+  .jugador-nivel,
+  .jugador-meta {
+    font-size: 0.58rem;
+  }
+  .jugador-nivel {
+    padding: 0.02rem 0.28rem 0.04rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+  }
+  .jugador-ayudas {
+    gap: 0.18rem;
+    padding: 0.02rem 0.28rem 0.04rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.04em;
+  }
+  .jugador-ayudas-cifra {
+    font-size: 0.58rem;
+  }
+  .jugador-color {
+    padding-left: 0.2rem;
+  }
+  .jugador-rey {
+    height: 30px;
+  }
+  .bandeja-capturas {
+    height: 90px;
+    gap: 0.2rem;
+    padding: 0.4rem 0.4rem 0.45rem;
+  }
+  .bandeja-capturas::before,
+  .bandeja-capturas::after {
+    width: 17px;
+    height: 17px;
+  }
+  .bandeja-capturas .bandeja-titulo {
+    font-size: 0.52rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
   .captura-pieza {
-    height: 27px;
+    height: 24px;
   }
   .captura {
-    min-width: 20px;
+    min-width: 18px;
+    padding: 1px 2px;
+  }
+  .captura-contador {
+    font-size: 0.6rem;
   }
   .acciones-panel,
   .juego-historial {

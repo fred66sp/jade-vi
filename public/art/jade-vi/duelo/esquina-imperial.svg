@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="Esquina ornamental imperial">
+  <g fill="none" stroke="#d8b56c" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M3 38V3h35" stroke-width="1.8"/>
+    <path d="M9 32V9h23" stroke-width="1.4" opacity="0.9"/>
+    <path d="M16 26V16h10v10h-10v-5h5" stroke-width="1.7"/>
+    <path d="M36 15h12v6h-6v-3" stroke-width="1.5" opacity="0.85"/>
+    <path d="M15 36v12h6v-6h-3" stroke-width="1.5" opacity="0.85"/>
+    <path d="M9 9h9v9H9z" stroke-width="1.2" opacity="0.55"/>
+  </g>
+  <circle cx="13.5" cy="13.5" r="1.6" fill="#d8b56c"/>
+</svg>

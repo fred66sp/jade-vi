@@ -413,9 +413,10 @@ logro y estado, ornamentos y texturas de material, más el icono propio
 están en [`art-inventory.md`](art-inventory.md). Las hojas fuente y los
 paquetes entregados por el PO se conservan fuera del directorio servido. La PWA
 (`index.html`, `manifest.webmanifest` y `sw.js`) está actualizada con identidad
-Jade VI, caché `jade-vi-v6` y precarga de los recursos actuales (incluidos los
+Jade VI, caché `jade-vi-v7` y precarga de los recursos actuales (incluidos los
 siete recursos nuevos v3: escena de portada día/noche, tres accesos y dos
-mitades del pie, además de la fuente local Takashi Japan Demo para titulares),
+mitades del pie, además de la fuente local Takashi Japan Demo para titulares y
+los materiales de El duelo de `jv-38`),
 sin `footer.webp` ni recursos externos; la comprobación
 técnica de carga y offline se registra en [`verificacion.md`](verificacion.md).
 La verificación visual completa, otros navegadores y la aceptación visual del
@@ -519,7 +520,7 @@ la columna de estado, sin referencias a capas retiradas.
 | RF-18 | Interfaz monolingüe en castellano con diccionario único y tipado. | Implementado en `jv-9` en `src/interfaz/textos.ts`; pruebas unitarias en verde; queda por completar la verificación visual en navegador | [`verificacion.md`](verificacion.md) |
 | RF-19 | Sonido sintetizado con Web Audio, opcional y con degradación sin fallo. | Implementado en `jv-9` en `src/interfaz/sonido.ts` (Web Audio sintetizado, creación perezosa y sin contexto si está desactivado); queda por verificar en navegador real | Sección 7.6, [`verificacion.md`](verificacion.md) |
 | RF-20 | Dos temas equivalentes, arte local, tema claro «palacio de día» y oscuro «sala de laca». | Implementado en `jv-9`: tokens en `src/interfaz/tema.css`, dos temas equivalentes y arte local; contraste calculado sobre tokens y medido sobre el render final en `jv-23` en [`verificacion.md`](verificacion.md); queda por completar la aceptación visual del PO | [`DESIGN.md`](DESIGN.md), [`verificacion.md`](verificacion.md) |
-| RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Implementado en `jv-9` y actualizado con la integración artística v2 y el refinamiento v3 (`jv-26`): `index.html`, `manifest.webmanifest`, `sw.js` con caché `jade-vi-v6` y precarga de los recursos actuales (siete recursos nuevos v3, la fuente Takashi Japan Demo y sin `footer.webp`), y `public/favicon.svg`; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo y recarga offline; quedan por verificar otros flujos y navegadores | Sección 7.7, [`verificacion.md`](verificacion.md) |
+| RF-21 | PWA offline cache-first con manifest, service worker e icono, sin recursos externos. | Implementado en `jv-9` y actualizado con la integración artística v2 y el refinamiento v3 (`jv-26`): `index.html`, `manifest.webmanifest`, `sw.js` con caché `jade-vi-v7` y precarga de los recursos actuales (siete recursos nuevos v3, la fuente Takashi Japan Demo, los materiales de El duelo de `jv-38` y sin `footer.webp`), y `public/favicon.svg`; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo y recarga offline; quedan por verificar otros flujos y navegadores | Sección 7.7, [`verificacion.md`](verificacion.md) |
 | RF-22 | Portada editorial con escena protagonista, contenido HTML, botones refinados, indicadores, accesos, variantes, protagonistas, Biblioteca Imperial, vitrina y pie; vistas Inicio, Jugar/Duelo, Academia, Progreso y Configuración. | Implementado en `jv-9` en `src/interfaz/App.vue` y refinado en `jv-26` y `jv-27`; la sesión real de Chromium headless de `jv-27` verificó 1440, 1024, 768, 390 y 320 px en ambos temas sin desbordamiento; queda por completar la aceptación visual del PO | [`DESIGN.md`](DESIGN.md), sección 7.9, [`verificacion.md`](verificacion.md) |
 | RF-23 | Variantes en estadísticas, Academia y logros; previsualizaciones derivadas del catálogo. | Implementado en `jv-8` en estadísticas por variante, Academia por variante y variante en el historial evaluado por los logros; previsualizaciones derivadas del catálogo implementadas en la interfaz en `jv-9` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), [`DESIGN.md`](DESIGN.md) |
 

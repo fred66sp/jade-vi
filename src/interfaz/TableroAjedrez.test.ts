@@ -104,6 +104,29 @@ describe("TableroAjedrez", () => {
     expect(wrapper.get("g.pieza[data-pieza='P'] title").text()).toContain("Peón");
   });
 
+  it("pinta las casillas con texturas de jade y marfil en variantes deterministas", () => {
+    const primero = montar();
+    const segundo = montar();
+    const jade = primero.findAll("rect.casilla-oscura").map((rect) => rect.attributes("fill"));
+    const marfil = primero.findAll("rect.casilla-clara").map((rect) => rect.attributes("fill"));
+    expect(jade).toHaveLength(18);
+    expect(marfil).toHaveLength(18);
+    expect(new Set(jade).size).toBeGreaterThan(3);
+    expect(new Set(marfil).size).toBeGreaterThan(3);
+    for (const fill of [...jade, ...marfil]) {
+      expect(fill).toMatch(/^url\(#tablero-(jade|marfil)-\d+-\d+\)$/);
+    }
+    expect(primero.findAll("pattern")).toHaveLength(16);
+    const imagenes = primero.findAll("pattern image").map((imagen) => imagen.attributes("href"));
+    expect(imagenes).toContain("/art/jade-vi/duelo/casilla-jade.webp");
+    expect(imagenes).toContain("/art/jade-vi/duelo/casilla-marfil.webp");
+    const variantes = (wrapper: ReturnType<typeof montar>) =>
+      [...wrapper.findAll("rect.casilla-oscura"), ...wrapper.findAll("rect.casilla-clara")].map(
+        (rect) => rect.attributes("fill")?.match(/-(\d+)\)$/)?.[1],
+      );
+    expect(variantes(primero)).toEqual(variantes(segundo));
+  });
+
   it("selecciona, muestra legales, cambia selección, cancela ilegales y emite mover sin mutar props", async () => {
     const estado = crearEstadoInicial("imperial");
     const antes = JSON.stringify(estado);
@@ -194,8 +217,10 @@ describe("TableroAjedrez", () => {
       "6",
     ]);
     const casillaF1 = wrapper.get('rect.casilla-svg[data-casilla="f1"]');
-    expect(casillaF1.attributes("x")).toBe("60");
-    expect(casillaF1.attributes("y")).toBe("60");
+    expect(casillaF1.attributes("x")).toBe("30");
+    expect(casillaF1.attributes("y")).toBe("30");
+    expect(casillaF1.attributes("width")).toBe("90");
+    expect(Number(casillaF1.attributes("width")) * 6).toBeGreaterThanOrEqual(600 * 0.85);
     await wrapper.get('button[data-casilla="f1"]').trigger("click");
     expect(wrapper.get('button[data-casilla="f1"]').attributes("aria-label")).toContain("Torre blancas");
     expect(wrapper.get('button[data-casilla="f1"]').attributes("aria-label")).toContain("seleccionada");
@@ -353,7 +378,7 @@ describe("TableroAjedrez", () => {
     expect(animadas).toHaveLength(1);
     expect(animadas[0]?.attributes("data-pieza")).toBe("P");
     expect(animadas[0]?.attributes("data-bando")).toBe("blancas");
-    expect(animadas[0]?.attributes("transform")).toBe("translate(100, 340)");
+    expect(animadas[0]?.attributes("transform")).toBe("translate(75, 345)");
 
     const sinAnimacion = montar({
       estado: resultado.estado,

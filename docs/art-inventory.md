@@ -6,26 +6,32 @@ artísticos v3 `jv-26` y v4 `jv-27` sustituyeron los recursos provisionales por
 los paquetes entregados por el PO; `jv-27` no añadió recursos nuevos y reutilizó
 los retratos, portadas, escenas, ornamentos y texturas existentes. El
 refinamiento de El duelo (`jv-37`) reutiliza esos mismos recursos y no añade
-arte nuevo. El arte se sirve en local, sin recursos externos en ejecución.
+arte nuevo. El refinamiento posterior de El duelo (`jv-38`) integra en
+`public/art/jade-vi/duelo/` una selección optimizada de
+`docs/jade-vi-duelo-texturas.zip`: casillas de jade y marfil, texturas de
+paneles, barras de turno y botones, más una esquina ornamental SVG propia. El
+arte se sirve en local, sin recursos externos en ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
 sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
 en bytes y kibibytes (1 KiB = 1024 bytes). La conversión a WebP se realizó con
-la codificación WebP de Chromium (canvas) desde los PNG originales, sin
-reampliación artificial; las excepciones de normalización se indican en cada
+la codificación WebP de Chromium (canvas) desde los PNG originales y, en
+`jv-38`, con libvips (sharp) desde los PNG del paquete de texturas de El duelo,
+sin reampliación artificial; las excepciones de normalización se indican en cada
 sección. La verificación de carga en render real de `jv-23` confirmó que el arte
 servido carga sin errores y sin peticiones externas; el refinamiento v3
-(`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md) y
-el v4 (`jv-27`), que reutiliza los recursos existentes, en la sección 25. La
-aceptación visual del PO queda pendiente para esta entrega.
+(`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md),
+el v4 (`jv-27`), que reutiliza los recursos existentes, en la sección 25 y el
+refinamiento de El duelo (`jv-38`) en la sección 27. La aceptación visual del PO
+queda pendiente para esta entrega.
 
 ## 1. Clasificación
 
 - **Disponible e integrado**: recursos v2 consumidos por la interfaz
   (cabeceras, escenas, piezas, retratos, condecoraciones, pie, separador,
-  portadas de Academia y texturas aplicadas a tokens) y recursos v3 de `jv-26`
+  portadas de Academia y texturas aplicadas a tokens), recursos v3 de `jv-26`
   (emblema, escena de portada día/noche, ilustraciones de acceso y mitades del
-  pie).
+  pie) y materiales de El duelo de `jv-38` (`duelo/*`).
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
@@ -240,6 +246,46 @@ veladuras localizadas y fundido inferior para sostener el texto HTML; el
 emblema v3 se documenta en 2.7. `footer.webp` no se carga en la interfaz: el
 pie compone las dos mitades con texto HTML central y ornamento.
 
+### 2.10 Materiales de El duelo (`jv-38`)
+
+Recursos seleccionados de `docs/jade-vi-duelo-texturas.zip` (LEEME incluido:
+recortes de una hoja generada, resolución nativa web, sin textos de interfaz).
+Se procesaron con libvips (sharp) y se sirven en `public/art/jade-vi/duelo/`.
+Las casillas se ajustaron para que las vetas resulten discretas y las figuras
+oscuras conserven contraste sobre el jade; las piezas, retratos y condecoraciones
+siguen siendo los recursos existentes del tablero.
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `duelo/casilla-jade.webp` | `docs/jade-vi-duelo-texturas.zip` → `casilla-jade.png` | Casillas verdes del tablero (patrones SVG con rotaciones, espejos y recortes deterministas) | 224 × 224 | WebP sin alfa | 13 038 | 12,7 | Disponible e integrado |
+| `duelo/casilla-marfil.webp` | `docs/jade-vi-duelo-texturas.zip` → `casilla-marfil.png` (recorte 218 × 218 para retirar la franja blanca y dorada derecha) | Casillas claras del tablero | 224 × 224 | WebP sin alfa | 3 910 | 3,8 | Disponible e integrado |
+| `duelo/panel-jade.webp` | `docs/jade-vi-duelo-texturas.zip` → `panel-jade.png` | Textura interior de paneles, bandejas, acciones, Crónica y vitrina del desafiante | 160 × 207 | WebP sin alfa | 3 628 | 3,5 | Disponible e integrado |
+| `duelo/panel-cinabrio.webp` | `docs/jade-vi-duelo-texturas.zip` → `panel-cinabrio.png` | Textura interior de paneles y bandejas del adversario | 165 × 207 | WebP sin alfa | 4 502 | 4,4 | Disponible e integrado |
+| `duelo/barra-turno-jade.webp` | `docs/jade-vi-duelo-texturas.zip` → `barra-turno-jade.png` (fondo exterior retirado por flood-fill, componente principal y recorte al marco) | Marco de la barra de información en turno del desafiante y resultados jade | 437 × 49 | WebP con alfa | 3 984 | 3,9 | Disponible e integrado |
+| `duelo/barra-turno-cinabrio.webp` | `docs/jade-vi-duelo-texturas.zip` → `barra-turno-cinabrio.png` (mismo tratamiento) | Marco de la barra de información en turno del adversario y derrota | 464 × 50 | WebP con alfa | 4 364 | 4,3 | Disponible e integrado |
+| `duelo/boton-jade.webp` | `docs/jade-vi-duelo-texturas.zip` → `boton-jade.png` (mismo tratamiento) | Botones Sugerir jugada, Deshacer y Otra partida | 405 × 54 | WebP con alfa | 3 988 | 3,9 | Disponible e integrado |
+| `duelo/boton-marfil.webp` | `docs/jade-vi-duelo-texturas.zip` → `boton-marfil.png` | Botón Aviso | 403 × 54 | WebP con alfa | 3 828 | 3,7 | Disponible e integrado |
+| `duelo/boton-oscuro.webp` | `docs/jade-vi-duelo-texturas.zip` → `boton-oscuro.png` | Botón Nueva partida | 408 × 54 | WebP con alfa | 3 124 | 3,1 | Disponible e integrado |
+| `duelo/boton-cinabrio.webp` | `docs/jade-vi-duelo-texturas.zip` → `boton-cinabrio.png` | Botón Abandonar partida | 407 × 54 | WebP con alfa | 3 986 | 3,9 | Disponible e integrado |
+| `duelo/esquina-imperial.svg` | Vector local propio inspirado en los motivos de greca de `marco-tablero-referencia.png` y de las bandejas del paquete | Ornamento de esquina de paneles, bandejas, acciones, Crónica y vitrina | 72 × 72 (`viewBox`) | SVG | 629 | 0,6 | Disponible e integrado |
+
+Tratamiento: las casillas se escalaron a 224 × 224 px; `casilla-jade` se
+aclaró y desaturó (`modulate` 1,7 / 0,70) y se comprimió su contraste
+(`linear` 0,78·x + 32) para vetas discretas y contraste de las piezas oscuras;
+`casilla-marfil` se recortó, se ajustó (`modulate` 1,01 / 0,80 y `linear`
+0,84·x + 30) y se codificó a WebP de calidad 82. Los paneles conservan su
+tamaño nativo (WebP de calidad 82). Barras y botones se codificaron con alfa
+(WebP de calidad 86 y alfa 100) tras retirar por inundación desde los bordes el
+fondo exterior claro, conservar solo el componente conexo principal, recortar
+las filas de fleco sueltas y ajustar el marco; se usan como `border-image` con
+`fill` (botones `slice` 20 y borde 12 px; barras `slice` 14 y borde 9 px), sin
+deformar las esquinas al adaptar la anchura. `marco-tablero-referencia.png`,
+`bandeja-capturas.png` y `bandeja-condecoraciones.png` se inspeccionaron como
+referencia pero no se sirven: el marco del tablero es el SVG funcional existente
+enriquecido con grecas y las bandejas se construyen con las texturas de panel,
+borde dorado y `esquina-imperial.svg` para evitar deformaciones y mantener
+altura estable en escritorio y móvil.
+
 ## 3. Originales conservados fuera del directorio servido
 
 Las hojas fuente y los paquetes entregados por el PO no se sirven desde
@@ -255,7 +301,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
   `docs/art-originals/portada-v3-dia-original.png` y
   `docs/art-originals/portada-v3-noche-original.png` (1983 × 793, 3 250 013
   y 2 898 273 bytes; ver «Original individual en `docs/`»).
-- En `docs/` permanecen intactos los once ZIP entregados y los diez PNG
+- En `docs/` permanecen intactos los doce ZIP entregados y los diez PNG
   originales individuales. El destino de cada paquete es el siguiente:
 
 | Original en `docs/` | Peso (bytes) | Contenido y destino | Estado |
@@ -271,6 +317,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `jade-vi-tratados-v2.zip` | 313 056 | Cuatro portadas de 135 × 250; descartadas | Conservado; no integrado |
 | `jade-vi-ornamentos-v2.zip` | 239 141 | Texturas y ornamentos; `texturas/*.webp` y `ornamentos/*.webp` seleccionados | Conservado; procesado parcialmente |
 | `jade-vi-portada-v3-assets.zip` | 4 854 142 | Emblema, accesos, hojas de referencia y recortes de portada v3; ver secciones 2.7, 2.9 y 4 | Conservado; procesado parcialmente |
+| `jade-vi-duelo-texturas.zip` | 780 506 | Texturas de jade/marfil, paneles, barras, botones, bandejas y marco de referencia; `duelo/*.webp` seleccionados y `duelo/esquina-imperial.svg` propio; ver secciones 2.10 y 4 | Conservado; procesado parcialmente |
 
 | Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
 |---|---:|---|---:|---|---|
@@ -308,6 +355,8 @@ interfaz.
 | `footer.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/footer.png` | 855 × 171 px con texto incrustado y menor resolución que `footer.webp` (1600 × 533); el pie se compone con ilustraciones laterales y texto HTML | Descartado; no se sirve |
 | `ornamentos.png`, `texturas.png`, `iconos.png`, `botones-referencia.png`, `marcos-referencia.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/` | Hojas de referencia visual (333 × 176, 261 × 176, 496 × 109, 515 × 108 y 444 × 108 px); no son recursos de interfaz | Descartados como referencias; no se sirven |
 | `hero-claro.png`, `hero-oscuro.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/` | Recortes de 524 × 239 y 530 × 239 px; sustituidos por los originales de 1983 × 793 aportados en `docs/art-originals/` | Descartados; no se sirven |
+| `marco-tablero-referencia.png` | `docs/jade-vi-duelo-texturas.zip` | 280 × 262 px con marco exterior pintado; el LEEME indica que es referencia y no sustituye el tablero funcional | No se sirve; inspira las grecas SVG del marco de `TableroAjedrez.vue` |
+| `bandeja-capturas.png`, `bandeja-condecoraciones.png` | `docs/jade-vi-duelo-texturas.zip` | 541 × 103 y 587 × 105 px con paisaje integrado y fondo exterior; las proporciones de las bandejas del duelo cambian entre escritorio y móvil y su uso directo deformaría el ornamento o recortaría el paisaje | No se sirven; se usan como referencia de material y esquinas para bandejas y vitrina con textura de panel y CSS/SVG |
 
 ### 4.2 Correcciones de recortes y limitaciones
 
@@ -328,7 +377,9 @@ interfaz.
   resolución.
 - **Texturas**: las ocho muestras de 87 × 75 px son pequeñas; si se usan como
   fondos extensos, se solicitan mosaicos sin costura de 512 × 512 px en WebP
-  opaco o PNG.
+  opaco o PNG. Las texturas de `jv-38` no son necesariamente repetibles sin
+  costura (LEEME del paquete); se usan con patrones de casilla ajustados a la
+  rejilla y repetición contenida en paneles y bandejas.
 - **Recursos v3**: el README del paquete advierte de que los recortes no son
   originales independientes de alta resolución. Si el PO necesita los emblemas,
   accesos, escena de portada o pie a mayor resolución para impresión o pantallas
@@ -346,7 +397,10 @@ interfaz.
   de texto sobre el arte en `verificacion.md` (sección 21). El refinamiento
   artístico v3 (`jv-26`) se verificó en Chromium headless a 1440, 1024, 768,
   390 y 320 px en ambos temas, sin desbordamiento ni imágenes rotas
-  (`verificacion.md`, secciones 22 y 25). La aceptación visual corresponde al PO.
+  (`verificacion.md`, secciones 22 y 25); El duelo (`jv-38`) se verificó a
+  1440, 1024, 768, 390 y 320 px en ambos temas, con los nuevos materiales
+  cargados sin errores (`verificacion.md`, sección 27). La aceptación visual
+  corresponde al PO.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.
 - El inventario cubre todo el arte servido por la interfaz; no se referencia

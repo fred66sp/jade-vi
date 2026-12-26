@@ -20,9 +20,38 @@ import { imagenPieza } from "./arte.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 
 const ARCHIVOS = "abcdef" as const;
-const CELDA = 80;
-const MARGEN = 60;
+const CELDA = 90;
+const MARGEN = 30;
 const CENTRO = CELDA / 2;
+const TEXTURA_CASILLA_JADE = "/art/jade-vi/duelo/casilla-jade.webp";
+const TEXTURA_CASILLA_MARFIL = "/art/jade-vi/duelo/casilla-marfil.webp";
+
+interface VariantePatron {
+  readonly angulo: number;
+  readonly espejo: boolean;
+  readonly zoom: boolean;
+}
+
+const VARIANTES_PATRON: readonly VariantePatron[] = [
+  { angulo: 0, espejo: false, zoom: false },
+  { angulo: 90, espejo: false, zoom: false },
+  { angulo: 180, espejo: false, zoom: false },
+  { angulo: 270, espejo: false, zoom: false },
+  { angulo: 0, espejo: true, zoom: true },
+  { angulo: 90, espejo: true, zoom: true },
+  { angulo: 180, espejo: true, zoom: true },
+  { angulo: 270, espejo: true, zoom: true },
+];
+
+function transformPatron(variante: VariantePatron): string {
+  const espejo = variante.espejo ? " translate(90 0) scale(-1 1)" : "";
+  const rotacion = variante.angulo === 0 ? "" : ` rotate(${variante.angulo} 45 45)`;
+  return `translate(30 30)${espejo}${rotacion}`;
+}
+
+function varianteTextura(fila: number, columna: number): number {
+  return (fila * 5 + columna * 7 + fila * columna * 3) % VARIANTES_PATRON.length;
+}
 
 const CLAVES_PIEZA: Readonly<Record<TipoPieza, ClaveTexto>> = {
   K: "pieza.K",
@@ -67,6 +96,16 @@ interface CeldaVista {
   readonly esCaptura: boolean;
   readonly esUltima: boolean;
   readonly esJaque: boolean;
+  readonly patron: string;
+}
+
+interface PatronVista {
+  readonly id: string;
+  readonly href: string;
+  readonly transform: string;
+  readonly x: number;
+  readonly y: number;
+  readonly tam: number;
 }
 
 interface PiezaVista {
@@ -152,6 +191,31 @@ export default defineComponent({
     idBrilloTablero(): string {
       return `tablero-brillo-${this.uid}`;
     },
+    patrones(): readonly PatronVista[] {
+      const salida: PatronVista[] = [];
+      for (const [indice, variante] of VARIANTES_PATRON.entries()) {
+        const transform = transformPatron(variante);
+        const tam = variante.zoom ? 108 : 90;
+        const offset = variante.zoom ? -9 : 0;
+        salida.push({
+          id: `tablero-jade-${this.uid}-${indice}`,
+          href: TEXTURA_CASILLA_JADE,
+          transform,
+          x: offset,
+          y: offset,
+          tam,
+        });
+        salida.push({
+          id: `tablero-marfil-${this.uid}-${indice}`,
+          href: TEXTURA_CASILLA_MARFIL,
+          transform,
+          x: offset,
+          y: offset,
+          tam,
+        });
+      }
+      return salida;
+    },
     descripcion(): string {
       return t("tablero.descripcion", {
         variante: varianteDe(this.estado.variante).nombre,
@@ -194,6 +258,8 @@ export default defineComponent({
           (this.ultimoMovimiento.desde === indice || this.ultimoMovimiento.hasta === indice);
         const esJaque =
           this.enJaque && pieza !== null && pieza.tipo === "K" && pieza.bando === this.estado.turno;
+        const clara = (fila + columna) % 2 === 0;
+        const patron = `${clara ? "tablero-marfil" : "tablero-jade"}-${this.uid}-${varianteTextura(fila, columna)}`;
 
         const base = pieza
           ? t("tablero.casillaPieza", {
@@ -220,7 +286,7 @@ export default defineComponent({
           x: MARGEN + columnaVisual * CELDA,
           y: MARGEN + filaVisual * CELDA,
           casilla,
-          clara: (fila + columna) % 2 === 0,
+          clara,
           pieza,
           etiqueta: [base, ...marcas].join(". "),
           seleccionada,
@@ -228,6 +294,7 @@ export default defineComponent({
           esCaptura,
           esUltima,
           esJaque,
+          patron,
         });
       }
       return celdas;
@@ -457,6 +524,25 @@ export default defineComponent({
             <stop offset="0%" class="parada-brillo-alta" />
             <stop offset="100%" class="parada-brillo-baja" />
           </radialGradient>
+          <pattern
+            v-for="patron in patrones"
+            :id="patron.id"
+            :key="patron.id"
+            width="90"
+            height="90"
+            patternUnits="userSpaceOnUse"
+            :patternTransform="patron.transform"
+          >
+            <image
+              :href="patron.href"
+              :x="patron.x"
+              :y="patron.y"
+              :width="patron.tam"
+              :height="patron.tam"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            />
+          </pattern>
         </defs>
 
         <g aria-hidden="true">
@@ -466,20 +552,20 @@ export default defineComponent({
             y="1"
             width="598"
             height="598"
-            rx="20"
+            rx="18"
             :fill="`url(#${idGradienteMarco})`"
           />
-          <rect class="marco-filete" x="12" y="12" width="576" height="576" rx="14" />
-          <rect class="marco-filete-interior" x="46" y="46" width="508" height="508" rx="8" />
+          <rect class="marco-filete" x="9" y="9" width="582" height="582" rx="13" />
+          <rect class="marco-filete-interior" x="23" y="23" width="554" height="554" rx="6" />
           <g class="marco-ornamentos">
-            <path d="M24 44 V24 H44" />
-            <path d="M556 24 H576 V44" />
-            <path d="M576 556 V576 H556" />
-            <path d="M44 576 H24 V556" />
-            <path d="M28 48 V28 H48" />
-            <path d="M552 28 H572 V48" />
-            <path d="M572 552 V572 H552" />
-            <path d="M48 572 H28 V552" />
+            <path d="M14 28 V14 H28" />
+            <path d="M17.5 24.5 V17.5 H24.5 V22 H20 V19.5 H22" />
+            <path d="M586 28 V14 H572" />
+            <path d="M582.5 24.5 V17.5 H575.5 V22 H580 V19.5 H578" />
+            <path d="M586 572 V586 H572" />
+            <path d="M582.5 575.5 V582.5 H575.5 V578 H580 V580.5 H578" />
+            <path d="M14 572 V586 H28" />
+            <path d="M17.5 575.5 V582.5 H24.5 V578 H20 V580.5 H22" />
           </g>
         </g>
 
@@ -499,8 +585,9 @@ export default defineComponent({
             }"
             :x="celda.x"
             :y="celda.y"
-            width="80"
-            height="80"
+            width="90"
+            height="90"
+            :fill="`url(#${celda.patron})`"
             :data-casilla="celda.casilla"
             :data-indice="celda.indice"
           />
@@ -508,11 +595,11 @@ export default defineComponent({
 
         <rect
           class="tablero-luz"
-          x="46"
-          y="46"
-          width="508"
-          height="508"
-          rx="8"
+          x="30"
+          y="30"
+          width="540"
+          height="540"
+          rx="4"
           :fill="`url(#${idBrilloTablero})`"
           pointer-events="none"
           aria-hidden="true"
@@ -523,32 +610,32 @@ export default defineComponent({
             <rect
               v-if="celda.esUltima"
               class="marca-ultima"
-              :x="celda.x + 4"
-              :y="celda.y + 4"
-              width="72"
-              height="72"
+              :x="celda.x + 4.5"
+              :y="celda.y + 4.5"
+              width="81"
+              height="81"
               rx="4"
             />
             <rect
               v-if="celda.seleccionada"
               class="marca-seleccion"
-              :x="celda.x + 3"
-              :y="celda.y + 3"
-              width="74"
-              height="74"
+              :x="celda.x + 3.4"
+              :y="celda.y + 3.4"
+              width="83.2"
+              height="83.2"
               rx="4"
             />
-            <circle v-if="celda.esJaque" class="marca-jaque" :cx="celda.x + 40" :cy="celda.y + 40" r="33" />
+            <circle v-if="celda.esJaque" class="marca-jaque" :cx="celda.x + 45" :cy="celda.y + 45" r="37" />
             <circle
               v-if="celda.esLegal && !celda.esCaptura"
               class="marca-legal"
-              :cx="celda.x + 40"
-              :cy="celda.y + 40"
-              r="9"
+              :cx="celda.x + 45"
+              :cy="celda.y + 45"
+              r="10"
             />
             <g v-if="celda.esCaptura" class="marca-captura">
-              <circle :cx="celda.x + 40" :cy="celda.y + 40" r="30" />
-              <circle class="marca-captura-exterior" :cx="celda.x + 40" :cy="celda.y + 40" r="35" />
+              <circle :cx="celda.x + 45" :cy="celda.y + 45" r="33" />
+              <circle class="marca-captura-exterior" :cx="celda.x + 45" :cy="celda.y + 45" r="39" />
             </g>
           </template>
         </g>
@@ -573,10 +660,10 @@ export default defineComponent({
               <image
                 class="pieza-imagen"
                 :href="imagenPieza(pieza.pieza.bando, pieza.pieza.tipo)"
-                x="-27"
-                y="-38"
-                width="54"
-                height="76"
+                x="-30"
+                y="-42"
+                width="60"
+                height="84"
                 preserveAspectRatio="xMidYMid meet"
                 aria-hidden="true"
               />
@@ -590,7 +677,7 @@ export default defineComponent({
             :key="`archivo-${archivo.texto}-${archivo.x}`"
             class="coordenada coordenada-archivo"
             :x="archivo.x"
-            y="570"
+            y="584"
             text-anchor="middle"
             dominant-baseline="central"
           >
@@ -600,7 +687,7 @@ export default defineComponent({
             v-for="rango in coordenadasRango"
             :key="`rango-${rango.texto}-${rango.y}`"
             class="coordenada coordenada-rango"
-            x="31"
+            x="16"
             :y="rango.y"
             text-anchor="middle"
             dominant-baseline="central"
@@ -711,7 +798,7 @@ export default defineComponent({
 }
 .parada-brillo-alta {
   stop-color: var(--jv-gold-bright, var(--jv-gold));
-  stop-opacity: 0.26;
+  stop-opacity: 0.18;
 }
 .parada-brillo-baja {
   stop-color: var(--jv-gold-bright, var(--jv-gold));
@@ -735,27 +822,24 @@ export default defineComponent({
 .marco-ornamentos {
   fill: none;
   stroke: var(--jv-gold);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.72;
+  stroke-width: 1.45;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55));
 }
-.marco-ornamentos path:nth-child(n + 5) {
-  opacity: 0.55;
+.marco-ornamentos path:nth-child(3n) {
+  opacity: 0.7;
 }
 .tablero-luz {
   pointer-events: none;
   mix-blend-mode: soft-light;
+  opacity: 0.72;
 }
 .casilla-svg {
-  stroke: color-mix(in srgb, var(--jv-board-frame) 86%, var(--jv-gold));
-  stroke-width: 1.1;
-}
-.casilla-clara {
-  fill: var(--jv-board-light);
-}
-.casilla-oscura {
-  fill: var(--jv-board-dark);
+  stroke: color-mix(in srgb, var(--jv-board-frame) 72%, var(--jv-gold));
+  stroke-width: 0.85;
+  stroke-opacity: 0.72;
 }
 .marca-ultima {
   fill: color-mix(in srgb, var(--jv-board-last) 16%, transparent);
@@ -821,15 +905,15 @@ export default defineComponent({
 .coordenada {
   fill: var(--jv-board-coord);
   font-family: var(--jv-font-mono);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
 }
 .compacto .coordenada {
-  font-size: 15px;
+  font-size: 13px;
 }
 .cuadricula {
   position: absolute;
-  inset: 10%;
+  inset: 5%;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(6, 1fr);

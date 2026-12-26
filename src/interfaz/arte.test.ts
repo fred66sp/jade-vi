@@ -65,6 +65,27 @@ describe("arte de Jade VI", () => {
     }
   });
 
+  it("sirve los materiales del duelo en WebP y la esquina imperial en SVG", () => {
+    for (const nombre of [
+      "casilla-jade",
+      "casilla-marfil",
+      "panel-jade",
+      "panel-cinabrio",
+      "barra-turno-jade",
+      "barra-turno-cinabrio",
+      "boton-jade",
+      "boton-marfil",
+      "boton-oscuro",
+      "boton-cinabrio",
+    ]) {
+      const contenido = bytes(`/art/jade-vi/duelo/${nombre}.webp`);
+      expect(contenido.slice(0, 4), nombre).toBe("RIFF");
+      expect(contenido.slice(8, 12), nombre).toBe("WEBP");
+      expect(contenido.length, nombre).toBeLessThan(50_000);
+    }
+    expect(readFileSync("public/art/jade-vi/duelo/esquina-imperial.svg", "utf8")).toContain("<svg");
+  });
+
   it("resuelve los dieciséis estados de las ocho condecoraciones reales", () => {
     expect(IDS_LOGROS).toEqual(LOGROS.map((logro) => logro.id));
     for (const logro of IDS_LOGROS) {
