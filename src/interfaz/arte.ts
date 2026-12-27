@@ -42,6 +42,19 @@ export const MEDALLON_CABECERA = {
   progreso: "/art/jade-vi/portada/honors-medallion.webp",
 } as const;
 
+export const ICONOS_MENU = {
+  inicio: "/art/jade-vi/menu/inicio.webp",
+  jugar: "/art/jade-vi/portada/botones/jugar.webp",
+  academia: MEDALLON_CABECERA.academia,
+  progreso: MEDALLON_CABECERA.progreso,
+  configuracion: MEDALLON_CABECERA.configuracion,
+  sonidoActivo: "/art/jade-vi/menu/sonido-activo.webp",
+  sonidoSilenciado: "/art/jade-vi/menu/sonido-silenciado.webp",
+  temaClaro: "/art/jade-vi/menu/tema-claro.webp",
+  temaOscuro: "/art/jade-vi/menu/tema-oscuro.webp",
+  temaAutomatico: "/art/jade-vi/menu/tema-automatico.webp",
+} as const;
+
 const NOMBRE_PIEZA: Readonly<Record<TipoPieza, string>> = {
   K: "rey",
   Q: "dama",

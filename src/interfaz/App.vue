@@ -69,6 +69,7 @@ import {
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
 import {
+  ICONOS_MENU,
   imagenCondecoracion,
   imagenPieza,
   MEDALLON_CABECERA,
@@ -80,7 +81,7 @@ import {
 import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
 import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
-import Icono, { type NombreIcono } from "./Icono.vue";
+import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import PreparacionPartida from "./PreparacionPartida.vue";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
@@ -235,16 +236,26 @@ export default defineComponent({
   computed: {
     navegacion(): {
       vista: Vista;
-      icono: NombreIcono;
+      icono: string;
       clave: ClaveTexto;
     }[] {
       return [
-        { vista: "inicio", icono: "inicio", clave: "nav.inicio" },
-        { vista: "juego", icono: "jugar", clave: "nav.jugar" },
-        { vista: "academia", icono: "academia", clave: "nav.academia" },
-        { vista: "progreso", icono: "progreso", clave: "nav.progreso" },
-        { vista: "configuracion", icono: "configuracion", clave: "nav.configuracion" },
+        { vista: "inicio", icono: ICONOS_MENU.inicio, clave: "nav.inicio" },
+        { vista: "juego", icono: ICONOS_MENU.jugar, clave: "nav.jugar" },
+        { vista: "academia", icono: ICONOS_MENU.academia, clave: "nav.academia" },
+        { vista: "progreso", icono: ICONOS_MENU.progreso, clave: "nav.progreso" },
+        { vista: "configuracion", icono: ICONOS_MENU.configuracion, clave: "nav.configuracion" },
       ];
+    },
+    iconoSonido(): string {
+      return this.sonidoActivo ? ICONOS_MENU.sonidoActivo : ICONOS_MENU.sonidoSilenciado;
+    },
+    iconoApariencia(): string {
+      return this.apariencia === "light"
+        ? ICONOS_MENU.temaClaro
+        : this.apariencia === "dark"
+          ? ICONOS_MENU.temaOscuro
+          : ICONOS_MENU.temaAutomatico;
     },
     posicionCielo(): string {
       return POSICION_CIELO[this.cielo] ?? "center 46%";
@@ -1478,7 +1489,7 @@ export default defineComponent({
                 :aria-current="vista === item.vista ? 'page' : undefined"
                 @click="cambiarVista(item.vista)"
               >
-                <Icono :nombre="item.icono" />
+                <img class="icono-menu" :src="item.icono" alt="" aria-hidden="true" width="24" height="24">
                 <span>{{ texto(item.clave) }}</span>
               </button>
             </div>
@@ -1491,7 +1502,7 @@ export default defineComponent({
               :aria-pressed="sonidoActivo"
               @click="alternarSonido"
             >
-              <Icono :nombre="sonidoActivo ? 'sonido' : 'silencio'" />
+              <img class="icono-menu" :src="iconoSonido" alt="" aria-hidden="true" width="24" height="24">
             </button>
             <button
               class="boton-icono"
@@ -1499,9 +1510,7 @@ export default defineComponent({
               :aria-label="texto('nav.apariencia')"
               @click="ciclarApariencia"
             >
-              <Icono
-                :nombre="apariencia === 'light' ? 'claro' : apariencia === 'dark' ? 'oscuro' : 'claro'"
-              />
+              <img class="icono-menu" :src="iconoApariencia" alt="" aria-hidden="true" width="24" height="24">
             </button>
           </div>
         </div>
@@ -2651,8 +2660,8 @@ export default defineComponent({
   gap: 6px;
 }
 .cabecera-acciones .boton-icono {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-color: color-mix(in srgb, var(--jv-gold) 75%, var(--jv-wood-deep));
   background:
     radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.18), transparent 62%),
@@ -2674,16 +2683,18 @@ export default defineComponent({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-height: 40px;
+  gap: 0.5rem;
+  min-height: 44px;
   flex: 0 0 auto;
-  padding: 0.4rem clamp(0.6rem, 1.5vw, 1.35rem);
+  padding: 0.35rem clamp(0.65rem, 1.4vw, 1.25rem);
   border: 1px solid transparent;
   border-radius: var(--jv-radius-s);
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.08), rgba(0, 0, 0, 0.12));
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.06), rgba(0, 0, 0, 0.16));
   color: color-mix(in srgb, var(--jv-ivory) 84%, transparent);
+  font-family: inherit;
   font-weight: 700;
   font-size: 0.95rem;
+  line-height: 1.2;
   white-space: nowrap;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.42);
   transition:
@@ -2693,9 +2704,12 @@ export default defineComponent({
     border-color var(--jv-dur-micro) var(--jv-curva),
     box-shadow var(--jv-dur-micro) var(--jv-curva);
 }
-.nav-boton .icono {
-  width: 17px;
-  height: 17px;
+.icono-menu {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 .nav-boton:hover {
   border-color: color-mix(in srgb, var(--jv-gold) 58%, transparent);
@@ -5389,13 +5403,19 @@ p {
   .nav-boton {
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 1px;
-    padding: 0.32rem 0.2rem;
+    gap: 2px;
+    min-height: 0;
+    padding: 0.3rem 0.2rem;
     font-size: 0.68rem;
   }
-  .nav-boton .icono {
-    width: 16px;
-    height: 16px;
+}
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .cabecera-barra-interior {
+    justify-content: space-between;
+  }
+  .cabecera-acciones {
+    position: static;
   }
 }
 
@@ -5504,16 +5524,12 @@ p {
   .marca-cartela {
     width: min(310px, 78vw);
   }
-  .cabecera-acciones .boton-icono {
-    width: 40px;
-    height: 40px;
-  }
   .navegacion-interior {
     flex-wrap: wrap;
     justify-content: center;
   }
   .nav-boton {
-    flex: 0 1 auto;
+    flex: 1 1 30%;
     padding: 0.35rem 0.4rem;
     font-size: 0.84rem;
   }

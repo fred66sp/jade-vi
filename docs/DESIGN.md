@@ -397,9 +397,28 @@ mientras que la aceptación visual del PO queda pendiente.
   (`emblema.webp`, 442 × 236, WebP con alfa VP8X/ALPH), sin halo rectangular,
   y la lógica de rotación no depende del recurso concreto; cada paisaje define
   su posición vertical de encuadre.
-- **Navegación y controles**: barra de jade oscuro con textura de celosía y
-  detalles dorados donde conviven los cinco destinos, el sonido y la
-  apariencia; el foco y los estados activos mantienen contraste en ambos temas.
+- **Navegación y controles**: barra de jade oscuro con textura de celosía
+  (`texturas/celosia.webp` en `.cabecera-barra::before`) y detalles dorados donde
+  conviven los cinco destinos, el sonido y la apariencia; el foco y los estados
+  activos mantienen contraste en ambos temas. Desde `jv-58` los siete controles
+  usan pictogramas ilustrados WebP sin medallón circular en lugar de los SVG de
+  `Icono.vue` (que se conserva sin cambios para iconos interiores): los seis
+  recursos nuevos de `menu/` (`inicio`, `sonido-activo`, `sonido-silenciado`,
+  `tema-claro`, `tema-oscuro` y `tema-automatico`) y cuatro rutas reutilizadas sin
+  duplicar ficheros (`jugar.webp`, `academia.webp` y `configurar.webp` de
+  `portada/botones/`, y `honors-medallion.webp` de `portada/`), concentrados en
+  `ICONOS_MENU` (`src/interfaz/arte.ts`). Sonido elige activo o silenciado según
+  `sonidoActivo` y apariencia elige sol (`light`), luna (`dark`) o sol-luna
+  automático (`""`); las etiquetas `nav.*`, `aria-label`, `aria-pressed` y
+  `aria-current="page"` no cambian. Las imágenes son decorativas (`alt=""`,
+  `aria-hidden="true"`), con `.icono-menu` a **24 × 24 px** y
+  `object-fit: contain` en todos los anchos. Los cinco `.nav-boton` comparten
+  `min-height: 44px`, `gap: 0.5rem`, `padding: 0.35rem clamp(0.65rem, 1.4vw, 1.25rem)`,
+  `font-family: inherit`, `font-size: 0.95rem`, `font-weight: 700` y
+  `line-height: 1.2`, y los dos botones de acción miden `44 × 44 px`. La sección
+  activa conserva fondo jade luminoso, borde `--jv-gold-bright`, texto `--jv-paper-1`
+  y filete inferior dorado (`::after`), frente al fondo translúcido y texto marfil
+  atenuado de los inactivos.
 - **Pie**: pie común con dos recursos independientes
   (`pie/izquierda.webp` y `pie/derecha.webp`, 600 × 533 cada uno), texto HTML
   central con marca, lema e información, ornamento `separador.webp` y
@@ -567,9 +586,10 @@ implementadas en `App.vue`; la aceptación visual queda pendiente del PO.
 - Medallas y condecoraciones con forma reconocible y etiqueta textual; las
   imágenes se sirven en formatos locales optimizados.
 
-Implementado con `Icono.vue`, `MedallaLogro.vue`, `VitrinaLogros.vue`, los
-componentes `Progreso*.vue`, el módulo de rutas `arte.ts` y los recursos de
-`public/art/jade-vi/`.
+Implementado con `Icono.vue` (iconografía interior de trazo), `MedallaLogro.vue`,
+`VitrinaLogros.vue`, los componentes `Progreso*.vue`, el módulo de rutas `arte.ts`
+y los recursos de `public/art/jade-vi/`. La barra de navegación principal usa
+pictogramas ilustrados WebP (`ICONOS_MENU`, `jv-58`), no los SVG de `Icono.vue`.
 
 ### 5.6 Inventario de arte
 
@@ -616,7 +636,7 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v12`, precarga de las fuentes locales Niramit y KoHo,
+  Jade VI, caché `jade-vi-v14`, precarga de las fuentes locales Niramit y KoHo,
   el emblema, la escena de portada día/noche, los cinco paisajes, las ocho
   escenas, los tres accesos ilustrados, las dos mitades del pie, las doce
   piezas, los diez retratos originales, los diez retratos medallón
@@ -631,7 +651,9 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   portada y eleva la caché a `jade-vi-v11`; `jv-56` añade las tres capitulares
   `capitulares/{e,u,c}.webp` y eleva la caché a `jade-vi-v12`; `jv-57`
   sustituye esos ocho WebP en las mismas rutas (sin medallón circular) y eleva
-  la caché a `jade-vi-v13` para invalidar su caché local.
+  la caché a `jade-vi-v13` para invalidar su caché local; `jv-58` añade los seis
+  WebP nuevos de `menu/` al precache (los cuatro reutilizados ya estaban en
+  `FIJOS`) y eleva la caché a `jade-vi-v14`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -843,9 +865,13 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 ## 7. Responsive y estructura
 
 - Sin desbordamiento horizontal en anchos de 1440, 1024, 768, 390 y 320 px.
-- En pantallas de hasta 640 px los botones de navegación pueden envolver en dos
-  filas centradas; a 320 px «Configuración» pasa a la segunda fila sin recorte
-  ni desplazamiento horizontal.
+- Entre 761 y 960 px la barra mantiene destinos y acciones en una sola fila con
+  `justify-content: space-between` y acciones en flujo (`position: static`) para
+  evitar el solape con la navegación centrada al usar iconos de 24 px. En pantallas
+  de hasta 760 px las acciones pasan a una fila centrada sobre la navegación y en
+  ≤ 640 px los cinco destinos envuelven en dos filas centradas de tres y dos
+  botones (`flex: 1 1 30%`, misma altura, tipografía de 0,84 rem y espaciado), sin
+  recorte ni desplazamiento horizontal a 320 px. Los iconos se mantienen a 24 px.
 - El tablero es la pieza central en todos los anchos; las secciones se apilan
   sin perder el orden de lectura ni la legibilidad de coordenadas.
 - La portada presenta esta estructura:

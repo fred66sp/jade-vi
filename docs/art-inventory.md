@@ -41,7 +41,16 @@ exactamente sus rutas y nombres; el paquete ya incluye los ocho WebP finales a
 los ocho PNG originales de 400 × 400 px (carpeta `originales/` del ZIP) se
 conservan con SHA-256 idéntico en `docs/art-originals/portada-medallones/` y
 `docs/art-originals/portada-iconos-botones/` (sustituyendo a los PNG anteriores
-de 1254 × 1254 px) y no se sirven. El arte se sirve en local, sin recursos
+de 1254 × 1254 px) y no se sirven. El refinamiento de la navegación principal
+(`jv-58`) incorpora seis pictogramas ilustrados WebP nuevos en
+`public/art/jade-vi/menu/` (`inicio`, `sonido-activo`, `sonido-silenciado`,
+`tema-claro`, `tema-oscuro` y `tema-automatico`) servidos byte a byte desde
+`jade-vi-menu-iconos.zip`, con sus seis PNG originales de 400 × 400 px conservados
+con SHA-256 idéntico en `docs/art-originals/menu/` sin servirse, y reutiliza por
+ruta —sin copiar ni duplicar ficheros— cuatro iconos ya servidos
+(`portada/botones/jugar.webp`, `portada/botones/academia.webp`,
+`portada/honors-medallion.webp` y `portada/botones/configurar.webp`) para Jugar,
+Academia, Progreso y Configuración. El arte se sirve en local, sin recursos
 externos en ejecución. Al añadir o modificar recursos gráficos se actualizan siempre
 este inventario y el catálogo PDF local, siguiendo `.explanations/art-catalog/AGENTS.md`.
 
@@ -53,8 +62,9 @@ la codificación WebP de Chromium (canvas) desde los PNG originales y, en
 El duelo o de los medallones de portada, y en `jv-56` con la CLI `vips`
 (libvips 8.18.0), sin reampliación artificial; en `jv-57` los ocho WebP
 sustituidos se sirven directamente como los entrega `jade-vi-iconos-v2.zip`,
-sin reescalado ni recodificación local; las excepciones de normalización se
-indican en cada sección. La verificación de carga en render real de `jv-23` confirmó que el arte
+sin reescalado ni recodificación local; en `jv-58` los seis WebP de `menu/`
+también se sirven byte a byte tal como vienen en `jade-vi-menu-iconos.zip`; las
+excepciones de normalización se indican en cada sección. La verificación de carga en render real de `jv-23` confirmó que el arte
 servido carga sin errores y sin peticiones externas; el refinamiento v3
 (`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md),
 el v4 (`jv-27`), que reutiliza los recursos existentes, en la sección 25, el
@@ -62,7 +72,8 @@ refinamiento de El duelo (`jv-38`) en la sección 27 y la corrección de retrato
 medallón (`jv-39`) en la sección 28. La sustitución de los ocho iconos sin
 medallón circular (`jv-57`) se registra en la sección 35 de
 [`verificacion.md`](verificacion.md). La aceptación visual del PO de `jv-39`
-quedó registrada el 2026-12-26 y la de `jv-57` el 2026-12-27.
+quedó registrada el 2026-12-26 y las de `jv-57` y `jv-58` el 2026-12-27 (esta
+última en la sección 36 de [`verificacion.md`](verificacion.md)).
 
 ## 1. Clasificación
 
@@ -85,7 +96,11 @@ quedó registrada el 2026-12-26 y la de `jv-57` el 2026-12-27.
   en las mismas rutas). Las capitulares ilustradas de Academia de `jv-56`
   (`capitulares/e.webp`, `capitulares/u.webp` y `capitulares/c.webp`) también
   están disponibles e integradas en el primer párrafo didáctico de las
-  lecciones.
+  lecciones. Los seis iconos de navegación de `jv-58` (`menu/inicio.webp`,
+  `menu/sonido-activo.webp`, `menu/sonido-silenciado.webp`,
+  `menu/tema-claro.webp`, `menu/tema-oscuro.webp` y `menu/tema-automatico.webp`)
+  también están disponibles e integrados en la barra de navegación principal, que
+  reutiliza además los cuatro WebP citados arriba sin duplicarlos.
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
@@ -447,7 +462,9 @@ el centro del recuadro en el 50 % del ancho y del alto (±1 px). Se muestran con
 sin cambios de CSS en `jv-57` en las tarjetas (`.identidad-medallon` mantiene
 `clamp(44px, 4vw, 56px)`). Además, `honors-medallion.webp` se sigue reutilizando
 como icono de la cabecera interior de Progreso (`MEDALLON_CABECERA.progreso`,
-caja `clamp(56px, 5.4vw, 76px)` y `52px` en ≤ 640 px sin cambios). El texto y
+caja `clamp(56px, 5.4vw, 76px)` y `52px` en ≤ 640 px sin cambios). Desde `jv-58`
+también se reutiliza como pictograma de «Progreso» en la navegación principal
+(`ICONOS_MENU.progreso`, caja de 24 × 24 px), sin duplicar el fichero. El texto y
 las cifras de los paneles siguen siendo HTML accesible.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
@@ -455,7 +472,7 @@ las cifras de los paneles siguen siendo HTML accesible.
 | `portada/variants-medallion.webp` | `docs/art-originals/portada-medallones/variants-medallion.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Panel «Variantes» de la portada; torre imperial dorada sin medallón circular | 256 × 256 | WebP con alfa | 21 384 | 20,9 | Disponible e integrado |
 | `portada/personalities-medallion.webp` | `docs/art-originals/portada-medallones/personalities-medallion.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Panel «Personalidades» de la portada; grupo de tres figuras sin medallón circular | 256 × 256 | WebP con alfa | 24 304 | 23,7 | Disponible e integrado |
 | `portada/opponents-medallion.webp` | `docs/art-originals/portada-medallones/opponents-medallion.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Panel «Adversarios» de la portada; espadas cruzadas sin medallón circular | 256 × 256 | WebP con alfa | 23 148 | 22,6 | Disponible e integrado |
-| `portada/honors-medallion.webp` | `docs/art-originals/portada-medallones/honors-medallion.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Panel «Condecoraciones» de la portada y cabecera interior de Progreso; medalla con roseta y cintas sin medallón circular | 256 × 256 | WebP con alfa | 23 996 | 23,4 | Disponible e integrado |
+| `portada/honors-medallion.webp` | `docs/art-originals/portada-medallones/honors-medallion.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Panel «Condecoraciones» de la portada, cabecera interior de Progreso y botón «Progreso» de la navegación principal (`jv-58`); medalla con roseta y cintas sin medallón circular | 256 × 256 | WebP con alfa | 23 996 | 23,4 | Disponible e integrado |
 
 Recuadro visible medido sobre los WebP servidos (píxeles con alfa ≥ 32):
 `variants` 216 × 234 en (20, 11), `personalities` 234 × 180 en (11, 38),
@@ -491,14 +508,17 @@ HTML `width="128" height="128"` siguen coincidiendo con el WebP nativo. Los
 mismos ficheros `configurar.webp` y `academia.webp` se reutilizan en las
 cabeceras interiores de Configuración y Academia mediante
 `MEDALLON_CABECERA` (`arte.ts`), donde mantienen sin cambios la caja
-`clamp(56px, 5.4vw, 76px)` (`52px` en ≤ 640 px). Las etiquetas HTML y las
+`clamp(56px, 5.4vw, 76px)` (`52px` en ≤ 640 px). En `jv-58` `jugar.webp`, `academia.webp` y
+`configurar.webp` se reutilizan también en los botones «Jugar», «Academia» y
+«Configuración» de la navegación principal (`ICONOS_MENU`, caja de 24 × 24 px),
+sin copiar ni duplicar recursos. Las etiquetas HTML y las
 acciones de los botones no cambian.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
-| `portada/botones/jugar.webp` | `docs/art-originals/portada-iconos-botones/jugar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Jugar ahora»; triángulo dorado sin medallón circular | 128 × 128 | WebP con alfa | 4 912 | 4,8 | Disponible e integrado |
-| `portada/botones/academia.webp` | `docs/art-originals/portada-iconos-botones/academia.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Entrar en la Academia» y cabecera interior de Academia; libro abierto sin medallón circular | 128 × 128 | WebP con alfa | 6 902 | 6,7 | Disponible e integrado |
-| `portada/botones/configurar.webp` | `docs/art-originals/portada-iconos-botones/configurar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Configurar partida» y cabecera interior de Configuración; engranaje sin medallón circular | 128 × 128 | WebP con alfa | 8 124 | 7,9 | Disponible e integrado |
+| `portada/botones/jugar.webp` | `docs/art-originals/portada-iconos-botones/jugar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Jugar ahora» y botón «Jugar» de la navegación principal (`jv-58`); triángulo dorado sin medallón circular | 128 × 128 | WebP con alfa | 4 912 | 4,8 | Disponible e integrado |
+| `portada/botones/academia.webp` | `docs/art-originals/portada-iconos-botones/academia.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Entrar en la Academia», cabecera interior de Academia y botón «Academia» de la navegación principal (`jv-58`); libro abierto sin medallón circular | 128 × 128 | WebP con alfa | 6 902 | 6,7 | Disponible e integrado |
+| `portada/botones/configurar.webp` | `docs/art-originals/portada-iconos-botones/configurar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Configurar partida», cabecera interior de Configuración y botón «Configuración» de la navegación principal (`jv-58`); engranaje sin medallón circular | 128 × 128 | WebP con alfa | 8 124 | 7,9 | Disponible e integrado |
 | `portada/botones/continuar.webp` | `docs/art-originals/portada-iconos-botones/continuar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Cartela «Continuar partida»; flecha hacia la derecha sin medallón circular | 128 × 128 | WebP con alfa | 3 978 | 3,9 | Disponible e integrado |
 
 Recuadro visible medido sobre los WebP servidos (píxeles con alfa ≥ 32):
@@ -511,6 +531,62 @@ proporción natural de su dibujo; se acepta esa proporción tras revisar el
 conjunto a 320, 390, 768 y 1440 px en claro y oscuro. Los PNG originales de
 400 px quedan fuera de lo servido. Aceptación visual del PO registrada el
 2026-12-27 (sección 35 de [`verificacion.md`](verificacion.md)).
+
+### 2.13 Iconos de la navegación principal (`jv-58`)
+
+Seis pictogramas ilustrados sin medallón circular del paquete entregado por el PO
+`docs/jade-vi-menu-iconos.zip` para la barra de navegación principal. El ZIP ya
+incluye los seis WebP finales a 128 × 128 px RGBA con alfa
+(`public/art/jade-vi/menu/`), que se sirven byte a byte sin recodificar ni
+reescalar, y los seis PNG originales de 400 × 400 px RGBA (`originales/`), que se
+conservan con SHA-256 idéntico en `docs/art-originals/menu/` y no se sirven.
+Todos los motivos son dorados con filete verde oscuro, del mismo lenguaje gouache
+y tinta que los iconos de portada de `jv-57`.
+
+Los otros cuatro destinos de la barra **reutilizan ficheros ya servidos sin
+duplicarlos** en `public/` (instrucción expresa del paquete `LEEME.txt`), según el
+mapa único `ICONOS_MENU` de `src/interfaz/arte.ts`: «Jugar» →
+`portada/botones/jugar.webp`, «Academia» → `portada/botones/academia.webp` (mismo
+valor que `MEDALLON_CABECERA.academia`), «Progreso» →
+`portada/honors-medallion.webp` (`MEDALLON_CABECERA.progreso`) y «Configuración» →
+`portada/botones/configurar.webp` (`MEDALLON_CABECERA.configuracion`). Sus
+metadatos y pesos figuran en las secciones 2.11 y 2.12 y no se repiten en tablas
+como ficheros distintos.
+
+Los siete `<img>` de la barra (cinco destinos más sonido y apariencia) son
+decorativos (`alt=""`, `aria-hidden="true"`), con atributos `width="24"` y
+`height="24"` y regla `.icono-menu` de `24 × 24 px` CSS con `object-fit: contain`,
+`display: block` y `flex: none` en todos los anchos. Los estados se resuelven por
+ruta según la lógica existente sin cambiar acciones ni preferencias:
+`sonidoActivo` selecciona `sonido-activo.webp` o `sonido-silenciado.webp` (el
+botón conserva `aria-pressed` y `aria-label="Sonido"`) y `apariencia` selecciona
+`tema-claro.webp` (`light`), `tema-oscuro.webp` (`dark`) o `tema-automatico.webp`
+(`""`, automática del sistema; antes el SVG mostraba siempre el icono de claro en
+automática). Los textos de los destinos siguen en HTML (`nav.*`) y `Icono.vue` se
+conserva sin cambios para los controles interiores que aún lo consumen.
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `menu/inicio.webp` | `docs/art-originals/menu/inicio.png` (`jade-vi-menu-iconos.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Inicio» de la navegación principal; pabellón imperial dorado con nube | 128 × 128 | WebP con alfa | 7 326 | 7,2 | Disponible e integrado |
+| `menu/sonido-activo.webp` | `docs/art-originals/menu/sonido-activo.png` (`jade-vi-menu-iconos.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Sonido» de la navegación cuando el sonido está activo (`aria-pressed="true"`); campana con ondas | 128 × 128 | WebP con alfa | 7 636 | 7,5 | Disponible e integrado |
+| `menu/sonido-silenciado.webp` | `docs/art-originals/menu/sonido-silenciado.png` (`jade-vi-menu-iconos.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Sonido» de la navegación cuando el sonido está silenciado (`aria-pressed="false"`); campana con banda cinabrio | 128 × 128 | WebP con alfa | 5 880 | 5,7 | Disponible e integrado |
+| `menu/tema-claro.webp` | `docs/art-originals/menu/tema-claro.png` (`jade-vi-menu-iconos.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Cambiar apariencia» cuando `apariencia` es `light`; sol dorado | 128 × 128 | WebP con alfa | 7 006 | 6,8 | Disponible e integrado |
+| `menu/tema-oscuro.webp` | `docs/art-originals/menu/tema-oscuro.png` (`jade-vi-menu-iconos.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Cambiar apariencia» cuando `apariencia` es `dark`; luna creciente dorada | 128 × 128 | WebP con alfa | 7 474 | 7,3 | Disponible e integrado |
+| `menu/tema-automatico.webp` | `docs/art-originals/menu/tema-automatico.png` (`jade-vi-menu-iconos.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Cambiar apariencia» cuando `apariencia` es `""` (automática); sol y luna partidos | 128 × 128 | WebP con alfa | 7 280 | 7,1 | Disponible e integrado |
+
+Recuadro visible medido sobre los WebP servidos (píxeles con alfa ≥ 32):
+`inicio` 117 × 113 en (5, 7), `sonido-activo` 113 × 117 en (7, 6),
+`sonido-silenciado` 92 × 116 en (18, 6), `tema-claro` 117 × 116 en (6, 6),
+`tema-oscuro` 117 × 116 en (6, 6) y `tema-automatico` 114 × 116 en (7, 6). El lado
+mayor es de 113 a 117 px (≈ 88–91 % del lienzo) y el centro del recuadro queda en
+el 50 % del ancho y del alto (±0,5 px). En la caja de 24 × 24 px se renderizan a
+21,9 × 21,2, 21,2 × 21,9, 17,3 × 21,8, 21,9 × 21,8, 21,9 × 21,8 y 21,4 × 21,8 px
+respectivamente. Los cuatro reutilizados, dentro de su misma caja de 24 × 24 px,
+tienen recuadros de 96 × 117 (`jugar`, 18,0 × 21,9 px renderizados), 116 × 86
+(`academia`, 21,8 × 16,1 px), 116 × 116 (`configurar`, 21,8 × 21,8 px) y 188 × 233
+sobre lienzo de 256 px (`honors`, 17,6 × 21,8 px). Los PNG de 400 px quedan fuera
+de lo servido. Verificación renderizada en ambos temas y aceptación visual del PO
+el 2026-12-27 en la sección 36 de [`verificacion.md`](verificacion.md).
 
 ## 3. Originales conservados fuera del directorio servido
 
@@ -527,8 +603,10 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
   `docs/art-originals/portada-v3-dia-original.png` y
   `docs/art-originals/portada-v3-noche-original.png` (1983 × 793, 3 250 013
   y 2 898 273 bytes; ver «Original individual en `docs/`»).
-- En `docs/` permanecen intactos los doce ZIP entregados y los diez PNG
-  originales individuales. El destino de cada paquete es el siguiente:
+- La tabla documenta los doce ZIP de las primeras entregas (ya retirados del
+  directorio local tras su procesado), los paquetes recientes conservados
+  localmente en `docs/` sin versionar y los PNG originales individuales. El
+  destino de cada paquete es el siguiente:
 
 | Original en `docs/` | Peso (bytes) | Contenido y destino | Estado |
 |---|---:|---|---|
@@ -545,6 +623,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `jade-vi-portada-v3-assets.zip` | 4 854 142 | Emblema, accesos, hojas de referencia y recortes de portada v3; ver secciones 2.7, 2.9 y 4 | Conservado; procesado parcialmente |
 | `jade-vi-duelo-texturas.zip` | 780 506 | Texturas de jade/marfil, paneles, barras, botones, bandejas y marco de referencia; `duelo/*.webp` seleccionados y `duelo/esquina-imperial.svg` propio; ver secciones 2.10 y 4 | Conservado; procesado parcialmente |
 | `jade-vi-iconos-v2.zip` (en `docs/`, no versionado) | 1 450 206 | Ocho WebP finales sin medallón circular servidos byte a byte en `portada/` (4) y `portada/botones/` (4), y ocho PNG originales de 400 × 400 px conservados en `docs/art-originals/portada-medallones/` y `docs/art-originals/portada-iconos-botones/`; ver secciones 2.11 y 2.12 | Procesado e integrado en `jv-57` |
+| `jade-vi-menu-iconos.zip` (en `docs/`, no versionado) | 1 105 468 | Seis WebP finales de 128 × 128 servidos byte a byte en `menu/`, seis PNG originales de 400 × 400 px conservados en `docs/art-originals/menu/` y `LEEME.txt` con las rutas a reutilizar; ver sección 2.13 | Procesado e integrado en `jv-58` |
 
 | Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
 |---|---:|---|---:|---|---|
@@ -569,6 +648,12 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `art-originals/portada-iconos-botones/academia.png` | 400 × 400 | PNG RGBA | 194 627 | Original `originales/academia.png` de `jade-vi-iconos-v2.zip` (SHA-256 `37db5f14…` idéntico al del ZIP); origen de `portada/botones/academia.webp` | Conservado; no se sirve |
 | `art-originals/portada-iconos-botones/configurar.png` | 400 × 400 | PNG RGBA | 193 454 | Original `originales/configurar.png` de `jade-vi-iconos-v2.zip` (SHA-256 `d21e20a6…` idéntico al del ZIP); origen de `portada/botones/configurar.webp` | Conservado; no se sirve |
 | `art-originals/portada-iconos-botones/continuar.png` | 400 × 400 | PNG RGBA | 107 165 | Original `originales/continuar.png` de `jade-vi-iconos-v2.zip` (SHA-256 `bf5c5dd7…` idéntico al del ZIP); origen de `portada/botones/continuar.webp` | Conservado; no se sirve |
+| `art-originals/menu/inicio.png` | 400 × 400 | PNG RGBA | 190 960 | Original `originales/inicio.png` de `jade-vi-menu-iconos.zip` (SHA-256 `ac57421c…` idéntico al del ZIP); origen de `menu/inicio.webp` | Conservado; no se sirve |
+| `art-originals/menu/sonido-activo.png` | 400 × 400 | PNG RGBA | 189 764 | Original `originales/sonido-activo.png` de `jade-vi-menu-iconos.zip` (SHA-256 `26469410…` idéntico al del ZIP); origen de `menu/sonido-activo.webp` | Conservado; no se sirve |
+| `art-originals/menu/sonido-silenciado.png` | 400 × 400 | PNG RGBA | 147 982 | Original `originales/sonido-silenciado.png` de `jade-vi-menu-iconos.zip` (SHA-256 `f4d271e3…` idéntico al del ZIP); origen de `menu/sonido-silenciado.webp` | Conservado; no se sirve |
+| `art-originals/menu/tema-claro.png` | 400 × 400 | PNG RGBA | 173 281 | Original `originales/tema-claro.png` de `jade-vi-menu-iconos.zip` (SHA-256 `7ff5e820…` idéntico al del ZIP); origen de `menu/tema-claro.webp` | Conservado; no se sirve |
+| `art-originals/menu/tema-oscuro.png` | 400 × 400 | PNG RGBA | 181 531 | Original `originales/tema-oscuro.png` de `jade-vi-menu-iconos.zip` (SHA-256 `4f2bdaa1…` idéntico al del ZIP); origen de `menu/tema-oscuro.webp` | Conservado; no se sirve |
+| `art-originals/menu/tema-automatico.png` | 400 × 400 | PNG RGBA | 177 099 | Original `originales/tema-automatico.png` de `jade-vi-menu-iconos.zip` (SHA-256 `8f307e83…` idéntico al del ZIP); origen de `menu/tema-automatico.webp` | Conservado; no se sirve |
 
 Comprobación de duplicados: los seis PNG individuales de escenas son
 byte a byte idénticos a los PNG de sus ZIP (mismo SHA-256); el PNG de piezas
@@ -587,6 +672,7 @@ interfaz.
 | Iconos con medallón circular de `jv-41` (los ocho WebP anteriores y los PNG de 1254 × 1254 de `portada-medallones` y `portada-iconos-botones`) | `jade-vi-portada-cuatro-bloques-assets-v2.zip` y `jade-vi-portada-iconos-botones.zip` | Sustituidos en `jv-57` por los iconos sin medallón circular de `jade-vi-iconos-v2.zip` en las mismas rutas | Sustituidos; los ficheros servidos anteriores ya no están activos y los PNG previos se reemplazaron en `docs/art-originals/` (recuperables en el historial de Git) |
 | `LEEME.txt` (v2) | `docs/jade-vi-portada-cuatro-bloques-assets-v2.zip` | Nota de entrega del paquete de medallones; los PNG originales se conservan en `docs/art-originals/portada-medallones/` | No se sirve |
 | `LEEME.txt` | `docs/jade-vi-portada-iconos-botones.zip` | Nota de entrega de los iconos de botones; los PNG originales se conservan en `docs/art-originals/portada-iconos-botones/` | No se sirve |
+| `LEEME.txt` (menú) | `docs/jade-vi-menu-iconos.zip` | Nota de entrega con las rutas de los cuatro iconos a reutilizar y la regla de estados de sonido y apariencia; los PNG originales se conservan en `docs/art-originals/menu/` | No se sirve |
 | `fundamentos.png`, `planes.png`, `tactica.png`, `finales.png` | `docs/jade-vi-tratados-v2.zip` | 135 × 250 px, RGBA con alfa casi opaco; menor resolución y detalle que las portadas existentes de 480 × 581 px, que conservan la identidad temática | Se conservan las cuatro portadas actuales |
 | `ornamentos/esquina-superior.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte con borde derecho e inferior cortados (63 × 62 px) | Descartado; se mantiene `esquina.svg` |
 | `ornamentos/loto.png` | `docs/jade-vi-ornamentos-v2.zip` | Recorte cortado en los bordes superior y derecho (105 × 48 px) | Descartado |
@@ -645,7 +731,12 @@ interfaz.
   ocho iconos sin medallón circular (`jv-57`) se verificó en Chromium headless
   a 320, 390, 768 y 1440 px en claro y oscuro sin desbordamiento horizontal,
   sin errores de consola y con las ocho imágenes cargadas (`verificacion.md`,
-  sección 35), con aceptación visual del PO el 2026-12-27. La aceptación visual
+  sección 35), con aceptación visual del PO el 2026-12-27; el refinamiento de la
+  navegación principal (`jv-58`) se verificó en Chromium real por CDP a 320,
+  390, 640, 760, 761, 768, 800, 840, 900, 960, 961, 980, 1024 y 1440 px en claro y
+  oscuro sin desbordamiento horizontal, sin solapes, con las siete imágenes de la
+  barra cargadas y sin errores de consola (`verificacion.md`, sección 36), con
+  aceptación visual del PO el 2026-12-27. La aceptación visual
   corresponde al PO.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.

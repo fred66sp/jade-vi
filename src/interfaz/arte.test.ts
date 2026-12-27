@@ -5,6 +5,7 @@ import { PERSONAJES_HUMANOS } from "../dominio/index.ts";
 import { NIVELES_IA } from "../ia/index.ts";
 import { IDS_LOGROS, LOGROS } from "../progresion/index.ts";
 import {
+  ICONOS_MENU,
   imagenCondecoracion,
   imagenPieza,
   MEDALLON_CABECERA,
@@ -134,6 +135,32 @@ describe("arte de Jade VI", () => {
       expect(contenido.slice(0, 4), ruta).toBe("RIFF");
       expect(contenido.slice(8, 12), ruta).toBe("WEBP");
     }
+  });
+
+  it("sirve los iconos de navegación reutilizando los cuatro existentes sin duplicarlos", () => {
+    expect(ICONOS_MENU).toEqual({
+      inicio: "/art/jade-vi/menu/inicio.webp",
+      jugar: "/art/jade-vi/portada/botones/jugar.webp",
+      academia: "/art/jade-vi/portada/botones/academia.webp",
+      progreso: "/art/jade-vi/portada/honors-medallion.webp",
+      configuracion: "/art/jade-vi/portada/botones/configurar.webp",
+      sonidoActivo: "/art/jade-vi/menu/sonido-activo.webp",
+      sonidoSilenciado: "/art/jade-vi/menu/sonido-silenciado.webp",
+      temaClaro: "/art/jade-vi/menu/tema-claro.webp",
+      temaOscuro: "/art/jade-vi/menu/tema-oscuro.webp",
+      temaAutomatico: "/art/jade-vi/menu/tema-automatico.webp",
+    });
+    expect(ICONOS_MENU.academia).toBe(MEDALLON_CABECERA.academia);
+    expect(ICONOS_MENU.progreso).toBe(MEDALLON_CABECERA.progreso);
+    expect(ICONOS_MENU.configuracion).toBe(MEDALLON_CABECERA.configuracion);
+    for (const ruta of Object.values(ICONOS_MENU)) {
+      const contenido = bytes(ruta);
+      expect(contenido.slice(0, 4), ruta).toBe("RIFF");
+      expect(contenido.slice(8, 12), ruta).toBe("WEBP");
+    }
+    const nuevosEnMenu = Object.values(ICONOS_MENU).filter((ruta) => ruta.startsWith("/art/jade-vi/menu/"));
+    expect(nuevosEnMenu).toHaveLength(6);
+    expect(new Set(Object.values(ICONOS_MENU)).size).toBe(10);
   });
 
   it("resuelve los dieciséis estados de las ocho condecoraciones reales", () => {

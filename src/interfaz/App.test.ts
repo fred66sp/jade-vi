@@ -187,6 +187,22 @@ describe("portada de Jade VI", () => {
       "Configuración",
     ]);
     expect(navegacion[0]?.attributes("aria-current")).toBe("page");
+    const iconosNav = app.findAll(".nav-boton img.icono-menu");
+    expect(iconosNav.map((imagen) => imagen.attributes("src"))).toEqual([
+      "/art/jade-vi/menu/inicio.webp",
+      "/art/jade-vi/portada/botones/jugar.webp",
+      "/art/jade-vi/portada/botones/academia.webp",
+      "/art/jade-vi/portada/honors-medallion.webp",
+      "/art/jade-vi/portada/botones/configurar.webp",
+    ]);
+    for (const imagen of iconosNav) {
+      expect(imagen.attributes("alt")).toBe("");
+      expect(imagen.attributes("aria-hidden")).toBe("true");
+      expect(imagen.attributes("width")).toBe("24");
+      expect(imagen.attributes("height")).toBe("24");
+    }
+    expect(app.findAll(".nav-boton .icono")).toHaveLength(0);
+    expect(app.findAll(".cabecera-acciones .icono")).toHaveLength(0);
 
     const indicadores = app.get(".identidad-indicadores");
     expect(indicadores.attributes("aria-label")).toBe("El palacio en cifras");
@@ -462,6 +478,24 @@ describe("portada de Jade VI", () => {
       apariencia: "dark",
     });
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("muestra los pictogramas de sonido y apariencia según sus estados soportados", async () => {
+    sembrarPreferencias({ sonido: false, apariencia: "" });
+    const app = montar();
+    const sonido = app.get('.cabecera-acciones .boton-icono[aria-label="Sonido"]');
+    const apariencia = app.get('.cabecera-acciones .boton-icono[aria-label="Cambiar apariencia"]');
+    expect(sonido.get("img.icono-menu").attributes("src")).toBe("/art/jade-vi/menu/sonido-silenciado.webp");
+    expect(apariencia.get("img.icono-menu").attributes("src")).toBe("/art/jade-vi/menu/tema-automatico.webp");
+    await sonido.trigger("click");
+    expect(sonido.attributes("aria-pressed")).toBe("true");
+    expect(sonido.get("img.icono-menu").attributes("src")).toBe("/art/jade-vi/menu/sonido-activo.webp");
+    await apariencia.trigger("click");
+    expect(apariencia.get("img.icono-menu").attributes("src")).toBe("/art/jade-vi/menu/tema-oscuro.webp");
+    await apariencia.trigger("click");
+    expect(apariencia.get("img.icono-menu").attributes("src")).toBe("/art/jade-vi/menu/tema-claro.webp");
+    await apariencia.trigger("click");
+    expect(apariencia.get("img.icono-menu").attributes("src")).toBe("/art/jade-vi/menu/tema-automatico.webp");
   });
 
   it("navega a Academia, Progreso y Configuración con estado actual anunciado", async () => {

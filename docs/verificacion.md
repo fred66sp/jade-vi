@@ -2394,3 +2394,247 @@ registradas como aprobadas por el PO. Quedan fuera de este visto bueno las
 operaciones de Git (commit, publicación en `main` y despliegue de Netlify), que
 requieren confirmación expresa aparte conforme a `git-flow-management` y
 `AGENTS.md`.
+
+## 36. Refinamiento de la navegación principal con pictogramas ilustrados (`jv-58`)
+
+Fecha: 2026-12-27. Paquete de origen: `docs/jade-vi-menu-iconos.zip`
+(1 105 468 bytes, SHA-256 inicial `118db906…`), conservado localmente en `docs/`
+sin versionar, como los paquetes recientes. La tarea del tablero es `jv-58`
+(etiquetas `style` y `task`).
+
+### Alcance y criterios de aceptación
+
+Se ha refinado **únicamente la barra de navegación principal** de
+`src/interfaz/App.vue` (`.cabecera-barra`: cinco destinos más los botones de
+sonido y apariencia). No se han modificado otras vistas o secciones, el motor, la
+IA, dominio, persistencia de preferencias, textos (`nav.*`) ni ninguna acción o
+funcionalidad. Criterios contrastados contra el diff y contra el render real:
+
+1. Ningún SVG de `Icono.vue` queda en `.nav-boton` ni en `.cabecera-acciones`
+   (comprobado en `App.test.ts` y en DOM renderizado). `Icono.vue` no se modifica
+   porque sus iconos siguen usándose en portada, `PreparacionPartida.vue` y
+   `VistaProgreso.vue`; tampoco se eliminan sus nombres de `NombreIcono`.
+2. Los cuatro iconos existentes se reutilizan **por ruta y sin duplicar ficheros**
+   en `public/`, según el `LEEME.txt` del paquete:
+   - Jugar → `/art/jade-vi/portada/botones/jugar.webp`
+   - Academia → `/art/jade-vi/portada/botones/academia.webp`
+     (`MEDALLON_CABECERA.academia`)
+   - Progreso → `/art/jade-vi/portada/honors-medallion.webp`
+     (`MEDALLON_CABECERA.progreso`)
+   - Configuración → `/art/jade-vi/portada/botones/configurar.webp`
+     (`MEDALLON_CABECERA.configuracion`)
+   Fuente única de rutas: `ICONOS_MENU` en `src/interfaz/arte.ts:45-56`. La
+   carpeta `public/art/jade-vi/menu/` contiene **exactamente seis** ficheros (los
+   seis nuevos), comprobado contando ficheros en disco y por las aserciones de
+   `arte.test.ts` (10 rutas exactas, 10 rutas distintas, solo 6 bajo `menu/` y
+   cabeceras RIFF/WEBP válidas).
+3. Los seis WebP nuevos (`128 × 128` RGBA con alfa) se sirven **byte a byte**
+   desde `public/art/jade-vi/menu/` (mismo SHA-256 que en el ZIP, sin recodificar)
+   y los seis PNG originales de `400 × 400` se conservan con SHA-256 idéntico en
+   `docs/art-originals/menu/`, fuera del directorio servido:
+
+| Nombre | WebP (bytes / KiB) | Prefijo SHA-256 WebP | PNG original (bytes / KiB) | Prefijo SHA-256 PNG |
+|---|---:|---|---:|---|
+| `inicio` | 7 326 / 7,2 KiB | `1697b26f…` | 190 960 / 186,5 KiB | `ac57421c…` |
+| `sonido-activo` | 7 636 / 7,5 KiB | `eac73925…` | 189 764 / 185,3 KiB | `26469410…` |
+| `sonido-silenciado` | 5 880 / 5,7 KiB | `55fde60a…` | 147 982 / 144,5 KiB | `f4d271e3…` |
+| `tema-claro` | 7 006 / 6,8 KiB | `b9ff31d4…` | 173 281 / 169,2 KiB | `7ff5e820…` |
+| `tema-oscuro` | 7 474 / 7,3 KiB | `7719a5b7…` | 181 531 / 177,3 KiB | `4f2bdaa1…` |
+| `tema-automatico` | 7 280 / 7,1 KiB | `31fcfed8…` | 177 099 / 172,9 KiB | `8f307e83…` |
+
+   El `LEEME.txt` del paquete no se sirve y queda anotado en la sección 4.1 del
+   inventario.
+4. Estados actuales soportados (`App.vue:250-259`, sin cambiar la lógica de ciclo
+   ni preferencias): `sonidoActivo` `true` → `sonido-activo.webp` y `false` →
+   `sonido-silenciado.webp` (conserva `aria-pressed` y `aria-label="Sonido"`);
+   `apariencia` `'light'` → `tema-claro.webp`, `'dark'` → `tema-oscuro.webp` y `''`
+   (automática) → `tema-automatico.webp` (antes el SVG caía a `'claro'` cuando
+   `apariencia` era `''`). Conserva `aria-label="Cambiar apariencia"`. Las siete
+   imágenes son decorativas (`alt=""`, `aria-hidden="true"`).
+
+### Geometría, tipografía y responsive
+
+- `.icono-menu` (`App.vue:2707`) fija `24 × 24 px`, `object-fit: contain`,
+  `display: block` y `flex: none` en todos los anchos.
+- Los cinco `.nav-boton` comparten `min-height: 44px`, `gap: 0.5rem`,
+  `padding: 0.35rem clamp(0.65rem, 1.4vw, 1.25rem)`, `font-family: inherit`
+  (Niramit), `font-weight: 700`, `font-size: 0.95rem` y `line-height: 1.2`; los
+  dos `.cabecera-acciones .boton-icono` pasan de `42 × 42` a **`44 × 44 px`** en
+  todos los anchos (se retira la reducción a `40 × 40 px` de ≤ 640 px, que estaban
+  en su propia fila centrada).
+- Sección activa diferenciada sin depender del color del pictograma: fondo jade
+  luminoso, borde `--jv-gold-bright`, texto `--jv-paper-1`, filete inferior dorado
+  `::after` y `aria-current="page"`, frente al fondo translúcido y texto marfil al
+  84 % de los inactivos.
+- Fondo de celosía sin tocar (`.cabecera-barra::before` con
+  `texturas/celosia.webp` y opacidad `0.16`); caja dorada de `.navegacion` y
+  composición general de la cabecera conservadas.
+- Responsive ajustado en dos puntos detectados en la propia revisión en navegador:
+  - Entre **761 y 960 px** (`App.vue:5413`), `.cabecera-barra-interior` usa
+    `justify-content: space-between` y `.cabecera-acciones` `position: static`.
+    Antes del ajuste, medir 24 px de icono producía solape real sobre «Configuración»
+    de 35,3 px a 768 px (`.navegacion` llegaba a `x=683,3` y acciones empezaban en
+    `x=648`) y de 21,5 px a 800 px. Tras el ajuste, cero solapes en todo el tramo.
+  - En **≤ 640 px** (`App.vue:5532`), `.nav-boton` usa `flex: 1 1 30%` en lugar de
+    `flex: 0 1 auto`: mantiene el patrón responsive previo de acciones arriba y
+    destinos envueltos en dos filas centradas, pero en **3 + 2 uniformes** en lugar
+    de dejar «Configuración» sola como huérfana (el ancho de cada botón lo fijaba
+    la etiqueta, no el icono apilado).
+- Alturas medidas por fila en el render final: **44 px** en todos los destinos de
+  ≥ 761 px; **50,6 px** uniformes en 641–760 px (una fila, `0.68rem`); **55,3 px**
+  uniformes en ≤ 640 px (dos filas 3+2, `0.84rem` = `13.44px`). Tipografía,
+  tamaño de icono y altura de botón son idénticos para los cinco destinos dentro
+  de cada ancho en ambos temas.
+
+### Precache PWA
+
+`public/sw.js` eleva `CACHE` de `jade-vi-v13` a **`jade-vi-v14`** y añade las seis
+rutas `/art/jade-vi/menu/*.webp` **al final de `FIJOS`**, sin desplazar las líneas
+previas citadas como evidencia en catálogo e inventario. Los cuatro iconos
+reutilizados ya estaban en `FIJOS`. `src/pwa.test.ts` actualiza la versión esperada
+y comprueba las seis rutas en `sw.js` y la firma WebP de los ficheros en disco.
+Como los WebP reutilizados conservan URL y bytes y los nuevos son rutas nuevas, el
+cambio de versión invalida las entradas antiguas en la instalación del nuevo
+service worker. No se ha verificado instalación offline en un perfil persistente
+real (queda como límite conocido del proyecto).
+
+### Puerta técnica (orquestador, desde la raíz del proyecto)
+
+- `npm run typecheck` (`vue-tsc --noEmit`): 0 errores.
+- `npm test` (`vitest run`, también ejecutado como `npx vitest run`): **26 ficheros
+  y 349 pruebas superadas** (347 anteriores + 2
+  bloques `it` nuevos: correspondencia y no duplicación de `ICONOS_MENU` en
+  `arte.test.ts`, y ciclo de estados de sonido/apariencia en `App.test.ts`; más
+  aserciones añadidas en pruebas existentes de `App.test.ts` y `pwa.test.ts`).
+- `npm run build`: correcto (bundles `index`, `ia` y worker generados; solo el
+  aviso preexistente de `src/motor/index.ts` importado de forma estática y
+  dinámica).
+- Estilo y lint con el CLI de Biome 2.6.11 preinstalado en `node_modules`
+  (subcomandos por separado): `./node_modules/.bin/biome lint .` **exit 0**
+  (32 warnings preexistentes, 0 nuevos) y `./node_modules/.bin/biome format .`
+  **exit 0** (0 ficheros por reformatear).
+- **Desviación del entorno declarada**: `npm run lint` (`biome check .`) devuelve
+  exit 1 en esta máquina por `biome.json:2:14 deserialize` (`$schema` 2.6.10
+  frente a CLI 2.6.11 presente en `node_modules` desde el 24-12-2026, anterior a
+  esta sesión; `biome.json` y `package.json` no se han tocado). A su vez, probar
+  `@biomejs/biome@2.6.10 check .` sin tocar dependencias carga la configuración
+  pero marca diferencias de formato de uniones en tres ficheros preexistentes no
+  tocados (`src/interfaz/sonido.ts`, `src/motor/tipos.ts` y
+  `src/persistencia/registro.ts`). No se ha modificado `biome.json` por estar
+  fuera del alcance del encargo; fricción registrada en `frictions` (`1d059a3f3c0d`).
+
+### Revisión renderizada en navegador (Chromium real por CDP, sin `playwright-cli`)
+
+Método: binario `chromium-1254/chrome-linux64/chrome` con `--headless=new` y
+perfil temporal limpio (`/tmp/opencode/chrome-menu-profile`), controlado por CDP
+desde `/tmp/opencode/verificar-menu-nav.mjs` (Node 26, WebSocket nativo, sin
+dependencias) contra Vite local `http://localhost:5174` (`./serve-web.sh` en
+marcha). Caché desactivada por CDP (`Network.setCacheDisabled(true)`). Para fijar
+`light` o `dark` de forma determinista se siembra `jade-vi.preferencias` mediante
+`Page.addScriptToEvaluateOnNewDocument` **antes** de los scripts de la app (la
+escritura directa en `localStorage` sobre una página ya montada era sobrescrita
+por la app al recargar). Espera a `document.fonts.ready` y 500 ms (> 250 ms de
+`--jv-dur-tema`). No se inyectó CSS para desactivar animaciones ni transiciones.
+
+- **Barrido estático**: 14 anchos (`320, 390, 640, 760, 761, 768, 800, 840, 900,
+  960, 961, 980, 1024, 1440` px) × 2 temas explícitos (`light` y `dark` en
+  `document.documentElement.dataset.theme`) = **28 combinaciones**. En las 28:
+  `document.documentElement.scrollWidth <= window.innerWidth` (sin overflow
+  horizontal), cero solapes entre el rectángulo de `.navegacion` y el de
+  `.cabecera-acciones` (comprobado también en los límites 760/761 y 960/961), las
+  siete imágenes `.icono-menu` cargadas (`complete` y `naturalWidth > 0`) a
+  `24 × 24 px`, los botones de acción a `44 × 44 px`, exactamente un elemento con
+  `aria-current="page"` y `.activo`, activo diferenciado de inactivos en fondo,
+  borde y filete, y fondo de celosía presente en `::before`. Datos completos en
+  `/tmp/opencode/menu-nav-metricas.json`.
+- **Interacción con clics reales por coordenadas** (`Input.dispatchMouseEvent` en
+  el centro de cada control, esperando 700 ms entre clics para dejar terminar la
+  View Transition): partiendo de preferencias por defecto (`apariencia: ""`,
+  `sonido: true`) se observó `tema-automatico.webp` y `sonido-activo.webp`
+  (`aria-pressed="true"`); clic en sonido → `sonido-silenciado.webp`
+  (`aria-pressed="false"`); segundo clic → `sonido-activo.webp`
+  (`aria-pressed="true"`); tres clics seguidos de apariencia con espera recorren
+  `auto` (`tema-automatico.webp`) → `dark` (`tema-oscuro.webp`, `data-theme="dark"`)
+  → `light` (`tema-claro.webp`, `data-theme="light"`) → `auto`
+  (`tema-automatico.webp`, sin `data-theme`); clic en Academia mueve `.activo` y
+  `aria-current="page"` a «Academia». Nota de método: en una primera pasada, clics
+  separados solo por 80 ms caían durante la View Transition anterior y se
+  perdían; con espera real de 700 ms todos los clics actúan y persisten en
+  `localStorage`.
+- **Otros consumidores de los recursos reutilizados** (regla de revisión de iconos
+  en botones, cabeceras y tarjetas): hero de portada sin cambios (`jugar`,
+  `academia` y `configurar` a `48 × 48 px`), tarjetas de resumen de portada a
+  `56 × 56 px` (incluido `honors-medallion`), cabecera interior de Academia
+  (`CabeceraSeccion`) con `academia.webp` a `76 × 76 px` en claro y cabecera
+  interior de Configuración con `configurar.webp` a `76 × 76 px` en oscuro. Todos
+  cargados y visualmente intactos.
+- **Teclado y foco**: primer `Tab` desde el inicio enfoca `a.saltar`
+  (`href="#contenido-principal"`), visible con `top: 16 px` y `outline-style:
+  solid`. Foco visible de `.nav-boton` y `.boton-icono` conserva sus reglas CSS.
+- **Consola y red**: 0 errores de consola, 0 excepciones de página y 0 respuestas
+  HTTP con estado ≥ 400 en toda la sesión CDP.
+- **Capturas inspeccionadas como imágenes** (conservadas fuera del repositorio en
+  `/tmp/opencode/capturas-menu-jv58/`): `nav-light-1440.png`, `nav-dark-1440.png`,
+  `nav-dark-768.png`, `nav-light-800.png`, `nav-dark-390.png`, `nav-light-320.png`,
+  `nav-academia-activo-auto-1440.png`, `cabecera-academia-light-1440.png` y
+  `cabecera-config-dark-1440.png` (más el resto del barrido). Se comprobó
+  visualmente protagonismo y nitidez de los pictogramas a 24 px, alineación con
+  las etiquetas, lectura clara de la sección activa, legibilidad de campana, sol y
+  luna sobre los botones redondos de jade en ambos temas, celosía intacta y ausencia
+  de solapes a 768/800 y de fila huérfana en móvil. Los dibujos apaisados o
+  alargados (`academia`, `jugar`, `honors`) conservan su proporción natural dentro
+  de la caja cuadrada de 24 px sin recorte.
+
+### Inventario gráfico, documentación y catálogo PDF local
+
+- Actualizados `docs/art-inventory.md` (introducción, sección 1, 2.11 y 2.12 con
+  los nuevos usos de los reutilizados, nueva **2.13** con metadatos y recuadros
+  visibles, sección 3 con paquete y seis PNG originales, 4.1 con `LEEME.txt` y
+  sección 5) y `docs/DESIGN.md` (5.3 Navegación y controles, 5.5 Iconografía, 5.7
+  PWA e interfaz con `jade-vi-v14`, y 7 Responsive).
+- Catálogo PDF local regenerado desde la raíz con
+  `node .explanations/art-catalog/build.mjs` (fichero local no versionado en
+  `.explanations/art-catalog/`, junto con `jade-vi-asset-catalog.pdf`, `.tex` y
+  miniaturas). Se añadieron los seis objetos nuevos a `ITEMS` (miniaturas únicas
+  `110` a `115`, 440 × 280 px RGB sobre blanco con lado mayor a 232 px) y se
+  actualizaron `consumo` y `evid` de los cuatro reutilizados ya presentes en
+  `ITEMS`, sin crear objetos ni filas duplicadas para ellos.
+- Conteos del PDF concordantes con `public/` y `docs/art-inventory.md`: **115
+  recursos servidos** (contados en disco: 114 ficheros en `public/art/jade-vi/` +
+  `public/favicon.svg`), **106 en uso visual** y **9 sin consumo visual**
+  (antes 109 / 100 / 9). Resumen por familia con la nueva fila «Iconos de la
+  navegación principal» (6 / 6 / 0), Portada con 16 / 16 / 0 y Total 115 / 106 / 9.
+  Las 6 filas nuevas de originales PNG aparecen en la tabla de originales (26
+  ficheros en `docs/art-originals/` y 26 filas en la tabla).
+- `pdfinfo`: abre correctamente, **21 páginas** A4 y fecha de modificación actual
+  (2026-12-27). Salida de `build.mjs`: **Overfull: 1**, únicamente el preexistente
+  conocido de la introducción de retratos (`RETRATO_PERSONAJE/…`, 71,25 pt); **0
+  Overfull nuevos** (un desbordamiento menor inicial del párrafo introductorio de
+  la subsección de menú se eliminó escribiéndolo en texto corrido sin `	exttt`
+  largo, como los párrafos vecinos). Idempotencia comprobada ejecutando dos veces
+  seguidas `build.mjs` y obteniendo idéntico SHA-256 del `.tex`.
+- **Páginas renderizadas e inspeccionadas como imagen** (`pdftoppm -png -r 110`):
+  **1** (portada 115 / 106 / 9), **3** (tabla resumen con la nueva familia y Total
+  115 / 106 / 9), **4** (hallazgos 106 de 115 y precache `jade-vi-v14`), **7**
+  (filas de `academia`, `configurar` y `jugar` de portada con su consumo ampliado),
+  **8** (`honors-medallion` y fichas de `inicio`, `sonido-activo` y
+  `sonido-silenciado`), **9** (fichas de `tema-automatico`, `tema-claro` y
+  `tema-oscuro`), **20** (tabla de originales con las seis filas de `menu/` y nota
+  del ZIP `jade-vi-menu-iconos.zip`) y **21** (conclusión 106 de los 115 y párrafo
+  completo de `jv-58`, cerrando en página 21 sin página huérfana final). Tras los
+  dos últimos retoques tipográficos del generador se volvieron a renderizar e
+  inspeccionar específicamente las páginas 9, 20, 8 y 21 del build final. En todas:
+  miniaturas del dibujo correcto y completas, pesos en bytes y KiB y dimensiones
+  coincidentes con el disco (cotejados también por script), textos dentro de sus
+  columnas y conteos coherentes con el inventario versionado. El PDF es local y
+  no forma parte del sitio publicado.
+
+### Aceptación visual del PO
+
+Tras la revisión del refinamiento en la aplicación local con las correcciones
+responsive ya aplicadas, Alfredo declaró el **2026-12-27**: **«Pues continua con lo
+pendiente, tienes mi visto bueno visual, está todo correcto.»** La navegación
+principal refinada y su verificación en ambos temas quedan aprobadas por el PO.
+Este visto bueno visual no autoriza por sí solo operaciones de Git (commit,
+publicación en `main` ni despliegue automático de Netlify), que exigen confirmación
+expresa aparte conforme a `git-flow-management` y `AGENTS.md`.
