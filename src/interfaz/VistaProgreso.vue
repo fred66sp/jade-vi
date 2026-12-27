@@ -27,7 +27,7 @@ import ProgresoBarras, { type ItemBarra } from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
 import ProgresoLinea from "./ProgresoLinea.vue";
 import { type ClaveTexto, t } from "./textos.ts";
-import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
+import type { LogroVitrina } from "./VitrinaLogros.vue";
 
 export default defineComponent({
   name: "VistaProgreso",
@@ -39,7 +39,6 @@ export default defineComponent({
     ProgresoBarras,
     ProgresoDonut,
     ProgresoLinea,
-    VitrinaLogros,
   },
   props: {
     historial: {
@@ -91,32 +90,44 @@ export default defineComponent({
       const media = this.estadisticas.duracionMedia;
       return media === null ? null : formatearDuracion(media.mediaMs);
     },
+    evolucionRegistros(): readonly RegistroPartida[] {
+      return this.historial.slice(-12);
+    },
     evolucion(): readonly number[] {
-      return this.historial
-        .slice(-12)
-        .map((registro) =>
-          registro.resultado === "victoria" ? 1 : registro.resultado === "tablas" ? 0.5 : 0,
-        );
+      return this.evolucionRegistros.map((registro) =>
+        registro.resultado === "victoria" ? 1 : registro.resultado === "tablas" ? 0.5 : 0,
+      );
+    },
+    evolucionResultados(): readonly RegistroPartida["resultado"][] {
+      return this.evolucionRegistros.map((registro) => registro.resultado);
+    },
+    evolucionFechaInicio(): string {
+      const primero = this.evolucionRegistros[0];
+      return primero ? this.fecha(primero.fecha) : "";
+    },
+    evolucionFechaFin(): string {
+      const ultimo = this.evolucionRegistros.at(-1);
+      return ultimo ? this.fecha(ultimo.fecha) : "";
     },
     barrasVariante(): readonly ItemBarra[] {
       return this.estadisticas.porVariante.map((grupo) => ({
         etiqueta: VARIANTES[grupo.variante].nombre,
-        valor: grupo.partidas,
-        detalle: `${grupo.victorias}/${grupo.partidas} · ${grupo.porcentaje} %`,
+        victorias: grupo.victorias,
+        total: grupo.partidas,
       }));
     },
     barrasNivel(): readonly ItemBarra[] {
       return this.estadisticas.porNivel.map((grupo) => ({
         etiqueta: t(`nivel.${grupo.nivel}` as ClaveTexto),
-        valor: grupo.partidas,
-        detalle: `${grupo.victorias}/${grupo.partidas} · ${grupo.porcentaje} %`,
+        victorias: grupo.victorias,
+        total: grupo.partidas,
       }));
     },
     barrasModo(): readonly ItemBarra[] {
       return this.estadisticas.porModo.map((grupo) => ({
         etiqueta: t(`modo.${grupo.modo}` as ClaveTexto),
-        valor: grupo.partidas,
-        detalle: `${grupo.victorias}/${grupo.partidas}`,
+        victorias: grupo.victorias,
+        total: grupo.partidas,
       }));
     },
     logrosVista(): readonly LogroVitrina[] {
@@ -249,7 +260,13 @@ export default defineComponent({
           <article class="panel bloque linea">
             <h2>{{ texto("progreso.evolucion") }}</h2>
             <p class="panel-descripcion">{{ texto("progreso.evolucionDesc") }}</p>
-            <ProgresoLinea :puntos="evolucion" :etiqueta="texto('progreso.evolucion')" />
+            <ProgresoLinea
+              :puntos="evolucion"
+              :resultados="evolucionResultados"
+              :fecha-inicio="evolucionFechaInicio"
+              :fecha-fin="evolucionFechaFin"
+              :etiqueta="texto('progreso.evolucion')"
+            />
           </article>
 
           <article v-if="barrasVariante.length > 0" class="panel bloque">
@@ -275,15 +292,15 @@ export default defineComponent({
         </div>
 
         <article class="panel bloque logros">
-          <h2>{{ texto("progreso.logros") }}</h2>
-          <p class="panel-descripcion">
-            {{ texto("progreso.logrosDesc", { n: logrosDesbloqueados, total: logrosVista.length }) }}
-          </p>
-          <VitrinaLogros
-            class="vitrina-progreso"
-            :logros="logrosVista"
-            :desbloqueados="logrosDesbloqueados"
-          />
+          <header class="logros-cabecera">
+            <h2>{{ texto("progreso.logros") }}</h2>
+            <span class="logros-contador" aria-hidden="true">
+              {{ logrosDesbloqueados }} / {{ logrosVista.length }}
+            </span>
+            <span class="sr-only">
+              {{ texto("progreso.logrosDesc", { n: logrosDesbloqueados, total: logrosVista.length }) }}
+            </span>
+          </header>
           <ul class="medallas-detalle">
             <li v-for="logro in logrosVista" :key="logro.id">
               <MedallaLogro
@@ -388,8 +405,6 @@ export default defineComponent({
           </div>
           <p v-else class="filtro-vacio">{{ texto("progreso.filtroVacio") }}</p>
         </article>
-
-        <p class="nota">{{ texto("progreso.nota") }}</p>
       </template>
     </div>
   </section>
@@ -443,8 +458,6 @@ export default defineComponent({
 .kpi {
   padding: clamp(0.8rem, 1.4vw, 1.1rem) clamp(0.85rem, 1.5vw, 1.15rem);
   min-width: 0;
-  border-color: color-mix(in srgb, var(--jv-gold) 46%, var(--jv-border));
-  border-top: 2px solid color-mix(in srgb, var(--jv-gold) 70%, var(--jv-border));
 }
 .kpi dt {
   color: var(--jv-gold);
@@ -476,7 +489,6 @@ export default defineComponent({
   gap: 0.65rem;
   min-width: 0;
   padding: clamp(0.9rem, 1.8vw, 1.3rem);
-  border-color: color-mix(in srgb, var(--jv-gold) 40%, var(--jv-border));
 }
 .bloque h2 {
   margin: 0;
@@ -518,18 +530,38 @@ export default defineComponent({
   border-radius: 50%;
 }
 .muestra.victorias {
-  background: var(--jv-accent-jade);
+  background: var(--jv-victory);
 }
 .muestra.derrotas {
   background: var(--jv-defeat);
 }
 .muestra.tablas {
-  background: var(--jv-gold);
+  background: var(--jv-draw);
 }
-.vitrina-progreso {
-  width: 100%;
-  max-width: none;
+.logros-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.logros-cabecera h2 {
   margin: 0;
+}
+.logros-contador {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.55rem 0.15rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 46%, var(--jv-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--jv-surface-2) 78%, transparent);
+  color: var(--jv-gold);
+  font-family: var(--jv-font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 .medallas-detalle {
   display: grid;
@@ -558,14 +590,13 @@ export default defineComponent({
   border: 0;
   min-inline-size: 0;
 }
-.filtro {
-  min-height: 40px;
-  padding: 0.4rem 0.8rem;
-  font-size: 0.9rem;
-}
-.filtro.activo {
+.filtro.activo,
+.filtro.activo:hover:not(:disabled) {
   border-color: var(--jv-gold);
-  background: color-mix(in srgb, var(--jv-accent-jade) 24%, var(--jv-surface-2));
+  background: color-mix(in srgb, var(--jv-accent-jade) 26%, var(--jv-surface-2));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 40%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--jv-gold-bright) 18%, transparent);
   color: var(--jv-text);
 }
 .paginacion {
@@ -573,11 +604,6 @@ export default defineComponent({
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-.paginacion .boton {
-  min-height: 40px;
-  padding: 0.4rem 0.85rem;
-  font-size: 0.9rem;
 }
 .pagina {
   margin: 0;
@@ -658,11 +684,6 @@ export default defineComponent({
   margin: 0;
   color: var(--jv-text-soft);
 }
-.nota {
-  margin: 0;
-  color: var(--jv-text-tenue);
-  font-size: 0.85rem;
-}
 @media (max-width: 1200px) {
   .kpis {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -737,12 +758,6 @@ export default defineComponent({
   }
   .tabla-historial td > * {
     justify-self: start;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .filtro,
-  .paginacion .boton {
-    transition: none;
   }
 }
 </style>

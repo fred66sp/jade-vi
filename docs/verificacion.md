@@ -1945,3 +1945,80 @@ Capturas de la iteración anterior en
 
 Límites: la aceptación visual del PO sigue pendiente; el lector de pantalla y el
 dispositivo táctil real no se han probado.
+
+## 33. Refinamiento visual de la sección Progreso (`jv-54`, épica `jv-52`)
+
+Fecha: 2026-12-27. Alcance: `src/interfaz/tema.css` (tokens de resultado en el
+bloque oscuro y en los dos bloques claros), `src/interfaz/ProgresoDonut.vue`,
+`src/interfaz/ProgresoLinea.vue`, `src/interfaz/ProgresoBarras.vue`,
+`src/interfaz/ProgresoActividad.vue`, `src/interfaz/VistaProgreso.vue`,
+`src/interfaz/textos.ts` (nueva `progreso.evolucionSentido`, retirada
+`progreso.nota`, `progreso.logros` pasa a «Vitrina de honores»), las pruebas
+`src/interfaz/VistaProgreso.test.ts`, `src/interfaz/componentes.test.ts` y
+`src/interfaz/tema.test.ts`, y la documentación (`docs/DESIGN.md`). Sin cambios
+en `src/interfaz/VitrinaLogros.vue` ni en `src/interfaz/App.vue`; sin cambios en
+reglas, motor, IA, dominio, persistencia, progresión, Academia, dependencias ni
+recursos gráficos servidos.
+
+- **Tokens de resultado**: `--jv-victory` pasa a `#2f6f63` en claro y `#7fc7b6`
+  en oscuro (jade/celadón), `--jv-defeat` a `#a83a2a` y `#e07a63`
+  (cinabrio) y `--jv-draw` a `#7a5518` y `#d6b26a` (oro). `ProgresoDonut.vue`
+  (arcos), la leyenda y los chips del historial de `VistaProgreso.vue` usan esos
+  tokens como fuente única. `tema.test.ts` comprueba el contraste AA de los tres
+  tokens sobre `--jv-surface` y `--jv-surface-2` en ambos temas.
+- **Evolución**: `ProgresoLinea.vue` mantiene marco, rejillas, eje, área,
+  polilínea, puntos y soporte de un único punto en un SVG de 360 × 116;
+  etiquetas de nivel «Victoria», «Tablas» y «Derrota»; línea y área en oro
+  neutro; puntos y halos con clases `resultado-victoria`, `resultado-tablas` y
+  `resultado-derrota` según el resultado real; fechas reales de inicio y fin y
+  flecha de sentido antiguo → reciente con la clave
+  `progreso.evolucionSentido` («De la más antigua a la más reciente»); y
+  `aria-label` ampliado con número de puntos, sentido y fechas.
+  `VistaProgreso.vue` pasa los resultados y las fechas de las últimas doce
+  partidas.
+- **Barras**: `ProgresoBarras.vue` usa `ItemBarra` con `{ etiqueta, victorias,
+  total }`; la longitud es el porcentaje real redondeado y limitado a 0–100 %;
+  el detalle es homogéneo (`victorias/total · porcentaje %`); el pie de escala
+  marca 0 %, 50 % y 100 %. `VistaProgreso.vue` omite los grupos sin partidas
+  (`v-if`), y los porcentajes nulos o negativos se limitan a 0–100.
+- **Actividad**: `ProgresoActividad.vue` mantiene los 14 días reales y añade
+  etiquetas `dd/mm` bajo el eje cada 3 días y en el último, con marcas de eje;
+  conserva los títulos por barra con día y número de partidas.
+- **Vitrina de honores**: `VistaProgreso.vue` elimina la fila superior de
+  medallones de `VitrinaLogros.vue` en Progreso y conserva las ocho tarjetas
+  `MedallaLogro` en `.medallas-detalle`; la cabecera usa «Vitrina de honores»
+  (`progreso.logros`), un contador dinámico `n / total` y el texto accesible
+  «n de total desbloqueadas.». `VitrinaLogros.vue` conserva su título por
+  defecto y sigue en la portada y en El duelo; la portada le pasa su título
+  propio «La Vitrina de Honores», que no cambia.
+- **Acabado**: los paneles de Progreso usan el estilo base `.panel` sin
+  sobrescrituras de borde ad hoc; filtros y paginación usan `.boton`; se elimina
+  la nota inferior «Datos locales de este navegador» y la clave `progreso.nota`.
+- **Pruebas actualizadas**: `VistaProgreso.test.ts` cubre resultados y fechas de
+  la evolución, puntos por clase, formato de barras, ausencia de la vitrina
+  duplicada, cabecera y contador de logros y ausencia de la nota;
+  `componentes.test.ts` cubre el porcentaje real y el pie de escala, el rango
+  0–100, los niveles y clases de resultado, el sentido y las fechas de la
+  evolución, y las etiquetas de fecha de actividad.
+
+Puerta técnica ejecutada el 2026-12-27 desde la raíz del proyecto:
+
+| Comprobación | Comando | Resultado observado |
+|---|---|---|
+| Tipos | `npm run typecheck` | Sin errores, salida 0 |
+| Pruebas | `npm test` | 26 ficheros y 340 pruebas en verde, salida 0 |
+| Lint | `npm run lint` | 0 errores, 32 avisos y 1 informativo preexistentes, salida 0 |
+| Construcción | `npm run build` | Correcto, 92 módulos transformados, salida 0; `dist/index.html` 1,20 kB (gzip 0,55 kB), `dist/assets/index-C-SA19l5.css` 165,13 kB (gzip 27,04 kB), `dist/assets/index-BKrn3YP8.js` 274,09 kB (gzip 83,80 kB), `dist/assets/ia.worker-BgwvPJtd.js` 18,25 kB, `dist/assets/ia-Dfgl0iUl.js` 4,51 kB |
+
+Aviso preexistente de Vite sobre import dinámico/estático de
+`src/motor/index.ts`, ajeno a este cambio.
+
+Verificación en navegador: **no ejecutada**. La persona respondió «No es
+necesario, lo he revisado yo» al permiso de Playwright, por lo que no se
+revisaron capturas en tema claro y oscuro ni en los anchos previstos
+(1440, 1024, 768, 390 y 320 px), no se midió el render y no hay rutas de
+capturas que citar. Esta sección no afirma verificación visual ni aceptación
+visual.
+
+Límites: sin capturas ni medición de render; la aceptación visual del PO queda
+pendiente; el lector de pantalla y el dispositivo táctil real no se han probado.

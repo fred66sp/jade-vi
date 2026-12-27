@@ -109,9 +109,9 @@
   --jv-ivory: #f3e7cf;
   --jv-ivory-ink: #2a211b;
   --jv-focus: #9bdccf;
-  --jv-victory: #d6b26a;
-  --jv-defeat: #ef9b87;
-  --jv-draw: #c7b79d;
+  --jv-victory: #7fc7b6;
+  --jv-defeat: #e07a63;
+  --jv-draw: #d6b26a;
   --jv-overlay: rgba(4, 10, 8, 0.78);
   --jv-scroll-track: #101816;
   --jv-scroll-thumb: #8c6b30;
@@ -231,9 +231,9 @@
     --jv-ivory: #fbf5e8;
     --jv-ivory-ink: #2a211b;
     --jv-focus: #1f5a50;
-    --jv-victory: #6f4f16;
-    --jv-defeat: #8f2323;
-    --jv-draw: #5a4a3d;
+    --jv-victory: #2f6f63;
+    --jv-defeat: #a83a2a;
+    --jv-draw: #7a5518;
     --jv-overlay: rgba(42, 33, 27, 0.56);
     --jv-scroll-track: #e7d8bd;
     --jv-scroll-thumb: #7a5518;
@@ -328,9 +328,9 @@
   --jv-ivory: #fbf5e8;
   --jv-ivory-ink: #2a211b;
   --jv-focus: #1f5a50;
-  --jv-victory: #6f4f16;
-  --jv-defeat: #8f2323;
-  --jv-draw: #5a4a3d;
+  --jv-victory: #2f6f63;
+  --jv-defeat: #a83a2a;
+  --jv-draw: #7a5518;
   --jv-overlay: rgba(42, 33, 27, 0.56);
   --jv-scroll-track: #e7d8bd;
   --jv-scroll-thumb: #7a5518;

@@ -58,18 +58,45 @@ export default defineComponent({
         };
       });
     },
+    etiquetasFecha(): { x: number; texto: string }[] {
+      const total = this.barras.length;
+      if (total === 0) return [];
+      const indices: number[] = [];
+      for (let indice = 0; indice <= total - 4; indice += 3) indices.push(indice);
+      const ultimo = total - 1;
+      if (indices.at(-1) !== ultimo) indices.push(ultimo);
+      return indices.flatMap((indice) => {
+        const barra = this.barras[indice];
+        return barra ? [{ x: barra.x + 9, texto: this.fechaCorta(barra.dia) }] : [];
+      });
+    },
     ancho(): number {
       return Math.max(1, this.dias.length) * PASO + 4;
     },
+    alto(): number {
+      return 92;
+    },
     base(): number {
       return BASE;
+    },
+  },
+  methods: {
+    fechaCorta(iso: string): string {
+      const [anio, mes, dia] = iso.slice(0, 10).split("-");
+      return anio && mes && dia ? `${dia}/${mes}` : iso;
     },
   },
 });
 </script>
 
 <template>
-  <svg class="actividad" :viewBox="`0 0 ${ancho} 80`" role="img" :aria-label="etiqueta" focusable="false">
+  <svg
+    class="actividad"
+    :viewBox="`0 0 ${ancho} ${alto}`"
+    role="img"
+    :aria-label="etiqueta"
+    focusable="false"
+  >
     <title>{{ etiqueta }}</title>
     <defs>
       <linearGradient :id="idGradiente" x1="0" y1="0" x2="0" y2="1">
@@ -101,6 +128,25 @@ export default defineComponent({
         rx="1"
       />
       <line class="eje" x1="0" :y1="base" :x2="ancho" :y2="base" />
+      <line
+        v-for="(fecha, indice) in etiquetasFecha"
+        :key="`marca-${indice}`"
+        class="marca-fecha"
+        :x1="fecha.x"
+        :y1="base"
+        :x2="fecha.x"
+        :y2="base + 4"
+      />
+      <text
+        v-for="(fecha, indice) in etiquetasFecha"
+        :key="`fecha-${indice}`"
+        class="etiqueta-fecha"
+        :x="fecha.x"
+        y="86"
+        text-anchor="middle"
+      >
+        {{ fecha.texto }}
+      </text>
     </g>
     <rect
       v-for="(barra, indice) in barras"
@@ -184,6 +230,18 @@ export default defineComponent({
 .eje {
   stroke: var(--jv-border-strong);
   stroke-width: 1.3;
+}
+.marca-fecha {
+  stroke: var(--jv-border-strong);
+  stroke-width: 0.9;
+  opacity: 0.8;
+}
+.etiqueta-fecha {
+  fill: var(--jv-text-soft);
+  font-family: var(--jv-font-mono);
+  font-size: 7px;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
 }
 .nivel {
   color: var(--lat-medio);

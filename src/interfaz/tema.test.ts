@@ -219,6 +219,27 @@ describe("tema", () => {
     }
   });
 
+  it("mantiene contraste AA de resultados sobre las superficies de ambos temas", () => {
+    const oscuro = declaraciones(bloque(":root {"));
+    const claro = declaraciones(bloque('[data-theme="light"]'));
+    expect(oscuro.get("--jv-victory")).toBe("#7fc7b6");
+    expect(oscuro.get("--jv-defeat")).toBe("#e07a63");
+    expect(oscuro.get("--jv-draw")).toBe("#d6b26a");
+    expect(claro.get("--jv-victory")).toBe("#2f6f63");
+    expect(claro.get("--jv-defeat")).toBe("#a83a2a");
+    expect(claro.get("--jv-draw")).toBe("#7a5518");
+    for (const tema of [oscuro, claro]) {
+      for (const resultado of ["--jv-victory", "--jv-defeat", "--jv-draw"]) {
+        for (const superficie of ["--jv-surface", "--jv-surface-2"]) {
+          expect(
+            contraste(color(tema, resultado), color(tema, superficie)),
+            `${resultado} sobre ${superficie}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
   it("personaliza las barras de desplazamiento con los tokens del tema", () => {
     expect(css).toContain("scrollbar-color: var(--jv-scroll-thumb) var(--jv-scroll-track)");
     expect(css).toContain("scrollbar-width: thin");

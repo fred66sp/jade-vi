@@ -15,7 +15,10 @@ recompone con cabecera interior compacta, opciones y previsualización del duelo
 y el botón «Comenzar el duelo», reutilizando arte existente sin recursos nuevos;
 la Academia (`jv-21`) adopta
 la composición editorial de la Biblioteca Imperial con escenario propio y el
-Progreso (`jv-22`) adopta la Sala de Honores. El refinamiento transversal
+Progreso (`jv-22`) adopta la Sala de Honores; su refinamiento visual (`jv-54`)
+consolida los colores semánticos de resultado, la evolución con niveles y
+sentido, las barras sobre escala 0–100 %, las fechas de actividad y una única
+vitrina de honores con contador. El refinamiento transversal
 (`jv-23`) corrige la navegación a 320 px y ajusta el contraste del tema claro en
 paneles de jade, cabecera del duelo y pie. El refinamiento artístico v3
 (`jv-26`) renueva la portada con una escena protagonista a ancho completo,
@@ -108,9 +111,9 @@ fichero. El contraste se ha calculado sobre los tokens de
 | `--jv-gold` | `#7a5518` | Oro envejecido y filetes; fijado para alcanzar AA sobre `--jv-bg` |
 | `--jv-lacquer` | `#1c1816` | Laca negra en piezas y contraste |
 | `--jv-focus` | `#1f5a50` | Anillo de foco visible |
-| `--jv-victory` | `#6f4f16` | Estado semántico de victoria |
-| `--jv-defeat` | `#8f2323` | Estado semántico de derrota |
-| `--jv-draw` | `#5a4a3d` | Estado semántico de tablas |
+| `--jv-victory` | `#2f6f63` | Estado semántico de victoria (jade) |
+| `--jv-defeat` | `#a83a2a` | Estado semántico de derrota (cinabrio) |
+| `--jv-draw` | `#7a5518` | Estado semántico de tablas (oro) |
 
 ### 2.2 Tema oscuro «sala de laca»
 
@@ -131,14 +134,18 @@ fichero. El contraste se ha calculado sobre los tokens de
 | `--jv-gold` | `#d6b26a` | Oro envejecido y filetes |
 | `--jv-lacquer` | `#0b1110` | Laca oscura con matiz de jade en fondos y piezas |
 | `--jv-focus` | `#9bdccf` | Anillo de foco visible |
-| `--jv-victory` | `#d6b26a` | Estado semántico de victoria |
-| `--jv-defeat` | `#ef9b87` | Estado semántico de derrota |
-| `--jv-draw` | `#c7b79d` | Estado semántico de tablas |
+| `--jv-victory` | `#7fc7b6` | Estado semántico de victoria (celadón) |
+| `--jv-defeat` | `#e07a63` | Estado semántico de derrota (cinabrio) |
+| `--jv-draw` | `#d6b26a` | Estado semántico de tablas (oro) |
 
 ### 2.3 Reglas de color
 
 - Los estados semánticos de victoria, derrota, tablas y jaque se acompañan
-  siempre de texto o símbolo además del color.
+  siempre de texto o símbolo además del color. `--jv-victory` (jade),
+  `--jv-defeat` (cinabrio) y `--jv-draw` (oro) son la fuente única de los
+  colores de resultado en el donut, la leyenda, la evolución, los chips del
+  historial y las barras; su contraste AA sobre `--jv-surface` y
+  `--jv-surface-2` se comprueba en `tema.test.ts`.
 - Las casillas del tablero alternan tonos derivados del papel y del jade,
   claramente diferenciables sin depender solo del contraste cromático; las
   coordenadas `a`–`f` y `1`–`6` son siempre legibles.
@@ -656,7 +663,7 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   recursos son locales y se respetan `prefers-reduced-motion`, foco visible y
   etiquetas accesibles.
 
-### 5.9 Progreso: Sala de Honores (`jv-22`)
+### 5.9 Progreso: Sala de Honores (`jv-22`, refinada en `jv-54`)
 
 - **Escenario propio**: la vista usa `--jv-escena-honores` (día y noche) anclada
   al borde inferior de la barra de navegación, con la clase compartida
@@ -675,19 +682,48 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   gráficos (resultados, evolución, por variante, por nivel, por modo y
   actividad) se distribuyen en una rejilla de dos columnas que se apila en una
   sola; las tarjetas de variante, nivel y modo solo aparecen cuando existen
-  partidas reales del grupo.
-- **Condecoraciones**: la vitrina superior resume las ocho condecoraciones y el
-  detalle las presenta en rejilla de cuatro, dos o una columna; la vitrina
-  compartida usa jade oscuro con borde y marco dorados en ambos temas y mantiene
-  la coherencia con la portada y con la vitrina bajo el tablero. Las conseguidas
-  usan borde y fondo dorados con estado en texto, y las bloqueadas usan borde
-  discontinuo, fondo apagado y candado, sin depender solo del color.
+  partidas reales del grupo. Los paneles usan el estilo base `.panel` sin
+  sobrescrituras de borde ad hoc.
+- **Resultados**: el donut, su leyenda y los chips del historial usan
+  `--jv-victory` (jade), `--jv-defeat` (cinabrio) y `--jv-draw` (oro) como
+  fuente única de color, siempre con texto.
+- **Evolución**: `ProgresoLinea.vue` traza hasta doce partidas reales en un SVG
+  de 360 × 116 con marco, rejillas, eje y marcas, área y polilínea en oro
+  neutro, y puntos y halos coloreados por el resultado real mediante las clases
+  `resultado-victoria`, `resultado-tablas` y `resultado-derrota`; mantiene el
+  soporte de un único punto. Las etiquetas de nivel son «Victoria», «Tablas» y
+  «Derrota»; muestra las fechas reales de inicio y fin y una flecha de sentido
+  antiguo → reciente (`progreso.evolucionSentido`, «De la más antigua a la más
+  reciente»). El `aria-label` amplía la descripción con el número de puntos, el
+  sentido y las fechas cuando existen.
+- **Barras por variante, nivel y modo**: `ProgresoBarras.vue` recibe
+  `ItemBarra` con `etiqueta`, `victorias` y `total`; la longitud de cada barra
+  es el porcentaje real redondeado, limitado a 0–100 %, y el detalle es
+  homogéneo (`victorias/total · porcentaje %`). El pie de escala marca 0 %, 50 %
+  y 100 %. Los grupos sin partidas se omiten en `VistaProgreso.vue`, y los
+  porcentajes nulos o negativos se limitan al rango 0–100.
+- **Actividad**: `ProgresoActividad.vue` muestra los 14 días reales con
+  etiquetas de fecha `dd/mm` bajo el eje cada 3 días y en el último, acompañadas
+  de marcas de eje, y conserva títulos por barra con día y número de partidas.
+- **Condecoraciones**: en Progreso se elimina la fila superior de medallones de
+  `VitrinaLogros.vue` para no duplicar las ocho condecoraciones; el bloque
+  conserva las ocho tarjetas `MedallaLogro` en rejilla de cuatro, dos o una
+  columna, con la cabecera «Vitrina de honores» (`progreso.logros`), un contador
+  dinámico `n / total` y texto accesible `n de total desbloqueadas.`. Las
+  conseguidas usan borde y fondo dorados con estado en texto, y las bloqueadas
+  usan borde discontinuo, fondo apagado y candado, sin depender solo del color.
+  `VitrinaLogros.vue` no cambia y sigue en la portada y en El duelo; la portada
+  le pasa su título propio «La Vitrina de Honores».
 - **Historial**: tabla con cabecera diferenciada, filas alternas, chips de
-  resultado con texto y color semántico, filtros y paginación; en pantallas
-  estrechas cada partida se presenta como ficha con etiquetas de columna.
+  resultado con texto y los tokens semánticos, filtros y paginación con el
+  estilo base `.boton`; en pantallas estrechas cada partida se presenta como
+  ficha con etiquetas de columna. Se elimina la nota inferior «Datos locales de
+  este navegador» y su clave `progreso.nota` en `textos.ts`.
 - Contratos de estadísticas y logros sin cambios y sin datos ficticios; los
   recursos son locales y se respetan `prefers-reduced-motion`, foco visible y
-  etiquetas accesibles.
+  etiquetas accesibles. La comprobación técnica de `jv-54` está en la sección 33
+  de [`verificacion.md`](verificacion.md); la verificación en navegador no se
+  ejecutó y la aceptación visual del PO queda pendiente.
 
 ## 6. Movimiento
 
@@ -815,8 +851,11 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   desbordamientos (sección 25 de `verificacion.md`). El refinamiento `jv-37`
   verificó la Cámara de Estrategia en 1920, 1440, 1024, 768, 390 y 320 px en
   ambos temas, con capturas, selección, jaque, turno adversario, promoción,
-  resultados y variantes (sección 26 de `verificacion.md`). La aceptación visual
-  del PO queda pendiente.
+  resultados y variantes (sección 26 de `verificacion.md`). El refinamiento de
+  Progreso (`jv-54`) está cubierto por la puerta técnica y la comprobación de
+  contraste de tokens; su verificación en navegador no se ejecutó y se declara
+  en la sección 33 de `verificacion.md`. La aceptación visual del PO queda
+  pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.

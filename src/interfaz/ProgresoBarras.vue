@@ -1,12 +1,11 @@
 <script lang="ts">
-/** Barras horizontales normalizadas al máximo o a la meta de cada fila. */
+/** Barras horizontales: porcentaje real de victorias sobre escala común 0-100 %. */
 import { defineComponent, type PropType } from "vue";
 
 export interface ItemBarra {
   readonly etiqueta: string;
-  readonly valor: number;
-  readonly meta?: number;
-  readonly detalle?: string;
+  readonly victorias: number;
+  readonly total: number;
 }
 
 export default defineComponent({
@@ -15,26 +14,16 @@ export default defineComponent({
     items: { type: Array as PropType<readonly ItemBarra[]>, required: true },
   },
   computed: {
-    maximo(): number {
-      return Math.max(1, ...this.items.map((item) => item.valor));
-    },
-    filas(): {
-      etiqueta: string;
-      valor: number;
-      detalle: string | null;
-      porcentaje: number;
-      texto: string;
-    }[] {
+    filas(): { etiqueta: string; porcentaje: number; texto: string }[] {
       return this.items.map((item) => {
-        const meta = item.meta !== undefined && item.meta > 0 ? item.meta : null;
-        const denominador = meta ?? this.maximo;
-        const porcentaje = Math.max(0, Math.min(100, (item.valor / denominador) * 100));
+        const total = Math.max(0, Number.isFinite(item.total) ? item.total : 0);
+        const victorias = Math.max(0, Number.isFinite(item.victorias) ? item.victorias : 0);
+        const porcentaje =
+          total === 0 ? 0 : Math.max(0, Math.min(100, Math.round((victorias / total) * 100)));
         return {
           etiqueta: item.etiqueta,
-          valor: item.valor,
-          detalle: item.detalle ?? null,
           porcentaje,
-          texto: meta !== null ? `${item.valor} / ${meta}` : String(item.valor),
+          texto: `${victorias}/${total} · ${porcentaje} %`,
         };
       });
     },
@@ -49,8 +38,14 @@ export default defineComponent({
       <div class="barra-pista">
         <div class="barra-relleno" :style="{ width: `${fila.porcentaje}%` }" />
       </div>
-      <span class="barra-valor">{{ fila.texto }}</span>
-      <span v-if="fila.detalle" class="barra-detalle">{{ fila.detalle }}</span>
+      <span class="barra-detalle">{{ fila.texto }}</span>
+    </div>
+    <div class="escala" aria-hidden="true">
+      <span class="escala-marcas">
+        <span>0 %</span>
+        <span>50 %</span>
+        <span>100 %</span>
+      </span>
     </div>
   </div>
 </template>
@@ -63,22 +58,28 @@ export default defineComponent({
   display: grid;
   gap: 12px;
 }
-.barra {
+.barra,
+.escala {
   display: grid;
-  grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr) auto;
+  grid-template-columns: minmax(84px, 0.9fr) minmax(0, 2.6fr);
+  column-gap: 12px;
+}
+.barra {
   align-items: center;
-  gap: 6px 12px;
+  row-gap: 4px;
 }
 .barra-etiqueta {
+  grid-column: 1;
+  grid-row: 1;
   color: var(--jv-text-soft);
   font-family: var(--jv-font);
-  font-size: 14.5px;
-  letter-spacing: 0.01em;
+  font-size: 0.9rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 .barra-pista {
-  position: relative;
+  grid-column: 2;
+  grid-row: 1;
   height: 14px;
   padding: 2px;
   background-image:
@@ -101,28 +102,32 @@ export default defineComponent({
   height: 100%;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--jv-accent-jade) 76%, white),
-    var(--jv-accent-jade) 52%,
-    color-mix(in srgb, var(--jv-accent-jade) 68%, black)
+    color-mix(in srgb, var(--jv-victory) 76%, white),
+    var(--jv-victory) 52%,
+    color-mix(in srgb, var(--jv-victory) 68%, black)
   );
   border-radius: 1px;
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
   transition: width var(--jv-dur-progreso) var(--jv-curva);
 }
-.barra-valor {
-  color: var(--jv-text);
-  font-family: var(--jv-font-mono);
-  font-size: 14.5px;
-  font-weight: 600;
-  font-variant-numeric: lining-nums tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
 .barra-detalle {
-  grid-column: 2 / -1;
+  grid-column: 2;
+  grid-row: 2;
   color: var(--jv-text-tenue);
-  font-size: 13.5px;
+  font-family: var(--jv-font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1.4;
+}
+.escala-marcas {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  color: var(--jv-text-tenue);
+  font-family: var(--jv-font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.2;
 }
 @media (prefers-reduced-motion: reduce) {
   .barra-relleno {

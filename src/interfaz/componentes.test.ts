@@ -85,24 +85,48 @@ describe("ProgresoBarras", () => {
     expect(wrapper.find(".barras").exists()).toBe(false);
   });
 
-  it("normaliza al máximo y respeta la meta cuando existe", () => {
+  it("usa el porcentaje real sobre escala 0-100 con formato homogéneo y pie de escala", () => {
     const wrapper = mount(ProgresoBarras, {
       props: {
         items: [
-          { etiqueta: "Fácil", valor: 5 },
-          { etiqueta: "Difícil", valor: 10 },
-          { etiqueta: "Experto", valor: 2, meta: 10, detalle: "2 de 10" },
+          { etiqueta: "Fácil", victorias: 1, total: 4 },
+          { etiqueta: "Difícil", victorias: 3, total: 4 },
+          { etiqueta: "Experto", victorias: 2, total: 10 },
         ],
       },
     });
     const rellenos = wrapper.findAll(".barra-relleno");
     expect(rellenos).toHaveLength(3);
-    expect(rellenos[0]?.attributes("style")).toContain("width: 50%");
-    expect(rellenos[1]?.attributes("style")).toContain("width: 100%");
+    expect(rellenos[0]?.attributes("style")).toContain("width: 25%");
+    expect(rellenos[1]?.attributes("style")).toContain("width: 75%");
     expect(rellenos[2]?.attributes("style")).toContain("width: 20%");
     expect(wrapper.text()).toContain("Fácil");
-    expect(wrapper.text()).toContain("2 / 10");
-    expect(wrapper.text()).toContain("2 de 10");
+    expect(wrapper.text()).toContain("1/4 · 25 %");
+    expect(wrapper.text()).toContain("3/4 · 75 %");
+    expect(wrapper.text()).toContain("2/10 · 20 %");
+    const escala = wrapper.get(".escala").text();
+    expect(escala).toContain("0 %");
+    expect(escala).toContain("50 %");
+    expect(escala).toContain("100 %");
+  });
+
+  it("limpia porcentajes nulos y limita la barra al rango 0-100", () => {
+    const wrapper = mount(ProgresoBarras, {
+      props: {
+        items: [
+          { etiqueta: "Sin partidas", victorias: 0, total: 0 },
+          { etiqueta: "Exceso", victorias: 5, total: 2 },
+          { etiqueta: "Negativo", victorias: -2, total: 4 },
+        ],
+      },
+    });
+    const rellenos = wrapper.findAll(".barra-relleno");
+    expect(rellenos[0]?.attributes("style")).toContain("width: 0%");
+    expect(rellenos[1]?.attributes("style")).toContain("width: 100%");
+    expect(rellenos[2]?.attributes("style")).toContain("width: 0%");
+    expect(wrapper.text()).toContain("0/0 · 0 %");
+    expect(wrapper.text()).toContain("5/2 · 100 %");
+    expect(wrapper.text()).toContain("0/4 · 0 %");
   });
 });
 
@@ -118,14 +142,45 @@ describe("ProgresoLinea", () => {
     expect(svg.attributes("role")).toBe("img");
     expect(svg.attributes("aria-label")).toContain("Evolución");
     expect(svg.attributes("aria-label")).toContain("3");
+    expect(svg.attributes("aria-label")).toContain("De la más antigua a la más reciente");
     expect(wrapper.find("polyline.trazo").exists()).toBe(true);
     expect(wrapper.find("path.area").exists()).toBe(true);
     expect(wrapper.find("line.eje").exists()).toBe(true);
   });
 
+  it("identifica los niveles, colorea los puntos por resultado real e indica fechas y sentido", () => {
+    const wrapper = mount(ProgresoLinea, {
+      props: {
+        puntos: [1, 0.5, 0],
+        resultados: ["victoria", "tablas", "derrota"] as const,
+        fechaInicio: "01/12 12:00",
+        fechaFin: "03/12 12:00",
+        etiqueta: "Evolución",
+      },
+    });
+    const svg = wrapper.get("svg");
+    expect(svg.text()).toContain("Victoria");
+    expect(svg.text()).toContain("Tablas");
+    expect(svg.text()).toContain("Derrota");
+    expect(svg.text()).toContain("01/12 12:00");
+    expect(svg.text()).toContain("03/12 12:00");
+    expect(wrapper.find(".flecha-tiempo").exists()).toBe(true);
+    const puntos = wrapper.findAll("circle.punto-linea");
+    expect(puntos).toHaveLength(3);
+    expect(puntos[0]?.classes()).toContain("resultado-victoria");
+    expect(puntos[1]?.classes()).toContain("resultado-tablas");
+    expect(puntos[2]?.classes()).toContain("resultado-derrota");
+    const etiqueta = svg.attributes("aria-label") ?? "";
+    expect(etiqueta).toContain("De la más antigua a la más reciente");
+    expect(etiqueta).toContain("De 01/12 12:00 a 03/12 12:00");
+  });
+
   it("soporta un único punto", () => {
-    const wrapper = mount(ProgresoLinea, { props: { puntos: [0.75], etiqueta: "Evolución" } });
+    const wrapper = mount(ProgresoLinea, {
+      props: { puntos: [0.75], resultados: ["victoria"], etiqueta: "Evolución" },
+    });
     expect(wrapper.findAll("circle.punto")).toHaveLength(1);
+    expect(wrapper.get("circle.punto").classes()).toContain("resultado-victoria");
     expect(wrapper.find("polyline").exists()).toBe(false);
     expect(wrapper.get("svg").attributes("aria-label")).toContain("1 puntos");
   });
@@ -153,6 +208,14 @@ describe("ProgresoActividad", () => {
     expect(primera.attributes("aria-label")).toContain("2026-12-01");
     expect(Number(ultima.attributes("height"))).toBeGreaterThan(Number(primera.attributes("height")));
     expect(Number(ultima.attributes("opacity"))).toBeGreaterThan(Number(primera.attributes("opacity")));
+    expect(wrapper.findAll("text.etiqueta-fecha").map((etiqueta) => etiqueta.text())).toEqual([
+      "01/12",
+      "04/12",
+      "07/12",
+      "10/12",
+      "14/12",
+    ]);
+    expect(wrapper.findAll("line.marca-fecha")).toHaveLength(5);
   });
 });
 
@@ -267,9 +330,9 @@ describe("VitrinaLogros", () => {
     const wrapper = mount(VitrinaLogros, {
       props: { logros: logros(["primera_victoria", "racha_tres"]), desbloqueados: 2 },
     });
-    expect(wrapper.get(".vitrina-titulo").text().toLowerCase()).toBe("condecoraciones");
+    expect(wrapper.get(".vitrina-titulo").text().toLowerCase()).toBe("vitrina de honores");
     expect(wrapper.find(".vitrina-subtitulo").exists()).toBe(false);
-    expect(wrapper.attributes("aria-label")).toBe("Condecoraciones");
+    expect(wrapper.attributes("aria-label")).toBe("Vitrina de honores");
     expect(wrapper.get(".vitrina-contador").text()).toContain("2 / 8");
     const items = wrapper.findAll(".vitrina-logro");
     expect(items).toHaveLength(8);

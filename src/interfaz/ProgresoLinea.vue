@@ -1,19 +1,33 @@
 <script lang="ts">
-/** Evolución en polilínea de cobre sobre pergamino; admite series de un punto. */
+/** Evolución cronológica: niveles de resultado, puntos reales y sentido antiguo → reciente. */
 import { defineComponent, type PropType } from "vue";
+import type { Resultado } from "../dominio/index.ts";
+import { t } from "./textos.ts";
 
 let siguienteId = 0;
 
-const ANCHO = 300;
-const ALTO = 110;
-const MARGEN = 10;
-const BASE = ALTO - MARGEN;
+const ANCHO = 360;
+const ALTO = 116;
+const MARGEN_IZQ = 48;
+const MARGEN_DER = 12;
+const MARGEN_SUP = 12;
+const BASE = 88;
+const ALTO_TRAZADO = BASE - MARGEN_SUP;
+
+interface Nivel {
+  readonly clave: Resultado;
+  readonly etiqueta: string;
+  readonly y: number;
+}
 
 export default defineComponent({
   name: "ProgresoLinea",
   props: {
     puntos: { type: Array as PropType<readonly number[]>, required: true },
     etiqueta: { type: String, required: true },
+    resultados: { type: Array as PropType<readonly Resultado[]>, default: () => [] },
+    fechaInicio: { type: String, default: "" },
+    fechaFin: { type: String, default: "" },
   },
   data() {
     siguienteId += 1;
@@ -25,9 +39,11 @@ export default defineComponent({
     },
     coordenadas(): { x: number; y: number }[] {
       const total = this.depurados.length;
+      const anchoTrazado = ANCHO - MARGEN_IZQ - MARGEN_DER;
       return this.depurados.map((valor, indice) => {
-        const x = total <= 1 ? ANCHO / 2 : MARGEN + (indice / (total - 1)) * (ANCHO - MARGEN * 2);
-        const y = BASE - valor * (BASE - MARGEN);
+        const x =
+          total <= 1 ? MARGEN_IZQ + anchoTrazado / 2 : MARGEN_IZQ + (indice / (total - 1)) * anchoTrazado;
+        const y = BASE - valor * ALTO_TRAZADO;
         return { x, y };
       });
     },
@@ -44,12 +60,19 @@ export default defineComponent({
     },
     marcas(): { x1: number; x2: number; y1: number; y2: number }[] {
       return [0, 0.25, 0.5, 0.75, 1].map((fraccion) => {
-        const x = MARGEN + fraccion * (ANCHO - MARGEN * 2);
+        const x = MARGEN_IZQ + fraccion * (ANCHO - MARGEN_IZQ - MARGEN_DER);
         return { x1: x, x2: x, y1: BASE, y2: BASE + 4 };
       });
     },
     rejillas(): number[] {
-      return [10, 32.5, 55, 77.5];
+      return [1, 0.75, 0.5, 0.25].map((fraccion) => BASE - fraccion * ALTO_TRAZADO);
+    },
+    niveles(): Nivel[] {
+      return [
+        { clave: "victoria", etiqueta: t("progreso.resultado.victoria"), y: BASE - ALTO_TRAZADO },
+        { clave: "tablas", etiqueta: t("progreso.resultado.tablas"), y: BASE - ALTO_TRAZADO / 2 },
+        { clave: "derrota", etiqueta: t("progreso.resultado.derrota"), y: BASE },
+      ];
     },
     idGradiente(): string {
       return `linea-grad-${this.uid}`;
@@ -63,14 +86,36 @@ export default defineComponent({
     alto(): number {
       return ALTO;
     },
-    margen(): number {
-      return MARGEN;
+    margenIzq(): number {
+      return MARGEN_IZQ;
+    },
+    margenDer(): number {
+      return MARGEN_DER;
+    },
+    centro(): number {
+      return (MARGEN_IZQ + ANCHO - MARGEN_DER) / 2;
     },
     descripcion(): string {
-      return `${this.etiqueta}: ${this.puntos.length} puntos`;
+      const sentido = t("progreso.evolucionSentido");
+      const fechas = this.fechaInicio && this.fechaFin ? ` De ${this.fechaInicio} a ${this.fechaFin}.` : "";
+      return `${this.etiqueta}: ${this.puntos.length} puntos. ${sentido}.${fechas}`;
     },
     puntoUnico(): { x: number; y: number } | null {
       return this.puntos.length === 1 ? (this.coordenadas[0] ?? null) : null;
+    },
+    claseUnico(): string {
+      return this.claseResultado(0);
+    },
+    mostrarFlecha(): boolean {
+      return Boolean(this.fechaInicio && this.fechaFin && this.fechaInicio !== this.fechaFin);
+    },
+  },
+  methods: {
+    claseResultado(indice: number): string {
+      const resultado = this.resultados[indice];
+      return resultado === "victoria" || resultado === "tablas" || resultado === "derrota"
+        ? `resultado-${resultado}`
+        : "resultado-neutral";
     },
   },
 });
@@ -88,8 +133,8 @@ export default defineComponent({
     <title>{{ etiqueta }}</title>
     <defs>
       <linearGradient :id="idGradiente" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" class="parada-acento" />
-        <stop offset="100%" class="parada-cobre" />
+        <stop offset="0%" class="parada-superior" />
+        <stop offset="100%" class="parada-inferior" />
       </linearGradient>
     </defs>
     <rect class="marco" x="1" y="1" :width="ancho - 2" :height="alto - 2" rx="3" />
@@ -98,13 +143,26 @@ export default defineComponent({
         v-for="(y, indice) in rejillas"
         :key="indice"
         class="rejilla"
-        :x1="margen"
+        :x1="margenIzq"
         :y1="y"
-        :x2="ancho - margen"
+        :x2="ancho - margenDer"
         :y2="y"
       />
     </g>
-    <line class="eje" :x1="margen" :y1="base" :x2="ancho - margen" :y2="base" />
+    <g class="niveles" aria-hidden="true">
+      <text
+        v-for="nivel in niveles"
+        :key="nivel.clave"
+        class="nivel-etiqueta"
+        :class="`nivel-${nivel.clave}`"
+        :x="margenIzq - 6"
+        :y="nivel.y + 2.8"
+        text-anchor="end"
+      >
+        {{ nivel.etiqueta }}
+      </text>
+    </g>
+    <line class="eje" :x1="margenIzq" :y1="base" :x2="ancho - margenDer" :y2="base" />
     <g aria-hidden="true">
       <line
         v-for="(marca, indice) in marcas"
@@ -139,6 +197,7 @@ export default defineComponent({
         v-for="(punto, indice) in coordenadas"
         :key="`halo-${indice}`"
         class="punto-halo"
+        :class="claseResultado(indice)"
         :cx="punto.x"
         :cy="punto.y"
         r="5.4"
@@ -147,14 +206,30 @@ export default defineComponent({
         v-for="(punto, indice) in coordenadas"
         :key="indice"
         class="punto-linea"
+        :class="claseResultado(indice)"
         :cx="punto.x"
         :cy="punto.y"
         r="2.3"
       />
     </g>
     <g v-if="puntoUnico">
-      <circle class="punto-halo" :cx="puntoUnico.x" :cy="puntoUnico.y" r="8" aria-hidden="true" />
-      <circle class="punto" :cx="puntoUnico.x" :cy="puntoUnico.y" r="4" />
+      <circle
+        class="punto-halo"
+        :class="claseUnico"
+        :cx="puntoUnico.x"
+        :cy="puntoUnico.y"
+        r="8"
+        aria-hidden="true"
+      />
+      <circle class="punto" :class="claseUnico" :cx="puntoUnico.x" :cy="puntoUnico.y" r="4" />
+    </g>
+    <g v-if="fechaInicio || fechaFin" class="fechas" aria-hidden="true">
+      <text class="eje-fecha" :x="margenIzq" y="108" text-anchor="start">{{ fechaInicio }}</text>
+      <g v-if="mostrarFlecha" class="flecha-tiempo">
+        <line :x1="centro - 10" y1="105" :x2="centro + 10" y2="105" />
+        <polyline :points="`${centro + 5},100.5 ${centro + 10},105 ${centro + 5},109.5`" />
+      </g>
+      <text class="eje-fecha" :x="ancho - margenDer" y="108" text-anchor="end">{{ fechaFin }}</text>
     </g>
   </svg>
 </template>
@@ -186,34 +261,74 @@ export default defineComponent({
   stroke-width: 1.2;
   opacity: 0.8;
 }
-.parada-acento {
-  stop-color: var(--jv-accent-jade);
-  stop-opacity: 0.26;
+.nivel-etiqueta,
+.eje-fecha {
+  fill: var(--jv-text-soft);
+  font-family: var(--jv-font-mono);
+  font-size: 8px;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
 }
-.parada-cobre {
-  stop-color: var(--jv-accent-cinnabar);
+.nivel-etiqueta {
+  font-weight: 600;
+}
+.parada-superior {
+  stop-color: var(--jv-gold);
+  stop-opacity: 0.24;
+}
+.parada-inferior {
+  stop-color: var(--jv-gold);
   stop-opacity: 0.02;
 }
 .trazo-halo {
-  stroke: var(--jv-accent-cinnabar);
+  stroke: var(--jv-gold);
   stroke-width: 6.5;
   opacity: 0.16;
 }
 .trazo {
-  stroke: var(--jv-accent-cinnabar);
+  stroke: var(--jv-gold);
   stroke-width: 2.4;
 }
+.flecha-tiempo line,
+.flecha-tiempo polyline {
+  fill: none;
+  stroke: var(--jv-text-tenue);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .punto-halo {
-  fill: var(--jv-accent-cinnabar);
+  fill: var(--jv-draw);
   opacity: 0.2;
 }
 .punto,
 .punto-linea {
-  fill: var(--jv-accent-cinnabar);
+  fill: var(--jv-draw);
   stroke: var(--jv-surface);
   stroke-width: 1;
 }
 .punto {
   stroke-width: 1.2;
+}
+.punto-halo.resultado-victoria {
+  fill: var(--jv-victory);
+}
+.punto-halo.resultado-derrota {
+  fill: var(--jv-defeat);
+}
+.punto-halo.resultado-tablas {
+  fill: var(--jv-draw);
+}
+.punto.resultado-victoria,
+.punto-linea.resultado-victoria {
+  fill: var(--jv-victory);
+}
+.punto.resultado-derrota,
+.punto-linea.resultado-derrota {
+  fill: var(--jv-defeat);
+}
+.punto.resultado-tablas,
+.punto-linea.resultado-tablas {
+  fill: var(--jv-draw);
 }
 </style>

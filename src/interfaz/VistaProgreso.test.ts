@@ -5,6 +5,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { IDS_LOGROS, type Logro, type RegistroPartida } from "../progresion/index.ts";
 import { imagenCondecoracion } from "./arte.ts";
+import { formatearFecha } from "./formato.ts";
 import ProgresoLinea from "./ProgresoLinea.vue";
 import VistaProgreso from "./VistaProgreso.vue";
 
@@ -149,7 +150,29 @@ describe("VistaProgreso con historial real", () => {
 
     const linea = app.findComponent(ProgresoLinea);
     expect(linea.props("puntos")).toEqual([0, 1, 1, 1, 0.5, 0, 1, 1, 1, 0]);
+    expect(linea.props("resultados")).toEqual([
+      "derrota",
+      "victoria",
+      "victoria",
+      "victoria",
+      "tablas",
+      "derrota",
+      "victoria",
+      "victoria",
+      "victoria",
+      "derrota",
+    ]);
+    const primero = HISTORIAL[0];
+    const ultimo = HISTORIAL.at(-1);
+    expect(primero && ultimo).toBeTruthy();
+    expect(linea.props("fechaInicio")).toBe(formatearFecha(primero?.fecha ?? ""));
+    expect(linea.props("fechaFin")).toBe(formatearFecha(ultimo?.fecha ?? ""));
     expect(linea.props("etiqueta")).toBe("Evolución");
+    const puntosLinea = app.findAll(".linea circle.punto-linea");
+    expect(puntosLinea).toHaveLength(10);
+    expect(puntosLinea[0]?.classes()).toContain("resultado-derrota");
+    expect(puntosLinea[1]?.classes()).toContain("resultado-victoria");
+    expect(puntosLinea[4]?.classes()).toContain("resultado-tablas");
 
     expect(app.findAll("rect.barra-actividad")).toHaveLength(14);
     const actividad = app.get(".actividad svg");
@@ -170,32 +193,44 @@ describe("VistaProgreso con historial real", () => {
     const app = montar({ historial: HISTORIAL, logros: [], hoy: "2026-12-10" });
     const variante = textoBloque(app, "Por variante");
     expect(variante).toContain("Imperial");
+    expect(variante).toContain("4/8 · 50 %");
     expect(variante).toContain("Caballería");
+    expect(variante).toContain("2/2 · 100 %");
     expect(variante).not.toContain("Los Álamos");
 
     const nivel = textoBloque(app, "Por nivel");
     expect(nivel).toContain("Fácil");
+    expect(nivel).toContain("1/2 · 50 %");
     expect(nivel).toContain("Normal");
+    expect(nivel).toContain("4/6 · 67 %");
     expect(nivel).toContain("Experto");
+    expect(nivel).toContain("1/2 · 50 %");
     expect(nivel).not.toContain("Principiante");
     expect(nivel).not.toContain("Difícil");
 
     const modo = textoBloque(app, "Por modo");
     expect(modo).toContain("Clásica");
+    expect(modo).toContain("2/5 · 40 %");
     expect(modo).toContain("Rápida");
+    expect(modo).toContain("2/2 · 100 %");
     expect(modo).toContain("Mejor de tres");
+    expect(modo).toContain("2/3 · 67 %");
     expect(modo).not.toContain("Entrenamiento");
   });
 
-  it("pinta la vitrina y el detalle con las ocho condecoraciones y su estado real", () => {
+  it("pinta las ocho condecoraciones detalladas sin duplicar la fila de medallones", () => {
     const app = montar({ historial: HISTORIAL, logros: [], hoy: "2026-12-10" });
-    expect(app.findAll(".vitrina-logro")).toHaveLength(8);
+    expect(app.find(".vitrina").exists()).toBe(false);
+    expect(app.findAll(".vitrina-logro")).toHaveLength(0);
     const medallas = app.findAll(".medallas-detalle .medalla");
     expect(medallas).toHaveLength(8);
     expect(app.findAll(".medallas-detalle .medalla.desbloqueada")).toHaveLength(7);
     expect(app.findAll(".medallas-detalle .medalla.bloqueada")).toHaveLength(1);
-    expect(app.findAll(".vitrina-logro.bloqueada")).toHaveLength(1);
-    expect(app.get(".vitrina-contador").text()).toContain("7 / 8");
+    const cabecera = app.get(".logros .logros-cabecera");
+    expect(cabecera.get("h2").text()).toBe("Vitrina de honores");
+    expect(cabecera.get(".logros-contador").text()).toBe("7 / 8");
+    expect(cabecera.get(".logros-contador").attributes("aria-hidden")).toBe("true");
+    expect(cabecera.text()).toContain("7 de 8 desbloqueadas.");
     const nombres = medallas.map((medalla) => medalla.get(".medalla-nombre").text());
     expect(nombres).toEqual([
       "Primera victoria",
@@ -246,6 +281,9 @@ describe("VistaProgreso con historial real", () => {
     const indicador = app.get(".pagina");
     expect(indicador.attributes("aria-live")).toBe("polite");
     expect(indicador.text()).toBe("Página 1 de 2");
+
+    expect(app.find(".nota").exists()).toBe(false);
+    expect(app.text()).not.toContain("Datos locales de este navegador");
 
     await siguiente?.trigger("click");
     expect(app.findAll(".tabla-historial tbody tr")).toHaveLength(2);

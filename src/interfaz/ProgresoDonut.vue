@@ -71,9 +71,9 @@ export default defineComponent({
   },
   methods: {
     colorArco(clave: string): string {
-      if (clave === "victorias") return "var(--jv-accent-jade)";
+      if (clave === "victorias") return "var(--jv-victory)";
       if (clave === "derrotas") return "var(--jv-defeat)";
-      return "var(--jv-gold)";
+      return "var(--jv-draw)";
     },
   },
 });
