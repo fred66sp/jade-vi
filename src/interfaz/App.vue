@@ -71,11 +71,13 @@ import { crearAlmacenLocal } from "./almacen-local.ts";
 import {
   imagenCondecoracion,
   imagenPieza,
+  MEDALLON_CABECERA,
   RETRATO_MEDALLON_PERSONAJE,
   RETRATO_MEDALLON_RIVAL,
   RETRATO_PERSONAJE,
   RETRATO_RIVAL,
 } from "./arte.ts";
+import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
 import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
@@ -170,6 +172,7 @@ export default defineComponent({
   name: "AppJadeVi",
   components: {
     Academia,
+    CabeceraSeccion,
     Icono,
     PreparacionPartida,
     TableroAjedrez,
@@ -178,6 +181,7 @@ export default defineComponent({
   },
   data() {
     return {
+      medallones: MEDALLON_CABECERA,
       vista: "inicio" as Vista,
       leccionAcademia: null as string | null,
       academiaVersion: 0,
@@ -1511,7 +1515,10 @@ export default defineComponent({
     <main
       id="contenido-principal"
       class="vistas"
-      :class="{ 'vistas-inicio': vista === 'inicio', 'vistas-juego': vista === 'juego' }"
+      :class="{
+        'vistas-inicio': vista === 'inicio',
+        'vistas-juego': vista === 'juego',
+      }"
     >
       <!-- Portada editorial: escena protagonista, identidad, caminos, variantes y vitrina -->
       <div v-if="vista === 'inicio'" class="inicio">
@@ -1942,11 +1949,12 @@ export default defineComponent({
       >
         <div class="vista-configuracion-escena escena-ambiental" aria-hidden="true" />
         <div class="contenedor">
-          <header class="vista-cabecera panel">
-            <p class="etiqueta">{{ texto("config.capitulo") }}</p>
-            <h1 id="titulo-configuracion">{{ texto("config.titulo") }}</h1>
-            <p>{{ texto("config.descripcion") }}</p>
-          </header>
+          <CabeceraSeccion
+            id-titulo="titulo-configuracion"
+            :titulo="texto('config.titulo')"
+            :descripcion="texto('config.descripcion')"
+            :medallon="medallones.configuracion"
+          />
           <PreparacionPartida
             :preferencias="preferencias"
             @cambiar="cambiarPreferencias"
@@ -2423,7 +2431,10 @@ export default defineComponent({
 
     <footer
       class="pie"
-      :class="{ 'pie-inicio': vista === 'inicio', 'pie-juego': vista === 'juego' }"
+      :class="{
+        'pie-inicio': vista === 'inicio',
+        'pie-juego': vista === 'juego',
+      }"
       :inert="modal !== null ? 'true' : undefined"
     >
       <div class="pie-composicion">
@@ -3895,6 +3906,10 @@ p {
   min-width: 0;
   color: var(--jv-text);
 }
+.vista-configuracion .contenedor {
+  display: grid;
+  gap: clamp(0.75rem, 1.5vw, 1rem);
+}
 .vista-configuracion-escena {
   background: var(--jv-escena-honores) center top / cover no-repeat;
 }
@@ -3902,47 +3917,6 @@ p {
 .vista-configuracion *::before,
 .vista-configuracion *::after {
   min-width: 0;
-}
-.vista-cabecera {
-  display: grid;
-  gap: 0.55rem;
-  margin-bottom: clamp(1rem, 2.2vw, 1.6rem);
-  padding: clamp(1rem, 2.6vw, 1.8rem);
-  border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
-  background:
-    var(--jv-grano),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
-      var(--jv-jade-panel-2) 54%,
-      var(--jv-jade-panel-3) 100%
-    );
-  background-blend-mode: soft-light, normal;
-  color: var(--jv-jade-panel-text);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
-    inset 0 0 28px rgba(0, 0, 0, 0.32),
-    var(--jv-shadow-soft);
-}
-.vista-cabecera .etiqueta {
-  margin: 0;
-  color: var(--jv-jade-panel-text-soft);
-}
-.vista-cabecera h1 {
-  margin: 0;
-  background-image: var(--jv-title-gradient-inverse);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: var(--jv-jade-panel-text);
-  font-family: var(--jv-font-display);
-  font-size: clamp(1.4rem, 2.7vw, 1.95rem);
-  line-height: var(--jv-leading-display);
-  -webkit-text-fill-color: transparent;
-}
-.vista-cabecera p:not(.etiqueta) {
-  margin: 0;
-  color: var(--jv-jade-panel-text-soft);
-  font-style: italic;
 }
 
 .vista-juego {

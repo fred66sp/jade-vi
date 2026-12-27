@@ -1676,3 +1676,272 @@ preexistentes); `npm run build` correcto (`index-Cyzj6M4L.css` 156,36 kB,
 
 Límites: la aceptación visual final y cualquier integración o publicación
 quedan pendientes de confirmación del PO.
+
+## 31. Rediseño visual de la sección Configuración (`jv-42`)
+
+Fecha: 2026-12-27. Alcance: sección Configuración de `src/interfaz/App.vue`
+(solo `.vista-configuracion`, los modificadores `.vistas-configuracion` y
+`.pie-configuracion` y sus estilos, sin tocar otras vistas),
+`src/interfaz/PreparacionPartida.vue`, `src/interfaz/textos.ts` (claves
+`config.empezar` «Comenzar el duelo», `config.previa`, `config.nivel`,
+`config.descripcion`, nuevas `config.activado`, `config.desactivado`,
+`config.resumen.variante/modalidad/dificultad/color` y `personaje.<id>.previa`
+para los cinco personajes; se conserva `personaje.<id>.desc` para la portada),
+pruebas en `src/interfaz/PreparacionPartida.test.ts` (12 pruebas),
+`src/interfaz/App.test.ts` (39 pruebas) y `src/interfaz/textos.test.ts`
+(9 pruebas), y documentación (`docs/DESIGN.md`, `docs/art-inventory.md`). Sin
+cambios en reglas, motor, IA, dominio, persistencia, progresión, dependencias
+ni recursos gráficos: no se añade arte y se reutilizan piezas blancas y
+`negras-rey.webp`, los diez retratos, texturas `jade`, `cinabrio` y `madera`,
+`esquina.svg`, `duelo/boton-jade.webp`, grano CSS y tokens de `tema.css`; los
+ornamentos preparados sin consumo (`cartela`, `dragon`, `borla`, `ondas`,
+`bambu`, `oro`) no se usan.
+
+- **Cabecera y composición**: cabecera interior compacta de 44 px de alto
+  (antes ~145 px) con etiqueta «Capítulo II · Preparativos», título «Prepara la
+  partida» en Takashi Japan dorado y descripción en línea a la derecha (se
+  envuelve en 720 px o menos), en un contenedor propio de hasta 1320 px. Dos
+  columnas por encima de 1140 px (opciones `1.1fr`, previsualización `0.85fr`)
+  y una sola columna en 1140 px o menos; todos los ajustes en una única
+  pantalla, sin asistentes. Paneles de jade (`--jv-jade-panel-*`,
+  `--jv-textura-jade`, esquinas `esquina.svg`, filete dorado) y panel de
+  adversarios en laca cinabrio con los valores de la portada
+  (`#742821`/`#521814`/`#320c0a`, texto `#fbf0dd`/`#f0d9be`, oro `#f3d89a`,
+  `--jv-textura-cinabrio`).
+- **Variantes**: tres tarjetas homogéneas (Imperial, Caballería, Los Álamos)
+  con seis piezas blancas originales en el orden de
+  `VARIANTES[id].filaPrincipal` (`RNBQKR`, `RNBQKN`, `RNQKNR`), nombre,
+  descripción, chips de fila principal y promociones, y chip «◆ Seleccionado»
+  con marco dorado en la elegida; sin `TableroAjedrez` dentro de las tarjetas.
+- **Color**: tres tarjetas homogéneas con rey blanco, rey negro y ambos reyes
+  (`imagenPieza`) y el aviso «Las blancas mueven siempre primero, elijas el
+  color que elijas.»; por encima de 1060 px las piezas crecen para llenar el
+  panel (hueco medido de 16 px a 1440 px).
+- **Modo**: cuatro tarjetas 2×2 en escritorio (una columna hasta 460 px) con
+  los iconos existentes de `Icono.vue` (`clasica`, `rapida`, `mejor_de_tres`,
+  `entrenamiento`), descripción y nota de serie solo en `mejor_de_tres`.
+- **Personajes y adversarios**: paneles de jade y cinabrio con los diez
+  retratos existentes (434 × 362, `img.retrato-opcion`, `alt` originales) en
+  tarjetas uniformes; selección con marco dorado, distintivo ◆ y texto
+  accesible «Seleccionado». Personaje con retrato y nombre; adversario con
+  nombre y nivel visible. La previa usa `personaje.<id>.previa` y chip de nivel
+  con `nivel.<id>.desc`.
+- **Previsualización del duelo** (`aside.resumen`): retratos enfrentados de
+  jade (jugador) y cinabrio (adversario) con sello ◆ central, un único
+  `TableroAjedrez` de solo lectura y compacto (`crearEstadoInicial(variante)`,
+  orientación según color, 340 px de ancho máximo en escritorio dentro de
+  `.previa-tablero` de 360 px), resumen con variante, modalidad, dificultad y
+  color, turno inicial («Empiezan: Tú / La máquina / Se sortea») y botón
+  principal «Comenzar el duelo» con material `--jv-boton-jade` (`border-image`
+  con `slice 20 fill`, borde de 12 px, como `.juego-acciones .boton`). Sticky
+  en escritorio solo con `@media (min-width: 1141px) and (min-height: 860px)`
+  y `top: 0.75rem`.
+- **Ajustes generales**: interruptores accesibles
+  `input[type=checkbox][role=switch][name=ayudas|sonido]` con pista, bola y
+  texto Activado/Desactivado; selector segmentado de apariencia con radios
+  `name="apariencia"` (`""`/`light`/`dark`), sincronizados con `App.vue`
+  (`cambiarPreferencias`, cabecera global). Etiquetas de 0.6 rem o mayores y
+  estados unificados de selección, `focus-within`/`focus-visible` (`outline`
+  de 3 px), hover y active.
+
+Verificación en navegador (Chromium headless, `playwright-cli` 0.1.23, sesión
+`jade-config` con perfil en memoria, origen `http://localhost:5174` servido con
+`./serve-web.sh`; autorización explícita del PO):
+
+- **Anchos y temas**: 1440 × 900, 1024 × 900, 768 × 1024, 390 × 844 y
+  320 × 640 px en tema claro y oscuro. Sin desbordamiento horizontal en los
+  10 casos (`scrollWidth == clientWidth`). Alturas de documento, iguales en claro
+  y oscuro: 1440: 1750 px; 1024: 2601 px; 768: 2795 px; 390: 4043 px;
+  320: 4116 px.
+- **1440 × 900**: cabecera de 44 px; panel de color de 254 px de alto con la
+  nota a 16 px del borde interior inferior; `.tablero` de la previa 340 × 340
+  px; `.previa-tablero` 360 × 360 px; `.resumen` de 822 px de alto y
+  `position: sticky` con top 12 px al desplazarse; la última sección termina en
+  y = 1460 y el pie empieza en y = 1476 (16 px).
+- **Puntos de ruptura**: en 1920, 1366, 1280, 1150 y 1141 px se mantienen dos
+  columnas y no se parten nombres; en 1060, 700, 460 y 360 px hay una sola
+  columna; sin desbordamiento en todos.
+- **Funcional**: cambiar variante a Caballería, color a Negras, modo a Mejor de
+  tres, personaje a La Ingeniera y nivel a Experto actualizó de inmediato la
+  previa: resumen `["Caballería","Mejor de tres","Experto","Negras"]`,
+  previos «La Ingeniera»/«La Emperatriz», retratos
+  `/art/jade-vi/retratos/ingeniera.webp` y
+  `/art/jade-vi/retratos/emperatriz.webp`, 24 piezas en el tablero y nota de
+  serie visible; el aviso de color permanece.
+- **Interruptores y tema**: desactivar ayudas y sonido cambió `checked` a
+  `false`, `aria-checked` a `"false"` y el texto a «Desactivado»; el botón
+  global Sonido de la cabecera pasó a `aria-pressed="false"`. El segmentado
+  Clara aplicó `data-theme="light"`. `localStorage` en
+  `jade-vi.preferencias` guardó `{"version":1,"datos":{"apariencia":"light","sonido":false,"nivel":"experto","modo":"mejor_de_tres","variante":"caballeria","color":"negras","ayudas":false,"personaje":"ingeniera"}}`.
+  Tras recargar se conservaron variante, color, modo, personaje, nivel,
+  ayudas, sonido y apariencia, y la previa mostró La Ingeniera / La Emperatriz
+  y el resumen correcto.
+- **Teclado**: al enfocar `input[name="ayudas"]` la etiqueta `.interruptor`
+  presenta `outline` de `3px solid rgb(253, 243, 220)`; pulsar `Espacio` activó
+  ayudas (`checked` `true`, `aria-checked` `"true"`). Al enfocar la radio de
+  apariencia `light` y pulsar Flecha derecha pasó a `dark` con
+  `data-theme="dark"`.
+- **Arranque**: pulsar «Comenzar el duelo» abrió «El duelo» con los chips
+  «Caballería · Mejor de tres · Experto · Color: Negras», jugador «La
+  Ingeniera», rival «La Emperatriz», retratos medallón
+  `/art/jade-vi/retratos/medallones/ingeniera.webp` y
+  `/art/jade-vi/retratos/medallones/emperatriz.webp`, y tablero presentes.
+- **Recursos y consola**: las 34 imágenes de `.preparacion` cargan
+  (`naturalWidth > 0`): 10 retratos, 18 piezas de variante (3 × 6), 4 piezas de
+  color (1 + 1 + 2) y 2 retratos de la previa. Consola con 9 mensajes, 0 errores
+  y 0 avisos.
+
+Capturas comparativas (mismo tamaño, tema y configuración por defecto antes y
+después):
+
+- Antes: `/tmp/opencode/capturas-configuracion/antes/{1440,1024,768,390,320}-{claro,oscuro}-completa.png`
+  y `/tmp/opencode/capturas-configuracion/antes/1440-claro-viewport.png`.
+- Después: `/tmp/opencode/capturas-configuracion/despues/{1440,1024,768,390,320}-{claro,oscuro}-completa.png`
+  y capturas de viewport `1440-claro-viewport-top.png`,
+  `1440-claro-viewport-scroll.png`, `1366x768-claro-viewport.png`,
+  `1366x768-claro-viewport-scroll.png`, `390-claro-viewport-medio.png` y
+  `390-claro-viewport-previa.png` en el mismo directorio.
+- Referencia de la portada: `/tmp/opencode/capturas-configuracion/portada-1440-claro.png`.
+
+Puerta técnica ejecutada el 2026-12-27 desde la raíz del proyecto:
+
+| Comprobación | Comando | Resultado observado |
+|---|---|---|
+| Tipos | `npm run typecheck` | Sin errores (`vue-tsc --noEmit`), salida 0 |
+| Pruebas | `npm test` | 25 ficheros y 334 pruebas en verde, salida 0 |
+| Lint | `npm run lint` | 0 errores, 32 avisos y 1 informativo preexistentes de Biome, salida 0 |
+| Construcción | `npm run build` | Correcto: 89 módulos transformados, salida 0; `dist/assets/index-DpymEDv9.css` 167,60 kB (gzip 27,29 kB), `dist/assets/index-QOVFDXS-.js` 272,67 kB (gzip 83,14 kB), `dist/assets/ia.worker-BgwvPJtd.js` 18,25 kB, `dist/assets/ia-Bca8ptet.js` 4,51 kB |
+
+Aviso preexistente de Vite sobre import dinámico y estático de
+`src/motor/index.ts`, ajeno a este cambio.
+
+Límites: la aceptación visual final del PO y el commit/integración quedan
+pendientes de confirmación del PO. El lector de pantalla y el dispositivo
+táctil real no se han probado.
+
+## 32. Revisión visual de Configuración y cabeceras interiores en común (`jv-42`)
+
+Fecha: 2026-12-27. Esta sección revisa y sustituye lo que contradiga a la
+sección 31 en cuanto a presentación de Configuración (la 31 se conserva como
+registro histórico de la primera iteración). Alcance: nuevo componente común
+`src/interfaz/CabeceraSeccion.vue` y su prueba
+`src/interfaz/CabeceraSeccion.test.ts`, `src/interfaz/App.vue` (Configuración),
+`src/interfaz/Academia.vue` (vista de índice), `src/interfaz/VistaProgreso.vue`,
+`src/interfaz/PreparacionPartida.vue`, `src/interfaz/arte.ts`
+(`MEDALLON_CABECERA`), `src/interfaz/textos.ts`, pruebas en
+`App.test.ts`, `arte.test.ts`, `PreparacionPartida.test.ts` y `textos.test.ts`,
+y documentación (`docs/DESIGN.md`, `docs/art-inventory.md`). Sin cambios en
+reglas, motor, IA, dominio, persistencia, progresión, dependencias ni recursos
+gráficos nuevos.
+
+- **Cabecera interior común**: `CabeceraSeccion.vue` (props `idTitulo`,
+  `titulo`, `descripcion` opcional y `medallon`) renderiza
+  `<header class="cabecera-seccion panel">` con medallón temático a la
+  izquierda, `<h1>` en Takashi Japan y descripción en Niramit, textura de jade
+  (`--jv-textura-jade`), degradado sutil y borde dorado, sin etiquetas de
+  capítulo ni ornamentos. Se aplica a Configuración («Prepara la partida»),
+  Academia en la vista de índice («Academia de Estrategia») y Progreso («Tu
+  progreso»). Medallones reutilizados y declarados en `MEDALLON_CABECERA`:
+  `/art/jade-vi/portada/botones/configurar.webp`,
+  `/art/jade-vi/portada/botones/academia.webp` y
+  `/art/jade-vi/portada/honors-medallion.webp`. La introducción de Academia se
+  conserva como franja translúcida de 0.95 rem.
+- **Configuración**: usa el contenedor general `.contenedor` de 1180 px
+  (retirado el contenedor propio de 1320 px), con
+  `display: grid; gap: clamp(0.75rem, 1.5vw, 1rem)` entre cabecera y
+  preparación y `padding-block: clamp(1rem, 2.4vw, 2rem) clamp(2rem, 4vw, 3rem)`
+  igual que Academia y Progreso; se eliminan los modificadores
+  `.vistas-configuracion` y `.pie-configuracion` y los estilos `.vista-cabecera*`.
+  En `PreparacionPartida.vue` se eliminan los pseudo-elementos
+  `.seccion::before`/`.seccion::after` (`esquina.svg`), conservando texturas de
+  jade y cinabrio; el panel de previsualización pasa a
+  `<fieldset class="seccion panel resumen">` con `<legend>Tu duelo</legend>`
+  (clave `config.duelo`) y pierde encabezado «Previsualización del duelo», chip
+  de variante, etiquetas «Personaje elegido»/«Adversario elegido», sello ◆
+  central, fila «Empiezan», texto resumen `sr-only`, computed `resumen` y
+  `claveComienza`. Conserva los dos retratos jade/cinabrio, un único
+  `TableroAjedrez` de solo lectura y compacto (340 px en `.previa-tablero` de
+  360 px), la banda `dl.resumen-datos` con cuatro datos (Variante, Modalidad,
+  Dificultad y Color) y el botón «Comenzar el duelo». Variantes: fila gráfica de
+  seis piezas y chip de promociones, sin chip textual «Fila principal: …».
+  Color: tarjetas compactas en todos los anchos (sin ampliación a 5 rem) con
+  `align-items: start`. Modo: sin la nota «La serie se juega al mejor de tres
+  partidas.». Ajustes: interruptores `role="switch"` con `aria-checked`,
+  `name="ayudas"` y `name="sonido"` sin texto «Activado»/«Desactivado»;
+  segmentado de apariencia con radios `name="apariencia"` (`""`/`light`/`dark`).
+  Responsive: dos columnas por encima de 980 px y una columna en 980 px o menos;
+  previa sticky solo con `@media (min-width: 981px) and (min-height: 860px)` y
+  `top: 0.75rem`.
+- **Textos**: añadida `config.duelo` («Tu duelo»); eliminadas 15 claves
+  obsoletas (`config.capitulo`, `academia.capitulo`, `progreso.capitulo`,
+  `config.previa`, `config.personajeElegido`, `config.rivalElegido`,
+  `config.comienza`, `config.comienza.humano`, `config.comienza.maquina`,
+  `config.comienza.aleatorio`, `config.activado`, `config.desactivado`,
+  `config.resumen`, `config.rondaSerie` y `config.variante.fila`). Se conservan
+  `config.resumen.variante/modalidad/dificultad/color`, `config.empezar`,
+  `config.descripcion` (con «adversario»), `personaje.<id>.desc` y
+  `personaje.<id>.previa`.
+
+Puerta técnica ejecutada el 2026-12-27 desde la raíz del proyecto:
+
+| Comprobación | Comando | Resultado observado |
+|---|---|---|
+| Tipos | `npm run typecheck` | Sin errores, salida 0 |
+| Pruebas | `npm test` | 26 ficheros y 337 pruebas en verde, salida 0 |
+| Lint | `npm run lint` | 0 errores, 32 avisos y 1 informativo preexistentes, salida 0 |
+| Construcción | `npm run build` | Correcto, salida 0; `dist/assets/index-Dyqxvxr5.css` 163,64 kB (gzip 26,90 kB), `dist/assets/index-Cfqmsaww.js` 271,28 kB (gzip 83,00 kB), `dist/assets/ia.worker-BgwvPJtd.js` 18,25 kB, `dist/assets/ia-DojhugAY.js` 4,51 kB |
+
+Aviso preexistente de Vite sobre import dinámico/estático de
+`src/motor/index.ts`, ajeno a este cambio.
+
+Verificación en navegador (Chromium headless, `playwright-cli` 0.1.23, sesión
+`jade-config`, perfil en memoria, `http://localhost:5174`):
+
+- **Anchos, temas y desbordamiento**: 30 capturas de página completa de
+  Configuración, Academia y Progreso a 1440 × 900, 1024 × 900, 768 × 1024,
+  390 × 844 y 320 × 640 px en tema claro y oscuro; `scrollWidth == clientWidth`
+  en los 30 casos. Alturas de documento (iguales en claro y oscuro):
+  Configuración 2132, 2168, 3058, 4342 y 4581 px; Academia 1609, 2564, 2393,
+  3895 y 3582 px; Progreso 1269, 1262, 1294, 1297 y 1201 px.
+- **Cabeceras**: `.cabecera-seccion` mide 105 × 1180 px en las tres vistas a
+  1440 px (misma x izquierda 130), con medallones `configurar.webp`,
+  `academia.webp` y `honors-medallion.webp` y títulos «Prepara la partida»,
+  «Academia de Estrategia» y «Tu progreso»; sin textos «Capítulo II/III/IV» en
+  el DOM de esas vistas.
+- **Configuración a 1440 × 900**: dos columnas de 657,5 px y 508,1 px; panel de
+  color 279 × 193 px y panel de modo 367 × 321 px; tablero 340 × 340 px en
+  `.previa-tablero` de 360 × 360 px; panel «Tu duelo» de 508 × 814 px, sticky
+  con top 12 px al desplazarse (comprobado a `scrollY` 700; alto 829 px tras
+  recarga, cabe en 900 px); último panel termina en y = 1713 y el pie empieza en
+  y = 1857 (144 px).
+- **Funcional**: seleccionar Caballería, Negras, Mejor de tres, La Ingeniera y
+  Experto actualizó el resumen a `[Variante: Caballería; Modalidad: Mejor de
+  tres; Dificultad: Experto; Color: Negras]`, las previas a
+  `/art/jade-vi/retratos/ingeniera.webp` y
+  `/art/jade-vi/retratos/emperatriz.webp`, con 24 piezas en un único tablero;
+  ausencia confirmada de `.resumen-cabecera`, `.previa-cruce`,
+  `.previa-personaje .etiqueta`, `.resumen-comienza`, `.variante-chip`,
+  `.interruptor-estado`, chips «Fila principal», nota de Mejor de tres y
+  pseudo-elementos `::before`/`::after` en `.seccion`.
+- **Ajustes y persistencia**: sonido desactivado actualizó `checked` y
+  `aria-checked` a `false` y el botón global de Sonido a `aria-pressed="false"`;
+  segmentado Clara aplicó `data-theme="light"`; `localStorage` en
+  `jade-vi.preferencias` guardó los valores; tras recargar se conservaron las
+  selecciones, el tema y la previa (La Ingeniera / La Emperatriz) con el
+  resumen correcto.
+- **Teclado**: `Espacio` activó `input[name="ayudas"]` (`checked` `true`,
+  `aria-checked` `"true"`) con `outline: 3px solid rgb(253, 243, 220)` en
+  `.interruptor`; flecha derecha cambió la apariencia de `light` a `dark`.
+- **Arranque**: «Comenzar el duelo» abrió «El duelo» con los chips «Caballería ·
+  Mejor de tres · Experto · Color: Negras», jugador «La Ingeniera», rival «La
+  Emperatriz» y retratos medallón.
+- **Recursos y consola**: las 35 imágenes de `.preparacion` y la cabecera cargan
+  sin fallos; consola con 2 mensajes, 0 errores y 0 avisos.
+
+Capturas de esta iteración:
+`/tmp/opencode/capturas-configuracion/revision2/{configuracion,academia,progreso}-{1440,1024,768,390,320}-{claro,oscuro}-completa.png`.
+Capturas de la iteración anterior en
+`/tmp/opencode/capturas-configuracion/despues/`.
+
+Límites: la aceptación visual del PO sigue pendiente; el lector de pantalla y el
+dispositivo táctil real no se han probado.

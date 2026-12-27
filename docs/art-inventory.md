@@ -19,8 +19,16 @@ portada en `public/art/jade-vi/portada/`, derivados de los PNG de la v2
 y no se sirven. La misma tarea `jv-41` incorpora cuatro iconos para los botones
 del hero en `public/art/jade-vi/portada/botones/`, derivados de los PNG de
 `docs/jade-vi-portada-iconos-botones.zip`, con los originales conservados en
-`docs/art-originals/portada-iconos-botones/`. El arte se sirve en local, sin
-recursos externos en ejecución.
+`docs/art-originals/portada-iconos-botones/`. El rediseño visual de la sección
+Configuración (`jv-42`) reutiliza recursos existentes (piezas blancas y negras,
+retratos, texturas jade, cinabrio y madera, `esquina.svg` y `boton-jade`) sin
+añadir ni retirar ficheros servidos; los ornamentos preparados (`cartela`,
+`dragon`, `borla`, `ondas`, `bambu`, `oro`) siguen sin consumo. La revisión
+visual de Configuración y cabeceras interiores (`jv-42`) reutiliza tres
+recursos ya servidos (`portada/botones/configurar.webp`,
+`portada/botones/academia.webp` y `portada/honors-medallion.webp`) como
+medallones de las cabeceras interiores, sin añadir ni retirar ficheros. El arte
+se sirve en local, sin recursos externos en ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
 sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
@@ -45,7 +53,13 @@ registrada el 2026-12-26.
   pie), materiales de El duelo de `jv-38` (`duelo/*`), retratos medallón con
   alfa de `jv-39` (`retratos/medallones/*`, consumidos en El duelo) y
   medallones de resumen de portada de `jv-41` (`portada/*-medallion.webp`) e
-  iconos de los botones del hero de `jv-41` (`portada/botones/*.webp`).
+  iconos de los botones del hero de `jv-41` (`portada/botones/*.webp`). El
+  rediseño de Configuración (`jv-42`) no añade ni retira ficheros: reutiliza
+  los recursos ya disponibles e integrados (piezas blancas y negras, retratos,
+  texturas jade, cinabrio y madera, `esquina.svg` y `duelo/boton-jade.webp`);
+  la revisión visual de cabeceras interiores reutiliza `portada/botones/configurar.webp`,
+  `portada/botones/academia.webp` y `portada/honors-medallion.webp` sin cambios
+  de ficheros.
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,

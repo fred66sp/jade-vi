@@ -36,6 +36,12 @@ export const RETRATO_MEDALLON_RIVAL: Readonly<Record<NivelIa, string>> = {
   experto: "/art/jade-vi/retratos/medallones/emperatriz.webp",
 };
 
+export const MEDALLON_CABECERA = {
+  configuracion: "/art/jade-vi/portada/botones/configurar.webp",
+  academia: "/art/jade-vi/portada/botones/academia.webp",
+  progreso: "/art/jade-vi/portada/honors-medallion.webp",
+} as const;
+
 const NOMBRE_PIEZA: Readonly<Record<TipoPieza, string>> = {
   K: "rey",
   Q: "dama",

@@ -471,16 +471,37 @@ describe("portada de Jade VI", () => {
     await irA(app, "Academia");
     expect(app.get("#titulo-academia").text()).toBe("Academia de Estrategia");
     expect(app.findAll(".nav-boton")[2]?.attributes("aria-current")).toBe("page");
+    const cabeceraAcademia = app.get(".academia .cabecera-seccion");
+    expect(cabeceraAcademia.classes()).toContain("panel");
+    expect(cabeceraAcademia.get(".cabecera-seccion-medallon").attributes("src")).toBe(
+      "/art/jade-vi/portada/botones/academia.webp",
+    );
+    expect(cabeceraAcademia.get("h1#titulo-academia").text()).toBe("Academia de Estrategia");
+    expect(app.text()).not.toContain("Capítulo IV");
     await irA(app, "Progreso");
     expect(app.get("#titulo-progreso").text()).toBe("Tu progreso");
     expect(app.find(".vista-progreso .contenedor").exists()).toBe(true);
+    const cabeceraProgreso = app.get(".vista-progreso .cabecera-seccion");
+    expect(cabeceraProgreso.classes()).toContain("panel");
+    expect(cabeceraProgreso.get(".cabecera-seccion-medallon").attributes("src")).toBe(
+      "/art/jade-vi/portada/honors-medallion.webp",
+    );
+    expect(cabeceraProgreso.get("h1#titulo-progreso").text()).toBe("Tu progreso");
+    expect(app.text()).not.toContain("Capítulo III");
     await irA(app, "Configuración");
     expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
     expect(app.find(".preparacion").exists()).toBe(true);
     expect(app.find(".vista-configuracion .contenedor").exists()).toBe(true);
     expect(app.get(".vista-configuracion-escena").attributes("aria-hidden")).toBe("true");
     expect(app.get(".vista-configuracion-escena").classes()).toContain("escena-ambiental");
-    expect(app.get(".vista-configuracion .vista-cabecera").classes()).toContain("panel");
+    const cabeceraConfiguracion = app.get(".vista-configuracion .cabecera-seccion");
+    expect(cabeceraConfiguracion.classes()).toContain("panel");
+    expect(cabeceraConfiguracion.get(".cabecera-seccion-medallon").attributes("src")).toBe(
+      "/art/jade-vi/portada/botones/configurar.webp",
+    );
+    expect(cabeceraConfiguracion.get("h1#titulo-configuracion").text()).toBe("Prepara la partida");
+    expect(cabeceraConfiguracion.get(".cabecera-seccion-descripcion").text()).toContain("adversario");
+    expect(app.text()).not.toContain("Capítulo II");
   });
 });
 
@@ -497,21 +518,23 @@ describe("preparación de partida", () => {
       "caballeria",
       "los-alamos",
     ]);
-    expect(variantes[0]?.text()).toContain("RNBQKR");
-    expect(variantes[1]?.text()).toContain("RNBQKN");
-    expect(variantes[2]?.text()).toContain("RNQKNR");
+    for (const tarjeta of variantes) {
+      expect(tarjeta.findAll("img.variante-pieza")).toHaveLength(6);
+      expect(tarjeta.text()).not.toContain("Fila principal");
+    }
     expect(variantes[2]?.text()).toContain("Sin alfiles");
     const tablero = app.get(".preparacion .previa-tablero .tablero.compacto");
     expect(tablero.findAll("g.pieza")).toHaveLength(24);
     await app.get('input[name="variante"][value="caballeria"]').setValue(true);
-    expect(app.get(".preparacion .resumen-cabecera").text()).toContain("Caballería");
+    expect(app.get(".preparacion .resumen legend").text()).toBe("Tu duelo");
+    expect(app.get(".preparacion .resumen-datos").text()).toContain("Caballería");
     expect(app.get(".preparacion .previa-tablero .tablero.compacto").findAll("g.pieza")).toHaveLength(24);
     expect(app.get(".preparacion").text()).toContain(
       "Las blancas mueven siempre primero, elijas el color que elijas.",
     );
   });
 
-  it("guarda los cambios de configuración y arranca la partida desde Empezar partida", async () => {
+  it("guarda los cambios de configuración y arranca la partida desde Comenzar el duelo", async () => {
     sembrarPreferencias();
     const app = montar();
     await app.get(".hero-acciones .hero-boton-configurar").trigger("click");
@@ -526,7 +549,7 @@ describe("preparación de partida", () => {
       personaje: "capitan",
       nivel: "experto",
     });
-    const empezar = app.findAll(".preparacion button").find((b) => b.text() === "Empezar partida");
+    const empezar = app.findAll(".preparacion button").find((b) => b.text() === "Comenzar el duelo");
     await empezar?.trigger("click");
     expect(expuesta(app).vista).toBe("juego");
     expect(app.get(".vista-juego-escena").classes()).toContain("escena-ambiental");

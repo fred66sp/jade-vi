@@ -72,13 +72,42 @@ describe("diccionario", () => {
     for (const personaje of ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"]) {
       expect(diccionario[`personaje.${personaje}`]).toBeTruthy();
       expect(diccionario[`personaje.${personaje}.desc`]).toBeTruthy();
+      expect(diccionario[`personaje.${personaje}.previa`]).toBeTruthy();
     }
+    expect(diccionario["personaje.estratega.previa"]).toContain("calcula la respuesta del rival");
+    expect(diccionario["config.duelo"]).toBe("Tu duelo");
+    expect(diccionario["config.nivel"]).toBe("Adversario");
     for (const nivel of ["principiante", "facil", "normal", "dificil", "experto"]) {
       expect(diccionario[`nivel.${nivel}`]).toBeTruthy();
       expect(diccionario[`nivel.${nivel}.desc`]).toBeTruthy();
       expect(diccionario[`rival.${nivel}`]).toBeTruthy();
     }
     expect(diccionario["config.personaje"]).toBe("Tu personaje");
+    expect(diccionario["config.empezar"]).toBe("Comenzar el duelo");
+    expect(diccionario["config.descripcion"]).toContain("adversario");
+    expect(diccionario["config.resumen.variante"]).toBe("Variante");
+    expect(diccionario["config.resumen.modalidad"]).toBe("Modalidad");
+    expect(diccionario["config.resumen.dificultad"]).toBe("Dificultad");
+    expect(diccionario["config.resumen.color"]).toBe("Color");
+    for (const clave of [
+      "config.capitulo",
+      "academia.capitulo",
+      "progreso.capitulo",
+      "config.previa",
+      "config.personajeElegido",
+      "config.rivalElegido",
+      "config.comienza",
+      "config.comienza.humano",
+      "config.comienza.maquina",
+      "config.comienza.aleatorio",
+      "config.activado",
+      "config.desactivado",
+      "config.resumen",
+      "config.rondaSerie",
+      "config.variante.fila",
+    ] as const) {
+      expect(diccionario[clave], clave).toBeUndefined();
+    }
   });
 });
 

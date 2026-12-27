@@ -9,8 +9,11 @@ la navegación, el pie y la primera composición de la Cámara de Estrategia; la
 segunda entrega sustituye la tipografía por Niramit y KoHo y traslada el
 lenguaje aprobado a la portada; la integración v2 prepara y sustituye los
 recursos gráficos de cabecera, escenas, piezas, retratos, condecoraciones,
-texturas y separadores. La configuración de partida (`jv-20`) incorpora la
-composición en dos columnas con resumen visual, la Academia (`jv-21`) adopta
+texturas y separadores. La configuración de partida adoptó la composición en
+dos columnas con resumen visual (`jv-20`) y el rediseño visual `jv-42` la
+recompone con cabecera interior compacta, opciones y previsualización del duelo
+y el botón «Comenzar el duelo», reutilizando arte existente sin recursos nuevos;
+la Academia (`jv-21`) adopta
 la composición editorial de la Biblioteca Imperial con escenario propio y el
 Progreso (`jv-22`) adopta la Sala de Honores. El refinamiento transversal
 (`jv-23`) corrige la navegación a 320 px y ajusta el contraste del tema claro en
@@ -274,21 +277,107 @@ mientras que la aceptación visual del PO queda pendiente.
   visible; áreas táctiles suficientes y etiquetas accesibles.
 - Diálogos accesibles de resultado, confirmación, desbloqueo de logro y
   promoción, con gestión de foco y cierre por teclado.
-- La configuración (`jv-20`) se compone en dos columnas en escritorio: a la
-  izquierda las opciones de variante, color, modo, personaje, rival y ajustes,
-  y a la derecha un resumen visual con los retratos seleccionados, una única
-  previsualización real del tablero de la variante elegida (orientada al color
-  humano) y el resumen con «Empezar partida». El selector de variantes mantiene
-  nombre, fila principal, promociones y acento propio sin duplicar tableros; en
-  pantallas estrechas la composición se apila en una columna. La vista comparte
-  el escenario de la Sala de Honores de Progreso (`--jv-escena-honores`) anclado
-  al borde inferior de la barra de navegación, con la misma máscara, fundido y
-  cabecera de panel de jade; su escena usa la clase compartida
-  `.escena-ambiental` con la misma geometría y tratamiento que la Cámara de
-  Estrategia del duelo.
-- Implementado en `PreparacionPartida.vue` y `App.vue`: variantes con
-  previsualización real del catálogo, color, personaje, nivel, ayudas, modos y
-  controles de partida, ayuda, deshacer y abandono.
+- **Cabecera interior común** (`CabeceraSeccion.vue`, `jv-42`): componente
+  `header.cabecera-seccion.panel` con props `idTitulo`, `titulo`, `descripcion`
+  (opcional) y `medallon`; medallón temático a la izquierda, `<h1>` con Takashi
+  Japan y descripción en Niramit, textura de jade (`--jv-textura-jade`),
+  degradado sutil y borde dorado, sin etiquetas de capítulo ni ornamentos. Se
+  aplica a Configuración, Academia (solo en la vista de índice) y Progreso; a
+  1440 px mide 105 × 1180 px en las tres vistas y su izquierda coincide (x 130).
+  Reutiliza tres medallones ya servidos mediante el mapa `MEDALLON_CABECERA` de
+  `arte.ts`: `portada/botones/configurar.webp`,
+  `portada/botones/academia.webp` y `portada/honors-medallion.webp`; no añade
+  recursos gráficos nuevos.
+- La configuración (`jv-20`, rediseñada en `jv-42`) mantiene el escenario de la
+  Sala de Honores de Progreso (`--jv-escena-honores`) anclado al borde inferior
+  de la barra de navegación, con la clase compartida `.escena-ambiental`, sobre
+  la cabecera interior común descrita arriba («Prepara la partida»). Usa el
+  contenedor general `.contenedor` de 1180 px (retirado el contenedor propio de
+  1320 px), con `display: grid; gap: clamp(0.75rem, 1.5vw, 1rem)` entre cabecera
+  y preparación y el `padding-block` estándar de Academia y Progreso
+  (`clamp(1rem, 2.4vw, 2rem) clamp(2rem, 4vw, 3rem)`); se eliminan los
+  modificadores `.vistas-configuracion` y `.pie-configuracion` y los estilos
+  `.vista-cabecera*`.
+- La composición es de dos columnas por encima de 980 px y de una sola columna
+  en 980 px o menos; todos los ajustes caben en una única pantalla, sin
+  asistentes. Los paneles de opciones son imperiales de jade (`--jv-jade-panel-*`,
+  textura `--jv-textura-jade` y filete dorado, sin los pseudo-elementos
+  `.seccion::before`/`.seccion::after` que pintaban `esquina.svg` en las
+  esquinas) y el panel de adversarios usa laca cinabrio con los valores de la
+  portada (`#742821`/`#521814`/`#320c0a`, texto `#fbf0dd`/`#f0d9be`, oro
+  `#f3d89a`, textura `--jv-textura-cinabrio`); se conservan las texturas de jade
+  y cinabrio.
+- **Variantes**: tres tarjetas homogéneas (Imperial, Caballería, Los Álamos)
+  con fila gráfica de seis piezas blancas originales en el orden de
+  `VARIANTES[id].filaPrincipal` (`RNBQKR`, `RNBQKN`, `RNQKNR`) derivadas de la
+  fuente de datos (`imagenPieza("blancas", tipo)`), nombre, descripción, chip
+  de promociones y chip «◆ Seleccionado» con marco dorado en la elegida; se
+  elimina el chip textual «Fila principal: …» y no hay `TableroAjedrez` dentro
+  de las tarjetas.
+- **Color**: tres tarjetas homogéneas con rey blanco para Blancas, rey negro
+  para Negras y ambos reyes para Aleatorio (`imagenPieza`), y el aviso «Las
+  blancas mueven siempre primero, elijas el color que elijas.»; las tarjetas
+  son compactas en todos los anchos (sin la ampliación a 5 rem de la iteración
+  anterior) y la rejilla de selectores usa `align-items: start` para no forzar
+  huecos internos.
+- **Modo**: cuatro tarjetas homogéneas en rejilla 2×2 de escritorio (una
+  columna hasta 460 px) con los iconos existentes de `Icono.vue` (`clasica`,
+  `rapida`, `mejor_de_tres`, `entrenamiento`), descripción y nota de serie solo
+  en `mejor_de_tres`; se elimina la nota duplicada «La serie se juega al mejor
+  de tres partidas.».
+- **Personajes y adversarios**: paneles de jade y cinabrio con los diez
+  retratos existentes (434 × 362, `img.retrato-opcion`, `alt` originales) en
+  tarjetas uniformes; la selección combina marco dorado, distintivo ◆ y texto
+  accesible «Seleccionado». Las tarjetas de personaje muestran solo retrato y
+  nombre; las de adversario añaden su nivel de dificultad visible. La
+  previsualización muestra el personaje con `personaje.<id>.previa` y el
+  adversario con `nivel.<id>.desc`.
+- **«Tu duelo»** (`fieldset.seccion.panel.resumen` con `<legend>Tu duelo</legend>`,
+  clave `config.duelo`): panel `fieldset` como el resto de paneles; retratos
+  enfrentados de jade (jugador) y cinabrio (adversario) sin sello central; un
+  único `TableroAjedrez` de solo lectura y compacto (340 px de ancho dentro de
+  `.previa-tablero` de 360 px), orientado al color elegido con
+  `crearEstadoInicial(variante)`; banda compacta `dl.resumen-datos` con cuatro
+  datos (Variante, Modalidad, Dificultad y Color; etiquetas en Niramit de
+  0.7 rem mayúsculas y valores en Niramit 0.92 rem/700); y botón principal
+  «Comenzar el duelo» (`config.empezar`) con material `--jv-boton-jade`
+  (`border-image` con `slice 20 fill`, borde de 12 px, como
+  `.juego-acciones .boton`). Se eliminan el encabezado «Previsualización del
+  duelo», el chip de variante, las etiquetas «Personaje elegido» y «Adversario
+  elegido», el sello ◆ central, la fila «Empiezan: Tú / La máquina / Se sortea»,
+  el texto resumen `sr-only` y el computed `resumen`. El panel es sticky en
+  escritorio solo con `@media (min-width: 981px) and (min-height: 860px)` y
+  `top: 0.75rem`; a 1440 × 900 mide 508 × 814 px (829 px tras recarga, cabe en
+  900 px).
+- **Ajustes generales**: interruptores accesibles
+  `input[type=checkbox][role=switch][name=ayudas|sonido]` con pista y bola que
+  conservan `aria-checked` sin texto «Activado»/«Desactivado»; selector
+  segmentado de apariencia con radios `name="apariencia"` y valores
+  `""`/`light`/`dark`, sincronizados con `App.vue` (`cambiarPreferencias`,
+  cabecera global).
+- Tipografía: descripciones y notas en Niramit 0.875 rem/1.45; nombres de
+  variante, modo y color en Niramit 0.95 rem/700; nombres de personajes y
+  adversarios en Takashi Japan 0.92 rem/1.5; `previa-nombre` en Takashi Japan
+  0.95 rem; descripciones de la previa en Niramit 0.82 rem/1.4; leyendas de
+  panel 0.78 rem; nivel de adversario 0.72 rem. Etiquetas de 0.6 rem o mayores,
+  estados unificados de selección, `focus-within`/`focus-visible` (`outline` de
+  3 px), hover y active. Reutiliza solo arte servido (piezas blancas y
+  `negras-rey.webp`, diez retratos, texturas `jade`, `cinabrio`, `madera`,
+  `duelo/boton-jade.webp`, grano CSS y tokens de `tema.css`), sin recursos
+  gráficos nuevos (se retira `esquina.svg` de los paneles); los ornamentos
+  disponibles sin consumo (`cartela`, `dragon`, `borla`, `ondas`, `bambu`, `oro`)
+  no se usan.
+- Implementado en `PreparacionPartida.vue`, `CabeceraSeccion.vue`, `App.vue`
+  (sección de Configuración ya sin los modificadores `.vistas-configuracion` y
+  `.pie-configuracion`), `Academia.vue`, `VistaProgreso.vue`, `arte.ts`
+  (`MEDALLON_CABECERA`) y `textos.ts` (`config.duelo`, `config.empezar`,
+  `config.descripcion` con «adversario», `config.resumen.*`,
+  `personaje.<id>.previa`; eliminadas quince claves obsoletas, entre ellas
+  `config.previa`, `config.personajeElegido`, `config.rivalElegido`,
+  `config.comienza*`, `config.activado`, `config.desactivado`, `config.resumen`,
+  `config.rondaSerie` y `config.variante.fila`), con pruebas en
+  `PreparacionPartida.test.ts`, `CabeceraSeccion.test.ts`, `App.test.ts`,
+  `arte.test.ts` y `textos.test.ts`.
 
 ### 5.3 Primera entrega artística: cabecera, navegación, pie y Cámara de Estrategia
 
@@ -382,7 +471,7 @@ mientras que la aceptación visual del PO queda pendiente.
   WebP dentro del SVG funcional; los retratos son tarjetas rectangulares
   enmarcadas y las condecoraciones usan su ilustración propia por logro y
   estado. La configuración de partida incorpora la composición en dos columnas
-  descrita en 5.2 (`jv-20`), la Academia incorpora la composición editorial
+  descrita en 5.2 (`jv-20`, rediseñada en `jv-42`), la Academia incorpora la composición editorial
   descrita en 5.8 (`jv-21`) y el Progreso adopta la composición de la Sala de
   Honores descrita en 5.9 (`jv-22`).
 
@@ -543,7 +632,11 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   Estrategia del duelo (`clamp(720px, 112svh, 1020px)`, ancho de ventana,
   máscara al 74 % y fundido hacia `--jv-bg`); la cabecera
   se presenta sobre un panel de jade con `--jv-jade-panel-text` y
-  `--jv-jade-panel-text-soft`, legible en ambos temas.
+  `--jv-jade-panel-text-soft`, legible en ambos temas. Desde `jv-42` el índice
+  usa la cabecera interior común `CabeceraSeccion.vue` descrita en 5.2
+  («Academia de Estrategia», medallón `portada/botones/academia.webp`) y la
+  introducción de Academia se conserva como franja translúcida de 0.95 rem bajo
+  ella.
 - **Índice de lecciones**: los cuatro tratados conservan sus portadas
   ilustradas actuales y se presentan en rejilla de 4 columnas en escritorio,
   2 en tablet y 1 en móvil. Cada volumen enmarca la portada, muestra número,
@@ -571,8 +664,12 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   Estrategia del duelo (`clamp(720px, 112svh, 1020px)`, ancho de ventana,
   máscara al 74 % y fundido hacia `--jv-bg`); la cabecera se presenta sobre un
   panel de jade con `--jv-jade-panel-text` y `--jv-jade-panel-text-soft`,
-  legible en ambos temas. La vista de Configuración reutiliza el mismo escenario
-  y tratamiento de cabecera.
+  legible en ambos temas. Progreso y Configuración usan la cabecera interior
+  común `CabeceraSeccion.vue` descrita en 5.2 («Tu progreso» con medallón
+  `portada/honors-medallion.webp` y «Prepara la partida» con
+  `portada/botones/configurar.webp`). La vista de Configuración reutiliza el
+  mismo escenario (`jv-23`, `jv-40`) y en `jv-42` pasa al contenedor general de
+  1180 px con la composición descrita en 5.2.
 - **Indicadores y gráficos**: los indicadores se agrupan en una fila de siete
   tarjetas en escritorio, cuatro en pantallas medianas y dos en móvil. Los
   gráficos (resultados, evolución, por variante, por nivel, por modo y
@@ -653,9 +750,21 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   personaje, rival y ajustes; las personalidades y adversarios se seleccionan
   también desde la portada reutilizando ese mismo estado.
 
-- El selector de variantes y el de color/figura aparecen también en la
-  configuración y en la preparación de partida, con las mismas
-  previsualizaciones derivadas del catálogo real.
+- Configuración (`jv-42`): cabecera interior común `CabeceraSeccion.vue` y
+  composición de dos columnas por encima de 980 px (una columna en 980 px o
+  menos), dentro del contenedor general de 1180 px; los cuatro modos forman una
+  rejilla 2×2 en escritorio y una columna hasta 460 px; el panel «Tu duelo» es
+  sticky solo con `min-width: 981px` y `min-height: 860px`; sin desbordamiento
+  horizontal en 1440, 1024, 768, 390 y 320 px en ambos temas.
+- La portada conserva las tres previsualizaciones reales de `TableroAjedrez`
+  derivadas del catálogo; Configuración (`jv-42`) presenta variantes y color
+  como tarjetas homogéneas con piezas derivadas del catálogo (seis piezas
+  blancas de `VARIANTES[id].filaPrincipal` y reyes blancos o negros según el
+  color) y una única previsualización de `TableroAjedrez` en el panel «Tu
+  duelo».
+- Academia (índice) y Progreso comparten con Configuración la cabecera interior
+  común de 105 px y 1180 px en escritorio descrita en 5.2, con medallón temático
+  reutilizado y sin etiquetas de capítulo.
 - Las estadísticas y el progreso muestran desglose por variante, nivel y modo
   cuando corresponda, sin inventar valores.
 
@@ -688,8 +797,12 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   y 320 px; la primera entrega artística comprueba la cabecera, la navegación, el
   pie y la Cámara de Estrategia, y la segunda añade la portada y la tipografía
   Niramit/KoHo. La Academia ya incorpora su composición editorial (`jv-21`), la
-  configuración su composición en dos columnas (`jv-20`), el Progreso su
-  composición de la Sala de Honores (`jv-22`) y el refinamiento transversal
+  configuración su composición en dos columnas (`jv-20`), rediseñada en `jv-42`;
+  la revisión visual `jv-42` se registra en la sección 32 de `verificacion.md`
+  para Configuración, Academia y Progreso en 1440 × 900, 1024 × 900,
+  768 × 1024, 390 × 844 y 320 × 640 px en ambos temas (la primera iteración del
+  rediseño de Configuración se conserva en la sección 31); el Progreso mantiene
+  su composición de la Sala de Honores (`jv-22`) y el refinamiento transversal
   (`jv-23`) revisó todas las vistas en Chromium headless en 1440, 390 y 320 px
   en ambos temas. El refinamiento artístico v3 (`jv-26`) revisó la portada en
   1440 × 900, 1024 × 768, 768 × 900, 390 × 844 y 320 × 640 px en ambos temas,

@@ -14,6 +14,8 @@ import {
   solucionesValidas,
 } from "../academia/index.ts";
 import { aplicarMovimiento, type EstadoPartida, type Movimiento, VARIANTES } from "../motor/index.ts";
+import { MEDALLON_CABECERA } from "./arte.ts";
+import CabeceraSeccion from "./CabeceraSeccion.vue";
 import TableroAjedrez from "./TableroAjedrez.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 
@@ -22,7 +24,7 @@ type TipoMensaje = "info" | "acierto" | "error";
 
 export default defineComponent({
   name: "AcademiaEstrategia",
-  components: { TableroAjedrez },
+  components: { CabeceraSeccion, TableroAjedrez },
   props: {
     leccionInicial: { type: String as PropType<string | null>, default: null },
   },
@@ -31,6 +33,7 @@ export default defineComponent({
   },
   data() {
     return {
+      medallonAcademia: MEDALLON_CABECERA.academia,
       leccionActiva: null as string | null,
       fase: "demostracion" as Fase,
       demoPaso: 0,
@@ -247,12 +250,13 @@ export default defineComponent({
     <div class="academia-escena escena-ambiental" aria-hidden="true" />
     <div class="contenedor academia-contenido">
       <template v-if="!leccion">
-        <header class="cabecera panel">
-          <p class="etiqueta">{{ texto("academia.capitulo") }}</p>
-          <h1 id="titulo-academia">{{ texto("academia.titulo") }}</h1>
-          <p class="subtitulo">{{ texto("academia.subtitulo") }}</p>
-          <p class="introduccion">{{ texto("academia.introduccion") }}</p>
-        </header>
+        <CabeceraSeccion
+          id-titulo="titulo-academia"
+          :titulo="texto('academia.titulo')"
+          :descripcion="texto('academia.subtitulo')"
+          :medallon="medallonAcademia"
+        />
+        <p class="introduccion">{{ texto("academia.introduccion") }}</p>
 
         <section class="indice" aria-labelledby="titulo-indice">
           <div class="indice-cabecera">
@@ -563,7 +567,6 @@ p {
   margin: 0;
 }
 
-.cabecera,
 .leccion-cabecera,
 .practicar.panel {
   border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
@@ -583,20 +586,6 @@ p {
     var(--jv-shadow-soft);
 }
 
-.cabecera {
-  display: grid;
-  gap: 0.55rem;
-  padding: clamp(1rem, 2.6vw, 1.8rem);
-}
-
-.cabecera h1 {
-  background-image: var(--jv-title-gradient-inverse);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: var(--jv-jade-panel-text);
-  -webkit-text-fill-color: transparent;
-}
-
 .leccion-cabecera h1 {
   background-image: none;
   color: var(--jv-jade-panel-gold);
@@ -612,21 +601,21 @@ p {
   -webkit-text-fill-color: transparent;
 }
 
-.cabecera .etiqueta,
 .leccion-cabecera .etiqueta,
 .leccion-cabecera .leccion-variante {
   color: var(--jv-jade-panel-text-soft);
 }
 
-.subtitulo {
-  color: var(--jv-jade-panel-text-soft);
-  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
-  font-style: italic;
-}
-
 .introduccion {
-  color: var(--jv-jade-panel-text-soft);
-  max-width: 68ch;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-border));
+  border-radius: var(--jv-radius-l);
+  background: color-mix(in srgb, var(--jv-bg) 84%, transparent);
+  box-shadow: var(--jv-shadow-soft);
+  backdrop-filter: blur(7px);
+  color: var(--jv-text);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .indice {

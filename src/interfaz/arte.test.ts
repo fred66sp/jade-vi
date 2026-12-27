@@ -7,6 +7,7 @@ import { IDS_LOGROS, LOGROS } from "../progresion/index.ts";
 import {
   imagenCondecoracion,
   imagenPieza,
+  MEDALLON_CABECERA,
   RETRATO_MEDALLON_PERSONAJE,
   RETRATO_MEDALLON_RIVAL,
   RETRATO_PERSONAJE,
@@ -120,6 +121,19 @@ describe("arte de Jade VI", () => {
       expect(contenido.length, nombre).toBeLessThan(50_000);
     }
     expect(readFileSync("public/art/jade-vi/duelo/esquina-imperial.svg", "utf8")).toContain("<svg");
+  });
+
+  it("sirve los tres medallones de cabecera interior en WebP existente", () => {
+    expect(MEDALLON_CABECERA).toEqual({
+      configuracion: "/art/jade-vi/portada/botones/configurar.webp",
+      academia: "/art/jade-vi/portada/botones/academia.webp",
+      progreso: "/art/jade-vi/portada/honors-medallion.webp",
+    });
+    for (const ruta of Object.values(MEDALLON_CABECERA)) {
+      const contenido = bytes(ruta);
+      expect(contenido.slice(0, 4), ruta).toBe("RIFF");
+      expect(contenido.slice(8, 12), ruta).toBe("WEBP");
+    }
   });
 
   it("resuelve los dieciséis estados de las ocho condecoraciones reales", () => {

@@ -17,6 +17,8 @@ import {
   paginarHistorial,
   type RegistroPartida,
 } from "../progresion/index.ts";
+import { MEDALLON_CABECERA } from "./arte.ts";
+import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { formatearDuracion, formatearFecha } from "./formato.ts";
 import Icono from "./Icono.vue";
 import MedallaLogro from "./MedallaLogro.vue";
@@ -30,6 +32,7 @@ import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
 export default defineComponent({
   name: "VistaProgreso",
   components: {
+    CabeceraSeccion,
     Icono,
     MedallaLogro,
     ProgresoActividad,
@@ -57,6 +60,7 @@ export default defineComponent({
   },
   data() {
     return {
+      medallonProgreso: MEDALLON_CABECERA.progreso,
       filtroHistorial: "todas" as FiltroHistorial,
       paginaHistorialActual: 1,
     };
@@ -168,11 +172,12 @@ export default defineComponent({
   <section class="vista-progreso" aria-labelledby="titulo-progreso">
     <div class="vista-progreso-escena escena-ambiental" aria-hidden="true" />
     <div class="contenedor vista-progreso-contenido">
-      <header class="cabecera panel">
-        <p class="etiqueta">{{ texto("progreso.capitulo") }}</p>
-        <h1 id="titulo-progreso">{{ texto("progreso.titulo") }}</h1>
-        <p class="descripcion">{{ texto("progreso.descripcion") }}</p>
-      </header>
+      <CabeceraSeccion
+        id-titulo="titulo-progreso"
+        :titulo="texto('progreso.titulo')"
+        :descripcion="texto('progreso.descripcion')"
+        :medallon="medallonProgreso"
+      />
 
       <div v-if="historial.length === 0" class="vacio panel">
         <Icono nombre="progreso" />
@@ -410,47 +415,6 @@ export default defineComponent({
 .vista-progreso *::before,
 .vista-progreso *::after {
   min-width: 0;
-}
-.cabecera {
-  display: grid;
-  gap: 0.55rem;
-  padding: clamp(1rem, 2.6vw, 1.8rem);
-  border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
-  background:
-    var(--jv-grano),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
-      var(--jv-jade-panel-2) 54%,
-      var(--jv-jade-panel-3) 100%
-    );
-  background-blend-mode: soft-light, normal;
-  color: var(--jv-jade-panel-text);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
-    inset 0 0 28px rgba(0, 0, 0, 0.32),
-    var(--jv-shadow-soft);
-}
-.cabecera .etiqueta {
-  margin: 0;
-  color: var(--jv-jade-panel-text-soft);
-}
-.cabecera h1 {
-  margin: 0;
-  background-image: var(--jv-title-gradient-inverse);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: var(--jv-jade-panel-text);
-  font-family: var(--jv-font-display);
-  font-size: clamp(1.4rem, 2.7vw, 1.95rem);
-  line-height: var(--jv-leading-display);
-  -webkit-text-fill-color: transparent;
-}
-.descripcion {
-  margin: 0;
-  max-width: 64ch;
-  color: var(--jv-jade-panel-text-soft);
-  font-style: italic;
 }
 .vacio {
   display: grid;
