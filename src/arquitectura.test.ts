@@ -163,9 +163,14 @@ describe("arquitectura", () => {
   it("las capas nuevas de dominio, persistencia, progresión y Academia no conservan conceptos de Connect IV", () => {
     const conceptos =
       /\b(?:columnas?|gravedad|fichas?(?:\s+circulares)?|conectar\s+cuatro|conecta\s+cuatro)\b/i;
+    // En las lecciones de ajedrez «columna» y «fila» son términos del tablero 6×6,
+    // no la columna de descenso de Connect IV; gravedad y fichas siguen vetadas.
+    const conceptosAcademia =
+      /\b(?:gravedad|fichas?(?:\s+circulares)?|conectar\s+cuatro|conecta\s+cuatro)\b/i;
     expect(Object.keys(cuatroCapasNuevas).length).toBeGreaterThan(8);
     for (const [ruta, fuente] of Object.entries(cuatroCapasNuevas)) {
-      expect(fuente, ruta).not.toMatch(conceptos);
+      const esAcademia = ruta.startsWith("./academia/");
+      expect(fuente, ruta).not.toMatch(esAcademia ? conceptosAcademia : conceptos);
     }
   });
 

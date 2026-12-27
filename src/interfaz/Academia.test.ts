@@ -65,7 +65,9 @@ function nombreCasilla(indice: number): string {
 async function abrir(app: VueWrapper, indice = 0): Promise<void> {
   const libro = app.findAll(".libro")[indice];
   if (!libro) throw new Error(`No existe el libro ${indice}`);
-  await libro.trigger("click");
+  const accion = libro.find(".libro-accion");
+  if (!accion.exists()) throw new Error(`No existe el botón de abrir en el libro ${indice}`);
+  await accion.trigger("click");
 }
 
 async function irAPractica(app: VueWrapper): Promise<void> {
@@ -105,9 +107,15 @@ function jugadaIncorrecta(leccion: Leccion): Movimiento {
 }
 
 describe("Academia de Estrategia", () => {
-  it("presenta el índice con cuatro libros, portadas y etiquetas accesibles", () => {
+  it("presenta el índice con cuatro libros, portadas, botones reales y sin paneles redundantes", () => {
     const app = montar();
     expect(app.get("h1").text()).toBe(t("academia.titulo"));
+    expect(app.get(".cabecera-seccion-descripcion").text()).toBe(
+      "Cuatro tratados de estrategia con demostraciones y ejercicios interactivos",
+    );
+    expect(app.get(".cabecera-seccion-medallon").attributes("src")).toBe(
+      "/art/jade-vi/portada/botones/academia.webp",
+    );
     const libros = app.findAll(".libro");
     expect(libros).toHaveLength(4);
     expect(app.findAll(".libro-portada img").map((img) => img.attributes("src"))).toEqual(
@@ -119,14 +127,24 @@ describe("Academia de Estrategia", () => {
     expect(app.findAll(".libro-numero").map((numero) => numero.text())).toEqual(
       LECCIONES.map((leccion) => leccion.numero),
     );
+    expect(app.find(".introduccion").exists()).toBe(false);
+    expect(app.find(".indice-cabecera").exists()).toBe(false);
+    expect(app.find(".indice .chip").exists()).toBe(false);
+    expect(app.get(".indice").element.tagName).toBe("SECTION");
+    expect(app.get(".indice").attributes("aria-label")).toBe(t("academia.indice"));
     for (const [indice, leccion] of LECCIONES.entries()) {
-      expect(libros[indice]?.attributes("aria-label")).toBe(
-        t("academia.abrir", { numero: leccion.numero, titulo: leccion.titulo }),
+      const libro = libros[indice];
+      expect(libro?.element.tagName).toBe("ARTICLE");
+      const accion = libro?.find("button.libro-accion");
+      expect(accion?.exists()).toBe(true);
+      expect(accion?.text()).toBe(t("academia.abrirLeccion"));
+      expect(accion?.classes()).toContain("boton");
+      expect(accion?.classes()).toContain("primario");
+      expect(accion?.attributes("aria-label")).toBe(
+        `${t("academia.abrirLeccion")} ${leccion.numero}: ${leccion.titulo}`,
       );
-      expect(libros[indice]?.text()).toContain(t("academia.abrirLeccion"));
-      for (const concepto of leccion.conceptos) {
-        expect(libros[indice]?.text()).toContain(concepto);
-      }
+      expect(accion?.attributes("aria-label")?.startsWith(t("academia.abrirLeccion"))).toBe(true);
+      expect(libro?.findAll(".chip")).toHaveLength(0);
     }
   });
 
@@ -160,11 +178,32 @@ describe("Academia de Estrategia", () => {
     expect(app.get(".leccion-portada").attributes("src")).toBe(`/art/jade-vi/academia-${leccion.id}.webp`);
     expect(app.get(".leccion-resumen").text()).toBe(leccion.resumen);
     expect(app.get(".leccion-variante").text()).toContain("Variante: Imperial");
-    expect(app.findAll(".lectura .prosa p").map((parrafo) => parrafo.text())).toEqual([
-      ...leccion.explicacion,
-    ]);
+    expect(app.get(".leccion-numero").text()).toBe(t("academia.leccion", { numero: leccion.numero }));
+    expect(app.find(".leccion-cabecera .conceptos .chip").exists()).toBe(false);
+    expect(app.find(".leccion-cabecera .chip").exists()).toBe(false);
+    const volver = app.get(".volver");
+    expect(volver.element.tagName).toBe("BUTTON");
+    expect(volver.classes()).toContain("boton");
+    expect(volver.classes()).toContain("secundario");
+    expect(volver.text()).toBe("Volver al índice");
+    expect(app.get(".lectura").attributes("aria-label")).toBe(leccion.titulo);
+    const parrafos = app.findAll(".lectura .prosa p");
+    expect(parrafos).toHaveLength(leccion.explicacion.length);
+    expect(parrafos[0]?.get(".sr-only").text()).toBe(leccion.explicacion[0]);
+    expect(parrafos[0]?.get('span[aria-hidden="true"]').text()).toBe(leccion.explicacion[0]?.slice(1));
+    for (let i = 1; i < leccion.explicacion.length; i += 1) {
+      expect(parrafos[i]?.text()).toBe(leccion.explicacion[i]);
+    }
     expect(app.get(".principio").text()).toContain(leccion.principio);
-    expect(app.findAll(".conceptos .chip").map((chip) => chip.text())).toEqual([...leccion.conceptos]);
+    expect(app.get(".principio").text()).toContain(t("academia.principio"));
+    expect(app.get(".conclusion-leccion").text()).toContain(leccion.conclusion);
+    expect(app.get(".conclusion-leccion").text()).toContain(t("academia.conclusion"));
+    expect(app.find(".lectura > .etiqueta").exists()).toBe(false);
+    expect(app.get(".lectura").text()).not.toContain("Nota didáctica");
+    const bloques = Array.from(app.get(".lectura").element.children).map(
+      (hijo) => (hijo as HTMLElement).className,
+    );
+    expect(bloques).toEqual(["prosa", "principio", "conclusion-leccion"]);
 
     await app.get(".navegacion").findAll("button")[1]?.trigger("click");
     expect(app.get("h1").text()).toBe(LECCIONES[1]?.titulo);
@@ -174,6 +213,41 @@ describe("Academia de Estrategia", () => {
     await app.get(".volver").trigger("click");
     expect(app.findAll(".libro")).toHaveLength(4);
     expect(app.get("h1").text()).toBe(t("academia.titulo"));
+  });
+
+  it("elige la capitular por la letra inicial del primer párrafo sin duplicar la letra ni alterar el texto accesible", async () => {
+    const esperadas = [
+      "/art/jade-vi/capitulares/e.webp",
+      "/art/jade-vi/capitulares/e.webp",
+      "/art/jade-vi/capitulares/u.webp",
+      "/art/jade-vi/capitulares/c.webp",
+    ];
+    for (const [indice, leccion] of LECCIONES.entries()) {
+      const app = montar();
+      await abrir(app, indice);
+      const parrafos = app.findAll(".lectura .prosa p");
+      const primero = parrafos[0];
+      if (!primero) throw new Error("Falta el primer párrafo de explicación");
+      expect(primero.classes()).toContain("parrafo-capitular");
+      const imagen = primero.get("img.capitular");
+      expect(imagen.attributes("src")).toBe(esperadas[indice]);
+      expect(imagen.attributes("alt")).toBe("");
+      expect(imagen.attributes("aria-hidden")).toBe("true");
+      expect(imagen.attributes("width")).toBe("256");
+      expect(imagen.attributes("height")).toBe("256");
+      const original = leccion.explicacion[0] ?? "";
+      expect(primero.get(".sr-only").text()).toBe(original);
+      const visible = primero.get('span[aria-hidden="true"]');
+      expect(visible.attributes("aria-hidden")).toBe("true");
+      expect(visible.text()).toBe(original.slice(1));
+      expect(visible.text().startsWith(original.charAt(0))).toBe(false);
+
+      for (let i = 1; i < parrafos.length; i += 1) {
+        expect(parrafos[i]?.find("img.capitular").exists()).toBe(false);
+        expect(parrafos[i]?.classes()).not.toContain("parrafo-capitular");
+        expect(parrafos[i]?.text()).toBe(leccion.explicacion[i]);
+      }
+    }
   });
 
   it("inicia la demostración en la posición inicial y avanza, retrocede, reinicia y salta de paso", async () => {
@@ -188,6 +262,11 @@ describe("Academia de Estrategia", () => {
     expect(app.get(".demo-texto").text()).toBe(t("academia.demoInicio"));
     expect(app.get(".demo-anterior").attributes("disabled")).toBeDefined();
     expect(app.get(".demo-reiniciar").attributes("disabled")).toBeDefined();
+    expect(app.get(".demo-reiniciar").classes()).toContain("secundario");
+    expect(app.get(".paso").text()).toBe(
+      t("academia.paso", { n: 0, total: leccion.demostracion.pasos.length }),
+    );
+    expect(app.find(".demo-completa").exists()).toBe(false);
 
     const segmentos = app.findAll(".segmento");
     expect(segmentos).toHaveLength(leccion.demostracion.pasos.length);
@@ -204,6 +283,9 @@ describe("Academia de Estrategia", () => {
     expect(app.get(".demo-texto").text()).toContain(primerPaso.texto);
     expect(app.get(".demo-anterior").attributes("disabled")).toBeUndefined();
     expect(app.findAll(".segmento").at(0)?.attributes("aria-current")).toBe("step");
+    expect(app.get(".paso").text()).toBe(
+      t("academia.paso", { n: 1, total: leccion.demostracion.pasos.length }),
+    );
 
     await app.get(".demo-anterior").trigger("click");
     expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
@@ -215,7 +297,13 @@ describe("Academia de Estrategia", () => {
       esperado = aplicar(esperado, noNulo(aMovimiento(paso.jugada)));
     }
     expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(esperado);
+    expect(app.get(".paso").text()).toBe(
+      t("academia.paso", { n: leccion.demostracion.pasos.length, total: leccion.demostracion.pasos.length }),
+    );
+    expect(app.get(".demo-cierre").text()).toContain(t("academia.demoCompleta"));
     expect(app.get(".demo-cierre").text()).toContain(leccion.demostracion.cierre);
+    expect(app.find(".demo-cierre .demo-completa").exists()).toBe(true);
+    expect(app.get(".demo-completa").text()).toBe(t("academia.demoCompleta"));
     expect(app.get(".demo-principal").text()).toBe(t("academia.practicarLoAprendido"));
 
     await app.get(".demo-reiniciar").trigger("click");
@@ -258,12 +346,18 @@ describe("Academia de Estrategia", () => {
     expect(tablero.props("deshabilitado")).toBe(false);
     const mensaje = app.get(".mensaje");
     expect(mensaje.classes()).toContain("mensaje-error");
+    expect(mensaje.classes()).not.toContain("mensaje-acierto");
+    expect(mensaje.find(".mensaje-etiqueta").text()).toBe(t("academia.etiquetaError"));
     expect(mensaje.text()).toContain(t("academia.eligeOtra"));
     expect(app.find(".conclusion").exists()).toBe(false);
 
     await jugar(app, solucionDe(leccion));
-    expect(app.get(".mensaje").classes()).toContain("mensaje-acierto");
-    expect(app.get(".mensaje").text()).toContain(t("academia.completada"));
+    const acierto = app.get(".mensaje");
+    expect(acierto.classes()).toContain("mensaje-acierto");
+    expect(acierto.find(".mensaje-etiqueta").text()).toBe(t("academia.etiquetaAcierto"));
+    expect(acierto.text()).toContain(leccion.ejercicio.paso.textoAcierto);
+    expect(acierto.text()).not.toContain(leccion.ejercicio.conclusion);
+    expect(acierto.text()).not.toContain(t("academia.demoCompleta"));
   });
 
   it("en práctica, cada lección acepta su solución, aplica la jugada y marca resuelto", async () => {
@@ -279,10 +373,12 @@ describe("Academia de Estrategia", () => {
       expect(tablero.props("deshabilitado")).toBe(true);
       const mensaje = app.get(".mensaje");
       expect(mensaje.classes()).toContain("mensaje-acierto");
+      expect(mensaje.find(".mensaje-etiqueta").text()).toBe(t("academia.etiquetaAcierto"));
       expect(mensaje.text()).toContain(leccion.ejercicio.paso.textoAcierto);
-      expect(mensaje.text()).toContain(leccion.ejercicio.conclusion);
-      expect(mensaje.text()).toContain(t("academia.completada"));
+      expect(mensaje.text()).not.toContain(leccion.ejercicio.conclusion);
       expect(app.get(".conclusion").text()).toContain(leccion.ejercicio.conclusion);
+      const panel = app.get("#panel-practica").text();
+      expect(panel.split(leccion.ejercicio.conclusion)).toHaveLength(2);
     }
   });
 
@@ -299,7 +395,7 @@ describe("Academia de Estrategia", () => {
     expect(app.get(".mensaje").classes()).toContain("mensaje-error");
     await botonPorTexto(app, t("academia.reiniciar")).trigger("click");
     expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
-    expect(app.get(".mensaje").text().trim()).toBe("");
+    expect(app.find(".mensaje").exists()).toBe(false);
     expect(app.find(".pista").exists()).toBe(false);
 
     await botonPorTexto(app, t("academia.pista")).trigger("click");
@@ -307,21 +403,27 @@ describe("Academia de Estrategia", () => {
     expect(app.findComponent(TableroAjedrez).props("deshabilitado")).toBe(false);
     expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
     expect(app.find(".conclusion").exists()).toBe(false);
+    expect(app.find(".mensaje").exists()).toBe(false);
 
     await botonPorTexto(app, t("academia.solucion")).trigger("click");
     const solucion = solucionDe(leccion);
     const tablero = app.findComponent(TableroAjedrez);
     expect(tablero.props("estado")).toEqual(aplicar(inicial, solucion));
     expect(tablero.props("deshabilitado")).toBe(true);
-    expect(app.get(".mensaje").text()).toContain(t("academia.solucionMostrada"));
-    expect(app.get(".mensaje").text()).toContain(leccion.ejercicio.paso.textoAcierto);
+    const mensajeSolucion = app.get(".mensaje");
+    expect(mensajeSolucion.classes()).toContain("mensaje-info");
+    expect(mensajeSolucion.classes()).not.toContain("mensaje-acierto");
+    expect(mensajeSolucion.find(".mensaje-etiqueta").text()).toBe(t("academia.etiquetaInfo"));
+    expect(mensajeSolucion.text()).toContain(t("academia.solucionMostrada"));
+    expect(mensajeSolucion.text()).toContain(leccion.ejercicio.paso.textoAcierto);
     expect(botonPorTexto(app, t("academia.pista")).attributes("disabled")).toBeDefined();
     expect(botonPorTexto(app, t("academia.solucion")).attributes("disabled")).toBeDefined();
+    expect(app.get(".conclusion").text()).toContain(leccion.ejercicio.conclusion);
 
     await botonPorTexto(app, t("academia.reiniciar")).trigger("click");
     expect(app.findComponent(TableroAjedrez).props("estado")).toEqual(inicial);
     expect(app.findComponent(TableroAjedrez).props("deshabilitado")).toBe(false);
-    expect(app.get(".mensaje").text().trim()).toBe("");
+    expect(app.find(".mensaje").exists()).toBe(false);
     expect(app.find(".pista").exists()).toBe(false);
     expect(app.find(".conclusion").exists()).toBe(false);
   });
@@ -358,8 +460,14 @@ describe("Academia de Estrategia", () => {
   it("emite practicar desde el botón de la lección", async () => {
     const app = montar();
     await abrir(app, 0);
-    const boton = app.findAll("button").find((candidato) => candidato.text() === t("academia.practicar"));
-    if (!boton) throw new Error("No existe el botón practicar");
+    const practicar = app.get(".practicar");
+    expect(practicar.classes()).not.toContain("panel");
+    expect(app.find(".practicar-desc").exists()).toBe(false);
+    const boton = practicar.find("button");
+    expect(boton.text()).toBe("Jugar una partida");
+    expect(boton.text()).toBe(t("academia.practicar"));
+    expect(boton.classes()).toContain("boton");
+    expect(boton.classes()).toContain("primario");
     await boton.trigger("click");
     expect(app.emitted("practicar")).toHaveLength(1);
   });

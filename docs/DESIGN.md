@@ -611,7 +611,7 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v8`, precarga de las fuentes locales Niramit y KoHo,
+  Jade VI, caché `jade-vi-v12`, precarga de las fuentes locales Niramit y KoHo,
   el emblema, la escena de portada día/noche, los cinco paisajes, las ocho
   escenas, los tres accesos ilustrados, las dos mitades del pie, las doce
   piezas, los diez retratos originales, los diez retratos medallón
@@ -622,7 +622,9 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   (`portada-v3-dia/noche`, `accesos/*` y `pie/*`) se añadieron a la precarga en
   `jv-26`; `jv-38` añade los once materiales de El duelo y eleva la caché a
   `jade-vi-v7`; `jv-39` añade los diez retratos medallón y eleva la caché a
-  `jade-vi-v8`.
+  `jade-vi-v8`; `jv-41` incorpora los medallones y los iconos de botones de
+  portada y eleva la caché a `jade-vi-v11`; `jv-56` añade las tres capitulares
+  `capitulares/{e,u,c}.webp` y eleva la caché a `jade-vi-v12`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -631,37 +633,127 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   [`verificacion.md`](verificacion.md). La instalación y otros flujos offline en
   navegadores quedan pendientes.
 
-### 5.8 Academia editorial: Biblioteca Imperial (`jv-21`)
+### 5.8 Academia editorial: Biblioteca Imperial (`jv-21`, refinada en `jv-56`)
 
 - **Escenario propio**: la vista usa `--jv-escena-biblioteca` (día y noche)
   anclada al borde inferior de la barra de navegación, con la clase compartida
   `.escena-ambiental` que iguala su tamaño y tratamiento a la Cámara de
   Estrategia del duelo (`clamp(720px, 112svh, 1020px)`, ancho de ventana,
-  máscara al 74 % y fundido hacia `--jv-bg`); la cabecera
-  se presenta sobre un panel de jade con `--jv-jade-panel-text` y
-  `--jv-jade-panel-text-soft`, legible en ambos temas. Desde `jv-42` el índice
-  usa la cabecera interior común `CabeceraSeccion.vue` descrita en 5.2
-  («Academia de Estrategia», medallón `portada/botones/academia.webp`) y la
-  introducción de Academia se conserva como franja translúcida de 0.95 rem bajo
-  ella.
+  máscara al 74 % y fundido hacia `--jv-bg`), sin deformarse ni escalar con la
+  altura del contenido; `.academia-escena` conserva únicamente su `background`
+  `center top / cover no-repeat`. El índice usa la cabecera interior común
+  `CabeceraSeccion.vue` descrita en 5.2 («Academia de Estrategia», medallón
+  `portada/botones/academia.webp`) con la descripción «Cuatro tratados de
+  estrategia con demostraciones y ejercicios interactivos»
+  (`academia.subtitulo`). Ya no existen ni la franja `.introduccion` ni la
+  bandeja `.indice-cabecera`: el índice se etiqueta por accesibilidad mediante
+  `section.indice[aria-label]` (`Índice de lecciones`).
 - **Índice de lecciones**: los cuatro tratados conservan sus portadas
-  ilustradas actuales y se presentan en rejilla de 4 columnas en escritorio,
-  2 en tablet y 1 en móvil. Cada volumen enmarca la portada, muestra número,
-  título, resumen, conceptos y la acción «Abrir lección», y el encabezado del
-  índice usa una bandeja translúcida para mantener el contraste sobre la
-  escena.
-- **Ficha didáctica**: la cabecera de lección enmarca una portada grande; la
-  nota didáctica compone prosa y principio estratégico en la columna principal
-  y la conclusión práctica en una tarjeta lateral de jade, apilada cuando el
-  ancho no permite dos columnas.
-- **Taller integrado**: demostración y práctica comparten la misma mesa de
-  estudio; el tablero recupera el marco de madera y oro del duelo con ancho de
-  referencia máximo de 560 px y el contenido de la fase se agrupa en una
-  tarjeta coherente. La navegación entre lecciones conserva los botones de
-  lección anterior y siguiente e indica el título de destino.
-- Contenidos, ejercicios y validación de `src/academia/` no cambian; los
-  recursos son locales y se respetan `prefers-reduced-motion`, foco visible y
-  etiquetas accesibles.
+  ilustradas originales (`academia-<id>.webp`) como protagonistas y se
+  presentan en rejilla `.catalogo` de 4 columnas en escritorio, 2 hasta
+  1024 px y 1 hasta 640 px, con estiramiento igual de altura. Cada `<li>`
+  contiene `<article class="libro panel">` con el estilo base `.panel`: la
+  portada a ancho completo y `height: auto` (proporción natural, sin
+  paspartú, degradado ni doble marco exterior, solo esquina redondeada y
+  sombra suave, cargada de inmediato sin `loading="lazy"` ni `decoding="async"`
+  para que las capturas de página completa pinten las cuatro sin depender de
+  rasterización fuera de pantalla), número romano `.libro-numero`, título
+  `<h2 class="libro-titulo">` (Niramit/KoHo display, `line-height: 1.3`, color
+  `--jv-gold`) y `.libro-resumen`, sin chips de `conceptos`. La acción es un
+  `<button type="button" class="boton primario libro-accion">Abrir lección</button>`
+  real al pie de cada tarjeta (`margin-top: auto`, alineado en las cuatro),
+  con `aria-label` que empieza por el texto visible («Abrir lección {número}:
+  {título}»).
+- **Cabecera interior de lección** (`header.leccion-cabecera.panel`): misma
+  receta visual de jade que `CabeceraSeccion.vue` (degradado
+  `--jv-jade-panel-1/2/3`, textura `--jv-textura-jade`, borde dorado y título
+  con `--jv-title-gradient-inverse` en `line-height: 1.3`), compacta (105–121 px
+  medidos a 1440 px frente a ~350 px anteriores): portada pequeña a la
+  izquierda (`width: clamp(56px, 5.4vw, 76px)`, `height: auto`), columna
+  central con meta discreta en Niramit (`Lección {número}` y `.leccion-variante`
+  «Variante: {nombre}», sin chips), `h1` con el título y `.leccion-resumen`, y
+  a la derecha `<button class="boton secundario volver">Volver al índice</button>`
+  sin sobrescrituras de color. A 760 px o menos pasa a dos columnas
+  (portada + identidad) y el botón «Volver al índice» ocupa la fila inferior
+  alineado a la izquierda, sin agrandar la portada.
+- **Ficha didáctica y capitulares** (`.lectura.panel`, base `.panel` sin cajas
+  anidadas): rejilla de dos columnas `1.2fr / 0.8fr` con `grid-template-rows:
+  auto 1fr` y `align-items: start` por encima de 900 px; a 900 px o menos pasa
+  a una columna en orden DOM. Columna izquierda `.prosa`: los tres párrafos de
+  `explicacion` en Niramit (`line-height: 1.7`, sin `max-width` que deje franja
+  vacía), siendo el primero la única posición con letra capitular. Columna
+  derecha: `blockquote.principio` como cartela discreta (filete izquierdo
+  `--jv-gold`, fondo dorado al 10 %, etiqueta `Principio estratégico` y texto en
+  `--jv-text`) y `.conclusion-leccion` como bloque limpio de conclusión
+  práctica con separador fino superior (sin panel de jade oscuro). Ajuste de
+  dos columnas y capitulares revisados y aprobados visualmente por el PO en
+  `jv-56`.
+- **Capitulares ilustradas**: mapa local `CAPITULARES` en `Academia.vue` con
+  `/art/jade-vi/capitulares/{e,u,c}.webp` (256 × 256 WebP con alfa, placa
+  visible normalizada de 232 px de ancho y margen lateral transparente de
+  12 px; proceso con CLI `vips` documentado en [`art-inventory.md`](art-inventory.md)
+  2.6.1 y originales intactos en `docs/art-originals/capitulares/`). El método
+  `capitularDe` selecciona por la primera letra en minúscula del primer párrafo
+  de `explicacion` (`E` en las lecciones I y II, `U` en la III, `C` en la IV);
+  si la inicial no tiene recurso, el párrafo se pinta como texto normal sin
+  imagen. La imagen flota a la izquierda (`width: 5.25rem` = 84 px, `height:
+  auto`, unas tres líneas) y el resto del párrafo fluye a su derecha y bajo ella.
+  Accesibilidad sin duplicar letra: el párrafo original completo va en
+  `<span class="sr-only">` y tanto `<img>` (`alt=""`) como el texto visible sin
+  la primera letra (`parrafo.slice(1)`) llevan `aria-hidden="true"`.
+- **Taller integrado** (`.taller.panel`, base `.panel`): dos columnas iguales
+  por encima de 900 px y una columna a 900 px o menos. Selector `.fases`
+  (`role="tablist"`, pestañas `role="tab"` con foco itinerante y flechas
+  conservados) con lenguaje jade y dorado del segmentado de Configuración:
+  cápsula `border-radius: 999px` con degradado `--jv-jade-panel-2/3` y filete
+  dorado; opción activa `.fase.activa` con borde `--jv-jade-panel-gold`, fondo
+  mezcla `--jv-jade-panel-1`/`--jv-lacquer` y texto oro en Niramit (contraste
+  >7,4:1 en ambos temas). Tablero `TableroAjedrez` sin marco adicional ad hoc en
+  `.tablero-zona` y `max-width: 480px`; `.fase-contenido` es columna de contenido
+  sin borde ni fondo de tarjeta anidada. Indicador `.paso` (`Paso {n} de {total}`
+  con `n` de 0 a 3, en `--jv-gold`) y botones `.segmento` circulares de 40 px
+  (`completo` borde y texto `--jv-gold`; `actual` fondo `--jv-accent-jade` y
+  tinta `--jv-accent-jade-ink`, con `aria-current="step"`), sin `min-height`
+  artificial en `.demo-texto`. Botones homogeneizados con el sistema común:
+  Anterior y Reiniciar en `.boton.secundario` y Siguiente paso / Practicar lo
+  aprendido en `.boton.primario`; en práctica Pista, Ver solución y Reiniciar
+  son `.boton.secundario`.
+- **Estados y mensajes diferenciados**: etiqueta textual siempre presente y
+  barra/borde de 3 px sobre fondo sólido `var(--jv-surface)` y cuerpo en
+  `--jv-text` (contraste AA verificado): acierto con `--jv-victory` (jade) y
+  etiqueta «Correcto» (`textoAcierto` solamente); error con `--jv-defeat`
+  (cinabrio) y etiqueta «Prueba otra vez» (`eligeOtra`); demostración completada
+  con `--jv-draw` (oro) en `.demo-cierre` con etiqueta «Demostración
+  completada.» y `demostracion.cierre`; solución mostrada con estilo `info`
+  neutro (`--jv-border-strong`, etiqueta «Solución»), no como acierto. La
+  `.mensaje` solo existe en el DOM cuando hay mensaje y `ejercicio.conclusion`
+  se renderiza una única vez en el bloque `.conclusion` de práctica (eliminada
+  la doble aparición dentro del mensaje y debajo).
+- **Acciones y navegación**: «Practicar lo aprendido» aparece en el botón
+  principal al completar la demostración y cambia a la pestaña de ejercicio
+  interactivo (`Práctica`) llevando el foco a `#tab-practica`. «Jugar una
+  partida» (`academia.practicar`) va sola en `.practicar` (sin `.panel` ni
+  `.practicar-desc`), usa `.boton.primario` y emite `practicar`, que `App.vue`
+  conecta a `irAPreparar` (preparación de partida real, igual que en Progreso).
+  La navegación libre se conserva: botón «Volver al índice», rejilla
+  `.navegacion` con lección anterior y siguiente (`.boton.secundario` con
+  etiqueta y título de destino) y acceso directo desde los botones de la
+  portada (`leccionInicial`).
+- **Contenido y reglas**: posiciones FEN, jugadas de demostración, criterios de
+  solución, tipos de `Leccion` (`conceptos` se mantiene en datos y contrato) y
+  validación con el motor no cambian. Solo se corrigen textos de
+  `src/academia/contenidos.ts` y su presentación: centro de 6×6 formado por
+  `c3, d3, c4 y d4`, términos «columnas» y «filas» en lugar de «archivos» y
+  «rangos», salto `b1-c3` descrito como una columna y dos filas, avance de peón
+  de una casilla (RJ-06), las tres respuestas legales al jaque (mover el rey,
+  capturar la atacante o interponer cuando sea posible) y descripciones tácticas
+  exactas (recaptura del caballo en `c4` tras `d2-d3` y protección de damas en
+  los mates), sin ampliar temario ni añadir ejercicios. La guarda de
+  `src/arquitectura.test.ts` admite «columna/columnas» en `src/academia/`
+  (vocabulario del tablero) y sigue vetando «gravedad», «fichas» y «conectar
+  cuatro» allí y «columnas» en dominio, persistencia y progresión. Evidencia en
+  la sección 34 de [`verificacion.md`](verificacion.md); recursos locales,
+  `prefers-reduced-motion`, foco visible y contraste AA.
 
 ### 5.9 Progreso: Sala de Honores (`jv-22`, refinada en `jv-54`)
 

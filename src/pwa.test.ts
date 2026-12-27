@@ -222,7 +222,7 @@ describe("service worker", () => {
   });
 
   it("precarga el marcador y los recursos v7 de Jade VI sin arte obsoleto", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v11"');
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v12"');
     for (const familia of ["niramit", "koho"]) {
       for (const peso of [400, 500, 600, 700]) {
         expect(serviceWorker).toContain(`"/fonts/${familia}-${peso}.woff2"`);
@@ -304,6 +304,9 @@ describe("service worker", () => {
       "academia-desarrollo-y-centro",
       "academia-jaque-y-jaque-mate",
       "academia-promocion-y-finales",
+      "capitulares/e",
+      "capitulares/u",
+      "capitulares/c",
       "texturas/pergamino",
       "texturas/jade",
       "texturas/madera",

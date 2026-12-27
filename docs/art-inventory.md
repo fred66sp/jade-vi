@@ -27,16 +27,22 @@ añadir ni retirar ficheros servidos; los ornamentos preparados (`cartela`,
 visual de Configuración y cabeceras interiores (`jv-42`) reutiliza tres
 recursos ya servidos (`portada/botones/configurar.webp`,
 `portada/botones/academia.webp` y `portada/honors-medallion.webp`) como
-medallones de las cabeceras interiores, sin añadir ni retirar ficheros. El arte
+medallones de las cabeceras interiores, sin añadir ni retirar ficheros. La
+ampliación de la Academia con capitulares ilustradas (`jv-56`) incorpora tres
+recursos WebP con alfa en `public/art/jade-vi/capitulares/` (`e`, `u` y `c`) a
+partir de tres PNG RGBA de 1254 × 1254 entregados por el PO, procesados con la
+CLI `vips` (libvips 8.18.0); los PNG originales intactos se conservan en
+`docs/art-originals/capitulares/` y no se sirven. El arte
 se sirve en local, sin recursos externos en ejecución.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
 sus atributos `width`/`height` o `viewBox`. El peso es el tamaño real en disco
 en bytes y kibibytes (1 KiB = 1024 bytes). La conversión a WebP se realizó con
 la codificación WebP de Chromium (canvas) desde los PNG originales y, en
-`jv-38`, con libvips (sharp) desde los PNG del paquete de texturas de El duelo,
-sin reampliación artificial; las excepciones de normalización se indican en cada
-sección. La verificación de carga en render real de `jv-23` confirmó que el arte
+`jv-38` y `jv-41`, con libvips (sharp) desde los PNG del paquete de texturas de
+El duelo o de los medallones de portada, y en `jv-56` con la CLI `vips`
+(libvips 8.18.0), sin reampliación artificial; las excepciones de normalización
+se indican en cada sección. La verificación de carga en render real de `jv-23` confirmó que el arte
 servido carga sin errores y sin peticiones externas; el refinamiento v3
 (`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md),
 el v4 (`jv-27`), que reutiliza los recursos existentes, en la sección 25, el
@@ -59,7 +65,10 @@ registrada el 2026-12-26.
   texturas jade, cinabrio y madera, `esquina.svg` y `duelo/boton-jade.webp`);
   la revisión visual de cabeceras interiores reutiliza `portada/botones/configurar.webp`,
   `portada/botones/academia.webp` y `portada/honors-medallion.webp` sin cambios
-  de ficheros.
+  de ficheros. Las capitulares ilustradas de Academia de `jv-56`
+  (`capitulares/e.webp`, `capitulares/u.webp` y `capitulares/c.webp`) también
+  están disponibles e integradas en el primer párrafo didáctico de las
+  lecciones.
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
@@ -241,6 +250,64 @@ coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4
 | `academia-desarrollo-y-centro.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Planes y estrategia | 480 × 584 | WebP sin alfa | 67 026 | 65,5 | Disponible e integrado |
 | `academia-jaque-y-jaque-mate.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Táctica esencial | 480 × 584 | WebP sin alfa | 68 560 | 67,0 | Disponible e integrado |
 | `academia-promocion-y-finales.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Finales en 6×6 | 480 × 589 | WebP sin alfa | 66 234 | 64,7 | Disponible e integrado |
+
+#### 2.6.1 Capitulares ilustradas de Academia (`jv-56`)
+
+Tres placas cuadradas de jade con marco dorado y letra oro (`E`, `U` y `C`)
+entregadas como PNG individuales de 1254 × 1254 px, 4 canales RGBA y esquinas
+exteriormente transparentes (`alpha = 0`). Los originales tenían márgenes y
+tamaños de placa distintos (caja de `alpha >= 32` medida en píxel: `E` en
+`x = 53, y = 61, 1146 × 1133`; `U` en `x = 91, y = 99, 1067 × 1061`; `C` en
+`x = 66, y = 73, 1121 × 1112`). Se procesaron de forma determinista con la CLI
+`vips` (libvips 8.18.0), sin ampliar ni deformar (escala uniforme única, sin
+`vscale`):
+
+1. `vips extract_area` al recuadro exacto de la placa (mismas coordenadas de
+   arriba), retirando el margen transparente original.
+2. `vips resize` con escala uniforme `232 / max(ancho, alto)` y `--kernel
+   lanczos3`, para que el lado mayor visible quede en 232 px.
+3. `vips embed` centrado sobre lienzo común de 256 × 256 px con `--extend
+   background --background "0 0 0 0"` (margen transparente nuevo de 12 px a
+   izquierda y derecha en las tres, y de 12–14 px arriba y abajo según la
+   proporción natural de cada placa).
+4. `vips webpsave` con `--Q 88 --alpha-q 100 --effort 6 --smart-subsample`
+   (canal alfa a máxima fidelidad). Se precargan en el service worker
+   (`jade-vi-v12`).
+
+Los tres ficheros servidos se volvieron a leer en bruto tras codificar: son
+256 × 256 px, RGBA con alfa (`hasAlpha`), con `alpha = 0` en las esquinas y con
+recuadro de `alpha >= 32` y de `alpha >= 128` idénticos dentro de cada fichero
+(columna «Placa visible» y «Márgenes» de la tabla). El ancho visible es 232 px
+en las tres y las alturas son 229, 231 y 230 px (diferencia máxima de 2 px para
+no deformar las proporciones originales).
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `capitulares/e.webp` | `docs/art-originals/capitulares/capitular-e.png` (original entregado `Inicial E en jade imperial-2.png`) | Capitular de párrafos con inicial «E»: lecciones I («El tablero…») y II («En la variante…»). Placa visible 232 × 229; márgenes L 12, T 13, R 12, B 14 px | 256 × 256 | WebP con alfa | 21 538 | 21,0 | Disponible e integrado |
+| `capitulares/u.webp` | `docs/art-originals/capitulares/capitular-u.png` (original entregado `Inicial U en jade imperial y oro-1.png`) | Capitular de párrafos con inicial «U»: lección III («Un jaque…»). Placa visible 232 × 231; márgenes L 12, T 12, R 12, B 13 px | 256 × 256 | WebP con alfa | 23 186 | 22,6 | Disponible e integrado |
+| `capitulares/c.webp` | `docs/art-originals/capitulares/capitular-c.png` (original entregado `Inicial C dorada sobre jade esmeralda-3.png`) | Capitular de párrafos con inicial «C»: lección IV («Cuando un peón…»). Placa visible 232 × 230; márgenes L 12, T 13, R 12, B 13 px | 256 × 256 | WebP con alfa | 21 950 | 21,4 | Disponible e integrado |
+
+Integración y accesibilidad: `src/interfaz/Academia.vue` elige la imagen por la
+primera letra del primer párrafo de `explicacion` en minúscula (`e`, `u`, `c`);
+si un párrafo comenzara por otra letra no pinta imagen y muestra el párrafo
+normal, sin inventar capitulares. La imagen flota a la izquierda con 84 px CSS
+de ancho (`5.25rem`, unas tres líneas) y el resto del párrafo fluye a su
+derecha. Para no duplicar la letra ni partir la palabra en tecnologías de
+apoyo, el párrafo original completo va en un `<span class="sr-only">` (clase
+global existente de `tema.css`) y tanto `<img>` (`alt=""`) como el texto visible
+sin la primera letra llevan `aria-hidden="true"`. La placa es oscura con marco
+y letra dorados dentro de su propio arte, por lo que se presenta igual en
+tema claro y oscuro; las esquinas transparentes dejan ver el fondo del panel.
+
+Comprobación en render de `jv-56` (`verificacion.md`, sección 34): las
+capitulares `e.webp` y `u.webp` se inspeccionaron en capturas reales de
+Chromium en claro y oscuro a 1440 px y en móvil a 390 y 320 px, con el párrafo
+fluyendo a su derecha y sin halo alrededor de la placa; `c.webp` se comprobó
+como fichero WebP con alfa (dimensiones, peso y vista previa sobre claro y
+oscuro) y en el DOM y las pruebas de la Lección IV, sin captura individual
+guardada. La carga fuera de pantalla de las portadas del índice se corrigió en
+la misma revisión retirando `loading="lazy"` y `decoding="async"` y volviendo a
+renderizar la captura completa a 390 px con las cuatro portadas pintadas.
 
 ### 2.7 Emblema, pie y ornamentos
 
@@ -438,6 +505,9 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `Catálogo Imperial de JADE VI 6×6-2.png` | 1671 × 941 | PNG RGBA | 3 576 856 | Lámina de catálogo con etiquetas | Conservado; no se sirve |
 | `art-originals/portada-v3-dia-original.png` | 1983 × 793 | PNG RGB | 3 250 013 | Original diurno de la portada v3; `escenas/portada-v3-dia.webp` | Conservado; procesado |
 | `art-originals/portada-v3-noche-original.png` | 1983 × 793 | PNG RGB | 2 898 273 | Original nocturno de la portada v3; `escenas/portada-v3-noche.webp` | Conservado; procesado |
+| `art-originals/capitulares/capitular-e.png` | 1254 × 1254 | PNG RGBA | 2 676 023 | Original entregado `Inicial E en jade imperial-2.png` (SHA-256 `d47ef2ee…` idéntico antes y tras mover a `art-originals/`); origen de `capitulares/e.webp` | Conservado; procesado |
+| `art-originals/capitulares/capitular-u.png` | 1254 × 1254 | PNG RGBA | 2 398 615 | Original entregado `Inicial U en jade imperial y oro-1.png` (SHA-256 `2916acaa…` idéntico antes y tras mover); origen de `capitulares/u.webp` | Conservado; procesado |
+| `art-originals/capitulares/capitular-c.png` | 1254 × 1254 | PNG RGBA | 2 476 029 | Original entregado `Inicial C dorada sobre jade esmeralda-3.png` (SHA-256 `99b5174a…` idéntico antes y tras mover); origen de `capitulares/c.webp` | Conservado; procesado |
 
 Comprobación de duplicados: los seis PNG individuales de escenas son
 byte a byte idénticos a los PNG de sus ZIP (mismo SHA-256); el PNG de piezas

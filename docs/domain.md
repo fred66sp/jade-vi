@@ -219,8 +219,12 @@ como ronda jugada y no suman victoria.
      mate; ejercicio de promoción donde `Q` y `R` conservan material de mate,
      `N` es legal pero lleva a posición muerta y `B` no existe en la variante.
 - Todas las posiciones, pasos de demostración y soluciones están validadas
-  contra el motor en `src/academia/academia.test.ts`; la presentación visual
-  está implementada en `src/interfaz/Academia.vue` en `jv-9`.
+  contra el motor en `src/academia/academia.test.ts`, que también comprueba la
+  terminología «columnas»/«filas», el centro `c3, d3, c4 y d4`, las tres
+  respuestas al jaque y coherencias tácticas concretas de los textos (`jv-56`);
+  la presentación visual está implementada en `src/interfaz/Academia.vue`
+  (`jv-9`, refinada en `jv-56` con capitulares ilustradas en
+  `public/art/jade-vi/capitulares/`).
 
 ## 6. Integración en la interfaz (`jv-9`)
 

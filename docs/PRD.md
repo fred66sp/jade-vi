@@ -429,10 +429,15 @@ Cuatro lecciones tácticas de ajedrez 6×6 con demostración guiada y ejercicio
 interactivo. Los contenidos y la lógica de validación de `jv-8` cubren el
 tablero y las piezas, el desarrollo y el centro, el jaque y el jaque mate, y la
 promoción y los finales, con posiciones y soluciones validadas contra el motor;
-la presentación visual está implementada en `src/interfaz/Academia.vue` en
-`jv-9`. El estado de demostración y ejercicio vive solo en memoria local, sin
-persistir progreso académico; la verificación visual completa en navegador
-queda pendiente. Los
+la presentación visual está implementada en `src/interfaz/Academia.vue` (`jv-9`)
+y refinada en `jv-56` (índice simplificado, cabecera interior compacta, lectura
+en dos columnas con capitulares ilustradas E, U y C, taller en jade y dorado y
+mensajes semánticos diferenciados, además de corrección de imprecisiones de los
+textos didácticos verificada con el motor). El estado de demostración y ejercicio
+vive solo en memoria local, sin persistir progreso académico. Se ejecutó una
+sesión compacta en Chromium headless en claro y oscuro y de 1440 a 320 px
+([`verificacion.md`](verificacion.md), sección 34), y el PO revisó y aceptó
+visualmente la distribución en dos columnas y las capitulares. Los
 ejercicios tienen en cuenta la variante: usan `imperial`, `caballeria` y
 `los-alamos`, y en esta última la promoción no admite alfil.
 
@@ -513,7 +518,7 @@ la columna de estado, sin referencias a capas retiradas.
 | RF-09 | Ayudas de dominio: sugerencia determinista, aviso de jaque/amenaza o captura inmediata y contabilización. | Implementado en `jv-8` en dominio (sugerencia, aviso y contadores); integración en la interfaz en `jv-9` (sugerencia por el gestor de la IA, aviso y contadores); la sesión real de Chromium headless cubrió la sugerencia por worker; queda por completar la verificación en navegador | Sección 5 de este PRD, [`dominio.md`](domain.md), [`ia.md`](ia.md) |
 | RF-10 | IA local de cinco niveles en Web Worker con garantías de legalidad, promoción, presupuesto, cancelación y determinismo. | Implementado en `jv-7` (núcleo en `src/ia/`, worker y gestor en `src/interfaz/`; pruebas en Node); worker y gestor integrados en `App.vue` en `jv-9` con fuente `Worker` real y respaldo asíncrono sin `Worker`; jugada y sugerencia verificadas con Worker real en Chromium headless; quedan por verificar otros flujos, navegadores y la aceptación del PO | [`ia.md`](ia.md), [`verificacion.md`](verificacion.md), [`rules-and-variants.md`](rules-and-variants.md), CA-20 |
 | RF-11 | Cinco personalidades y cinco rivales con arte local; personalidad solo estética. | Implementado en `jv-9`: personalidades y rivales en la interfaz con arte recortado en `public/art/jade-vi/`; personalidad solo estética; recorte realizado en `jv-5`; quedan por completar la verificación visual y la aceptación del PO | [`DESIGN.md`](DESIGN.md), [`art-inventory.md`](art-inventory.md) |
-| RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual en `src/interfaz/Academia.vue` en `jv-9`; queda por completar la verificación visual en navegador | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
+| RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual en `src/interfaz/Academia.vue` (`jv-9`, refinada en `jv-56` con corrección didáctica y capitulares); verificación en sesión compacta de Chromium headless y revisión visual del PO registradas en la sección 34 de `verificacion.md` | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
 | RF-13 | Historial de partidas terminadas, estadísticas globales y por variante, filtros y paginación. | Implementado en `jv-8` (historial idempotente, estadísticas globales y por variante/nivel/modo, filtros y paginación); visualización en `VistaProgreso.vue` en `jv-9`; queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |
 | RF-14 | Ocho logros objetivos evaluados desde historial real, persistidos una vez y con variante cuando corresponda. | Implementado en `jv-8` (ocho logros existentes sin ampliar, persistidos y con estado conseguido/no conseguido); vitrina y detalle en `jv-9` (`VitrinaLogros.vue`, `MedallaLogro.vue`); queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |
 | RF-15 | Persistencia local versionada con claves `jade-vi.`, validación por forma y descarte aislado. | Implementado en `jv-8`; sin migración de claves `connect4.*` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), CA-19 |

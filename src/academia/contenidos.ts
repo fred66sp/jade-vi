@@ -12,12 +12,11 @@ const TABLERO_Y_PIEZAS: Leccion = {
   resumen: "Coordenadas, salto del caballo y avance del peón en el tablero 6×6.",
   conceptos: ["Coordenadas", "Caballo", "Peón"],
   explicacion: [
-    "El tablero tiene seis archivos (a–f) y seis rangos (1–6). Cada casilla se nombra juntando ambos: d4 es el centro y a1 la esquina de las blancas.",
-    "Las piezas no se mueven igual: la torre recorre líneas rectas, el caballo salta en forma de L y el peón avanza una casilla hacia delante sin capturar, pero captura en diagonal.",
-    "Antes de pensar en planes, aprende a leer una jugada en coordenadas: de qué casilla sale, a cuál llega y qué pieza encuentra en el camino.",
+    "El tablero tiene seis columnas (a–f) y seis filas (1–6). Cada casilla se nombra uniendo su columna y su fila: las cuatro casillas centrales son c3, d3, c4 y d4, y a1 es la esquina inferior izquierda.",
+    "La torre se mueve por filas y columnas, el caballo salta en L —dos casillas en una dirección y una en la perpendicular— y el peón avanza una casilla hacia delante y captura en diagonal.",
+    "Antes de jugar, identifica de qué casilla sale la pieza, a cuál llega y qué piezas hay en el camino o en la casilla de destino.",
   ],
-  principio:
-    "Una jugada se entiende cuando sabes nombrar sus casillas y reconocer qué pieza puede alcanzarlas.",
+  principio: "Nombrar con exactitud las casillas es el primer paso para calcular con claridad.",
   demostracion: {
     variante: "imperial",
     posicion: "rnbqkr/pppppp/6/6/PPPPPP/RNBQKR w",
@@ -25,20 +24,20 @@ const TABLERO_Y_PIEZAS: Leccion = {
       {
         jugada: { desde: "b1", hasta: "c3", promocion: null },
         texto:
-          "El caballo blanco de b1 salta a c3: dos archivos a la derecha y un rango al frente. Su salto ignora las piezas intermedias.",
+          "El caballo blanco salta de b1 a c3: una columna a la derecha y dos filas hacia delante. Su salto ignora las piezas intermedias.",
       },
       {
         jugada: { desde: "e5", hasta: "e4", promocion: null },
-        texto: "El peón negro de e5 avanza un solo rango, hacia e4, sin capturar.",
+        texto: "El peón negro avanza de e5 a e4, una sola fila hacia delante, sin capturar.",
       },
       {
         jugada: { desde: "c3", hasta: "d5", promocion: null },
         texto:
-          "El caballo de c3 vuelve a saltar en L hasta d5 y captura el peón negro que ocupaba esa casilla.",
+          "El caballo blanco vuelve a saltar en L, de c3 a d5, y captura el peón negro que ocupaba esa casilla.",
       },
     ],
     cierre:
-      "Las coordenadas convierten el tablero en un mapa: b1-c3 es el salto del caballo y e5-e4 el paso del peón. Leer las casillas es el primer paso para calcular.",
+      "Has visto dos saltos de caballo (b1-c3 y c3-d5) y un avance de peón (e5-e4) descritos por sus casillas.",
   },
   ejercicio: {
     variante: "imperial",
@@ -46,16 +45,15 @@ const TABLERO_Y_PIEZAS: Leccion = {
     paso: {
       enunciado: "El caballo blanco de e2 puede capturar al peón negro. Encuentra la captura en coordenadas.",
       pista:
-        "Un caballo se mueve dos archivos y un rango, o un archivo y dos rangos. ¿Qué casilla cumple esa forma desde e2?",
+        "Prueba los saltos en L desde e2 —dos columnas y una fila, o una columna y dos filas— y localiza cuál alcanza una casilla con peón negro.",
       criterio: { tipo: "jugada", jugada: { desde: "e2", hasta: "c3", promocion: null } },
       textoAcierto:
-        "e2-c3: el caballo salta en L y captura el peón negro de c3. El rey blanco de d1 y la torre de a1 siguen defendiendo la posición.",
+        "e2-c3: el caballo salta dos columnas a la izquierda y una fila hacia delante, y captura el peón negro de c3.",
     },
-    conclusion:
-      "Reconocer la forma del salto y nombrar la casilla de destino es más importante que memorizar secuencias.",
+    conclusion: "Comprobar la forma del salto y la casilla de destino evita intentar capturas imposibles.",
   },
   conclusion:
-    "Lee cada jugada por sus coordenadas y por la pieza que la ejecuta; el resto del curso se apoya en esa lectura.",
+    "Para revisar una jugada, nombra su casilla de origen y su destino y compara ese trayecto con el movimiento propio de la pieza.",
 };
 
 const DESARROLLO_Y_CENTRO: Leccion = {
@@ -65,38 +63,38 @@ const DESARROLLO_Y_CENTRO: Leccion = {
   resumen: "Saca tus caballos hacia el centro en lugar de dejarlos en la fila inicial.",
   conceptos: ["Desarrollo", "Centro", "Tiempo"],
   explicacion: [
-    "En la variante Caballería ambos bandos empiezan con dos caballos en la fila principal. Son piezas de salto: desde el borde alcanzan pocas casillas y desde el centro dominan muchas más.",
-    "Desarrollar es mover las piezas de su casilla inicial para que participen. Un caballo en c3 o en e3 ya controla casillas centrales y prepara el siguiente movimiento.",
-    "El centro es valioso porque desde él una pieza llega antes a cualquier zona del tablero. Pero desarrollar no significa correr: cada jugada debe ayudar a coordinar las piezas.",
+    "En la variante Caballería los caballos empiezan en b1 y f1, y los de las negras en b6 y f6. Un caballo alcanza hasta ocho casillas desde c3, pero solo tres desde b1.",
+    "Desarrollar es sacar las piezas de su casilla inicial para que participen en la partida. Mover un caballo a c3 o a e3 lo activa y amplía sus opciones de juego.",
+    "El centro (c3, d3, c4 y d4) conecta todas las zonas del tablero. Conviene ocuparlo con piezas que tengan apoyo o salidas seguras.",
   ],
-  principio: "Antes de lanzar ataques, saca las piezas hacia el centro y deja que trabajen juntas.",
+  principio: "Saca las piezas hacia el centro y coordínalas antes de lanzar un ataque.",
   demostracion: {
     variante: "caballeria",
     posicion: "rnbqkn/pppppp/6/6/PPPPPP/RNBQKN w",
     pasos: [
       {
         jugada: { desde: "b1", hasta: "c3", promocion: null },
-        texto: "El caballo blanco de b1 salta a c3, una casilla central que le abre nuevos saltos.",
+        texto: "El caballo blanco sale de b1 a c3, una de las cuatro casillas centrales, y gana movilidad.",
       },
       {
         jugada: { desde: "b6", hasta: "c4", promocion: null },
-        texto: "El rival imita el plan y coloca su caballo de b6 en c4, también hacia el centro.",
+        texto: "Las negras responden desarrollando su caballo de b6 a c4, también en el centro.",
       },
       {
         jugada: { desde: "d2", hasta: "d3", promocion: null },
         texto:
-          "El peón blanco de d2 avanza a d3 y repliega al caballo negro de c4, que se queda sin buenas casillas centrales.",
+          "El peón blanco avanza de d2 a d3 y ataca al caballo negro de c4. El caballo tiene cinco saltos legales, pero solo volver a b6 cae en una casilla sin recaptura inmediata.",
       },
     ],
     cierre:
-      "Los dos caballos salieron hacia el centro y el peón de d3 marcó la diferencia de tiempo: un desarrollo activo obliga al rival a retroceder.",
+      "El peón de d3 controla el centro y ataca al caballo rival: desarrollar hacia el centro exige mirar también dónde quedan expuestas las piezas.",
   },
   ejercicio: {
     variante: "caballeria",
     posicion: "rnbqkn/pppppp/6/6/PPPPPP/RNBQKN w",
     paso: {
       enunciado: "Desarrolla un caballo blanco hacia una casilla central.",
-      pista: "Tienes dos caballos en la fila principal: busca los saltos que aterrizan en c3 o en e3.",
+      pista: "Tienes caballos en b1 y f1: localiza los saltos que aterrizan en c3 o en e3.",
       criterio: {
         tipo: "una_de",
         jugadas: [
@@ -105,13 +103,13 @@ const DESARROLLO_Y_CENTRO: Leccion = {
         ],
       },
       textoAcierto:
-        "Cualquiera de las dos jugadas desarrolla un caballo central. b1-c3 o f1-e3: las dos cumplen el objetivo pedagógico de activar un caballo.",
+        "Tanto b1-c3 como f1-e3 sacan un caballo de su casilla inicial y lo sitúan en una casilla desde la que controla más terreno.",
     },
     conclusion:
-      "El desarrollo se mide por piezas activas y por control del centro, no por la cantidad de jugadas.",
+      "Desarrollar caballos a c3 o e3 los activa de verdad; mover solo peones al principio no saca a las piezas de salto.",
   },
   conclusion:
-    "En cada apertura pregúntate qué caballo está despierto y cuál sigue dormido en su casilla inicial.",
+    "En los primeros movimientos vigila qué caballos siguen sin salir de su casilla inicial antes de repetir peones.",
 };
 
 const JAQUE_Y_JAQUE_MATE: Leccion = {
@@ -121,32 +119,33 @@ const JAQUE_Y_JAQUE_MATE: Leccion = {
   resumen: "Diferencia entre amenazar al rey y darle el golpe definitivo sin salida.",
   conceptos: ["Jaque", "Jaque mate", "Respuesta forzada"],
   explicacion: [
-    "Un jaque es un ataque directo al rey. No termina la partida: obliga a responder en el acto, ya sea moviendo el rey o bloqueando la amenaza.",
-    "El jaque mate es un jaque del que no existe respuesta legal. Cuando eso ocurre, la partida termina en ese mismo instante.",
-    "Una buena forma de buscarlo es reducir las casillas del rey rival y comprobar todas sus salidas antes de dar el golpe: si ninguna es legal, es mate.",
+    "Un jaque es un ataque directo al rey. No termina la partida: obliga a responder en el acto moviendo el rey a una casilla segura, capturando la pieza atacante o interponiendo otra pieza cuando sea posible.",
+    "El jaque mate es un jaque sin ninguna respuesta legal: no queda casilla segura para el rey, ni se puede capturar a la atacante ni bloquear el ataque. En ese momento la partida termina con victoria para quien da mate.",
+    "Para calcular mate, reduce las casillas libres del rey rival antes del golpe y revisa sus respuestas posibles. Si el ataque se puede bloquear o la pieza atacante se puede capturar, todavía no es mate.",
   ],
-  principio: "Todo jaque obliga a responder; el jaque mate es el jaque que no admite respuesta.",
+  principio:
+    "Cuenta las respuestas legales antes de dar el golpe: mientras quede una sola, todavía no hay mate.",
   demostracion: {
     variante: "imperial",
     posicion: "6/6/3K1k/6/6/4Q1 w",
     pasos: [
       {
         jugada: { desde: "e1", hasta: "e3", promocion: null },
-        texto: "La dama blanca sube de e1 a e3 y da jaque al rey negro de f4.",
+        texto: "La dama blanca sube de e1 a e3 y da jaque al rey negro de f4: la ataca por la diagonal.",
       },
       {
         jugada: { desde: "f4", hasta: "f5", promocion: null },
         texto:
-          "El rey negro solo tiene una respuesta legal: subir de f4 a f5. Cualquier otra casilla sigue atacada o queda fuera de las reglas.",
+          "La única respuesta legal del rey negro es f4-f5: la dama de e3 está protegida por el rey blanco de d4 y el resto de casillas de escape están atacadas o fuera del tablero.",
       },
       {
         jugada: { desde: "e3", hasta: "e5", promocion: null },
         texto:
-          "La dama de e3 busca e5 y da jaque mate: el rey de f5 no tiene ninguna salida legal y el resultado es victoria de las blancas.",
+          "La dama avanza de e3 a e5 y da jaque mate: ataca al rey de f5 y sus casillas de huida, y el rey blanco de d4 protege a la dama para que no pueda ser capturada.",
       },
     ],
     cierre:
-      "Primero un jaque, luego una respuesta forzada y por último el golpe sin salida. El mate se calcula comprobando las salidas del rey.",
+      "Primero el rey negro tuvo una única casilla de escape y después ninguna: controlar las salidas y proteger a la pieza atacante convierte el jaque en mate.",
   },
   ejercicio: {
     variante: "imperial",
@@ -157,13 +156,12 @@ const JAQUE_Y_JAQUE_MATE: Leccion = {
         "Encuentra todas las casillas desde las que tu dama ataque al rey de f3 sin que él tenga escapatoria.",
       criterio: { tipo: "jaque_mate" },
       textoAcierto:
-        "Ese jaque no deja salidas legales: el rey negro queda atrapado y la partida acaba en victoria de las blancas.",
+        "El ataque deja al rey negro en jaque mate: no hay casilla segura, ni captura de la atacante ni interposición posible.",
     },
-    conclusion:
-      "Antes de anunciar mate comprueba todas las respuestas legales del rival: si existe una, todavía es solo un jaque.",
+    conclusion: "Para confirmar un mate, descarta una a una las tres formas de responder al jaque.",
   },
   conclusion:
-    "Cuando la dama y el rey trabajan juntos, las casillas del rey rival se reducen hasta desaparecer.",
+    "Al buscar jaque mate, combina tus piezas para protegerse entre sí y cerrar todas las salidas del rey rival.",
 };
 
 const PROMOCION_Y_FINALES: Leccion = {
@@ -173,12 +171,11 @@ const PROMOCION_Y_FINALES: Leccion = {
   resumen: "Convertir un peón en la pieza adecuada para dar mate y no estancar la partida.",
   conceptos: ["Promoción", "Finales", "Posición muerta"],
   explicacion: [
-    "Cuando un peón alcanza la última fila, se promociona: la jugada elige de qué pieza nueva se convierte. En Imperial y Caballería puedes elegir dama, torre, alfil o caballo.",
-    "En Los Álamos no existen los alfiles, así que las promociones autorizadas son dama, torre y caballo. Elegir dama suele dar la pieza más fuerte, pero no siempre es la mejor decisión.",
-    "En un final conviene mirar el resultado de cada promoción: una pieza insuficiente puede llevar a una posición muerta y a tablas, mientras que la pieza adecuada conserva el material necesario para dar mate.",
+    "Cuando un peón alcanza la última fila —la 6 para las blancas y la 1 para las negras— se convierte obligatoriamente en otra pieza dentro de la misma jugada. En Imperial y Caballería puede coronar en dama, torre, alfil o caballo.",
+    "En Los Álamos no existen los alfiles, así que la promoción se limita a dama, torre o caballo. La dama suele ser la elección más potente, pero conviene mirar la posición que queda.",
+    "Promocionar a caballo deja rey y caballo contra rey, una combinación sin posición de jaque mate: la partida acaba en tablas por posición muerta. La dama y la torre sí conservan fuerza de mate.",
   ],
-  principio:
-    "Promociona pensando en el final que queda: la pieza más fuerte no sirve si no hay con qué rematar.",
+  principio: "Elige la pieza de promoción pensando en el final que queda, no solo en su fuerza aislada.",
   demostracion: {
     variante: "los-alamos",
     posicion: "5k/P2K2/6/6/6/6 w",
@@ -186,7 +183,7 @@ const PROMOCION_Y_FINALES: Leccion = {
       {
         jugada: { desde: "a5", hasta: "a6", promocion: "Q" },
         texto:
-          "El peón blanco avanza de a5 a a6 y se promociona en dama. La dama ocupa a6 y da jaque al rey negro de f6.",
+          "El peón blanco avanza de a5 a a6 y se promociona en dama. Desde a6 ataca por la fila 6 al rey negro de f6 y le da jaque.",
       },
       {
         jugada: { desde: "f6", hasta: "f5", promocion: null },
@@ -195,11 +192,11 @@ const PROMOCION_Y_FINALES: Leccion = {
       {
         jugada: { desde: "a6", hasta: "f1", promocion: null },
         texto:
-          "La dama de a6 recorre la diagonal hasta f1 y da jaque mate. La partida termina con victoria de las blancas.",
+          "La dama baja por la diagonal hasta f1 y da jaque mate por la columna f: el rey blanco de d5 cubre las casillas e4, e5 y e6, y la dama cierra la columna f.",
       },
     ],
     cierre:
-      "La promoción creó una dama capaz de atacar desde lejos y el rey blanco de d5 le cerró las salidas al rey negro. Promocionar bien decide finales enteros.",
+      "La dama promocionada aportó alcance desde lejos y el rey blanco cerró las casillas interiores: juntos dieron mate.",
   },
   ejercicio: {
     variante: "los-alamos",
@@ -210,13 +207,12 @@ const PROMOCION_Y_FINALES: Leccion = {
       pista: "En Los Álamos no existe el alfil. La dama y la torre conservan fuerza de mate; el caballo no.",
       criterio: { tipo: "promocion", piezas: ["Q", "R"] },
       textoAcierto:
-        "a5-a6Q y a5-a6R son válidas. El caballo es legal en Los Álamos, pero deja rey y caballo contra rey, una posición muerta que sería tablas. El alfil no es una promoción legal en esta variante.",
+        "a5-a6Q y a5-a6R son válidas y conservan fuerza de mate. Promocionar a caballo es legal, pero deja rey y caballo contra rey y produce tablas por posición muerta; el alfil no es legal en Los Álamos.",
     },
-    conclusion:
-      "En Los Álamos promocionar a dama o torre mantiene las opciones de mate; el caballo solo puede salvar las tablas.",
+    conclusion: "Dama o torre mantienen abiertas las opciones de mate; el caballo deja una posición muerta.",
   },
   conclusion:
-    "Un peón que corona cambia el final: elige la pieza pensando en lo que queda en el tablero, no solo en lo que ganas ahora.",
+    "Al coronar, piensa en qué pieza necesita tu bando para rematar el final que queda en el tablero.",
 };
 
 export const LECCIONES: readonly Leccion[] = [

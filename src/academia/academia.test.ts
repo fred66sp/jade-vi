@@ -7,6 +7,7 @@ import {
   aplicarMovimiento,
   casillaDeIndice,
   type EstadoPartida,
+  indiceDeCasilla,
   type Movimiento,
   movimientosLegales,
   VARIANTES,
@@ -190,5 +191,123 @@ describe("Academia: lecciones y contenidos", () => {
     expect(esJugadaCorrecta(leccion.ejercicio, alfil)).toBe(false);
     expect(VARIANTES["los-alamos"].promociones).not.toContain("B");
     expect(VARIANTES["los-alamos"].promociones).toEqual(["Q", "R", "N"]);
+  });
+
+  it("ningún texto de las lecciones usa términos de archivos o rangos", () => {
+    const textos: string[] = [];
+    for (const leccion of LECCIONES) {
+      textos.push(
+        leccion.resumen,
+        leccion.principio,
+        leccion.demostracion.cierre,
+        leccion.ejercicio.paso.enunciado,
+        leccion.ejercicio.paso.pista,
+        leccion.ejercicio.paso.textoAcierto,
+        leccion.ejercicio.conclusion,
+        leccion.conclusion,
+        ...leccion.explicacion,
+        ...leccion.demostracion.pasos.map((paso) => paso.texto),
+      );
+    }
+    for (const texto of textos) {
+      expect(texto).not.toMatch(/\barchivos?\b|\brangos?\b/i);
+    }
+  });
+
+  it("la Lección I nombra las cuatro casillas centrales y describe bien el salto b1-c3", () => {
+    const leccion = leccionPorId("tablero-y-piezas");
+    const explicacion = leccion.explicacion.join(" ");
+    for (const casilla of ["c3", "d3", "c4", "d4"]) {
+      expect(explicacion).toContain(casilla);
+    }
+    expect(explicacion).toMatch(/cuatro casillas centrales son c3, d3, c4 y d4/);
+    const textoSalto = leccion.demostracion.pasos[0]?.texto ?? "";
+    expect(textoSalto).toMatch(/una columna a la derecha y dos filas hacia delante/);
+    expect(textoSalto).not.toMatch(/dos columnas y una fila|dos archivos/i);
+  });
+
+  it("la Lección III explica las tres respuestas al jaque y tras e1-e3 solo hay f4-f5", () => {
+    const leccion = leccionPorId("jaque-y-jaque-mate");
+    const explicacion = leccion.explicacion.join(" ").toLowerCase();
+    expect(explicacion).toMatch(/moviendo el rey a una casilla segura/);
+    expect(explicacion).toMatch(/capturando la pieza atacante/);
+    expect(explicacion).toMatch(/interponiendo otra pieza|bloquear/);
+
+    const inicial = estadoDemostracion(leccion.demostracion);
+    expect(inicial).not.toBeNull();
+    if (inicial === null) return;
+    const trasJaque = aplicarMovimiento(inicial, movimientoDe("e1", "e3"));
+    expect(trasJaque.ok).toBe(true);
+    if (!trasJaque.ok) return;
+    expect(trasJaque.estado.turno).toBe("negras");
+    expect(movimientosLegales(trasJaque.estado).map(etiqueta)).toEqual(["f4-f5"]);
+  });
+
+  it("en la Lección I el ejercicio e2-c3 captura una pieza enemiga en c3", () => {
+    const leccion = leccionPorId("tablero-y-piezas");
+    const estado = estadoDeLeccion("tablero-y-piezas");
+    const destino = indiceDeCasilla("c3");
+    expect(destino).not.toBeNull();
+    if (destino === null) return;
+    expect(estado.tablero[destino]).toEqual({ tipo: "P", bando: "negras" });
+    const resultado = aplicarMovimiento(estado, movimientoDe("e2", "c3"));
+    expect(resultado.ok).toBe(true);
+    if (!resultado.ok) return;
+    expect(resultado.estado.tablero[destino]).toEqual({ tipo: "N", bando: "blancas" });
+    expect(leccion.ejercicio.paso.criterio).toEqual({
+      tipo: "jugada",
+      jugada: { desde: "e2", hasta: "c3", promocion: null },
+    });
+  });
+
+  it("toda solución de un ejercicio que promete captura captura una pieza enemiga en destino", () => {
+    for (const leccion of LECCIONES) {
+      const criterio = leccion.ejercicio.paso.criterio;
+      if (criterio.tipo !== "jugada" && criterio.tipo !== "una_de") continue;
+      if (!/captura/i.test(leccion.ejercicio.paso.enunciado)) continue;
+      const inicial = estadoDeLeccion(leccion.id);
+      const soluciones = solucionesValidas(inicial, criterio);
+      expect(soluciones.length, leccion.id).toBeGreaterThan(0);
+      for (const solucion of soluciones) {
+        const piezaDestino = inicial.tablero[solucion.hasta];
+        expect(piezaDestino, `${leccion.id}: ${etiqueta(solucion)}`).not.toBeNull();
+        expect(piezaDestino?.bando, leccion.id).toBe("negras");
+        const resultado = aplicarMovimiento(inicial, solucion);
+        expect(resultado.ok).toBe(true);
+        if (!resultado.ok) continue;
+        expect(resultado.estado.tablero[solucion.hasta]?.bando).toBe("blancas");
+      }
+    }
+  });
+
+  it("en la Lección II el caballo negro de c4 tiene cinco saltos y solo b6 evita la recaptura", () => {
+    const leccion = leccionPorId("desarrollo-y-centro");
+    const inicial = estadoDemostracion(leccion.demostracion);
+    expect(inicial).not.toBeNull();
+    if (inicial === null) return;
+    let estado = inicial;
+    for (const paso of leccion.demostracion.pasos) {
+      const resultado = aplicarMovimiento(estado, movimientoDe(paso.jugada.desde, paso.jugada.hasta));
+      expect(resultado.ok).toBe(true);
+      if (!resultado.ok) return;
+      estado = resultado.estado;
+    }
+    const c4 = indiceDeCasilla("c4");
+    expect(c4).not.toBeNull();
+    if (c4 === null) return;
+    expect(estado.tablero[c4]).toEqual({ tipo: "N", bando: "negras" });
+    expect(estado.turno).toBe("negras");
+    const saltos = movimientosLegales(estado).filter((movimiento) => movimiento.desde === c4);
+    expect(saltos.map(etiqueta).sort()).toEqual(["c4-a3", "c4-b2", "c4-b6", "c4-d2", "c4-e3"]);
+    for (const salto of saltos) {
+      const resultado = aplicarMovimiento(estado, salto);
+      expect(resultado.ok).toBe(true);
+      if (!resultado.ok) continue;
+      expect(resultado.estado.turno).toBe("blancas");
+      const recaptura = movimientosLegales(resultado.estado).some(
+        (respuesta) => respuesta.hasta === salto.hasta,
+      );
+      expect(recaptura, etiqueta(salto)).toBe(etiqueta(salto) !== "c4-b6");
+    }
   });
 });

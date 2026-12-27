@@ -2022,3 +2022,184 @@ visual.
 
 Límites: sin capturas ni medición de render; la aceptación visual del PO queda
 pendiente; el lector de pantalla y el dispositivo táctil real no se han probado.
+
+## 34. Refinamiento visual y didáctico de la Academia de Estrategia y capitulares (`jv-56`)
+
+Fecha: 2026-12-27. Alcance: `src/interfaz/Academia.vue`,
+`src/interfaz/textos.ts`, `src/academia/contenidos.ts`, pruebas asociadas
+(`src/academia/academia.test.ts`, `src/interfaz/Academia.test.ts`,
+`src/interfaz/App.test.ts` en tres puntos autorizados, `src/pwa.test.ts` y
+`src/arquitectura.test.ts`), precarga PWA en `public/sw.js` (caché
+`jade-vi-v12`, tres rutas de capitulares), tres nuevos recursos servidos
+`public/art/jade-vi/capitulares/{e,u,c}.webp`, originales intactos en
+`docs/art-originals/capitulares/` y documentación (`docs/DESIGN.md` 5.7 y 5.8,
+`docs/PRD.md` 7.8 y RF-12, `docs/domain.md` 5, `docs/art-inventory.md` y este
+archivo). Sin cambios en `src/motor/`, `src/ia/`, `src/dominio/`,
+`src/persistencia/`, `src/progresion/`, `CabeceraSeccion.vue`, `App.vue`,
+`PreparacionPartida.vue`, `VistaProgreso.vue` ni `tema.css`; posiciones,
+jugadas, criterios de solución y tipos de `Leccion` sin cambios; ninguna
+dependencia añadida al proyecto.
+
+### Cambios principales
+
+- **Índice**: `CabeceraSeccion` con medallón de Academia y descripción exacta
+  «Cuatro tratados de estrategia con demostraciones y ejercicios interactivos».
+  Eliminados los dos paneles introductorios (`.introduccion` e
+  `.indice-cabecera`) y los chips de conceptos. Cuatro `article.libro.panel`
+  con estilo base `.panel`, portadas a ancho completo y proporción natural sin
+  marco exterior añadido, número, `h2` de título y resumen, y botón real
+  `.boton.primario.libro-accion` («Abrir lección») alineado abajo. Portadas sin
+  `loading="lazy"` ni `decoding="async"` (corrección tras observar portadas
+  inferiores sin pintar en captura completa a 390 px; verificado re-render).
+- **Cabecera interior**: compacta con receta de jade de `CabeceraSeccion`,
+  portada pequeña (`76 px` a 1440 px), número y variante en meta Niramit sin
+  chips, título, resumen y botón común `.boton.secundario` «Volver al índice».
+- **Ficha didáctica en dos columnas y capitulares**: `.lectura.panel` en dos
+  columnas `1.2fr / 0.8fr` sobre 900 px (izquierda `.prosa` con los tres
+  párrafos y capitular en el primero; derecha `.principio` en cartela discreta
+  y `.conclusion-leccion` con filete superior, sin paneles anidados) y una
+  columna en orden DOM a 900 px o menos. Capitulares procesadas con CLI `vips`
+  (`/usr/bin/vips`, libvips 8.18.0): `extract_area` al recuadro `alpha >= 32`,
+  `resize` uniforme `lanczos3` a 232 px de lado mayor, `embed` centrado en
+  lienzo transparente de 256 × 256 y `webpsave` `--Q 88 --alpha-q 100 --effort 6
+  --smart-subsample`. Releídos en bruto: 256 × 256 RGBA con alfa, ancho visible
+  232 px en las tres, alturas visibles 229/231/230 px y márgenes laterales de
+  12 px en las tres (arriba/abajo 12–14 px). Peso servido: `e.webp` 21 538 B,
+  `u.webp` 23 186 B, `c.webp` 21 950 B. Originales movidos de `docs/` a
+  `docs/art-originals/capitulares/capitular-{e,u,c}.png` con SHA-256 idéntico
+  antes y después de la mudanza. Accesibilidad: párrafo completo en
+  `.sr-only`, `img` con `alt=""` y `aria-hidden="true"` y resto visible
+  (`slice(1)`) con `aria-hidden="true"`.
+- **Demostración y práctica**: selector `.fases` en jade y dorado como el
+  segmentado de Configuración conservando `role="tablist"`, `role="tab"`,
+  `aria-selected`, foco itinerante y flechas; tablero con `max-width: 480 px`,
+  `.fase-contenido` sin tarjeta anidada, indicador uniforme `Paso {n} de {total}`
+  y `.segmento` de 40 px con `actual`/`completo`. Mensajes en fondo sólido
+  `var(--jv-surface)` con etiqueta y barra de color semántico: acierto jade
+  (`--jv-victory`, «Correcto»), error cinabrio (`--jv-defeat`, «Prueba otra
+  vez»), demostración completada oro (`--jv-draw`, «Demostración
+  completada.») y solución mostrada neutra (`info`, etiqueta «Solución»). La
+  conclusión del ejercicio aparece una sola vez. Botones de avance, retroceso y
+  reinicio homogeneizados en `.boton.secundario`/`.boton.primario`.
+- **Acciones y textos didácticos**: «Practicar lo aprendido» lleva al ejercicio
+  interactivo y «Jugar una partida» (sin descripción ni panel propios) emite
+  `practicar` hacia preparación de partida. Textos de `contenidos.ts`
+  corregidos con `columnas`/`filas`, centro `c3, d3, c4 y d4`, salto `b1-c3` de
+  una columna y dos filas, avance de peón de una sola casilla (RJ-06) y tres
+  respuestas legales al jaque, además de descripciones tácticas contrastadas
+  ejecutando el motor en Node. Guarda `src/arquitectura.test.ts` ajustada por el
+  orquestador para permitir `columna(s)` en `./academia/` y seguir vetando
+  `gravedad`/`fichas`/`conectar cuatro` y `columnas` fuera de Academia.
+
+### Puerta técnica (orquestador, desde la raíz del proyecto, sobre el árbol final)
+
+| Comprobación | Comando | Resultado observado |
+|---|---|---|
+| Tipos | `npm run typecheck` | Sin errores, salida 0 |
+| Pruebas | `npm test` | 26 ficheros y 347 pruebas en verde, salida 0 |
+| Lint | `npm run lint` | 0 errores, 32 avisos y 1 informativo preexistentes en `biome.json`, `App.vue`, `VitrinaLogros.vue` y `tema.css` (ninguno en `Academia.vue`), salida 0 |
+| Construcción | `npm run build` | Correcto, 92 módulos transformados, salida 0; CSS principal 162,55 kB (gzip 26,69 kB) y JS principal 273,40 kB (gzip 83,68 kB) |
+
+Aviso preexistente de Vite sobre import dinámico/estático de
+`src/motor/index.ts`.
+
+### Sesión en navegador (Chromium headless, sesión compacta pedida por el PO)
+
+- **Autorización y alcance**: el PO confirmó la sesión de Playwright con la
+  condición expresa «Confirmada, pero hazla más liviana, yo ya lo he revisado y
+  está ok». Sesión `academia-jv-56`, navegador chromium headless, perfil en
+  memoria desechable, origen `http://localhost:5174/` (local, Vite dev), acciones
+  limitadas a `click`/`mousewheel`/`console`/`screenshot`, `set-color-scheme` y
+  `eval` de solo lectura para medición. Total de invocaciones a `playwright-cli`:
+  78 (muy por debajo del máximo autorizado de 350). Sesión cerrada con `close`
+  en cada apertura; `playwright-cli list` devolvió `(no browsers)` al terminar.
+  Artefactos temporales (`session.log`, `last.out`, contadores, `console.out`)
+  borrados; `git status --short` no muestra artefactos de navegador.
+- **Medidas observadas** (todas mediante `eval` de solo lectura):
+  - Índice a 1440 px: `scrollWidth - clientWidth = 0`, cabecera común de 105 px
+    con la descripción exacta, 4 tarjetas de 277 px, botones «Abrir lección» con
+    `top` idéntico en las cuatro (`915 px`), 0 paneles introductorios, 0 chips y
+    0 imágenes rotas (`complete && naturalWidth > 0`).
+  - Cabecera de lección a 1440 px: altura 121 px, portada de 76 px de ancho,
+    `.volver` con clases `boton secundario volver` y texto «Volver al índice»,
+    0 chips. Escena `.academia-escena` de 1008 px a 900 px de alto de ventana
+    (`112svh`, tamaño común global, independiente de la altura del contenido).
+  - Capitular y dos columnas a 1440 px: `.lectura` en dos pistas
+    (`656.4px 437.6px`), `.capitular` flotada a la izquierda de 84 × 84 px
+    cargada a 256 px naturales frente a tres líneas de texto de `82.9 px`
+    (`line-height` 27,648 px); texto accesible `.sr-only` idéntico al párrafo
+    original («El tablero tiene seis columnas…») y texto visible empezando por
+    «l tablero tiene seis» (sin letra duplicada). En Lección III la imagen es
+    `/art/jade-vi/capitulares/u.webp` y en Lección IV `/art/jade-vi/capitulares/c.webp`
+    (alto de caja 84 px en ambas).
+  - Funcionamiento comprobado por interacción real: avance de demostración por
+    botón `.demo-principal` hasta `Paso 3 de 3` con `.demo-cierre` y
+    `.demo-completa`; pulsando el mismo botón ya como «Practicar lo aprendido»
+    cambia a `#tab-practica` (`aria-selected="true"`, `#panel-practica` visible
+    y foco en `tab-practica`); jugada incorrecta `a1-b1` muestra
+    `.mensaje.mensaje-error` y tras ella `e2-c3` captura el peón en `c3` y
+    muestra `.mensaje.mensaje-acierto` con etiqueta «Correcto» y la conclusión
+    apareciendo exactamente 1 vez en `#panel-practica`. Navegación libre
+    comprobada con «Siguiente lección» de I → II → III → IV y botón «Volver al
+    índice» de vuelta a las 4 tarjetas. «Jugar una partida» abre la vista de
+    preparación (`#titulo-configuracion` «Prepara la partida», `.preparacion`
+    presente), sin iniciar partida real.
+  - Adaptación sin desbordamiento horizontal (`overflowX = 0` en todos los
+    casos): índice a 1440 (4 columnas), 1024 (2 columnas), 390 (1 columna y 4
+    portadas pintadas en la captura final) y 320 px (1 columna); interior de
+    lección a 1024 (2 pistas en `.lectura` y `.taller`), 768 (1 pista en ambas),
+    390 (`overflowX = 0`, `.lectura` y `.taller` de 1 pista) y 320 px
+    (`cabW` 288 px, `overflowX = 0`, lectura y taller a una columna).
+  - Consola de Chromium: `Total messages: 2 (Errors: 0, Warnings: 0)`.
+
+### Capturas de evidencia (conservadas fuera del repositorio e inspeccionadas como imagen)
+
+Ruta base `/tmp/opencode/capturas-academia/`:
+
+| Fichero | Qué muestra | Inspección |
+|---|---|---|
+| `indice-1440-claro.png` | Índice completo a 1440 px, tema claro | Las 4 portadas protagonistas, descripción exacta, sin paneles ni chips y botones alineados |
+| `indice-1440-oscuro.png` | Índice completo a 1440 px, tema oscuro | Misma composición en oscuro, tarjetas y botones legibles |
+| `leccion1-demo-1440-claro.png` | Lección I completa en demostración inicial a 1440 px, claro | Cabecera compacta con «Volver al índice», capitular E a unas 3 líneas con texto a la derecha, columna derecha principio/conclusión, selector jade/dorado y botones homogéneos |
+| `leccion1-demo-completa-1440-claro.png` | Taller con demostración completada a 1440 px, claro | Paso 3 activo, cartela oro de demostración completada y botón «Practicar lo aprendido» |
+| `leccion1-practica-error-1440-claro.png` | Taller en práctica tras jugada incorrecta a 1440 px, claro | Mensaje con etiqueta «PRUEBA OTRA VEZ» y barra cinabrio, foco visible en pestaña Práctica |
+| `leccion1-practica-acierto-1440-claro.png` | Taller en práctica tras acierto `e2-c3` a 1440 px, claro | Mensaje «CORRECTO» en jade y conclusión práctica una única vez debajo |
+| `leccion3-lectura-u-1440-oscuro.png` | Bloque didáctico de Lección III con U a 1440 px, oscuro | Capitular U limpia en oscuro, dos columnas y contraste alto en cartela y conclusión |
+| `leccion3-390-oscuro.png` | Lección III completa a 390 px, tema oscuro | Flujo de una columna legible, cabecera con «Volver al índice», tablero y acciones adaptados |
+| `leccion3-lectura-390-claro.png` | Bloque didáctico de Lección III a 390 px, tema claro | Capitular U con texto fluyendo a la derecha y apilado limpio en claro |
+| `leccion3-320-claro.png` | Lección III completa a 320 px, tema claro | Sin desbordamientos; cabecera, capitular, selector y botones adaptados a 320 px |
+| `indice-390-claro.png` | Índice completo a 390 px, tema claro (re-render tras retirar lazy/async) | Las 4 portadas pintadas y completas, botones alineados y sin desbordamiento |
+
+### Revisión del PO y límites
+
+- **Revisión del PO recibida**: sobre la disposición en dos columnas con
+  capitulares revisada en su servidor local, Alfredo declaró «yo ya lo he
+  revisado y está ok» y pidió reducir la sesión de navegador. Quedan fuera de
+  la autorización recibida `commit`, `merge`, `push` y borrado de rama, que
+  requieren confirmación propia, y el cierre formal `done` de `jv-56` espera a
+  la presentación de este resultado.
+- **No verificado / fuera de alcance de la sesión compacta**: no se generó
+  matriz exhaustiva de capturas de las cuatro lecciones en los cinco anchos y
+  ambos temas (por petición expresa de ligereza); `c.webp` no tiene captura
+  individual guardada (verificado como fichero WebP, en el DOM de la Lección IV
+  y en pruebas unitarias; en `src/academia/` y en Node quedó verificada además
+  su solución `Q`/`R`); no se ejecutó lector de pantalla real ni dispositivo
+  táctil físico (la accesibilidad de capitulares se acredita por estructura DOM
+  y pruebas); no se abrió modal de promoción en la sesión compacta (cubierta
+  por las pruebas de `Academia.test.ts` en las 4 lecciones y `TableroAjedrez`);
+  la instalación offline del service worker `jade-vi-v12` no se ejecutó en
+  navegador (verificada en VM por `src/pwa.test.ts`).
+- **Catálogo PDF local de arte** (`.explanations/art-catalog/`, carpeta ignorada
+  por Git, actualizada en disco a petición del PO y no incluida en el commit):
+  el script temporal de la sesión anterior ya no existía en `/tmp`, por lo que
+  se actualizó `.tex` de forma determinista (subsección nueva 2.8 «Capitulares
+  de Academia», totales de 106 a 109 servidos y de 97 a 100 en uso manteniendo 9
+  sin uso visual revalidados, líneas de evidencia actuales de `Academia.vue` y
+  `sw.js`, retirada la referencia a textura de madera que Academia ya no usa, y
+  tres originales PNG añadidos a la tabla de no servidos), se generaron tres
+  miniaturas nuevas `107`–`109` de 440 × 280 px con el patrón de fondo original
+  sin renumerar las 106 existentes y se compiló en doble pasada con `pdflatex`
+  (`jade-vi-asset-catalog.pdf`, 19 páginas). Las páginas 1, 3, 13, 14, 18 y 19 se
+  renderizaron con `pdftoppm` y se inspeccionaron como imagen sin defectos ni
+  errores de compilación; los ficheros intermedios (`.aux`, `.log`, `.out`,
+  `.toc`) se eliminaron tras compilar.

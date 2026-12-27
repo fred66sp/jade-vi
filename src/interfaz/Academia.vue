@@ -22,6 +22,12 @@ import { type ClaveTexto, t } from "./textos.ts";
 type Fase = "demostracion" | "practica";
 type TipoMensaje = "info" | "acierto" | "error";
 
+const CAPITULARES: Readonly<Record<string, string>> = {
+  e: "/art/jade-vi/capitulares/e.webp",
+  u: "/art/jade-vi/capitulares/u.webp",
+  c: "/art/jade-vi/capitulares/c.webp",
+};
+
 export default defineComponent({
   name: "AcademiaEstrategia",
   components: { CabeceraSeccion, TableroAjedrez },
@@ -105,6 +111,10 @@ export default defineComponent({
   methods: {
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
+    },
+    capitularDe(parrafo: string): string | null {
+      const inicial = parrafo.trimStart().charAt(0).toLowerCase();
+      return CAPITULARES[inicial] ?? null;
     },
     abrirLeccion(id: string): void {
       this.leccionActiva = id;
@@ -203,7 +213,7 @@ export default defineComponent({
       this.ejercicioUltimo = movimiento;
       this.resuelto = true;
       this.tipoMensaje = "acierto";
-      this.mensaje = `${leccion.ejercicio.paso.textoAcierto} ${leccion.ejercicio.conclusion} ${t("academia.completada")}`;
+      this.mensaje = leccion.ejercicio.paso.textoAcierto;
     },
     mostrarPista(): void {
       const leccion = this.leccion;
@@ -223,7 +233,7 @@ export default defineComponent({
       this.ejercicioEstado = resultado.estado;
       this.ejercicioUltimo = movimiento;
       this.resuelto = true;
-      this.tipoMensaje = "acierto";
+      this.tipoMensaje = "info";
       this.mensaje = `${t("academia.solucionMostrada")} ${leccion.ejercicio.paso.textoAcierto}`;
     },
     reiniciarEjercicio(): void {
@@ -256,42 +266,34 @@ export default defineComponent({
           :descripcion="texto('academia.subtitulo')"
           :medallon="medallonAcademia"
         />
-        <p class="introduccion">{{ texto("academia.introduccion") }}</p>
 
-        <section class="indice" aria-labelledby="titulo-indice">
-          <div class="indice-cabecera">
-            <h2 id="titulo-indice">{{ texto("academia.indice") }}</h2>
-            <p>{{ texto("academia.indiceDesc") }}</p>
-          </div>
+        <section class="indice" :aria-label="texto('academia.indice')">
           <ul class="catalogo">
             <li v-for="entrada in lecciones" :key="entrada.id" class="volumen">
-              <button
-                type="button"
-                class="libro panel"
-                :aria-label="texto('academia.abrir', { numero: entrada.numero, titulo: entrada.titulo })"
-                @click="abrirLeccion(entrada.id)"
-              >
+              <article class="libro panel">
                 <span class="libro-portada">
                   <img
                     :src="`/art/jade-vi/academia-${entrada.id}.webp`"
                     alt=""
-                    width="600"
-                    height="800"
+                    width="480"
+                    height="581"
                     draggable="false"
                   >
                 </span>
-                <span class="libro-cartela">
-                  <span class="libro-numero etiqueta" aria-hidden="true">{{ entrada.numero }}</span>
-                  <span class="libro-titulo">{{ entrada.titulo }}</span>
-                  <span class="libro-resumen">{{ entrada.resumen }}</span>
-                  <span class="libro-conceptos">
-                    <span v-for="concepto in entrada.conceptos" :key="concepto" class="chip">
-                      {{ concepto }}
-                    </span>
-                  </span>
-                  <span class="libro-accion">{{ texto("academia.abrirLeccion") }}</span>
-                </span>
-              </button>
+                <div class="libro-cartela">
+                  <span class="libro-numero etiqueta">{{ entrada.numero }}</span>
+                  <h2 class="libro-titulo">{{ entrada.titulo }}</h2>
+                  <p class="libro-resumen">{{ entrada.resumen }}</p>
+                </div>
+                <button
+                  type="button"
+                  class="boton primario libro-accion"
+                  :aria-label="`${texto('academia.abrirLeccion')} ${entrada.numero}: ${entrada.titulo}`"
+                  @click="abrirLeccion(entrada.id)"
+                >
+                  {{ texto("academia.abrirLeccion") }}
+                </button>
+              </article>
             </li>
           </ul>
         </section>
@@ -303,41 +305,56 @@ export default defineComponent({
             class="leccion-portada"
             :src="`/art/jade-vi/academia-${leccion.id}.webp`"
             alt=""
-            width="600"
-            height="800"
+            width="480"
+            height="581"
             draggable="false"
           >
           <div class="leccion-identidad">
-            <p class="etiqueta">{{ texto("academia.leccion", { numero: leccion.numero }) }}</p>
+            <div class="leccion-meta">
+              <span class="leccion-numero">{{ texto("academia.leccion", { numero: leccion.numero }) }}</span>
+              <p class="leccion-variante">
+                {{ texto("academia.variante", { variante: nombreVariante }) }}
+              </p>
+            </div>
             <h1 id="titulo-leccion">{{ leccion.titulo }}</h1>
             <p class="leccion-resumen">{{ leccion.resumen }}</p>
-            <p class="leccion-variante etiqueta">
-              {{ texto("academia.variante", { variante: nombreVariante }) }}
-            </p>
-            <ul class="conceptos" :aria-label="texto('academia.conceptos')">
-              <li v-for="concepto in leccion.conceptos" :key="concepto" class="chip">
-                {{ concepto }}
-              </li>
-            </ul>
           </div>
           <button class="boton secundario volver" type="button" @click="volverAlIndice">
             {{ texto("academia.volver") }}
           </button>
         </header>
 
-        <article class="lectura panel">
-          <p class="etiqueta">{{ texto("academia.ficha") }}</p>
+        <article class="lectura panel" :aria-label="leccion.titulo">
           <div class="prosa">
-            <p v-for="(parrafo, indice) in leccion.explicacion" :key="indice">{{ parrafo }}</p>
+            <p
+              v-for="(parrafo, indice) in leccion.explicacion"
+              :key="indice"
+              :class="{ 'parrafo-capitular': indice === 0 && capitularDe(parrafo) !== null }"
+            >
+              <template v-if="indice === 0 && capitularDe(parrafo) !== null">
+                <span class="sr-only">{{ parrafo }}</span>
+                <img
+                  class="capitular"
+                  :src="capitularDe(parrafo) ?? ''"
+                  alt=""
+                  aria-hidden="true"
+                  width="256"
+                  height="256"
+                  decoding="async"
+                  draggable="false"
+                ><span aria-hidden="true" v-text="parrafo.slice(1)"></span>
+              </template>
+              <template v-else>{{ parrafo }}</template>
+            </p>
           </div>
           <blockquote class="principio">
-            <span class="etiqueta">{{ texto("academia.principio") }}</span>
+            <span class="etiqueta principio-etiqueta">{{ texto("academia.principio") }}</span>
             <p>{{ leccion.principio }}</p>
           </blockquote>
-          <aside class="conclusion-leccion">
+          <div class="conclusion-leccion">
             <span class="etiqueta">{{ texto("academia.conclusion") }}</span>
             <p>{{ leccion.conclusion }}</p>
-          </aside>
+          </div>
         </article>
 
         <section class="taller panel" :aria-label="texto('academia.titulo')">
@@ -404,13 +421,7 @@ export default defineComponent({
           >
             <div class="fase-cabecera">
               <h2>{{ texto("academia.demostracion") }}</h2>
-              <span class="paso">
-                {{
-                  demoPaso > 0
-                    ? texto("academia.paso", { n: demoPaso, total: demoTotal })
-                    : texto("academia.demoPasos", { total: demoTotal })
-                }}
-              </span>
+              <span class="paso">{{ texto("academia.paso", { n: demoPaso, total: demoTotal }) }}</span>
             </div>
 
             <fieldset class="segmentos" :aria-label="texto('academia.demoPasosIndicador')">
@@ -429,10 +440,10 @@ export default defineComponent({
             </fieldset>
 
             <p class="demo-texto" role="status" aria-live="polite">{{ demoTexto }}</p>
-            <p v-if="demoCompleta" class="demo-completa etiqueta">
-              {{ texto("academia.demoCompleta") }}
-            </p>
-            <p v-if="demoCompleta" class="demo-cierre">{{ leccion.demostracion.cierre }}</p>
+            <div v-if="demoCompleta" class="demo-cierre">
+              <span class="etiqueta demo-completa">{{ texto("academia.demoCompleta") }}</span>
+              <p>{{ leccion.demostracion.cierre }}</p>
+            </div>
 
             <div class="controles">
               <button
@@ -447,7 +458,7 @@ export default defineComponent({
                 {{ demoCompleta ? texto("academia.practicarLoAprendido") : texto("academia.siguientePaso") }}
               </button>
               <button
-                class="boton fantasma demo-reiniciar"
+                class="boton secundario demo-reiniciar"
                 type="button"
                 :disabled="demoPaso === 0"
                 @click="reiniciarDemo"
@@ -466,14 +477,17 @@ export default defineComponent({
           >
             <div class="fase-cabecera">
               <h2>{{ texto("academia.ejercicio") }}</h2>
-              <span class="etiqueta">{{ texto("academia.interactivo") }}</span>
             </div>
             <p class="enunciado">{{ leccion.ejercicio.paso.enunciado }}</p>
-            <p class="mensaje" :class="`mensaje-${tipoMensaje}`" role="status" aria-live="polite">
-              <template v-if="mensaje">
-                <span class="mensaje-etiqueta etiqueta">{{ texto(etiquetaMensaje) }}</span>
-                {{ mensaje }}
-              </template>
+            <p
+              v-if="mensaje"
+              class="mensaje"
+              :class="`mensaje-${tipoMensaje}`"
+              role="status"
+              aria-live="polite"
+            >
+              <span class="mensaje-etiqueta etiqueta">{{ texto(etiquetaMensaje) }}</span>
+              {{ mensaje }}
             </p>
             <p v-if="pistaVisible" class="pista" role="status" aria-live="polite">
               <span class="etiqueta">{{ texto("academia.pista") }}</span>
@@ -490,7 +504,7 @@ export default defineComponent({
               <button class="boton secundario" type="button" :disabled="resuelto" @click="verSolucion">
                 {{ texto("academia.solucion") }}
               </button>
-              <button class="boton fantasma" type="button" @click="reiniciarEjercicio">
+              <button class="boton secundario" type="button" @click="reiniciarEjercicio">
                 {{ texto("academia.reiniciar") }}
               </button>
             </div>
@@ -498,12 +512,11 @@ export default defineComponent({
           </div>
         </section>
 
-        <section class="practicar panel">
-          <p class="practicar-desc">{{ texto("academia.practicarDesc") }}</p>
+        <div class="practicar">
           <button class="boton primario" type="button" @click="emitirPracticar">
             {{ texto("academia.practicar") }}
           </button>
-        </section>
+        </div>
 
         <nav class="navegacion" :aria-label="texto('academia.indice')">
           <button class="boton secundario" type="button" :disabled="!hayAnterior" @click="leccionAnterior">
@@ -548,7 +561,7 @@ h1,
 h2 {
   margin: 0;
   font-family: var(--jv-font-display);
-  line-height: var(--jv-leading-display);
+  line-height: 1.3;
 }
 
 h1 {
@@ -567,79 +580,9 @@ p {
   margin: 0;
 }
 
-.leccion-cabecera,
-.practicar.panel {
-  border-color: color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
-  background:
-    var(--jv-grano),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
-      var(--jv-jade-panel-2) 54%,
-      var(--jv-jade-panel-3) 100%
-    );
-  background-blend-mode: soft-light, normal;
-  color: var(--jv-jade-panel-text);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
-    inset 0 0 28px rgba(0, 0, 0, 0.32),
-    var(--jv-shadow-soft);
-}
-
-.leccion-cabecera h1 {
-  background-image: none;
-  color: var(--jv-jade-panel-gold);
-  font-size: clamp(1.3rem, 2.45vw, 1.8rem);
-  line-height: 2;
-  -webkit-text-fill-color: currentColor;
-}
-
-.practicar h2 {
-  background-image: var(--jv-title-gradient-inverse);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.leccion-cabecera .etiqueta,
-.leccion-cabecera .leccion-variante {
-  color: var(--jv-jade-panel-text-soft);
-}
-
-.introduccion {
-  padding: 0.7rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-border));
-  border-radius: var(--jv-radius-l);
-  background: color-mix(in srgb, var(--jv-bg) 84%, transparent);
-  box-shadow: var(--jv-shadow-soft);
-  backdrop-filter: blur(7px);
-  color: var(--jv-text);
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
 .indice {
   display: grid;
   gap: 1rem;
-}
-
-.indice-cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 55%, var(--jv-border));
-  border-radius: var(--jv-radius-l);
-  background: color-mix(in srgb, var(--jv-bg) 84%, transparent);
-  box-shadow: var(--jv-shadow-soft);
-  backdrop-filter: blur(7px);
-}
-
-.indice-cabecera p {
-  color: var(--jv-text-soft);
-  font-size: 0.95rem;
 }
 
 .catalogo {
@@ -649,6 +592,7 @@ p {
   margin: 0;
   padding: 0;
   list-style: none;
+  align-items: stretch;
 }
 
 .volumen {
@@ -659,289 +603,287 @@ p {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  flex: 1;
   width: 100%;
-  padding: 0.7rem;
+  padding: clamp(0.65rem, 1.2vw, 0.85rem);
   color: var(--jv-text);
   text-align: left;
-  cursor: pointer;
   transition:
     transform var(--jv-dur-micro) var(--jv-curva),
     border-color var(--jv-dur-micro) var(--jv-curva);
 }
 
 .libro:hover,
-.libro:focus-visible {
-  transform: translateY(-3px);
+.libro:focus-within {
   border-color: var(--jv-gold);
+  transform: translateY(-2px);
 }
 
 .libro-portada {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  padding: 0.35rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 48%, var(--jv-border));
-  border-radius: var(--jv-radius-m);
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--jv-surface-2) 86%, var(--jv-gold) 14%),
-    var(--jv-surface-2)
-  );
-  box-shadow: var(--jv-shadow-soft);
+  line-height: 0;
 }
 
 .libro-portada img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   border-radius: var(--jv-radius-s);
-  object-fit: contain;
+  box-shadow: var(--jv-shadow-soft);
 }
 
 .libro-cartela {
   display: grid;
   gap: 0.45rem;
   flex: 1;
+  align-content: start;
 }
 
 .libro-numero {
   justify-self: start;
-  padding-inline-start: 0.45rem;
-  border-inline-start: 2px solid var(--jv-gold);
+  color: var(--jv-gold);
 }
 
 .libro-titulo {
+  margin: 0;
   background-image: none;
   color: var(--jv-gold);
   font-family: var(--jv-font-display);
-  font-size: clamp(0.86rem, 0.98vw, 0.98rem);
+  font-size: 1.05rem;
   font-weight: 700;
-  line-height: 2.05;
+  line-height: 1.3;
   -webkit-text-fill-color: currentColor;
 }
 
 .libro-resumen {
+  margin: 0;
   color: var(--jv-text-soft);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   line-height: 1.55;
 }
 
-.libro-conceptos,
-.conceptos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .libro-accion {
-  align-self: end;
+  width: 100%;
   margin-top: auto;
-  padding-top: 0.55rem;
-  border-top: 1px solid color-mix(in srgb, var(--jv-border) 55%, transparent);
-  color: var(--jv-gold);
-  font-family: var(--jv-font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .leccion-cabecera {
   display: grid;
-  grid-template-columns: minmax(8.5rem, 12rem) minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem clamp(1.1rem, 2.5vw, 1.8rem);
-  padding: clamp(1rem, 2.2vw, 1.5rem);
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  min-height: 104px;
+  padding: clamp(0.65rem, 1.2vw, 0.85rem) clamp(0.85rem, 1.8vw, 1.25rem);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--jv-jade-panel-1) 94%, var(--jv-lacquer)) 0%,
+      var(--jv-jade-panel-2) 54%,
+      var(--jv-jade-panel-3) 100%
+    ),
+    var(--jv-textura-jade) center / 190px repeat;
+  background-blend-mode: soft-light, normal, soft-light;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
+    inset 0 0 20px rgba(0, 0, 0, 0.28),
+    var(--jv-shadow-soft);
+  color: var(--jv-jade-panel-text);
 }
 
 .leccion-portada {
   display: block;
-  width: 100%;
-  max-width: 12rem;
+  width: clamp(56px, 5.4vw, 76px);
   height: auto;
-  aspect-ratio: 3 / 4;
-  padding: 0.3rem;
-  object-fit: cover;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 62%, transparent);
-  border-radius: var(--jv-radius-m);
-  background: color-mix(in srgb, var(--jv-jade-panel-3) 55%, transparent);
+  object-fit: contain;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 45%, transparent);
+  border-radius: var(--jv-radius-s);
   box-shadow: var(--jv-shadow-soft);
 }
 
 .leccion-identidad {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.leccion-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  color: var(--jv-jade-panel-gold);
+  font-family: var(--jv-font);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.leccion-meta .leccion-variante {
+  margin: 0;
+  color: var(--jv-jade-panel-text-soft);
+  font-weight: 500;
+}
+
+.leccion-cabecera h1 {
+  margin: 0;
+  background-image: var(--jv-title-gradient-inverse);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--jv-jade-panel-text);
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  line-height: 1.3;
+  -webkit-text-fill-color: transparent;
 }
 
 .leccion-resumen {
+  margin: 0;
   color: var(--jv-jade-panel-text-soft);
-  font-style: italic;
-}
-
-.leccion-cabecera .volver {
-  border-color: color-mix(in srgb, var(--jv-gold) 58%, var(--jv-jade-panel-1));
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.1), rgba(0, 0, 0, 0.16));
-  color: var(--jv-jade-panel-text);
-}
-
-.leccion-cabecera .volver:hover:not(:disabled) {
-  border-color: var(--jv-gold-bright);
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.18), rgba(0, 0, 0, 0.1));
-  color: var(--jv-jade-panel-text);
+  font-family: var(--jv-font);
+  font-size: 0.92rem;
+  line-height: 1.45;
 }
 
 .lectura {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.42fr);
-  grid-template-areas:
-    "etiqueta etiqueta"
-    "prosa conclusion"
-    "principio conclusion";
-  gap: 1rem clamp(1rem, 2.6vw, 2rem);
-  align-items: start;
-  padding: clamp(1rem, 2.4vw, 1.75rem);
-}
-
-.lectura > .etiqueta {
-  grid-area: etiqueta;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--jv-gold) 45%, var(--jv-border));
-}
-
-.prosa {
-  grid-area: prosa;
-  display: grid;
-  gap: 0.85rem;
-  max-width: 68ch;
-  font-size: clamp(1rem, 1.5vw, 1.1rem);
-  line-height: 1.65;
-}
-
-.principio,
-.conclusion-leccion {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0.9rem 1rem;
-  border-left: 3px solid var(--jv-gold);
-  border-radius: 0 var(--jv-radius-m) var(--jv-radius-m) 0;
-}
-
-.principio {
-  grid-area: principio;
-  background: color-mix(in srgb, var(--jv-gold) 8%, transparent);
-}
-
-.principio p,
-.conclusion-leccion p {
-  font-size: clamp(1rem, 1.6vw, 1.12rem);
-  line-height: 1.55;
-}
-
-.principio p {
-  font-style: italic;
-}
-
-.conclusion-leccion {
-  grid-area: conclusion;
-  align-self: start;
-  padding: 1rem 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 52%, var(--jv-border));
-  border-left: 3px solid var(--jv-gold);
-  border-radius: var(--jv-radius-m);
-  background:
-    var(--jv-grano),
-    linear-gradient(165deg, var(--jv-jade-panel-1), var(--jv-jade-panel-2) 54%, var(--jv-jade-panel-3));
-  background-blend-mode: soft-light, normal;
-  color: var(--jv-jade-panel-text);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
-    var(--jv-shadow-soft);
-}
-
-.conclusion-leccion .etiqueta {
-  color: var(--jv-jade-panel-text-soft);
-}
-
-.conclusion-leccion p {
-  color: var(--jv-jade-panel-text);
-}
-
-.taller {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 1.1rem clamp(1rem, 2.5vw, 1.8rem);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-rows: auto 1fr;
+  gap: 1rem clamp(1.25rem, 3vw, 2.25rem);
+  align-content: start;
   align-items: start;
   padding: clamp(1rem, 2.2vw, 1.5rem);
 }
 
+.prosa {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: 0.85rem;
+  color: var(--jv-text);
+  font-size: clamp(1rem, 1.25vw, 1.08rem);
+  line-height: 1.7;
+}
+
+.parrafo-capitular {
+  display: flow-root;
+}
+
+.capitular {
+  float: left;
+  width: 5.25rem;
+  height: auto;
+  margin: 0.12rem 0.7rem 0.1rem 0;
+}
+
+.principio {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--jv-gold);
+  border-radius: 0 var(--jv-radius-s) var(--jv-radius-s) 0;
+  background: color-mix(in srgb, var(--jv-gold) 10%, transparent);
+}
+
+.principio p {
+  margin: 0;
+  color: var(--jv-text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.conclusion-leccion {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--jv-border) 65%, transparent);
+}
+
+.conclusion-leccion p {
+  margin: 0;
+  color: var(--jv-text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.taller {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: start;
+  padding: clamp(1rem, 2vw, 1.35rem);
+}
+
 .fases {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
   justify-self: center;
+  width: min(100%, 24rem);
   padding: 0.25rem;
-  border: 1px solid var(--jv-border);
-  border-radius: var(--jv-radius-m);
-  background: color-mix(in srgb, var(--jv-lacquer) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 45%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--jv-jade-panel-2), var(--jv-jade-panel-3));
+  box-shadow: var(--jv-shadow-soft);
 }
 
 .fase {
-  min-height: 44px;
-  padding: 0.5rem 1rem;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
   border: 1px solid transparent;
-  border-radius: var(--jv-radius-s);
+  border-radius: 999px;
   background: transparent;
-  color: var(--jv-text-soft);
-  font-family: var(--jv-font-mono);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--jv-jade-panel-text-soft);
+  font-family: var(--jv-font);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
+  transition:
+    background-color var(--jv-dur-micro) ease,
+    border-color var(--jv-dur-micro) ease,
+    color var(--jv-dur-micro) ease;
 }
 
-.fase:hover {
-  color: var(--jv-text);
-  background: color-mix(in srgb, var(--jv-surface-2) 75%, transparent);
+.fase:focus-visible {
+  outline: 3px solid var(--jv-focus);
+  outline-offset: 2px;
+}
+
+.fase:hover:not(.activa) {
+  border-color: color-mix(in srgb, var(--jv-jade-panel-gold) 40%, transparent);
+  background: transparent;
+  color: var(--jv-jade-panel-text);
 }
 
 .fase.activa {
-  border-color: var(--jv-gold);
-  background: var(--jv-accent-jade);
-  color: var(--jv-accent-jade-ink);
+  border-color: var(--jv-jade-panel-gold);
+  background: color-mix(in srgb, var(--jv-jade-panel-1) 72%, var(--jv-lacquer));
+  color: var(--jv-jade-panel-gold);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jv-jade-panel-gold) 35%, transparent);
 }
 
 .tablero-zona {
   display: grid;
   place-items: center;
   width: 100%;
-  padding: clamp(0.45rem, 1.1vw, 0.8rem);
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 58%, var(--jv-border));
-  border-radius: var(--jv-radius-xl);
-  background:
-    var(--jv-grano),
-    radial-gradient(
-      ellipse at 50% 0%,
-      color-mix(in srgb, var(--jv-accent-jade) 18%, transparent),
-      transparent 64%
-    ),
-    var(--jv-textura-madera) center / 150px repeat,
-    color-mix(in srgb, var(--jv-surface) 92%, transparent);
-  background-blend-mode: soft-light, normal, soft-light, normal;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
-    var(--jv-shadow);
+  padding: 0;
 }
 
 .tablero-zona :deep(.tablero) {
   width: 100%;
-  max-width: 560px;
+  max-width: 480px;
   margin-inline: auto;
 }
 
@@ -949,10 +891,9 @@ p {
   display: grid;
   gap: 0.8rem;
   align-content: start;
-  padding: clamp(0.85rem, 1.8vw, 1.15rem);
-  border: 1px solid color-mix(in srgb, var(--jv-border) 70%, var(--jv-gold));
-  border-radius: var(--jv-radius-l);
-  background: color-mix(in srgb, var(--jv-surface-2) 42%, transparent);
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .fase-cabecera {
@@ -963,16 +904,21 @@ p {
   gap: 0.35rem 0.85rem;
 }
 
+.fase-cabecera h2 {
+  line-height: 1.3;
+}
+
 .paso {
-  color: var(--jv-text-soft);
-  font-family: var(--jv-font-mono);
-  font-size: 0.85rem;
+  color: var(--jv-gold);
+  font-family: var(--jv-font);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .segmentos {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -985,13 +931,21 @@ p {
   min-height: 40px;
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--jv-border-strong);
-  border-radius: var(--jv-radius-s);
+  border-radius: 999px;
   background: var(--jv-surface-2);
   color: var(--jv-text-soft);
-  font-family: var(--jv-font-mono);
-  font-size: 0.85rem;
+  font-family: var(--jv-font);
   font-weight: 700;
   cursor: pointer;
+  transition:
+    background-color var(--jv-dur-micro) ease,
+    border-color var(--jv-dur-micro) ease,
+    color var(--jv-dur-micro) ease;
+}
+
+.segmento:focus-visible {
+  outline: 3px solid var(--jv-focus);
+  outline-offset: 2px;
 }
 
 .segmento.completo {
@@ -1007,22 +961,28 @@ p {
 
 .demo-texto,
 .enunciado {
-  line-height: 1.55;
-}
-
-.demo-texto {
-  min-height: 4.65em;
+  color: var(--jv-text);
+  line-height: 1.6;
 }
 
 .demo-cierre {
-  padding: 0.7rem 0.85rem;
-  border-left: 3px solid var(--jv-gold);
-  background: color-mix(in srgb, var(--jv-gold) 8%, transparent);
-  line-height: 1.5;
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid var(--jv-draw);
+  border-radius: 0 var(--jv-radius-s) var(--jv-radius-s) 0;
+  background: var(--jv-surface);
+  color: var(--jv-text);
+  line-height: 1.55;
+}
+
+.demo-cierre p {
+  margin: 0;
 }
 
 .demo-completa {
-  color: var(--jv-accent-jade);
+  color: var(--jv-draw);
 }
 
 .controles,
@@ -1037,15 +997,14 @@ p {
 }
 
 .mensaje {
-  min-height: 1.5em;
-  line-height: 1.5;
-}
-
-.mensaje:not(:empty) {
-  padding: 0.6rem 0.75rem;
+  margin: 0;
+  padding: 0.65rem 0.8rem;
   border: 1px solid var(--jv-border);
-  border-radius: var(--jv-radius-m);
-  background: var(--jv-surface-2);
+  border-left-width: 3px;
+  border-radius: var(--jv-radius-s);
+  background: var(--jv-surface);
+  color: var(--jv-text);
+  line-height: 1.55;
 }
 
 .mensaje-etiqueta {
@@ -1054,35 +1013,58 @@ p {
 }
 
 .mensaje-acierto {
-  border-color: color-mix(in srgb, var(--jv-accent-jade) 65%, var(--jv-border));
+  border-left-color: var(--jv-victory);
 }
 
 .mensaje-acierto .mensaje-etiqueta {
-  color: var(--jv-accent-jade);
+  color: var(--jv-victory);
 }
 
 .mensaje-error {
-  border-color: color-mix(in srgb, var(--jv-accent-cinnabar) 70%, var(--jv-border));
-  color: var(--jv-accent-cinnabar);
+  border-color: var(--jv-border);
+  border-left-color: var(--jv-defeat);
+  color: var(--jv-text);
 }
 
 .mensaje-error .mensaje-etiqueta {
-  color: var(--jv-accent-cinnabar);
+  color: var(--jv-defeat);
 }
 
-.pista,
-.conclusion {
+.mensaje-info {
+  border-left-color: var(--jv-border-strong);
+}
+
+.mensaje-info .mensaje-etiqueta {
+  color: var(--jv-text-soft);
+}
+
+.pista {
+  margin: 0;
   padding: 0.6rem 0.75rem;
-  border-left: 3px solid var(--jv-accent-jade);
-  background: color-mix(in srgb, var(--jv-accent-jade) 8%, transparent);
-  line-height: 1.5;
+  border-left: 3px solid var(--jv-border-strong);
+  border-radius: 0 var(--jv-radius-s) var(--jv-radius-s) 0;
+  background: transparent;
+  color: var(--jv-text);
+  line-height: 1.55;
 }
 
-.pista .etiqueta,
+.pista .etiqueta {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--jv-text-soft);
+}
+
+.conclusion {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--jv-border) 60%, transparent);
+  color: var(--jv-text);
+  line-height: 1.55;
+}
+
 .conclusion .etiqueta {
   display: block;
   margin-bottom: 0.15rem;
-  color: var(--jv-accent-jade);
 }
 
 .ayuda {
@@ -1092,43 +1074,13 @@ p {
 
 .practicar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem 1.2rem;
-  padding: clamp(1rem, 2vw, 1.35rem);
-}
-
-.practicar-desc {
-  flex: 1 1 22rem;
-  color: var(--jv-jade-panel-text-soft);
-}
-
-.practicar .boton.primario {
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, var(--jv-border));
-  background: linear-gradient(
-    180deg,
-    var(--jv-gold),
-    color-mix(in srgb, var(--jv-gold) 82%, var(--jv-gold-deep))
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--jv-gold-bright) 45%, transparent),
-    0 4px 12px color-mix(in srgb, var(--jv-lacquer) 32%, transparent);
-  color: var(--jv-gold-ink);
-}
-
-.practicar .boton.primario:hover:not(:disabled) {
-  border-color: var(--jv-gold-bright);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--jv-gold) 88%, var(--jv-gold-bright)),
-    var(--jv-gold)
-  );
-  color: var(--jv-gold-ink);
+  justify-content: center;
 }
 
 .navegacion {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
 .navegacion .boton {
@@ -1136,7 +1088,6 @@ p {
   justify-content: start;
   justify-items: start;
   gap: 0.15rem;
-  flex: 1 1 16rem;
   max-width: 100%;
   padding-block: 0.65rem;
   text-align: left;
@@ -1150,19 +1101,18 @@ p {
 
 .nav-etiqueta {
   color: var(--jv-text-soft);
-  font-family: var(--jv-font-mono);
-  font-size: 0.72rem;
+  font-family: var(--jv-font);
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .nav-titulo {
   color: var(--jv-text);
   font-family: var(--jv-font-title);
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 @media (max-width: 1024px) {
@@ -1172,28 +1122,34 @@ p {
 }
 
 @media (max-width: 900px) {
-  .leccion-cabecera {
-    grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr);
-  }
-
-  .volver {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-}
-
-@media (max-width: 860px) {
   .lectura {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "etiqueta"
-      "prosa"
-      "principio"
-      "conclusion";
+    grid-template-rows: none;
+    row-gap: 1.15rem;
+  }
+
+  .prosa,
+  .principio,
+  .conclusion-leccion {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .taller {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .leccion-cabecera {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem 0.85rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .leccion-cabecera .volver {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
 
@@ -1204,25 +1160,26 @@ p {
 }
 
 @media (max-width: 560px) {
-  .leccion-cabecera {
+  .navegacion {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .leccion-portada {
-    max-width: 10rem;
   }
 }
 
 @media (max-width: 520px) {
-  .controles .boton,
-  .navegacion .boton {
+  .controles .boton {
     flex-basis: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .libro,
+  .fase,
+  .segmento {
+    transition: none;
+  }
+
   .libro:hover,
-  .libro:focus-visible {
+  .libro:focus-within {
     transform: none;
   }
 }

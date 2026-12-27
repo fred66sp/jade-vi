@@ -786,7 +786,7 @@ describe("partida contra la máquina", () => {
     sembrarPreferencias();
     const app = montar();
     await irA(app, "Academia");
-    await app.get(".libro").trigger("click");
+    await app.get(".libro-accion").trigger("click");
     expect(app.find("#titulo-leccion").exists()).toBe(true);
     await irA(app, "Academia");
     expect(app.find("#titulo-leccion").exists()).toBe(false);
@@ -1082,16 +1082,14 @@ describe("recuperación tras recargar", () => {
 });
 
 describe("integraciones de Academia y Progreso", () => {
-  it("la Academia muestra las cuatro lecciones y Practicar partida abre la configuración", async () => {
+  it("la Academia muestra las cuatro lecciones y «Jugar una partida» abre la configuración", async () => {
     sembrarPreferencias();
     const app = montar();
     await irA(app, "Academia");
     expect(app.findAll(".libro")).toHaveLength(4);
-    await app.findAll(".libro")[0]?.trigger("click");
+    await app.findAll(".libro-accion")[0]?.trigger("click");
     expect(app.get("#titulo-leccion").text()).toBe("El tablero y las piezas");
-    const practicar = app
-      .findAll(".practicar .boton")
-      .find((b) => b.text().includes("Practicar en una partida"));
+    const practicar = app.findAll(".practicar .boton").find((b) => b.text().includes("Jugar una partida"));
     await practicar?.trigger("click");
     expect(expuesta(app).vista).toBe("configuracion");
     expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
