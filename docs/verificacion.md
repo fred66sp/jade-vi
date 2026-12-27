@@ -2203,3 +2203,194 @@ Ruta base `/tmp/opencode/capturas-academia/`:
   renderizaron con `pdftoppm` y se inspeccionaron como imagen sin defectos ni
   errores de compilación; los ficheros intermedios (`.aux`, `.log`, `.out`,
   `.toc`) se eliminaron tras compilar.
+
+## 35. Sustitución de los ocho iconos de portada sin medallón circular (`jv-57`)
+
+Fecha: 2026-12-27. Tarea `jv-57`. Petición del PO: sustituir los ocho iconos
+actuales por los recursos de `jade-vi-iconos-v2.zip` manteniendo sus rutas y
+nombres, revisar su tamaño visual y alineación en botones, cabeceras y tarjetas
+teniendo en cuenta que los nuevos iconos carecen de medallón circular,
+verificar ambos temas, no modificar el resto del diseño aprobado y actualizar
+el inventario gráfico y (por requerimiento expreso posterior del PO) el
+catálogo de arte PDF.
+
+Alcance modificado: los ocho WebP servidos en
+`public/art/jade-vi/portada/{variants,personalities,opponents,honors}-medallion.webp`
+y `public/art/jade-vi/portada/botones/{jugar,academia,configurar,continuar}.webp`;
+los ocho PNG originales de referencia en
+`docs/art-originals/portada-medallones/` y
+`docs/art-originals/portada-iconos-botones/`; el único ajuste CSS
+`.hero-boton-icono` en `src/interfaz/App.vue` (de `44 × 44` a `48 × 48 px`);
+la versión de precache PWA en `public/sw.js` y `src/pwa.test.ts`
+(`jade-vi-v12` → `jade-vi-v13`); y la documentación (`docs/DESIGN.md`,
+`docs/art-inventory.md` y este archivo) más el catálogo PDF local
+(`.explanations/art-catalog/jade-vi-asset-catalog.pdf`, con `.tex`,
+`thumbs/` y `build.mjs`). No se han añadido ni retirado rutas servidas ni se
+han tocado `arte.ts`, `CabeceraSeccion.vue`, `PreparacionPartida.vue`,
+`VistaProgreso.vue`, `Academia.vue` (salvo su carga de los mismos recursos),
+`tema.css`, lógica de juego, motor, IA, dominio ni dependencias. El paquete
+`docs/jade-vi-iconos-v2.zip` se conserva en local sin versionar (como los
+demás ZIP de entregas del PO) y se eliminó el metadato `Zone.Identifier`.
+
+### Sustitución y medición previa sin tocar CSS
+
+- Los ocho WebP del ZIP ya vienen codificados a las dimensiones exactas servidas
+  (cuatro a `256 × 256` y cuatro a `128 × 128`, RGBA con alfa) y se copiaron
+  byte a byte, sin recodificar ni reescalar. Los ocho PNG originales del ZIP
+  (`originales/*.png`, `400 × 400` RGBA) se copiaron a `docs/art-originals/`
+  sustituyendo a los anteriores de `1254 × 1254`, con SHA-256 idéntico al de
+  `originales/` del ZIP en los ocho casos (ver prefijos SHA-256 en
+  `docs/art-inventory.md`, sección 3).
+- Medición del recuadro de alfa (`alpha >= 32`, píxeles crudos leídos desde
+  libvips con un script en Node): los ocho motivos nuevos están centrados
+  (`cx` y `cy` entre `0,496` y `0,504`) y mantienen lado mayor de `116–117 px`
+  en los iconos de botón (`90,6–91,4 %` del lienzo de 128 px) y de `233–234 px`
+  en los de panel (`91,0–91,4 %` del lienzo de 256 px), valores equivalentes o
+  algo mayores que el diámetro de los medallones antiguos (`88–91 %`). Por ello,
+  las cajas CSS de tarjetas (`.identidad-medallon`, `clamp(44px, 4vw, 56px)`) y
+  de cabeceras (`.cabecera-seccion-medallon`, `clamp(56px, 5.4vw, 76px)` y
+  `52px` en `≤ 640 px`) ya les dan la misma envolvente que antes.
+- Con los WebP nuevos y el CSS sin tocar (`nuevos-sin-css`), la inspección en
+  claro y oscuro confirmó que los motivos dorados con filete marrón oscuro son
+  legibles sobre jade, marfil, laca oscura y panel verde de cabecera sin fondo
+  propio. En los botones del hero, a `44px` de caja los motivos apaisados
+  medían `40 × 30` (`academia`) y `40 × 27` (`continuar`) frente a `33 × 40`
+  (`jugar`) y `40 × 40` (`configurar`), por lo que libro y flecha perdían
+  presencia frente a engranaje y triángulo.
+- Prueba comparativa en memoria sobre `.hero-boton-icono` (`44px` frente a
+  `48px` solo y `48px` con `gap: 0,85rem`): `48px` con el `gap` original
+  (`0.7rem` = `11,2px`) equilibró el conjunto (visible a `43,5px` de ancho en
+  libro y engranaje y `43,9–44px` en flecha y triángulo) sin aumentar la
+  separación antes del triángulo, que además deja `16px` transparentes de
+  lienzo a la derecha de su punta. Se adoptó únicamente `.hero-boton-icono`
+  `48 × 48 px`; los atributos HTML `width="128" height="128"` se conservan por
+  coincidir con el tamaño nativo del WebP y ninguna prueba requirió cambio.
+
+### Precache PWA
+
+`public/sw.js` sirve los assets que no son navegación mediante `cache.match`
+(`cache-first`). Manteniendo las mismas URLs de los ocho WebP, conservar
+`jade-vi-v12` habría dejado los iconos antiguos en la caché de clientes ya
+visitados. Se elevó `CACHE` a `jade-vi-v13` en `public/sw.js` y en la aserción
+correspondiente de `src/pwa.test.ts`, lo que también fuerza la detección de un
+nuevo service worker y la limpieza de la caché anterior en `activate`.
+
+### Puerta técnica (orquestador, desde la raíz del proyecto)
+
+| Comprobación | Comando | Resultado observado |
+|---|---|---|
+| Tipos | `npm run typecheck` | Sin errores, salida 0 |
+| Pruebas | `npm test` | 26 ficheros y 347 pruebas en verde, salida 0 |
+| Lint | `npm run lint` | 0 errores, 32 avisos y 1 informativo preexistentes (mismas cifras que en `jv-56`), 92 ficheros revisados, salida 0 |
+| Construcción | `npm run build` | Correcto, 92 módulos transformados, salida 0; CSS principal 162,55 kB (gzip 26,69 kB) y JS principal 273,40 kB (gzip 83,68 kB) |
+
+Aviso preexistente de Vite sobre import dinámico y estático de
+`src/motor/index.ts`. `npm run lint` se reejecutó tras las últimas ediciones
+documentales con el mismo resultado de 0 errores.
+
+### Revisión renderizada en navegador (Chromium headless por CDP, sin `playwright-cli`)
+
+- **Alcance y perfil**: la propia petición del PO ordenó «Revisar su tamaño
+  visual y alineación... Verificar ambos temas». Se usó el binario
+  `chrome-headless-shell` (Chromium de Playwright ya instalado en la máquina)
+  controlado por CDP directo desde scripts Node sin dependencias (WebSocket
+  nativo de Node 26, sin `playwright-cli`), sobre el servidor local Vite ya en
+  marcha `http://localhost:5174/` (recurso local; perfil desechable
+  `--user-data-dir=/tmp/opencode/iconos-v2/profile-*` borrado al cerrar cada
+  proceso; cero errores de consola y cero peticiones fallidas en todas las
+  pasadas). Para hacer visible el cuarto botón real se inició una partida
+  («Jugar ahora») y se volvió a Inicio confirmando el diálogo, comprobándose
+  `hasContinuar: true` en todas las pasadas. No se usaron credenciales ni datos
+  reales y no se abrió ningún navegador del usuario.
+- **Viewports y temas**: `1440 × 960`, `768 × 900`, `390 × 844` y `320 × 720`,
+  en tema claro (`light`) y oscuro (`dark`) fijados con el botón real «Cambiar
+  apariencia»; vistas Inicio (botonera y tarjetas), Configuración, Academia e
+  índice de Progreso (sus tres `CabeceraSeccion`). Total de 40 bloques medidos
+  por pasada y 40 capturas de grupo en la pasada final, todas inspeccionadas
+  como imágenes (`read`).
+- **Resultados medidos sobre el árbol final (`.hero-boton-icono` a `48px`)**:
+  - `scrollWidth <= innerWidth` en los 40 bloques (cero desbordamiento
+    horizontal en `320`, `390`, `768` y `1440` en ambos temas).
+  - Las ocho imágenes cargadas (`complete && naturalWidth > 0`) en todos los
+    tamaños y temas; cero errores de consola y cero peticiones de red fallidas.
+  - Botones del hero: caja de icono `48 × 48 px` y botón de `76 px` de alto
+    exactos en los cuatro botones y en los cuatro anchos; centro vertical del
+    icono coincidente con el de su etiqueta (`centerOffsetVsText = 0`) y
+    separación `leftGapToText = 11,19 px` (`0,7rem`).
+  - Tarjetas de resumen y cabeceras interiores: caja, posición (`x`, `y`,
+    ancho, alto de `img`) y altura total de tarjeta/cabecera **idénticas** al
+    baseline anterior al cambio (cabecera `105,19 px` en las tres vistas a
+    `1440 px`, a la izquierda y sin tocar `CabeceraSeccion.vue`).
+- **Condición de captura y artefacto de herramienta descartado**: en capturas
+  recortadas con `Page.captureScreenshot({ clip })` y
+  `captureBeyondViewport: true` sobre columnas de una sola columna, Chromium
+  headless dibujó en el primer botón un tile superior desplazado (artefacto
+  gráfico del compositor al capturar fuera del viewport con `backdrop-filter`
+  presente en la página). Se verificó que **no era un defecto de la interfaz**
+  repitiendo la captura del viewport real sin `clip` tras `scrollIntoView`:
+  en esas capturas (`botones-vp-390-*.png` y `botones-vp-320-*.png` de la
+  carpeta de evidencia) los cuatro botones aparecen completos, nítidos y
+  alineados. Las cuatro imágenes de botón con artefacto en 390/320 se
+  retiraron de la evidencia final. En las capturas de recorte por `clip` de
+  1440/768 y cabeceras/tarjetas se fijaron temporalmente `transition` y
+  `animation` a `none` durante la captura; el movimiento no formaba parte del
+  cambio.
+- **Ubicación de la evidencia (no versionada)**:
+  `/tmp/opencode/capturas-iconos-v2/baseline/`,
+  `/tmp/opencode/capturas-iconos-v2/nuevos-sin-css/` y
+  `/tmp/opencode/capturas-iconos-v2/final/` (incluye `metricas.json` y las
+  capturas limpias `botones-vp-390-light.png`, `botones-vp-390-dark.png`,
+  `botones-vp-320-light.png` y `botones-vp-320-dark.png`).
+
+### Inventario gráfico, documentación y catálogo PDF local
+
+- `docs/art-inventory.md` actualizado: introducción e historia de conversiones,
+  clasificación (sección 1), secciones **2.11** y **2.12** reescritas con el
+  origen `jade-vi-iconos-v2.zip`, los pesos reales nuevos (en `portada/`:
+  `21 384`, `24 304`, `23 148` y `23 996` bytes; en `portada/botones/`:
+  `4 912`, `6 902`, `8 124` y `3 978` bytes), recuadros visibles medidos, usos
+  dobles de `honors` (Progreso) y de `configurar`/`academia` (cabeceras), sección
+  3 con las filas del paquete nuevo y de los ocho PNG de `400 × 400` con sus
+  pesos y prefijos SHA-256 verificados, sección 4.1 con la sustitución de los
+  iconos circulares anteriores y sección 5 con la verificación de `jv-57`. Se
+  añadió además en la cabecera la referencia a
+  `.explanations/art-catalog/AGENTS.md` para futuras actualizaciones del PDF.
+- `docs/DESIGN.md` sincronizado en cabecera interior común (5.2), botonera del
+  hero (iconos `48 × 48 px` y eliminada la contradicción previa entre `40/34 px`
+  y `44 px`), paneles de resumen, precache PWA (`jade-vi-v13`) y referencias de
+  «medallón» que describían estos iconos como disco circular (sin tocar los
+  medallones de retratos ni de vitrina que sí siguen siéndolo).
+- **Catálogo PDF local** (`.explanations/art-catalog/jade-vi-asset-catalog.pdf`):
+  no existía ya en disco el generador antiguo (`/tmp/opencode/art-catalog/build.mjs`,
+  borrado por limpieza del temporal). Se creó uno nuevo y persistente en
+  `.explanations/art-catalog/build.mjs`, junto con
+  `.explanations/art-catalog/AGENTS.md` (pedido expreso del PO para documentar a
+  los futuros agentes cómo generarlo y cuándo actualizarlo). `build.mjs` es
+  idempotente (tres ejecuciones consecutivas producen el mismo SHA-256 en el
+  `.tex`), calcula pesos desde disco, genera con `vips` los ocho thumbnails de
+  `thumbs/` (`440 × 280` RGB sobre fondo blanco, icono centrado a 232 px de lado
+  mayor), actualiza filas de fichas y originales y compila dos pasadas con
+  `pdflatex`. Preferencia durable del PO registrada en ACM: actualizar siempre
+  inventario y catálogo PDF cuando se añadan o modifiquen imágenes.
+- **Comprobación del PDF**: `pdfinfo` correcto (20 páginas, A4, 10 334 747 bytes en
+disco en la compilación final); sin
+  `Overfull` nuevos (el único `Overfull`, 71,25 pt en líneas 282–283, es
+  preexistente en la subsección de retratos y no pertenece a este cambio).
+  Páginas **7, 8, 19 y 20** renderizadas con `pdftoppm` e inspeccionadas como
+  imágenes: las ocho fichas muestran la miniatura nueva sin medallón, sus pesos
+  y dimensiones reales, origen con `jade-vi-iconos-v2.zip` y usos correctos; la
+  página 19 muestra los ocho PNG originales a `400 × 400 px` con sus nuevos
+  pesos en KiB y el ZIP `jade-vi-iconos-v2.zip`; la página 20 mantiene los
+  totales (109 servidos, 100 en uso visual, 9 sin consumo visual) e incluye la
+  nota de `jv-57`.
+
+### Aceptación visual del PO
+
+Tras la sustitución y el ajuste de `.hero-boton-icono` a `48 × 48 px` servido en
+Vite local, Alfredo revisó visualmente la aplicación en su navegador y declaró
+el 2026-12-27: **«Revisado visualmente en el navegado, tienes mi visto bueno.»**
+La aceptación visual del diseño y la verificación en ambos temas quedan
+registradas como aprobadas por el PO. Quedan fuera de este visto bueno las
+operaciones de Git (commit, publicación en `main` y despliegue de Netlify), que
+requieren confirmación expresa aparte conforme a `git-flow-management` y
+`AGENTS.md`.

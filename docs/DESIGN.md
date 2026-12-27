@@ -286,15 +286,17 @@ mientras que la aceptación visual del PO queda pendiente.
   promoción, con gestión de foco y cierre por teclado.
 - **Cabecera interior común** (`CabeceraSeccion.vue`, `jv-42`): componente
   `header.cabecera-seccion.panel` con props `idTitulo`, `titulo`, `descripcion`
-  (opcional) y `medallon`; medallón temático a la izquierda, `<h1>` con Takashi
+  (opcional) y `medallon`; icono temático a la izquierda, `<h1>` con Takashi
   Japan y descripción en Niramit, textura de jade (`--jv-textura-jade`),
   degradado sutil y borde dorado, sin etiquetas de capítulo ni ornamentos. Se
   aplica a Configuración, Academia (solo en la vista de índice) y Progreso; a
   1440 px mide 105 × 1180 px en las tres vistas y su izquierda coincide (x 130).
-  Reutiliza tres medallones ya servidos mediante el mapa `MEDALLON_CABECERA` de
+  Reutiliza tres recursos servidos mediante el mapa `MEDALLON_CABECERA` de
   `arte.ts`: `portada/botones/configurar.webp`,
-  `portada/botones/academia.webp` y `portada/honors-medallion.webp`; no añade
-  recursos gráficos nuevos.
+  `portada/botones/academia.webp` y `portada/honors-medallion.webp` (desde
+  `jv-57`, iconos WebP sin medallón circular en esas mismas rutas), con
+  `width: clamp(56px, 5.4vw, 76px)` y `52px` en ≤ 640 px sin cambios y sin
+  recursos gráficos adicionales propios de la cabecera.
 - La configuración (`jv-20`, rediseñada en `jv-42`) mantiene el escenario de la
   Sala de Honores de Progreso (`--jv-escena-honores`) anclado al borde inferior
   de la barra de navegación, con la clase compartida `.escena-ambiental`, sobre
@@ -495,21 +497,24 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   principal de jade esmaltado con borde dorado y relieve, «Entrar en la
   Academia» en marfil y oro envejecido con icono de libro y la misma altura, y
   «Configurar partida» como acción discreta de laca o jade translúcido. Sus
-  iconos son WebP de jade y oro (`portada/botones/*.webp`, 40 px en las dos
-  acciones principales y 34 px en la secundaria, sin máscara ni filtros), y la
-  cartela «Continuar partida» usa el suyo de 40 px. Los tres
-  comparten estados de reposo, hover, pulsación, foco visible y deshabilitado y
-  respetan `prefers-reduced-motion`. La botonera forma una rejilla de dos
-  columnas y dos filas en escritorio (una columna en móvil), con botones de
-  76 px de alto, etiquetas Niramit de 18 px y peso 700, iconos de 44 × 44 px,
+  iconos son WebP con alfa sin medallón circular (`portada/botones/*.webp`,
+  sustituidos en `jv-57` por los recursos de `jade-vi-iconos-v2.zip` con las
+  mismas rutas, sin máscara ni filtros), y la cartela «Continuar partida» usa el
+  suyo. Los cuatro comparten estados de reposo, hover, pulsación, foco visible y
+  deshabilitado y respetan `prefers-reduced-motion`. La botonera forma una
+  rejilla de dos columnas y dos filas en escritorio (una columna en móvil), con
+  botones de 76 px de alto, etiquetas Niramit de 18 px y peso 700, iconos de
+  48 × 48 px (44 × 44 px en `jv-41`, elevados a 48 × 48 px en `jv-57`),
   12 px de separación y contenido alineado a la izquierda; los colores
   diferencian jade (Jugar ahora), marfil (Entrar en la Academia) y laca oscura
   (Configurar partida y Continuar partida). Cuando existe partida recuperable
   aparece el botón «Continuar partida» con su icono; nunca se muestra sin
   partida.
-- **Paneles de resumen (`jv-41`)**: cuatro tarjetas equilibradas bajo el hero
-  con su medallón WebP (`portada/*-medallion.webp`, sin recorte ni
-  deformación), una cifra real derivada del dominio y del catálogo —3
+- **Paneles de resumen (`jv-41`, recursos sustituidos en `jv-57`)**: cuatro
+  tarjetas equilibradas bajo el hero con su icono WebP
+  (`portada/*-medallion.webp`, sin medallón circular desde `jv-57`, sin recorte
+  ni deformación y con caja `clamp(44px, 4vw, 56px)` sin cambios), una cifra
+  real derivada del dominio y del catálogo —3
   variantes, 5 personalidades, 5 adversarios y 8 condecoraciones—, título HTML,
   descripción breve y una acción discreta. Las tres primeras conducen a
   Configuración y la de condecoraciones a Progreso reutilizando
@@ -624,7 +629,9 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   `jade-vi-v7`; `jv-39` añade los diez retratos medallón y eleva la caché a
   `jade-vi-v8`; `jv-41` incorpora los medallones y los iconos de botones de
   portada y eleva la caché a `jade-vi-v11`; `jv-56` añade las tres capitulares
-  `capitulares/{e,u,c}.webp` y eleva la caché a `jade-vi-v12`.
+  `capitulares/{e,u,c}.webp` y eleva la caché a `jade-vi-v12`; `jv-57`
+  sustituye esos ocho WebP en las mismas rutas (sin medallón circular) y eleva
+  la caché a `jade-vi-v13` para invalidar su caché local.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -642,7 +649,7 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   máscara al 74 % y fundido hacia `--jv-bg`), sin deformarse ni escalar con la
   altura del contenido; `.academia-escena` conserva únicamente su `background`
   `center top / cover no-repeat`. El índice usa la cabecera interior común
-  `CabeceraSeccion.vue` descrita en 5.2 («Academia de Estrategia», medallón
+  `CabeceraSeccion.vue` descrita en 5.2 («Academia de Estrategia», icono
   `portada/botones/academia.webp`) con la descripción «Cuatro tratados de
   estrategia con demostraciones y ejercicios interactivos»
   (`academia.subtitulo`). Ya no existen ni la franja `.introduccion` ni la
@@ -764,7 +771,7 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   máscara al 74 % y fundido hacia `--jv-bg`); la cabecera se presenta sobre un
   panel de jade con `--jv-jade-panel-text` y `--jv-jade-panel-text-soft`,
   legible en ambos temas. Progreso y Configuración usan la cabecera interior
-  común `CabeceraSeccion.vue` descrita en 5.2 («Tu progreso» con medallón
+  común `CabeceraSeccion.vue` descrita en 5.2 («Tu progreso» con icono
   `portada/honors-medallion.webp` y «Prepara la partida» con
   `portada/botones/configurar.webp`). La vista de Configuración reutiliza el
   mismo escenario (`jv-23`, `jv-40`) y en `jv-42` pasa al contenedor general de
@@ -853,7 +860,8 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
    refinadas «Jugar ahora», «Entrar en la Academia» y «Configurar partida» sobre
    veladuras localizadas; cartela «Continuar partida» solo si hay partida
    recuperable.
-3. **Cuatro paneles de resumen**: medallón, cifra real (3 variantes,
+3. **Cuatro paneles de resumen**: icono WebP sin medallón circular desde
+   `jv-57`, cifra real (3 variantes,
    5 personalidades, 5 adversarios y 8 condecoraciones), título, descripción
    breve y acción hacia Configuración o Progreso; rejilla 4/2/1 columnas.
 4. **«Elige tu camino»**: tres entradas ilustradas con título HTML: Jugar,
@@ -891,7 +899,7 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   color) y una única previsualización de `TableroAjedrez` en el panel «Tu
   duelo».
 - Academia (índice) y Progreso comparten con Configuración la cabecera interior
-  común de 105 px y 1180 px en escritorio descrita en 5.2, con medallón temático
+  común de 105 px y 1180 px en escritorio descrita en 5.2, con icono temático
   reutilizado y sin etiquetas de capítulo.
 - Las estadísticas y el progreso muestran desglose por variante, nivel y modo
   cuando corresponda, sin inventar valores.

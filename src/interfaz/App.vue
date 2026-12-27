@@ -3013,8 +3013,8 @@ p {
   flex: none;
   position: relative;
   z-index: 1;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
 }
 .hero-boton-etiqueta {
