@@ -16,15 +16,15 @@ import {
   type TipoPieza,
   varianteDe,
 } from "../motor/index.ts";
-import { imagenPieza } from "./arte.ts";
+import { imagenPieza, rutaPublica } from "./arte.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 
 const ARCHIVOS = "abcdef" as const;
 const CELDA = 90;
 const MARGEN = 30;
 const CENTRO = CELDA / 2;
-const TEXTURA_CASILLA_JADE = "/art/jade-vi/duelo/casilla-jade.webp";
-const TEXTURA_CASILLA_MARFIL = "/art/jade-vi/duelo/casilla-marfil.webp";
+const TEXTURA_CASILLA_JADE = rutaPublica("/art/jade-vi/duelo/casilla-jade.webp");
+const TEXTURA_CASILLA_MARFIL = rutaPublica("/art/jade-vi/duelo/casilla-marfil.webp");
 
 interface VariantePatron {
   readonly angulo: number;

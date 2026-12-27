@@ -19,8 +19,11 @@ la visual [`docs/DESIGN.md`](docs/DESIGN.md).
   datos) usa una rama corta desde `main`: `docs/`, `feat/`, `fix/`, `refactor/`
   o `chore/`.
 - La integración se decide aparte: no se fusiona por iniciativa propia.
-- Cada `push` requiere confirmación expresa del PO; un push a `main` despliega
-  automáticamente en Netlify. No se reescribe historia publicada ni se usa
+- Cada `push` requiere confirmación expresa del PO; un push a `main` dispara los
+  despliegues autorizados en Netlify (`netlify.toml`) y GitHub Pages
+  (`.github/workflows/pages.yml`). Una ejecución manual de `pages.yml`
+  (`workflow_dispatch`) también publica en la URL pública de Pages y requiere la
+  misma autorización expresa. No se reescribe historia publicada ni se usa
   `amend`, borrado forzado o `push` forzado sin autorización específica.
 
 ## Commits

@@ -2638,3 +2638,200 @@ principal refinada y su verificación en ambos temas quedan aprobadas por el PO.
 Este visto bueno visual no autoriza por sí solo operaciones de Git (commit,
 publicación en `main` ni despliegue automático de Netlify), que exigen confirmación
 expresa aparte conforme a `git-flow-management` y `AGENTS.md`.
+
+## 37. Despliegue alternativo en GitHub Pages bajo `/jade-vi/` (`jv-59`)
+
+Fecha: 2026-12-27. Decisión del PO: mantener Netlify en `main` y añadir GitHub Pages
+como copia alternativa para cuando Netlify falle, en la URL de proyecto
+`https://fred66sp.github.io/jade-vi/` (PO: «`https://fred66sp.github.io/jade-vi/` me
+parece bien»). Documentado como segundo proveedor autorizado en `AGENTS.md`,
+`README.md` y `CONTRIBUTING.md`; `netlify.toml` y la rama de despliegue de Netlify no
+se han modificado. Estado al cerrar esta sección: **implementación y verificación
+local completadas; publicación remota en GitHub todavía NO ejecutada** (pendiente de
+autorización remota explícita del PO con destino y credenciales indicados).
+
+### Por qué era necesario adaptar código (hallazgo medido)
+
+Un build de prueba (`npx vite build --base=/jade-vi/` en un directorio temporal) y
+el recuento de literales en el bundle mostraron lo que Vite ya reescribe y lo que no:
+
+- **Sí reescribe Vite con `base`**: todos los `href`/`src` de `index.html` (script,
+  CSS, favicon, manifiesto y preloads de fuentes), las 75 declaraciones
+  `url(/art/...)` y `url(/fonts/...)` de CSS (75 quedan bajo `/jade-vi/` y **0** con
+  barra raíz) y los 8 `src="/art/..."` estáticos de plantilla `<img>` (los 8 quedan
+  como `/jade-vi/art/...` en el bundle). Por ello **no se ha tocado CSS ni
+  `index.html` ni los `src` estáticos**.
+- **No reescribe Vite**: los literales de ruta en expresiones JavaScript/TypeScript
+  en runtime. Se localizaron exactamente en 5 ficheros:
+  - `src/main.ts`: registro del service worker (`"/sw.js"`).
+  - `src/interfaz/arte.ts`: los mapas de retratos, `MEDALLON_CABECERA`,
+    `ICONOS_MENU` y las funciones `imagenPieza` / `imagenCondecoracion`.
+  - `src/interfaz/App.vue`: `CIELOS_CABECERA`, los 4 medallones de
+    `indicadoresInicio`, `portadaAcademia()` y 3 bindings `:src` con literal.
+  - `src/interfaz/Academia.vue`: mapa `CAPITULARES` y 2 bindings `:src` con
+    template literal de portada de lección.
+  - `src/interfaz/TableroAjedrez.vue`: las 2 texturas de casilla usadas en
+    `<image>` SVG dinámico.
+
+### Cambios realizados
+
+- **Helper único `rutaPublica(ruta)`** en `src/interfaz/arte.ts`: devuelve
+  `` `${import.meta.env.BASE_URL}${ruta.replace(/^\/+/, "")}` `` (`vite/client` ya
+  está declarado en `src/vite-env.d.ts`). Con base `/` (Netlify y pruebas) produce
+  exactamente las mismas cadenas `/art/...` de antes, por lo que los tests
+  existentes de `arte.test.ts` y `App.test.ts` no han necesitado cambiar sus rutas
+  esperadas. Los 5 ficheros anteriores la usan en las rutas runtime citadas y las
+  plantillas de `App.vue` y `Academia.vue` la reciben como método (`methods`).
+- **`src/main.ts`**: registra `` `${import.meta.env.BASE_URL}sw.js` `` (el scope
+  por defecto del SW pasa a ser su directorio: `/` en Netlify y `/jade-vi/` en Pages).
+- **`public/manifest.webmanifest`**: `id`, `start_url` y `scope` pasan de `"/"` a
+  **`"./"`** y el icono a **`"./favicon.svg"`**. Por resolución de URLs del estándar
+  respecto a la URL del manifiesto, en Netlify (`.../manifest.webmanifest`) resuelven
+  a `/` y `/favicon.svg` —**idénticos a antes**, conservando identidad de PWA ya
+  instalada— y en Pages (`.../jade-vi/manifest.webmanifest`) a `/jade-vi/` y
+  `/jade-vi/favicon.svg`. No hace falta generar el JSON por build.
+- **`public/sw.js`**: conserva `CACHE = "jade-vi-v14"` (la versión `v14` aún no se
+  había publicado en ningún destino remoto) y calcula al arrancar
+  `BASE = new URL("./", self.location.href).pathname`, `RUTA_INDICE = enBase("/index.html")`
+  y `PREFIJO_ASSETS = enBase("/assets/")`. El precache aplica `enBase` a `FIJOS` y
+  `OBLIGATORIOS`, la lectura del HTML en `install` hace `fetch(RUTA_INDICE)` (antes
+  `/index.html`, que en Pages habría pedido la raíz del dominio), la navegación
+  cache-first/network-first guarda y recupera `RUTA_INDICE`, y `descubrirAssets` y
+  `podarAssets` trabajan sobre `PREFIJO_ASSETS` (descubrimiento recursivo de chunks
+  incluido). `activate` solo borra cachés antiguas **cuyo nombre empieza por
+  `jade-vi-`**, para no borrar cachés de otras aplicaciones del mismo dominio
+  `fred66sp.github.io`. Las URLs de `FIJOS` siguen listadas canónicas con `/` en el
+  array y se prefijan al usarse. `sw.js` sigue sirviendo navegación *network-first*
+  con caída a caché sin red y demás peticiones *cache-first* con `ignoreVary: true`.
+- **Workflow `.github/workflows/pages.yml`** (versiones contrastadas en la
+  documentación oficial de GitHub Pages/Actions consultada vía Context7):
+  - Eventos: `push` a `main` y `workflow_dispatch` (publican); `pull_request` a
+    `main` (solo compila y prueba). Nota documental verificada: GitHub solo
+    entrega `workflow_dispatch` si el fichero de workflow existe en la rama por
+    defecto (`main`), por eso no se promete un disparo manual desde rama antes de
+    llegar a `main`. Además, si el workflow se ejecuta manualmente desde otra ref
+    cuando el entorno `github-pages` lo permita, publicaría en la URL pública del
+    proyecto; por eso toda ejecución remota exige autorización del PO.
+  - Permisos: `contents: read`, `pages: write`, `id-token: write`; `concurrency`
+    en grupo `pages` con `cancel-in-progress: false`.
+  - Job `build` (`ubuntu-latest`): `actions/checkout@v6`, `actions/setup-node@v4`
+    (`node-version: "22"`, `cache: npm`), `npm ci`, `npm run typecheck`, `npm test`,
+    `npx vite build --base=/jade-vi/`, y (si no es PR) `touch dist/.nojekyll` y
+    `actions/upload-pages-artifact@v4` (`path: dist`).
+  - Job `deploy` (`if: github.event_name != 'pull_request'`, `needs: build`,
+    `environment: { name: github-pages, url: ${{ steps.deployment.outputs.page_url }} }`):
+    `actions/deploy-pages@v4` (`id: deployment`).
+  - `npm run lint` **no** se incluye en el job: `package-lock.json` fija
+    `@biomejs/biome` en **2.6.11** (comprobado en el lockfile), así que tras un
+    `npm ci` limpio `biome check .` reproduciría el fallo de `deserialize` de
+    `$schema` 2.6.10 de `biome.json` ya documentado en §36. En su lugar el workflow
+    ejecuta typecheck, la suite completa y build, que sí están verdes.
+- No se añade `CNAME` (sería para dominio propio, no para subruta `github.io`) ni
+  `404.html` (la app cambia de vista por estado interno sin rutas de URL: no hay
+  enlaces profundos que reescribir y GitHub Pages sirve el `index.html` del
+  directorio `/jade-vi/` y redirige `/jade-vi` a `/jade-vi/`).
+
+### Puerta técnica local (unidad `jv-59`, desde la raíz)
+
+- `npm run typecheck`: 0 errores.
+- `npm test` (`vitest run`): **26 ficheros y 350 pruebas superadas** (349 de `jv-58`
+  + 1 nueva prueba funcional del service worker bajo base `/jade-vi/` en
+  `src/pwa.test.ts`; además se amplía la prueba del manifiesto resolviendo `id`,
+  `start_url`, `scope` e icono con `new URL` en URLs reales de Netlify y de Pages).
+  La nueva prueba del SW en `/jade-vi/` comprueba en el entorno `vm` que precarga
+  índice, chunks JS y WebP bajo `/jade-vi/`, que **no** guarda nada en `/index.html`
+  ni `/art/...` raíz y que con `sinRed` la navegación offline devuelve el HTML
+  cacheado de subruta. Las pruebas previas de raíz siguen pasando sin cambiar sus
+  rutas.
+- `npm run build` (raíz, el de Netlify) y
+  `npx vite build --base=/jade-vi/ --outDir /tmp/opencode/ghpages-dist` (subruta):
+  ambos correctos. En la compilación de raíz el `index.html` conserva `/assets/...`
+  y **0** rutas `/jade-vi/`; en la de subruta el `index.html` usa `/jade-vi/assets/`
+  y `/jade-vi/manifest.webmanifest`, y el CSS tiene 75 `url(/jade-vi/art/...)` y 0
+  `url(/art/...)` de raíz.
+- `./node_modules/.bin/biome lint .` **exit 0** (93 ficheros, 32 warnings
+  preexistentes, 0 nuevos, incluido `.github/workflows/pages.yml`) y
+  `./node_modules/.bin/biome format .` **exit 0** (0 ficheros por reformatear).
+  `yq '.' .github/workflows/pages.yml` parsea el YAML sin error. La salvedad de
+  `npm run lint` (`biome check .`) es la misma preexistente de §36 (fricción
+  `1d059a3f3c0d`).
+
+### Verificación en navegador real bajo `/jade-vi/` y en raíz (Chromium por CDP)
+
+Script: `/tmp/opencode/verificar-ghpages-local.mjs` (Node `http` + Chromium real
+`chrome --headless=new` con perfil limpio `/tmp/opencode/chrome-ghpages-profile` y
+CDP). Se levantan **dos servidores locales simultáneos**:
+
+1. **`http://localhost:5191` simulando GitHub Pages**: sirve el build de subruta
+   **solo** bajo `/jade-vi/`, redirige `/jade-vi` a `/jade-vi/` (301) y **devuelve
+   404 a cualquier petición fuera de `/jade-vi/`** (simula que la raíz
+   `fred66sp.github.io` pertenece a otro sitio o no existe). No hace reescritura SPA:
+   solo `index.html` de directorio y ficheros estáticos reales, 404 en lo demás.
+2. **`http://localhost:5192` simulando Netlify en raíz**: sirve el `dist` de build
+   normal en `/` con fallback SPA en rutas sin extensión y 404 en recursos con
+   extensión inexistentes, y cabeceras `no-cache` en `index.html`, `sw.js` y
+   manifiesto como `netlify.toml`.
+
+Todas las aserciones duras del script pasaron (fallarían con excepción si no):
+
+- **Service worker en subruta**: `scope` = **`/jade-vi/`**, `scriptURL` =
+  **`/jade-vi/sw.js`**, página controlada por el SW (`controller` en
+  `/jade-vi/sw.js`), única caché `jade-vi-v14` con **131 entradas, todas bajo
+  `/jade-vi/`** (**0** fuera de subruta): **110 WebP**, CSS compilado y los **3 JS**
+  (`index-*.js`, `ia-*.js` e **`ia.worker-*.js`**, prueba de que el descubrimiento
+  recursivo de chunks funciona bajo subruta).
+- **Manifiesto en navegador**: `<link rel="manifest">` apunta a
+  `/jade-vi/manifest.webmanifest` y sus campos `./` resuelven en el navegador a
+  `start_url` `/jade-vi/` y `scope` `/jade-vi/`.
+- **Red y consola en subruta**: el servidor recibió **0 peticiones fuera de
+  `/jade-vi/`**, **0 respuestas HTTP ≥ 400**, **0 errores de consola y 0 warnings**.
+  Se cargaron **77 recursos de arte distintos** y las **8 fuentes**.
+- **Recorrido de vistas con clic y carga completa (incluyendo `loading="lazy"`
+  recorriendo la página hasta abajo y volviendo arriba)**: 6 instantáneas en Inicio,
+  partida en Jugar, índice de Academia, lección I abierta (capitular `e.webp` y
+  portada de lección), Progreso y Configuración (48 imágenes de piezas y retratos):
+  respectivamente 49, 29, 18, 15, 14 y 48 imágenes comprobadas, **0 rotas y 0 con
+  ruta fuera de `/jade-vi/`** en todas (173 comprobaciones de imagen).
+- **Offline real en subruta**: cortando toda la red del navegador con CDP
+  (`Network.emulateNetworkConditions` con `offline: true` y ancho de banda 0) y
+  haciendo `Page.reload()`, la aplicación carga controlada por el service worker
+  con el título «El arte del ajedrez en su forma esencial.» y 17 imágenes de
+  cabecera, hero e indicadores comprobadas con **0 rotas y 0 fuera de `/jade-vi/`**.
+  Se capturó la pantalla durante esa recarga sin red.
+- **Temas y responsive en subruta**: capturas inspeccionadas como imágenes en claro y
+  oscuro a 1440 px, 390 px (oscuro), 320 px (claro) y la de offline real, guardadas
+  en `/tmp/opencode/capturas-ghpages-jv59/`; métricas en
+  `/tmp/opencode/ghpages-verificacion.json`. Sin desbordamiento horizontal en
+  1440, 390 y 320 en ambos temas. Visualmente idénticas a la raíz (escena, emblema,
+  los 7 pictogramas de menú a 24 px, iconos de portada, retratos, piezas y
+  texturas del tablero, portadas de Academia y capitular `E`). La IA en worker
+  respondió sin errores al entrar a Jugar.
+- **Paridad Netlify raíz comprobada en `http://localhost:5192`**: service worker con
+  `scope` **`/`** y `scriptURL` **`/sw.js`**, 131 entradas en caché, manifiesto en
+  `/manifest.webmanifest`, **0** imágenes con prefijo `/jade-vi/`, **0** imágenes
+  rotas tras carga de `lazy`, **0** respuestas ≥ 400, **0** errores de consola y
+  **recarga offline real con red cortada también correcta** en `/`.
+
+### Qué no se ha tocado y qué queda pendiente
+
+- No se han añadido, sustituido ni modificado recursos gráficos en `public/art/` ni
+  `public/favicon.svg` (mismos bytes y rutas físicas), por lo que `docs/art-inventory.md`
+  y el catálogo PDF gráfico de `jv-58` siguen reflejando exactamente el mismo arte;
+  sus referencias `archivo:línea` de `ITEMS` están explícitamente ancladas al árbol
+  `jv-58` en el párrafo de método del propio PDF. El `manifest.webmanifest` no es un
+  recurso gráfico del catálogo (solo se listan `art/jade-vi/` y `favicon.svg`).
+- **Pendiente de autorización remota expresa** (destino `https://github.com/fred66sp/jade-vi`,
+  sesión `gh` autenticada del equipo y confirmación específica de cada `push` o
+  ejecución de publicación):
+  1. Comprobar en GitHub visibilidad del repo, permisos del token/sesión `gh` y
+     estado de Pages (`build_type` actual).
+  2. Confirmar el commit de `jv-59` y los `push` que se autoricen (rama corta y/o
+     `main`). Recordatorio de impacto: `pages.yml` solo se dispara por `push` cuando
+     está en `main`, y un `push` de `main` al remoto también dispara Netlify.
+  3. Si Pages no está activado o no usa fuente «GitHub Actions», activarlo con
+     `build_type: "workflow"` (por UI de Settings → Pages o API con autorización).
+  4. Tras publicar de verdad, verificar en `https://fred66sp.github.io/jade-vi/`
+     real (carga en claro/oscuro, registro del SW con scope `/jade-vi/`, precache y
+     offline real en el dominio `github.io`, HTTPS) y comprobar qué ocurre con el
+     despliegue de Netlify del mismo `main`. La aceptación en destino de GitHub Pages
+     queda **pendiente** hasta ejecutar esa verificación externa.

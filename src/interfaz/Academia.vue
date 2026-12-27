@@ -14,7 +14,7 @@ import {
   solucionesValidas,
 } from "../academia/index.ts";
 import { aplicarMovimiento, type EstadoPartida, type Movimiento, VARIANTES } from "../motor/index.ts";
-import { MEDALLON_CABECERA } from "./arte.ts";
+import { MEDALLON_CABECERA, rutaPublica } from "./arte.ts";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
 import TableroAjedrez from "./TableroAjedrez.vue";
 import { type ClaveTexto, t } from "./textos.ts";
@@ -23,9 +23,9 @@ type Fase = "demostracion" | "practica";
 type TipoMensaje = "info" | "acierto" | "error";
 
 const CAPITULARES: Readonly<Record<string, string>> = {
-  e: "/art/jade-vi/capitulares/e.webp",
-  u: "/art/jade-vi/capitulares/u.webp",
-  c: "/art/jade-vi/capitulares/c.webp",
+  e: rutaPublica("/art/jade-vi/capitulares/e.webp"),
+  u: rutaPublica("/art/jade-vi/capitulares/u.webp"),
+  c: rutaPublica("/art/jade-vi/capitulares/c.webp"),
 };
 
 export default defineComponent({
@@ -109,6 +109,7 @@ export default defineComponent({
     }
   },
   methods: {
+    rutaPublica,
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
     },
@@ -273,7 +274,7 @@ export default defineComponent({
               <article class="libro panel">
                 <span class="libro-portada">
                   <img
-                    :src="`/art/jade-vi/academia-${entrada.id}.webp`"
+                    :src="rutaPublica(`/art/jade-vi/academia-${entrada.id}.webp`)"
                     alt=""
                     width="480"
                     height="581"
@@ -303,7 +304,7 @@ export default defineComponent({
         <header class="leccion-cabecera panel">
           <img
             class="leccion-portada"
-            :src="`/art/jade-vi/academia-${leccion.id}.webp`"
+            :src="rutaPublica(`/art/jade-vi/academia-${leccion.id}.webp`)"
             alt=""
             width="480"
             height="581"

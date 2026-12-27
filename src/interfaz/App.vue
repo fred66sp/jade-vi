@@ -77,6 +77,7 @@ import {
   RETRATO_MEDALLON_RIVAL,
   RETRATO_PERSONAJE,
   RETRATO_RIVAL,
+  rutaPublica,
 } from "./arte.ts";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
@@ -105,11 +106,11 @@ interface CapturaVista {
 export const DURACION_CELEBRACION_MS = 1600;
 export const DURACION_RESPLANDOR_MS = 1100;
 export const CIELOS_CABECERA = [
-  "/art/jade-vi/cabeceras/palacio.webp",
-  "/art/jade-vi/cabeceras/palacio-nocturno.webp",
-  "/art/jade-vi/cabeceras/jardin-amanecer.webp",
-  "/art/jade-vi/cabeceras/jardin-ocaso.webp",
-  "/art/jade-vi/cabeceras/montanas.webp",
+  rutaPublica("/art/jade-vi/cabeceras/palacio.webp"),
+  rutaPublica("/art/jade-vi/cabeceras/palacio-nocturno.webp"),
+  rutaPublica("/art/jade-vi/cabeceras/jardin-amanecer.webp"),
+  rutaPublica("/art/jade-vi/cabeceras/jardin-ocaso.webp"),
+  rutaPublica("/art/jade-vi/cabeceras/montanas.webp"),
 ] as const;
 
 const POSICION_CIELO: Readonly<Record<string, string>> = {
@@ -295,7 +296,7 @@ export default defineComponent({
           clave: "inicio.indicador.variantes",
           descripcion: "inicio.varianteDesc",
           accion: "inicio.varianteAccion",
-          medallon: "/art/jade-vi/portada/variants-medallion.webp",
+          medallon: rutaPublica("/art/jade-vi/portada/variants-medallion.webp"),
           vista: "configuracion",
         },
         {
@@ -303,7 +304,7 @@ export default defineComponent({
           clave: "inicio.indicador.personalidades",
           descripcion: "inicio.personalidadDesc",
           accion: "inicio.personalidadAccion",
-          medallon: "/art/jade-vi/portada/personalities-medallion.webp",
+          medallon: rutaPublica("/art/jade-vi/portada/personalities-medallion.webp"),
           vista: "configuracion",
         },
         {
@@ -311,7 +312,7 @@ export default defineComponent({
           clave: "inicio.indicador.adversarios",
           descripcion: "inicio.adversariosDesc",
           accion: "inicio.adversariosAccion",
-          medallon: "/art/jade-vi/portada/opponents-medallion.webp",
+          medallon: rutaPublica("/art/jade-vi/portada/opponents-medallion.webp"),
           vista: "configuracion",
         },
         {
@@ -319,7 +320,7 @@ export default defineComponent({
           clave: "inicio.indicador.condecoraciones",
           descripcion: "inicio.vitrinaSubtitulo",
           accion: "inicio.vitrinaAccion",
-          medallon: "/art/jade-vi/portada/honors-medallion.webp",
+          medallon: rutaPublica("/art/jade-vi/portada/honors-medallion.webp"),
           vista: "progreso",
         },
       ];
@@ -673,6 +674,7 @@ export default defineComponent({
     if (this.partida && !partidaTerminada(this.partida)) this.persistirPartida();
   },
   methods: {
+    rutaPublica,
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
     },
@@ -769,7 +771,7 @@ export default defineComponent({
       this.cambiarVista("configuracion");
     },
     portadaAcademia(id: string): string {
-      return `/art/jade-vi/academia-${id}.webp`;
+      return rutaPublica(`/art/jade-vi/academia-${id}.webp`);
     },
     abrirLeccionAcademia(id: string): void {
       this.cambiarVista("academia", id);
@@ -1639,7 +1641,7 @@ export default defineComponent({
             <button class="camino-tarjeta" type="button" data-camino="jugar" @click="cambiarVista('juego')">
               <span class="camino-ilustracion">
                 <img
-                  :src="'/art/jade-vi/accesos/jugar.webp'"
+                  :src="rutaPublica('/art/jade-vi/accesos/jugar.webp')"
                   :alt="texto('inicio.camino.jugarAlt')"
                   width="455"
                   height="141"
@@ -1660,7 +1662,7 @@ export default defineComponent({
             >
               <span class="camino-ilustracion">
                 <img
-                  :src="'/art/jade-vi/accesos/academia.webp'"
+                  :src="rutaPublica('/art/jade-vi/accesos/academia.webp')"
                   :alt="texto('inicio.camino.academiaAlt')"
                   width="452"
                   height="141"
@@ -1681,7 +1683,7 @@ export default defineComponent({
             >
               <span class="camino-ilustracion">
                 <img
-                  :src="'/art/jade-vi/accesos/progreso.webp'"
+                  :src="rutaPublica('/art/jade-vi/accesos/progreso.webp')"
                   :alt="texto('inicio.camino.progresoAlt')"
                   width="452"
                   height="141"

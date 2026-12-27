@@ -28,7 +28,12 @@ interface EntornoServicio {
 
 function ejecutarServiceWorker(
   archivos: Readonly<Record<string, string>>,
-  opciones: { fallar?: readonly string[]; datos?: Map<string, RespuestaFalsa> } = {},
+  opciones: {
+    fallar?: readonly string[];
+    datos?: Map<string, RespuestaFalsa>;
+    baseUrl?: string;
+    sinRed?: boolean;
+  } = {},
 ): EntornoServicio {
   const manejadores = new Map<string, (evento: Record<string, unknown>) => void>();
   const datos = opciones.datos ?? new Map<string, RespuestaFalsa>();
@@ -61,9 +66,13 @@ function ejecutarServiceWorker(
       llamadas.skipWaiting += 1;
     },
     clients: { claim: async () => undefined },
-    location: { origin: "https://jade-vi.test" },
+    location: {
+      origin: new URL(opciones.baseUrl ?? "https://jade-vi.test/").origin,
+      href: new URL("sw.js", opciones.baseUrl ?? "https://jade-vi.test/").href,
+    },
   };
   const fetchFalso = async (entrada: unknown): Promise<RespuestaFalsa> => {
+    if (opciones.sinRed) throw new Error("Simulación sin red");
     const ruta = rutaDe(entrada);
     const texto = archivos[ruta];
     if (texto === undefined) return respuesta("", false);
@@ -100,7 +109,9 @@ async function esperarEvento(
 interface Manifest {
   readonly name: string;
   readonly short_name: string;
+  readonly id: string;
   readonly start_url: string;
+  readonly scope: string;
   readonly display: string;
   readonly background_color: string;
   readonly theme_color: string;
@@ -116,13 +127,27 @@ describe("manifiesto de la aplicación", () => {
     expect(manifest.name).toBe("Jade VI — Ajedrez 6×6");
     expect(manifest.short_name).toBe("Jade VI");
     expect(indice).toContain(`<title>${manifest.name}</title>`);
-    expect(manifest.start_url).toBe("/");
+    expect(manifest.id).toBe("./");
+    expect(manifest.start_url).toBe("./");
+    expect(manifest.scope).toBe("./");
     expect(manifest.display).toBe("standalone");
     expect(manifest.background_color).toBe("#141110");
     expect(manifest.theme_color).toBe("#141110");
     expect(manifest.icons).toEqual([
-      { src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "./favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ]);
+    for (const baseManifiesto of [
+      "https://jade-vi.netlify.app/manifest.webmanifest",
+      "https://fred66sp.github.io/jade-vi/manifest.webmanifest",
+    ]) {
+      const baseCarpeta = baseManifiesto.slice(0, -"manifest.webmanifest".length);
+      expect(new URL(manifest.id, baseManifiesto).pathname).toBe(new URL("./", baseCarpeta).pathname);
+      expect(new URL(manifest.start_url, baseManifiesto).pathname).toBe(new URL("./", baseCarpeta).pathname);
+      expect(new URL(manifest.scope, baseManifiesto).pathname).toBe(new URL("./", baseCarpeta).pathname);
+      expect(new URL(manifest.icons[0]?.src ?? "", baseManifiesto).href).toBe(
+        new URL(`${baseCarpeta}favicon.svg`).href,
+      );
+    }
   });
 
   it("el índice enlaza el manifiesto, declara los colores de tema y no conserva CONNECT IV", () => {
@@ -160,8 +185,8 @@ describe("service worker", () => {
 
   it("responde sin red a las navegaciones con el índice cacheado", () => {
     expect(serviceWorker).toMatch(/request\.mode === "navigate"/);
-    expect(serviceWorker).toContain('cache.put("/index.html"');
-    expect(serviceWorker).toContain('cache.match("/index.html", { ignoreVary: true })');
+    expect(serviceWorker).toContain("cache.put(RUTA_INDICE");
+    expect(serviceWorker).toContain("cache.match(RUTA_INDICE, { ignoreVary: true })");
   });
 
   it("busca en la caché ignorando Vary para que el offline no quede en blanco", () => {
@@ -219,6 +244,46 @@ describe("service worker", () => {
 
   it("no depende de servicios externos", () => {
     expect(serviceWorker).not.toMatch(/https?:\/\//);
+  });
+
+  it("precarga y sirve offline dentro de la subruta /jade-vi/ sin tocar la raíz", async () => {
+    const html = '<script type="module" src="/jade-vi/assets/index-1.js"></script>';
+    const entorno = ejecutarServiceWorker(
+      {
+        "/jade-vi/": html,
+        "/jade-vi/index.html": html,
+        "/jade-vi/assets/index-1.js": 'import "/jade-vi/assets/ia-1.js";',
+        "/jade-vi/assets/ia-1.js": "self.onmessage = null;",
+      },
+      { baseUrl: "https://fred66sp.github.io/jade-vi/" },
+    );
+    await esperarEvento(entorno, "install", {}, "waitUntil");
+    expect(entorno.datos.has("/jade-vi/")).toBe(true);
+    expect(entorno.datos.has("/jade-vi/index.html")).toBe(true);
+    expect(entorno.datos.has("/jade-vi/assets/index-1.js")).toBe(true);
+    expect(entorno.datos.has("/jade-vi/assets/ia-1.js")).toBe(true);
+    expect(entorno.datos.has("/jade-vi/art/jade-vi/menu/inicio.webp")).toBe(true);
+    expect(entorno.datos.has("/index.html")).toBe(false);
+    expect(entorno.datos.has("/art/jade-vi/menu/inicio.webp")).toBe(false);
+
+    await esperarEvento(
+      entorno,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://fred66sp.github.io/jade-vi/" } },
+      "respondWith",
+    );
+    const sinRed = ejecutarServiceWorker(
+      {},
+      { baseUrl: "https://fred66sp.github.io/jade-vi/", datos: entorno.datos, sinRed: true },
+    );
+    const offline = (await esperarEvento(
+      sinRed,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://fred66sp.github.io/jade-vi/" } },
+      "respondWith",
+    )) as RespuestaFalsa;
+    expect(offline.ok).toBe(true);
+    expect(await offline.text()).toBe(html);
   });
 
   it("precarga el marcador y los recursos v7 de Jade VI sin arte obsoleto", () => {

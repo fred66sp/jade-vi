@@ -90,8 +90,33 @@ del sitio equivale a empezar de cero.
 
 ## Despliegue
 
-`netlify.toml` configura el sitio estático en Netlify. El proyecto `jade-vi`
-se despliega automáticamente desde la rama `main` del repositorio; cada push a
-`main` construye con `npm run build` y publica `dist` si el build termina en
-verde. No se publica desde otras ramas ni se cambia de proveedor sin
-autorización expresa del PO.
+Jade VI se publica como sitio estático en dos destinos independientes autorizados
+por el PO, que construyen por separado (si un build falla en uno, el otro sigue
+publicándose y sirviendo su última entrega buena):
+
+- **Netlify** (`https://jade-vi.netlify.app/`): `netlify.toml` construye desde la
+  rama `main` con `npm run build` (base `/`) y publica `dist`.
+- **GitHub Pages** (`https://fred66sp.github.io/jade-vi/`): el workflow
+  [`.github/workflows/pages.yml`](.github/workflows/pages.yml) construye con
+  Node 22, `npm ci`, `npm run typecheck`, `npm test` y `npx vite build --base=/jade-vi/`,
+  sube `dist` como artefacto de Pages y lo publica con `actions/deploy-pages`.
+  Se dispara con un `push` a `main` o manualmente (`workflow_dispatch`) cuando
+  el workflow ya está en `main`; los `pull_request` a `main` solo compilan y
+  ejecutan pruebas sin desplegar. Para que publique, en *Settings → Pages* del
+  repositorio la fuente (*Source*) debe ser **GitHub Actions** (o el sitio Pages
+  creado con `build_type: "workflow"` por API), y el entorno `github-pages` debe
+  permitir desplegar desde la rama desde la que se ejecuta.
+
+La aplicación funciona en ambas raíces (`/` y `/jade-vi/`) porque las rutas de
+arte construidas en runtime pasan por `rutaPublica` (`import.meta.env.BASE_URL`),
+el `manifest.webmanifest` usa rutas relativas (`./`), `main.ts` registra el
+service worker bajo `BASE_URL` y `sw.js` calcula su base desde `self.location`
+precargando, sirviendo offline y podando solo dentro de su subruta. Como la
+navegación entre vistas es estado interno sin rutas de URL, Pages solo necesita
+servir el `index.html` del directorio `/jade-vi/` (no requiere redirección SPA).
+
+Publicar en `main` (dispara Netlify y GitHub Pages), ejecutar `workflow_dispatch`
+(que publica en la URL pública de Pages), hacer `push` o cambiar de rama o
+proveedor exige autorización expresa del PO. La verificación local de ambos
+builds, service worker y modo offline se registra en
+[`docs/verificacion.md`](docs/verificacion.md) (sección 37).

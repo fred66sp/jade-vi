@@ -61,9 +61,15 @@ se retiraron en `jv-10`.
 - Conventional commits; sin atribuciones a IA.
 - Dependencias mínimas: Vue, Vite, TypeScript y las herramientas de prueba; Vue
   es la única dependencia de runtime.
-- El sitio se despliega automáticamente en Netlify desde `main`; publicar en
-  `main`, cambiar de rama permitida o de proveedor exige autorización expresa
-  del PO.
+- El sitio tiene dos despliegues estáticos autorizados por el PO: Netlify desde
+  `main` (`netlify.toml`, `https://jade-vi.netlify.app/`) y, como copia alternativa,
+  GitHub Pages en `https://fred66sp.github.io/jade-vi/` mediante
+  `.github/workflows/pages.yml` (push a `main` o `workflow_dispatch`; las PR a
+  `main` solo compilan y prueban). Publicar en `main` (dispara ambos), ejecutar
+  workflows de publicación en remoto, hacer `push` o cambiar de rama o proveedor
+  exige autorización expresa del PO. Las rutas dinámicas de arte usan
+  `rutaPublica` (`BASE_URL`), el manifiesto usa rutas relativas `./` y `sw.js`
+  deriva su base de `self.location` para funcionar igual en `/` y en `/jade-vi/`.
 
 ## Arrancar el tablero
 
