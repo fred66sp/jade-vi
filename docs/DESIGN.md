@@ -893,6 +893,10 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   que salir de una sección y volver a ella dentro del mismo montaje no repite la animación. Solo
   anima `opacity` y `transform`, con desplazamientos cortos (≤ 12 px), duración
   `var(--jv-dur-panel)` (340 ms) y curva `var(--jv-curva)`.
+- El cambio de tema presenta las escenas diurna y nocturna como el mismo palacio bajo distinta
+  luz. `src/interfaz/escena-tema.ts` espera la imagen de destino y funde la opacidad de las capas
+  de fondo durante 600 ms, con el mismo encuadre y los degradados existentes; con
+  `prefers-reduced-motion` cambia sin fundido.
 - El modificador `v-revelar.grupo` escalona los hijos directos mediante `--i` (tope 8) con un paso
   de 40 ms y un retardo total máximo de 320 ms, por debajo de 600 ms. Los grupos usan
   `animation-fill-mode: backwards` (sin `forwards` ni `both`) para volver a su CSS natural al

@@ -278,7 +278,7 @@ describe("tema", () => {
     expect(declaraciones(bloque(":root {")).get("--jv-dur-tema")).toBe("250ms");
     const reducido = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reducido).toContain("--jv-dur-tema: 0.01ms");
-    expect(css).toContain("::view-transition-old(root)");
-    expect(css).toContain("::view-transition-new(root)");
+    expect(css).not.toContain("::view-transition-old(root)");
+    expect(css).not.toContain("::view-transition-new(root)");
   });
 });

@@ -24,6 +24,7 @@ interface EntornoServicio {
   readonly manejadores: Map<string, (evento: Record<string, unknown>) => void>;
   readonly datos: Map<string, RespuestaFalsa>;
   readonly llamadas: { skipWaiting: number };
+  readonly cachesEliminadas: string[];
 }
 
 function ejecutarServiceWorker(
@@ -33,12 +34,14 @@ function ejecutarServiceWorker(
     datos?: Map<string, RespuestaFalsa>;
     baseUrl?: string;
     sinRed?: boolean;
+    clavesCache?: readonly string[];
   } = {},
 ): EntornoServicio {
   const manejadores = new Map<string, (evento: Record<string, unknown>) => void>();
   const datos = opciones.datos ?? new Map<string, RespuestaFalsa>();
   const fallar = new Set(opciones.fallar ?? []);
   const llamadas = { skipWaiting: 0 };
+  const cachesEliminadas: string[] = [];
 
   const rutaDe = (clave: unknown): string => {
     if (typeof clave === "string") return clave;
@@ -80,17 +83,24 @@ function ejecutarServiceWorker(
   };
   runInNewContext(serviceWorker, {
     self,
-    caches: { open: async () => cache, keys: async () => ["jade-vi-v8"] },
+    caches: {
+      open: async () => cache,
+      keys: async () => opciones.clavesCache ?? ["jade-vi-v8"],
+      delete: async (clave: string) => {
+        cachesEliminadas.push(clave);
+        return true;
+      },
+    },
     fetch: fetchFalso,
     URL,
     Promise,
   });
-  return { manejadores, datos, llamadas };
+  return { manejadores, datos, llamadas, cachesEliminadas };
 }
 
 async function esperarEvento(
   entorno: EntornoServicio,
-  tipo: "install" | "fetch",
+  tipo: "install" | "activate" | "fetch",
   evento: Record<string, unknown>,
   campo: "waitUntil" | "respondWith",
 ): Promise<unknown> {
@@ -286,8 +296,15 @@ describe("service worker", () => {
     expect(await offline.text()).toBe(html);
   });
 
+  it("invalida el precache anterior al activar la versión nueva", async () => {
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v16"');
+    const entorno = ejecutarServiceWorker({}, { clavesCache: ["jade-vi-v15", "jade-vi-v16", "otra-cache"] });
+    await esperarEvento(entorno, "activate", {}, "waitUntil");
+    expect(entorno.cachesEliminadas).toEqual(["jade-vi-v15"]);
+  });
+
   it("precarga el marcador y los recursos v7 de Jade VI sin arte obsoleto", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v15"');
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v16"');
     for (const familia of ["niramit", "koho"]) {
       for (const peso of [400, 500, 600, 700]) {
         expect(serviceWorker).toContain(`"/fonts/${familia}-${peso}.woff2"`);

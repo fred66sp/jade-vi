@@ -157,11 +157,11 @@ del PO decidirá ajustes de encuadre.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
-| `escenas/camara-estrategia-dia.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-claro.png` | Escena diurna del duelo (`--jv-escena-duelo`) | 1672 × 941 | WebP sin alfa | 347 020 | 338,9 | Disponible e integrado |
+| `escenas/camara-estrategia-dia.webp` | `jade-vi-escenas-dia-noche.zip` → `camara-estrategia-dia.webp` | Escena diurna del duelo (`--jv-escena-duelo`) | 1672 × 941 | WebP sin alfa | 566 572 | 553,3 | Disponible e integrado |
 | `escenas/camara-estrategia-noche.webp` | `docs/jade-vi-camara-estrategia-v2.zip` → `camara-estrategia-oscuro.png` | Escena nocturna del duelo | 1672 × 941 | WebP sin alfa | 313 478 | 306,1 | Disponible e integrado |
-| `escenas/biblioteca-imperial-dia.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-claro.png` | Escena diurna de la vista Academia (`--jv-escena-biblioteca`) | 1672 × 941 | WebP sin alfa | 353 944 | 345,6 | Disponible e integrado |
+| `escenas/biblioteca-imperial-dia.webp` | `jade-vi-escenas-dia-noche.zip` → `biblioteca-imperial-dia.webp` | Escena diurna de la vista Academia (`--jv-escena-biblioteca`) | 1672 × 941 | WebP sin alfa | 551 562 | 538,6 | Disponible e integrado |
 | `escenas/biblioteca-imperial-noche.webp` | `docs/jade-vi-biblioteca-imperial-v2.zip` → `biblioteca-imperial-oscuro.png` | Escena nocturna de la vista Academia | 1672 × 941 | WebP sin alfa | 330 004 | 322,3 | Disponible e integrado |
-| `escenas/sala-honores-dia.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-claro.png` | Escena diurna de Progreso y Configuración (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 372 288 | 363,6 | Disponible; integrada en Progreso (`jv-22`) y Configuración (`jv-23`) |
+| `escenas/sala-honores-dia.webp` | `jade-vi-escenas-dia-noche.zip` → `sala-honores-dia.webp` | Escena diurna de Progreso y Configuración (`--jv-escena-honores`) | 1672 × 941 | WebP sin alfa | 527 848 | 515,5 | Disponible; integrada en Progreso (`jv-22`) y Configuración (`jv-23`) |
 | `escenas/sala-honores-noche.webp` | `docs/jade-vi-sala-honores-v2.zip` → `sala-honores-oscuro.png` | Escena nocturna de Progreso y Configuración | 1672 × 941 | WebP sin alfa | 358 910 | 350,5 | Disponible; integrada en Progreso (`jv-22`) y Configuración (`jv-23`) |
 
 Limitaciones: las escenas son fondos opacos sin transparencia; la interfaz las
@@ -443,7 +443,7 @@ de `docs/art-originals/footer.webp`.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
-| `escenas/portada-v3-dia.webp` | `docs/art-originals/portada-v3-dia-original.png` | Escena diurna de la portada (`--jv-escena-portada`), a ancho completo bajo la navegación | 1983 × 793 | WebP sin alfa (calidad 88) | 501 576 | 489,8 | Disponible e integrado |
+| `escenas/portada-v3-dia.webp` | `jade-vi-escenas-dia-noche.zip` → `portada-v3-dia.webp` | Escena diurna de la portada (`--jv-escena-portada`), a ancho completo bajo la navegación | 1983 × 793 | WebP sin alfa | 562 598 | 549,4 | Disponible e integrado |
 | `escenas/portada-v3-noche.webp` | `docs/art-originals/portada-v3-noche-original.png` | Escena nocturna de la portada, a ancho completo bajo la navegación | 1983 × 793 | WebP sin alfa (calidad 88) | 394 328 | 385,1 | Disponible e integrado |
 | `accesos/jugar.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-jugar.png` | Entrada ilustrada «Jugar» de «Elige tu camino» | 455 × 141 | WebP sin alfa | 23 560 | 23,0 | Disponible e integrado |
 | `accesos/academia.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/acceso-academia.png` | Entrada ilustrada «Academia» de «Elige tu camino» | 452 × 141 | WebP sin alfa | 32 356 | 31,6 | Disponible e integrado |
@@ -667,9 +667,9 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 |---|---:|---|---|
 | `jade-vi-assets-web.zip` | 753 092 | Prototipo vectorial anterior; sin destino en la interfaz | Conservado; no se sirve |
 | `jade-vi-paisajes-v2.zip` | 17 133 515 | Cinco paisajes de 1672 × 941; `cabeceras/*.webp` | Conservado; procesado |
-| `jade-vi-camara-estrategia-v2.zip` | 5 614 455 | Escena claro/oscuro; `escenas/camara-estrategia-*.webp` | Conservado; procesado |
-| `jade-vi-biblioteca-imperial-v2.zip` | 5 897 100 | Escena claro/oscuro; `escenas/biblioteca-imperial-*.webp` | Conservado; procesado |
-| `jade-vi-sala-honores-v2.zip` | 5 944 310 | Escena claro/oscuro; `escenas/sala-honores-*.webp` | Conservado; procesado |
+| `jade-vi-camara-estrategia-v2.zip` | 5 614 455 | Escena claro/oscuro anterior; se conserva la versión nocturna | Conservado; procesado |
+| `jade-vi-biblioteca-imperial-v2.zip` | 5 897 100 | Escena claro/oscuro anterior; se conserva la versión nocturna | Conservado; procesado |
+| `jade-vi-sala-honores-v2.zip` | 5 944 310 | Escena claro/oscuro anterior; se conserva la versión nocturna | Conservado; procesado |
 | `jade-vi-piezas-v2.zip` | 1 672 745 | Doce piezas RGBA; `piezas/*.webp` normalizadas | Conservado; procesado |
 | `jade-vi-personajes-v2.zip` | 3 474 364 | Diez retratos RGBA opacos; `retratos/*.webp` | Conservado; procesado |
 | `jade-vi-condecoraciones-v2.zip` | 463 144 | Ocho condecoraciones y sus bloqueadas; `condecoraciones/*.webp` reconstruidas | Conservado; procesado |
@@ -680,6 +680,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `jade-vi-iconos-v2.zip` (en `docs/`, no versionado) | 1 450 206 | Ocho WebP finales sin medallón circular servidos byte a byte en `portada/` (4) y `portada/botones/` (4), y ocho PNG originales de 400 × 400 px conservados en `docs/art-originals/portada-medallones/` y `docs/art-originals/portada-iconos-botones/`; ver secciones 2.11 y 2.12 | Procesado e integrado en `jv-57` |
 | `jade-vi-menu-iconos.zip` (en `docs/`, no versionado) | 1 105 468 | Seis WebP finales de 128 × 128 servidos byte a byte en `menu/`, seis PNG originales de 400 × 400 px conservados en `docs/art-originals/menu/` y `LEEME.txt` con las rutas a reutilizar; ver sección 2.13 | Procesado e integrado en `jv-58` |
 | `jade-vi-academia-ampliacion-assets.zip` (en `docs/`, no versionado) | 14 453 232 | Cuatro WebP finales de portada y cuatro de capitulares servidos byte a byte, cuatro PNG originales de portada de 1136 × 1384 px conservados en `docs/art-originals/academia-ampliacion/` y hoja `capitulares-a-l-p-d.png` de 1254 × 1254 px RGBA conservada en `docs/art-originals/capitulares/`; ver secciones 2.6, 2.6.2 y 3 | Procesado e integrado en `jv-61` |
+| `jade-vi-escenas-dia-noche.zip` (en `docs/`, no versionado) | 3 606 875 | Cuatro parejas de escenas WebP; las diurnas sustituyen a las anteriores sin recodificar y las nocturnas coinciden con las ya servidas | Integrado en `jv-62` |
 
 | Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
 |---|---:|---|---:|---|---|
@@ -691,7 +692,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `Salón Imperial de Honores en Jade y Oro-6.png` | 1672 × 941 | PNG RGB | 2 879 861 | Idéntico a `sala-honores-oscuro.png` | Conservado; no se sirve |
 | `Piezas de ajedrez de jade y oro-1.png` | 2172 × 724 | PNG RGB | 1 955 273 | Lámina fuente sobre fondo blanco, misma escala nativa que el ZIP | Conservado; no se sirve |
 | `Catálogo Imperial de JADE VI 6×6-2.png` | 1671 × 941 | PNG RGBA | 3 576 856 | Lámina de catálogo con etiquetas | Conservado; no se sirve |
-| `art-originals/portada-v3-dia-original.png` | 1983 × 793 | PNG RGB | 3 250 013 | Original diurno de la portada v3; `escenas/portada-v3-dia.webp` | Conservado; procesado |
+| `art-originals/portada-v3-dia-original.png` | 1983 × 793 | PNG RGB | 3 250 013 | Original diurno de la portada v3 anterior a la pareja día-noche | Conservado |
 | `art-originals/portada-v3-noche-original.png` | 1983 × 793 | PNG RGB | 2 898 273 | Original nocturno de la portada v3; `escenas/portada-v3-noche.webp` | Conservado; procesado |
 | `art-originals/capitulares/capitular-e.png` | 1254 × 1254 | PNG RGBA | 2 676 023 | Original entregado `Inicial E en jade imperial-2.png` (SHA-256 `d47ef2ee…` idéntico antes y tras mover a `art-originals/`); origen de `capitulares/e.webp` | Conservado; procesado |
 | `art-originals/capitulares/capitular-u.png` | 1254 × 1254 | PNG RGBA | 2 398 615 | Original entregado `Inicial U en jade imperial y oro-1.png` (SHA-256 `2916acaa…` idéntico antes y tras mover); origen de `capitulares/u.webp` | Conservado; procesado |

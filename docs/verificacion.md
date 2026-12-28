@@ -3061,3 +3061,49 @@ la publicación en destino.
   los breakpoints de tableta y móvil; las pruebas en jsdom cubren la estructura
   DOM, las imágenes referenciadas, las capitulares por letra inicial y la
   navegación.
+
+## 40. Escenas coherentes de día y noche (`jv-62`)
+
+### Alcance y comprobaciones técnicas
+
+- Se sustituyeron las cuatro escenas diurnas de portada, Biblioteca Imperial,
+  Cámara de Estrategia y Sala de Honores por los WebP del paquete
+  `jade-vi-escenas-dia-noche.zip`. La comparación byte a byte confirmó los
+  cuatro archivos diurnos y que los cuatro nocturnos ya eran idénticos a los
+  del paquete; no se recodificaron las imágenes.
+- `src/interfaz/escena-tema.ts` espera la decodificación del destino y aplica
+  un fundido de opacidad de 600 ms. Los modos claro, oscuro y automático
+  comparten el mecanismo; con movimiento reducido no se anima el fundido.
+  `public/sw.js` utiliza `jade-vi-v16` para renovar la caché de las imágenes
+  sustituidas.
+- El implementador ejecutó `npm run test`: 29 archivos y 400 pruebas
+  superadas. Tras una limpieza localizada en `src/interfaz/App.vue`, el
+  orquestador ejecutó `npm run test -- src/interfaz/App.test.ts
+  src/interfaz/escena-tema.test.ts src/interfaz/tema.test.ts src/pwa.test.ts`:
+  4 archivos y 72 pruebas superadas. También ejecutó `npm run typecheck` y
+  `npm run build`, ambos con código 0; la compilación informó del aviso
+  existente sobre la importación dinámica de `src/motor/index.ts`.
+- `npm run lint` terminó con código 1: Biome notificó la discrepancia entre el
+  esquema 2.6.10 y la CLI 2.6.11 y errores de organización de imports. La
+  comprobación dirigida de `src/interfaz/escena-tema.ts`,
+  `src/interfaz/escena-tema.test.ts`, `src/interfaz/tema.css`,
+  `src/interfaz/tema.test.ts`, `src/pwa.test.ts` y `public/sw.js` terminó con
+  código 0 y advertencias; no sustituye al lint global.
+- Si falla la carga de una de las imágenes de destino, el gestor conserva los
+  fondos anteriores hasta un reintento exitoso o un cambio al tema anterior;
+  el resto de la interfaz puede mostrar entretanto el tema elegido.
+
+### Revisión visual
+
+- El PO revisó la aplicación local y declaró: «Está fantástico, lo he revisado
+  y todo ok». El agente no abrió el navegador ni obtuvo capturas de esa
+  revisión; no se registraron los dispositivos ni los casos concretos que el
+  PO comprobó.
+- El catálogo PDF local `.explanations/art-catalog/jade-vi-asset-catalog.pdf`
+  se regeneró el 2026-12-28 con las cuatro miniaturas diurnas, su origen y
+  pesos actualizados. `node .explanations/art-catalog/build.mjs` terminó con
+  código 0 y `pdfinfo` confirmó 23 páginas. El implementador y el orquestador
+  inspeccionaron las páginas 5–7 renderizadas, con las fichas y referencias
+  diurnas corregidas. La compilación mantuvo un aviso `Overfull` preexistente
+  en la sección de retratos, fuera de las fichas modificadas. El PDF local no
+  está versionado y no sustituye a la revisión del PO de la aplicación.

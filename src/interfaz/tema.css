@@ -581,6 +581,24 @@ a {
   );
 }
 
+.escena-tema-capa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-position: inherit;
+  background-size: inherit;
+  background-repeat: inherit;
+  background-origin: inherit;
+  background-clip: inherit;
+  background-attachment: inherit;
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+
+.escena-tema-capa.escena-tema-capa-saliendo {
+  opacity: 0;
+}
+
 .panel {
   background:
     var(--jv-brillo),
@@ -874,9 +892,8 @@ a {
   .jv-revelar-grupo.jv-revelar-visible > * {
     animation: none;
   }
-}
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--jv-dur-tema);
+  .escena-tema-capa {
+    transition: none;
+  }
 }

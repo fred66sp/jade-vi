@@ -80,6 +80,13 @@ import {
 } from "./arte.ts";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
+import {
+  crearGestorEscenas,
+  type GestorEscenas,
+  observarTemaSistema,
+  prefiereTemaClaro,
+  temaEfectivo,
+} from "./escena-tema.ts";
 import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
@@ -236,6 +243,8 @@ export default defineComponent({
       focoPrevio: null as HTMLElement | null,
       solicitudMaquina: 0,
       solicitudSugerencia: 0,
+      escenas: null as GestorEscenas | null,
+      detenerTemaSistema: null as (() => void) | null,
     };
   },
   computed: {
@@ -636,7 +645,7 @@ export default defineComponent({
     },
     apariencia() {
       if (this.cargandoEstado) return;
-      this.aplicarApariencia(true);
+      this.aplicarApariencia();
       this.persistirPreferencias();
     },
     sonidoActivo() {
@@ -670,11 +679,21 @@ export default defineComponent({
     this.hoy = new Date().toISOString().slice(0, 10);
     this.cargarEstado();
     this.cargandoEstado = false;
+    this.escenas = markRaw(
+      crearGestorEscenas({ temaInicial: temaEfectivo(this.apariencia, prefiereTemaClaro()) }),
+    );
   },
   mounted() {
     this.aplicarApariencia();
+    this.detenerTemaSistema = observarTemaSistema(() => {
+      if (this.apariencia === "") this.aplicarApariencia();
+    });
   },
   beforeUnmount() {
+    this.detenerTemaSistema?.();
+    this.detenerTemaSistema = null;
+    this.escenas?.disponer();
+    this.escenas = null;
     this.limpiarCelebracion();
     this.cancelarResplandor();
     this.detenerReloj();
@@ -1217,25 +1236,16 @@ export default defineComponent({
     ciclarApariencia(): void {
       this.apariencia = this.apariencia === "" ? "dark" : this.apariencia === "dark" ? "light" : "";
     },
-    aplicarApariencia(transicionar = false): void {
+    aplicarApariencia(): void {
       if (typeof document === "undefined") return;
       const apariencia = this.apariencia;
-      const actual = document.documentElement.dataset.theme;
-      const nuevo = apariencia === "" ? undefined : apariencia;
-      if (nuevo === actual) return;
       const aplicar = (): void => {
         if (apariencia === "") delete document.documentElement.dataset.theme;
         else document.documentElement.dataset.theme = apariencia;
       };
-      const reducido =
-        typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-      const doc = document as Document & { startViewTransition?: (callback: () => void) => unknown };
-      if (transicionar && typeof doc.startViewTransition === "function" && !reducido) {
-        doc.startViewTransition(aplicar);
-      } else {
-        aplicar();
-      }
+      const destino = temaEfectivo(apariencia, prefiereTemaClaro());
+      if (this.escenas) this.escenas.cambiarTema(destino, aplicar);
+      else aplicar();
     },
     reproducir(evento: EventoSonido): void {
       this.reproductor?.reproducir(evento);
