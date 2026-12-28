@@ -28,6 +28,7 @@ export {
   esPosicionMuerta,
   estaEnJaque,
   evaluarTerminacion,
+  mismoMovimiento,
   movimientosLegales,
   validarEstadoExterno,
 } from "./reglas.ts";

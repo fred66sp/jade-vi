@@ -15,6 +15,7 @@ import {
   estaEnJaque,
   indiceDeCasilla,
   type Movimiento,
+  mismoMovimiento,
   movimientosLegales,
   type PiezaPromocion,
   type Tablero,
@@ -83,10 +84,6 @@ function casilla(nombre: string): number {
 
 function movimiento(desde: string, hasta: string, promocion: PiezaPromocion | null = null): Movimiento {
   return { desde: casilla(desde), hasta: casilla(hasta), promocion };
-}
-
-function mismoMovimiento(a: Movimiento, b: Movimiento): boolean {
-  return a.desde === b.desde && a.hasta === b.hasta && a.promocion === b.promocion;
 }
 
 function comprobarJugadaLegal(estado: EstadoPartida, movimientoElegido: Movimiento | null): EstadoPartida {

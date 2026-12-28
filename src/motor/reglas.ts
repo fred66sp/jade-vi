@@ -481,6 +481,10 @@ export function evaluarTerminacion(estado: EstadoPartida): Terminacion | null {
   return null;
 }
 
+export function mismoMovimiento(a: Movimiento, b: Movimiento): boolean {
+  return a.desde === b.desde && a.hasta === b.hasta && a.promocion === b.promocion;
+}
+
 function esMovimientoForma(valor: unknown): valor is Movimiento {
   if (!esObjetoPlano(valor)) return false;
   const desde = valor.desde;

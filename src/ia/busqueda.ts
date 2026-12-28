@@ -26,6 +26,7 @@ import {
   type Bando,
   type EstadoPartida,
   type Movimiento,
+  mismoMovimiento,
   movimientosLegales,
   type Pieza,
   type Terminacion,
@@ -120,10 +121,6 @@ function entrarNodo(ctx: Contexto): boolean {
     }
   }
   return true;
-}
-
-function mismoMovimiento(a: Movimiento, b: Movimiento): boolean {
-  return a.desde === b.desde && a.hasta === b.hasta && a.promocion === b.promocion;
 }
 
 function prioridadMovimiento(estado: EstadoPartida, movimiento: Movimiento): number {

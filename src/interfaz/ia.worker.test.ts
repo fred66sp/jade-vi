@@ -12,6 +12,7 @@ import {
   crearEstadoInicial,
   type EstadoPartida,
   type Movimiento,
+  mismoMovimiento,
   movimientosLegales,
 } from "../motor/index.ts";
 import { crearGestorIa, type FuenteIa, type RespuestaIa } from "./ia-gestor.ts";
@@ -138,10 +139,6 @@ function esperar(ms: number): Promise<void> {
   return new Promise((resolver) => {
     setTimeout(resolver, ms);
   });
-}
-
-function mismoMovimiento(a: Movimiento, b: Movimiento): boolean {
-  return a.desde === b.desde && a.hasta === b.hasta && a.promocion === b.promocion;
 }
 
 // Secuencia legal desde la posición inicial que alcanza una posición compleja

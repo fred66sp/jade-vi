@@ -153,6 +153,8 @@ ella y no desde módulos internos.
   estado nuevo, o `{ ok: false, motivo }` con uno de `entrada_invalida`,
   `partida_terminada`, `jugada_ilegal` o `promocion_invalida`. Una transición
   rechazada no altera el estado ni consume turno.
+- `mismoMovimiento(a, b)` compara dos movimientos por `desde`, `hasta` y
+  `promocion`; es la igualdad de movimientos que comparten IA y Academia.
 - `abandonar(estado, bando)` aplica el abandono (RJ-18) con el mismo tipo de
   resultado: derrota del bando que abandona y rechazo si la partida ya terminó.
 - `esPosicionMuerta(tablero)` y `ALCANCE_POSICION_MUERTA` (`descripcion` y

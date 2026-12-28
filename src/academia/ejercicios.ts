@@ -9,6 +9,7 @@ import {
   type EstadoPartida,
   indiceDeCasilla,
   type Movimiento,
+  mismoMovimiento,
   movimientosLegales,
   type VarianteId,
 } from "../motor/index.ts";
@@ -32,10 +33,6 @@ export function estadoDemostracion(demostracion: Demostracion): EstadoPartida | 
 
 export function estadoEjercicio(ejercicio: Ejercicio): EstadoPartida | null {
   return estadoDePosicion(ejercicio.variante, ejercicio.posicion);
-}
-
-function mismoMovimiento(a: Movimiento, b: Movimiento): boolean {
-  return a.desde === b.desde && a.hasta === b.hasta && a.promocion === b.promocion;
 }
 
 function cumpleCriterio(estado: EstadoPartida, criterio: CriterioSolucion, movimiento: Movimiento): boolean {
