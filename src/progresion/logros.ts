@@ -39,25 +39,31 @@ function victorias(historial: readonly RegistroPartida[]): readonly RegistroPart
   return historial.filter((registro) => registro.resultado === "victoria");
 }
 
+/** Meta del logro según el catálogo, o undefined si el id no existe. */
+function metaLogro(logro: Logro): number | undefined {
+  return LOGROS.find((candidato) => candidato.id === logro)?.meta;
+}
+
 /** Valor actual hacia la meta del logro (para la medalla bloqueada). */
 export function valorLogro(logro: Logro, historial: readonly RegistroPartida[]): number {
+  const meta = metaLogro(logro) ?? 0;
   switch (logro) {
     case "primera_victoria":
-      return Math.min(1, victorias(historial).length);
+      return Math.min(meta, victorias(historial).length);
     case "victoria_facil":
-      return Math.min(1, victorias(historial).filter((registro) => registro.nivel === "facil").length);
+      return Math.min(meta, victorias(historial).filter((registro) => registro.nivel === "facil").length);
     case "victoria_dificil":
-      return Math.min(1, victorias(historial).filter((registro) => registro.nivel === "dificil").length);
+      return Math.min(meta, victorias(historial).filter((registro) => registro.nivel === "dificil").length);
     case "victoria_experto":
-      return Math.min(1, victorias(historial).filter((registro) => registro.nivel === "experto").length);
+      return Math.min(meta, victorias(historial).filter((registro) => registro.nivel === "experto").length);
     case "racha_tres":
-      return Math.min(3, rachasDe(historial).mejor);
+      return Math.min(meta, rachasDe(historial).mejor);
     case "victoria_sin_ayudas":
-      return Math.min(1, victorias(historial).filter((registro) => registro.ayudas === 0).length);
+      return Math.min(meta, victorias(historial).filter((registro) => registro.ayudas === 0).length);
     case "diez_partidas":
-      return Math.min(10, historial.length);
+      return Math.min(meta, historial.length);
     case "serie_ganada":
-      return Math.min(1, historial.filter((registro) => registro.serie === "ganada").length);
+      return Math.min(meta, historial.filter((registro) => registro.serie === "ganada").length);
     default: {
       const inalcanzable: never = logro;
       return inalcanzable;
@@ -66,9 +72,8 @@ export function valorLogro(logro: Logro, historial: readonly RegistroPartida[]):
 }
 
 export function cumpleLogro(logro: Logro, historial: readonly RegistroPartida[]): boolean {
-  const definicion = LOGROS.find((candidato) => candidato.id === logro);
-  if (definicion === undefined) return false;
-  return valorLogro(logro, historial) >= definicion.meta;
+  const meta = metaLogro(logro);
+  return meta !== undefined && valorLogro(logro, historial) >= meta;
 }
 
 /** Todos los logros cuya condición se cumple con el historial actual. */

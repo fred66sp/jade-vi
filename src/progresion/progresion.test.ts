@@ -450,6 +450,21 @@ describe("logros", () => {
     expect(valorLogro("diez_partidas", diez)).toBe(10);
   });
 
+  it("limita el valor de cada logro a su meta del catálogo", () => {
+    const historial = Array.from({ length: 12 }, (_, indice) =>
+      registro({
+        resultado: "victoria",
+        nivel: indice === 0 ? "facil" : indice === 1 ? "dificil" : indice === 2 ? "experto" : "normal",
+        ayudas: 0,
+        serie: indice === 0 ? "ganada" : null,
+      }),
+    );
+    for (const { id, meta } of LOGROS) {
+      expect(valorLogro(id, historial)).toBe(meta);
+      expect(cumpleLogro(id, historial)).toBe(true);
+    }
+  });
+
   it("los logros se desbloquean una vez aunque se registre la misma partida varias veces", () => {
     const historial = [registro({ resultado: "victoria", ayudas: 0, partidaId: "unica" })];
     const desbloqueados = nuevosLogros(historial, []);

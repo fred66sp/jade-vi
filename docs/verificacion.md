@@ -3487,3 +3487,13 @@ respaldados por la revisión del PO, no por una captura automática del agente.
   `/jade-vi/art/...` (transformación de assets de Vite) y las rutas dinámicas
   pasan por `rutaPublica`; la propuesta sobre rutas literales de plantilla no
   aplica a las estáticas.
+
+### Corrección posterior a la revisión (2026-12-28)
+
+- `src/progresion/logros.ts`: `valorLogro` ya no repite los topes 1, 3 y 10;
+  toma la meta de `LOGROS` con `metaLogro`, y `cumpleLogro` usa la misma
+  fuente. Comportamiento equivalente con el catálogo actual.
+- `src/progresion/progresion.test.ts`: nueva prueba que comprueba que el valor
+  de cada logro se limita a su meta del catálogo.
+- Puerta: `npm test` 433/433; `npm run typecheck` salida 0; `npm run build`
+  salida 0; `npm run lint` 0 errores y 0 avisos.
