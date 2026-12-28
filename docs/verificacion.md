@@ -3358,6 +3358,6 @@ respaldados por la revisión del PO, no por una captura automática del agente.
 ### Límites
 
 - No se ejecutó verificación visual en navegador; el modal se verificó en
-  jsdom y con las reglas de accesibilidad de Biome. La revisión del PO del
-  ajuste de accesibilidad del modal queda pendiente. Las 39 advertencias de
-  Biome siguen abiertas.
+  jsdom y con las reglas de accesibilidad de Biome. El PO revisó y aprobó el
+  ajuste de accesibilidad del modal el 2026-12-28. Las 39 advertencias de Biome
+  siguen abiertas.
