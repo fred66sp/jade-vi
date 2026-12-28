@@ -26,6 +26,7 @@ import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras, { type ItemBarra } from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
 import ProgresoLinea from "./ProgresoLinea.vue";
+import { vRevelar } from "./revelar.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 import type { LogroVitrina } from "./VitrinaLogros.vue";
 
@@ -40,6 +41,7 @@ export default defineComponent({
     ProgresoDonut,
     ProgresoLinea,
   },
+  directives: { revelar: vRevelar },
   props: {
     historial: {
       type: Array as PropType<readonly RegistroPartida[]>,
@@ -190,7 +192,7 @@ export default defineComponent({
         :medallon="medallonProgreso"
       />
 
-      <div v-if="historial.length === 0" class="vacio panel">
+      <div v-if="historial.length === 0" v-revelar class="vacio panel">
         <Icono nombre="progreso" />
         <h2>{{ texto("progreso.vacio") }}</h2>
         <p>{{ texto("progreso.vacioDesc") }}</p>
@@ -201,7 +203,7 @@ export default defineComponent({
       </div>
 
       <template v-else>
-        <dl class="kpis">
+        <dl v-revelar.grupo class="kpis">
           <div class="kpi panel">
             <dt>{{ texto("progreso.partidas") }}</dt>
             <dd>{{ estadisticas.partidas }}</dd>
@@ -232,7 +234,7 @@ export default defineComponent({
           </div>
         </dl>
 
-        <div class="rejilla">
+        <div v-revelar.grupo class="rejilla">
           <article class="panel bloque donut">
             <h2>{{ texto("progreso.donut") }}</h2>
             <ProgresoDonut
@@ -291,7 +293,7 @@ export default defineComponent({
           </article>
         </div>
 
-        <article class="panel bloque logros">
+        <article v-revelar class="panel bloque logros">
           <header class="logros-cabecera">
             <h2>{{ texto("progreso.logros") }}</h2>
             <span class="logros-contador" aria-hidden="true">
@@ -314,7 +316,7 @@ export default defineComponent({
           </ul>
         </article>
 
-        <article class="panel bloque historial">
+        <article v-revelar class="panel bloque historial">
           <h2>{{ texto("progreso.historial") }}</h2>
           <div class="historial-controles">
             <fieldset class="filtros" :aria-label="texto('progreso.filtro')">

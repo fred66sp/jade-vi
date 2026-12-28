@@ -848,19 +848,89 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
 
 ## 6. Movimiento
 
-- Aparición de vista y cambio de sección con transiciones breves y contenidas.
-- Deslizamiento o colocación de piezas al realizar una jugada.
+- El cambio entre secciones principales usa
+  `<Transition name="vista-seccion" mode="out-in" :duration="duracionMovimientoVista">` en `App.vue`:
+  el fundido y el desplazamiento vertical corto (6 px de entrada, -4 px de salida, curva
+  `var(--jv-curva)` `cubic-bezier(0.22, 1, 0.36, 1)`) se aplican únicamente a contenedores de
+  contenido marcados con `.movimiento-vista`, que nunca contienen capas de fondo de pantalla; las
+  raíces de vista no reciben `opacity` ni `transform` de transición. La duración explícita es de
+  340 ms de entrada y 170 ms de salida (≈ 0,5× de la entrada), calculada por
+  `duracionTransicionVista`, y pasa a `0/0 ms` cuando el destino o el origen es `juego` o con
+  `prefers-reduced-motion` activo, de modo que entrar o salir de la partida no transiciona ni
+  retrasa el tablero.
+- Los fondos de imágenes de las pantallas (`.hero-escena`, `.escena-ambiental` en Configuración,
+  Academia, Progreso y Duelo, y `.inicio-biblioteca-escena`, además del cielo de la cabecera fuera
+  de `<main>`) permanecen siempre estáticos: sin fundido, desplazamiento, transición propia ni
+  heredada por un ancestro durante la carga y los cambios de sección; conservan su `opacity` y su
+  `transform` estáticos (como el centrado de `.escena-ambiental`). Las cabeceras comunes
+  `CabeceraSeccion` de Configuración, Academia y Progreso permanecen igualmente estáticas y aparecen
+  directamente con el fondo: `.movimiento-vista` se aplica al contenido posterior (`.preparacion`
+  en Configuración y `.indice` en el catálogo de Academia) o no se aplica cuando los propios
+  elementos ya se revelan con `v-revelar` (Progreso, incluido su estado vacío `.vacio`), y ninguna
+  etiqueta con `movimiento-vista` o `v-revelar` envuelve esas cabeceras. Solo se animan elementos
+  de contenido, y los tableros de la Cámara de Estrategia y del taller de la Academia no
+  transicionan ni retrasan su interactividad.
+- La directiva reutilizable `v-revelar` (`src/interfaz/revelar.ts`, estilos en `tema.css`) revela
+  una sola vez por montaje de la vista: usa `IntersectionObserver` con `threshold: 0.15` y
+  `rootMargin` inferior de 40 px y deja de observar (`disconnect`) tras el primer disparo, de modo
+  que salir de una sección y volver a ella dentro del mismo montaje no repite la animación. Solo
+  anima `opacity` y `transform`, con desplazamientos cortos (≤ 12 px), duración
+  `var(--jv-dur-panel)` (340 ms) y curva `var(--jv-curva)`.
+- El modificador `v-revelar.grupo` escalona los hijos directos mediante `--i` (tope 8) con un paso
+  de 40 ms y un retardo total máximo de 320 ms, por debajo de 600 ms. Los grupos usan
+  `animation-fill-mode: backwards` (sin `forwards` ni `both`) para volver a su CSS natural al
+  terminar sin pisar el `transition` ni el `transform` de `:hover`, `:active` o `.seleccionado` de
+  las tarjetas. En la portada, `.hero-texto` entra con una entrada inicial suave y
+  `.identidad-indicadores` se escalona al estar en el primer viewport; caminos, variantes,
+  protagonistas y retratos, libros de la Biblioteca de portada, catálogo de Academia, preparación de
+  partida, KPIs y paneles de Progreso, cabeceras y bloques de logros e historial se revelan al
+  entrar en pantalla. En la Cámara de Estrategia (`.vista-juego`), el fondo (`.vista-juego-escena`)
+  y el área de juego (`.mesa-juego`: cartela de turno y tablero) son estáticos e interactivos desde
+  el primer instante; los elementos animan al montar la vista: `.arena-cabecera` y
+  `.vitrina-arena` con `v-revelar`, y las columnas laterales `.arena-columna-izq` y
+  `.arena-columna-der` con `v-revelar.grupo` (tres paneles escalonados cada una).
+- Deslizamiento de la pieza jugada desde su casilla de origen hasta la de destino en la Cámara de
+  Estrategia y en la demostración de la Academia (`animar` activo): el desplazamiento se calcula
+  con las coordenadas de ambas casillas, respeta la orientación del tablero y se aplica sobre
+  `.pieza-forma` con `transform` y `opacity` durante `--jv-dur-pieza` (260 ms) y `--jv-curva`, con
+  una ligera escala de asiento; la clave de la pieza animada incluye la longitud del historial
+  para que cada jugada reinicie el deslizamiento. Con `prefers-reduced-motion` la animación se
+  anula y la pieza aparece directamente en su casilla de destino.
 - Captura con marca clara del cambio de estado.
 - Aviso de jaque y presentación de jaque mate o tablas con texto y símbolo.
 - Celebración de victoria y presentación de desbloqueo de logro sin tapar el
   tablero ni impedir la lectura del resultado.
-- Microinteracciones en focos, selección y controles.
+- Los tableros de muestra de la portada («Las variantes de Jade VI»: Imperial, Caballería y Los
+  Álamos) y de la vista previa de Configuración reproducen una partida automática ficticia con
+  guiones de seis movimientos legales preprogramados por variante (`src/interfaz/demo-tablero.ts`,
+  validados con el motor puro y sin azar): `TableroDemo.vue` avanza una jugada con el
+  deslizamiento de piezas de `TableroAjedrez` (`animar` y `ultimoMovimiento`). En la portada cada
+  variante tiene una cadencia claramente distinta y un desfase inicial propio (Imperial 1900 ms y
+  pausa 3200 ms, sin desfase; Caballería 2700 ms, pausa 4000 ms y desfase 700 ms; Los Álamos
+  3600 ms, pausa 4800 ms y desfase 1400 ms) para que los tres tableros no muevan a la vez ni al
+  mismo tempo; la vista previa de Configuración usa un ritmo único de 1800 ms con pausa de
+  3000 ms y sin desfase. Tras la pausa final vuelve a la inicial para repetir el ciclo. Solo se
+  reproduce cuando el tablero está visible en pantalla (se pausa al salir y con la pestaña
+  oculta), se reinicia al cambiar de variante y permanece estático en la posición inicial con
+  `prefers-reduced-motion` o sin `IntersectionObserver`, sin bloquear la interacción ni competir
+  con el tablero de juego.
+- Las microinteracciones de hover, foco y pulsación se conservan con los tokens `--jv-dur-micro`
+  (140 ms) y `--jv-dur-entrada` (220 ms) para dar respuesta inmediata sin retrasar el clic:
+  `.camino-tarjeta` y `.inicio-tratado-portada` completan su estado de pulsación y `.variante-vista`
+  realza su borde sin transformar la previsualización del tablero.
+- Accesibilidad: un `focusin` antes del disparo revela el contenido al instante, sin animación ni
+  retardo de escalonado, para que el foco por teclado sea visible de inmediato. Con
+  `prefers-reduced-motion: reduce` la directiva no se arma (sin estado oculto inicial), la duración
+  explícita de `<Transition>` es 0 y los overrides de `tema.css` y `App.vue` anulan animaciones y
+  transformaciones de entrada, hover y pulsación; sin JavaScript o sin `IntersectionObserver` todo
+  el contenido permanece visible desde el primer momento.
 - Todo el movimiento se anula con `prefers-reduced-motion`; sin animación, los
   cambios de estado siguen siendo visibles y comprensibles. Nada decorativo
-  compite con el tablero. El respeto de `prefers-reduced-motion` está
-  implementado en `tema.css` y en los componentes y se comprobó en Chromium
-  headless (`jv-23`, sección 21 de [`verificacion.md`](verificacion.md)); queda
-  pendiente en otros navegadores.
+  compite con el tablero. La cobertura técnica de esta capa de movimiento se
+  verifica con las pruebas unitarias y la puerta del proyecto; la revisión
+  renderizada en navegador fue realizada por el PO el 2026-12-28 con resultado
+  conforme, y el detalle se registra en la sección 38 de
+  [`verificacion.md`](verificacion.md).
 
 ## 7. Responsive y estructura
 

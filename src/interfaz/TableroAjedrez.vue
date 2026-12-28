@@ -110,11 +110,13 @@ interface PatronVista {
 
 interface PiezaVista {
   readonly indice: number;
+  readonly clave: string;
   readonly cx: number;
   readonly cy: number;
   readonly pieza: Pieza;
   readonly animada: boolean;
   readonly etiqueta: string;
+  readonly estiloAnimacion: Record<string, string> | undefined;
 }
 
 interface OpcionPromocion {
@@ -301,17 +303,24 @@ export default defineComponent({
     },
     piezas(): PiezaVista[] {
       const piezas: PiezaVista[] = [];
+      const ultimo = this.ultimoMovimiento;
+      const origen = ultimo ? this.celdas.find((celda) => celda.indice === ultimo.desde) : undefined;
       for (const celda of this.celdas) {
         if (celda.pieza === null) continue;
-        const animada =
-          this.animar && this.ultimoMovimiento !== null && celda.indice === this.ultimoMovimiento.hasta;
+        const animada = this.animar && ultimo !== null && celda.indice === ultimo.hasta;
+        const cx = celda.x + CENTRO;
+        const cy = celda.y + CENTRO;
+        const dx = animada && origen ? origen.x + CENTRO - cx : 0;
+        const dy = animada && origen ? origen.y + CENTRO - cy : 0;
         piezas.push({
           indice: celda.indice,
-          cx: celda.x + CENTRO,
-          cy: celda.y + CENTRO,
+          clave: animada ? `pieza-${celda.indice}-${this.estado.historial.length}` : `pieza-${celda.indice}`,
+          cx,
+          cy,
           pieza: celda.pieza,
           animada,
           etiqueta: textoPiezaConBando(celda.pieza),
+          estiloAnimacion: animada ? { "--pieza-dx": `${dx}px`, "--pieza-dy": `${dy}px` } : undefined,
         });
       }
       return piezas;
@@ -643,13 +652,14 @@ export default defineComponent({
         <g class="piezas">
           <g
             v-for="pieza in piezas"
-            :key="`pieza-${pieza.indice}`"
+            :key="pieza.clave"
             class="pieza"
             :class="[
               `pieza-${pieza.pieza.bando}`,
               `pieza-${pieza.pieza.tipo}`,
               { 'pieza-animada': pieza.animada },
             ]"
+            :style="pieza.estiloAnimacion"
             :transform="`translate(${pieza.cx}, ${pieza.cy})`"
             :data-pieza="pieza.pieza.tipo"
             :data-bando="pieza.pieza.bando"
@@ -894,12 +904,12 @@ export default defineComponent({
 }
 @keyframes pieza-llegada {
   from {
-    opacity: 0.35;
-    transform: scale(0.86);
+    opacity: 0.85;
+    transform: translate(var(--pieza-dx, 0px), var(--pieza-dy, 0px)) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translate(0px, 0px) scale(1);
   }
 }
 .coordenada {

@@ -16,6 +16,7 @@ import {
 import { aplicarMovimiento, type EstadoPartida, type Movimiento, VARIANTES } from "../motor/index.ts";
 import { MEDALLON_CABECERA, rutaPublica } from "./arte.ts";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
+import { vRevelar } from "./revelar.ts";
 import TableroAjedrez from "./TableroAjedrez.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 
@@ -31,6 +32,7 @@ const CAPITULARES: Readonly<Record<string, string>> = {
 export default defineComponent({
   name: "AcademiaEstrategia",
   components: { CabeceraSeccion, TableroAjedrez },
+  directives: { revelar: vRevelar },
   props: {
     leccionInicial: { type: String as PropType<string | null>, default: null },
   },
@@ -268,8 +270,8 @@ export default defineComponent({
           :medallon="medallonAcademia"
         />
 
-        <section class="indice" :aria-label="texto('academia.indice')">
-          <ul class="catalogo">
+        <section class="indice movimiento-vista" :aria-label="texto('academia.indice')">
+          <ul v-revelar.grupo class="catalogo">
             <li v-for="entrada in lecciones" :key="entrada.id" class="volumen">
               <article class="libro panel">
                 <span class="libro-portada">
@@ -301,7 +303,7 @@ export default defineComponent({
       </template>
 
       <template v-else>
-        <header class="leccion-cabecera panel">
+        <header v-revelar class="leccion-cabecera panel">
           <img
             class="leccion-portada"
             :src="rutaPublica(`/art/jade-vi/academia-${leccion.id}.webp`)"
@@ -325,7 +327,7 @@ export default defineComponent({
           </button>
         </header>
 
-        <article class="lectura panel" :aria-label="leccion.titulo">
+        <article v-revelar class="lectura panel" :aria-label="leccion.titulo">
           <div class="prosa">
             <p
               v-for="(parrafo, indice) in leccion.explicacion"

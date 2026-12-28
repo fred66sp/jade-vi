@@ -38,7 +38,6 @@ import {
   aplicarMovimiento,
   type Bando,
   crearEstadoInicial,
-  type EstadoPartida,
   estaEnJaque,
   type Movimiento,
   type Pieza,
@@ -85,8 +84,10 @@ import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } fro
 import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import PreparacionPartida from "./PreparacionPartida.vue";
+import { duracionTransicionVista, vRevelar } from "./revelar.ts";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroAjedrez from "./TableroAjedrez.vue";
+import TableroDemo from "./TableroDemo.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 import VistaProgreso from "./VistaProgreso.vue";
 import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
@@ -178,13 +179,16 @@ export default defineComponent({
     Icono,
     PreparacionPartida,
     TableroAjedrez,
+    TableroDemo,
     VistaProgreso,
     VitrinaLogros,
   },
+  directives: { revelar: vRevelar },
   data() {
     return {
       medallones: MEDALLON_CABECERA,
       vista: "inicio" as Vista,
+      vistaPreviaMovimiento: null as Vista | null,
       leccionAcademia: null as string | null,
       academiaVersion: 0,
       cielo: (CIELOS_CABECERA[Math.floor(Math.random() * CIELOS_CABECERA.length)] ??
@@ -235,6 +239,12 @@ export default defineComponent({
     };
   },
   computed: {
+    duracionMovimientoVista(): { enter: number; leave: number } {
+      const reducido =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+      return duracionTransicionVista(this.vista, this.vistaPreviaMovimiento, reducido);
+    },
     navegacion(): {
       vista: Vista;
       icono: string;
@@ -331,7 +341,6 @@ export default defineComponent({
       descripcion: string;
       fila: string;
       promociones: string;
-      estado: EstadoPartida;
     }[] {
       return Object.values(VARIANTES).map((variante) => ({
         id: variante.id,
@@ -341,7 +350,6 @@ export default defineComponent({
         promociones: variante.promociones
           .map((pieza) => this.texto(`pieza.${pieza}` as ClaveTexto))
           .join(", "),
-        estado: crearEstadoInicial(variante.id),
       }));
     },
     orientacion(): Bando {
@@ -607,7 +615,8 @@ export default defineComponent({
         if (destino instanceof HTMLElement) destino.focus();
       },
     },
-    vista(nueva: Vista) {
+    vista(nueva: Vista, anterior: Vista) {
+      this.vistaPreviaMovimiento = anterior;
       if (nueva === "juego" && this.modal === null) this.dispararResplandor();
       if (nueva === "juego") this.desplazarHistorial();
     },
@@ -1531,12 +1540,14 @@ export default defineComponent({
         'vistas-juego': vista === 'juego',
       }"
     >
-      <!-- Portada editorial: escena protagonista, identidad, caminos, variantes y vitrina -->
-      <div v-if="vista === 'inicio'" class="inicio">
+      <!-- biome-ignore format: preservar la indentación original del bloque de vistas -->
+      <Transition name="vista-seccion" mode="out-in" :duration="duracionMovimientoVista">
+        <!-- Portada editorial: escena protagonista, identidad, caminos, variantes y vitrina -->
+        <div v-if="vista === 'inicio'" class="inicio">
         <section class="hero hero-portada" aria-labelledby="titulo-inicio">
           <div class="hero-escena" aria-hidden="true" />
-          <div class="hero-contenido contenedor">
-            <div class="hero-texto">
+          <div class="hero-contenido contenedor movimiento-vista">
+            <div v-revelar class="hero-texto">
               <p class="etiqueta">{{ texto("inicio.capitulo") }}</p>
               <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
               <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
@@ -1600,9 +1611,9 @@ export default defineComponent({
         </section>
 
         <section class="inicio-identidad" aria-labelledby="titulo-identidad">
-          <div class="contenedor">
+          <div class="contenedor movimiento-vista">
             <h2 id="titulo-identidad" class="sr-only">{{ texto("inicio.indicadores") }}</h2>
-            <ul class="identidad-indicadores" :aria-label="texto('inicio.indicadores')">
+            <ul v-revelar.grupo class="identidad-indicadores" :aria-label="texto('inicio.indicadores')">
               <li v-for="indicador in indicadoresInicio" :key="indicador.clave" class="identidad-indicador">
                 <button class="identidad-panel" type="button" @click="cambiarVista(indicador.vista)">
                   <span class="identidad-cabecera">
@@ -1632,12 +1643,12 @@ export default defineComponent({
           </div>
         </section>
 
-        <section class="inicio-seccion inicio-caminos contenedor" aria-labelledby="titulo-caminos">
-          <header class="seccion-cabecera">
+        <section class="inicio-seccion inicio-caminos contenedor movimiento-vista" aria-labelledby="titulo-caminos">
+          <header v-revelar class="seccion-cabecera">
             <h2 id="titulo-caminos">{{ texto("inicio.caminosTitulo") }}</h2>
             <p>{{ texto("inicio.caminosDesc") }}</p>
           </header>
-          <div class="caminos-rejilla">
+          <div v-revelar.grupo class="caminos-rejilla">
             <button class="camino-tarjeta" type="button" data-camino="jugar" @click="cambiarVista('juego')">
               <span class="camino-ilustracion">
                 <img
@@ -1710,12 +1721,12 @@ export default defineComponent({
           >
         </div>
 
-        <section class="inicio-seccion inicio-variantes contenedor" aria-labelledby="titulo-variantes">
-          <header class="seccion-cabecera">
+        <section class="inicio-seccion inicio-variantes contenedor movimiento-vista" aria-labelledby="titulo-variantes">
+          <header v-revelar class="seccion-cabecera">
             <h2 id="titulo-variantes">{{ texto("inicio.varianteTitulo") }}</h2>
             <p>{{ texto("inicio.varianteDesc") }}</p>
           </header>
-          <div class="variantes-portada">
+          <div v-revelar.grupo class="variantes-portada">
             <article
               v-for="variante in variantesInicio"
               :key="variante.id"
@@ -1727,7 +1738,7 @@ export default defineComponent({
                 class="variante-previa"
                 :aria-label="texto('inicio.variantePrevia', { nombre: variante.nombre })"
               >
-                <TableroAjedrez :estado="variante.estado" orientacion="blancas" solo-lectura compacto />
+                <TableroDemo :variante="variante.id" orientacion="blancas" />
               </figure>
               <p class="variante-desc">{{ variante.descripcion }}</p>
               <div class="variante-datos">
@@ -1758,10 +1769,10 @@ export default defineComponent({
         </div>
 
         <section
-          class="inicio-seccion inicio-protagonistas contenedor"
+          class="inicio-seccion inicio-protagonistas contenedor movimiento-vista"
           aria-labelledby="titulo-protagonistas"
         >
-          <header class="seccion-cabecera seccion-cabecera-centrada">
+          <header v-revelar class="seccion-cabecera seccion-cabecera-centrada">
             <h2 id="titulo-protagonistas">{{ texto("inicio.protagonistasTitulo") }}</h2>
           </header>
           <div class="protagonistas-rejilla">
@@ -1770,7 +1781,7 @@ export default defineComponent({
                 <h3>{{ texto("inicio.personalidadTitulo") }}</h3>
                 <p class="protagonistas-desc">{{ texto("inicio.personalidadDesc") }}</p>
               </header>
-              <div class="protagonistas-lista">
+              <div v-revelar.grupo class="protagonistas-lista">
                 <button
                   v-for="personajeItem in personajesDisponibles"
                   :key="personajeItem"
@@ -1821,7 +1832,7 @@ export default defineComponent({
                 <h3>{{ texto("inicio.adversariosTitulo") }}</h3>
                 <p class="protagonistas-desc">{{ texto("inicio.adversariosDesc") }}</p>
               </header>
-              <div class="protagonistas-lista">
+              <div v-revelar.grupo class="protagonistas-lista">
                 <button
                   v-for="nivelItem in nivelesDisponibles"
                   :key="nivelItem"
@@ -1880,8 +1891,8 @@ export default defineComponent({
         <section class="inicio-seccion inicio-biblioteca contenedor" aria-labelledby="titulo-academia-inicio">
           <div class="inicio-biblioteca-panel">
             <div class="inicio-biblioteca-escena" aria-hidden="true" />
-            <div class="inicio-biblioteca-contenido">
-              <div class="inicio-biblioteca-texto">
+            <div class="inicio-biblioteca-contenido movimiento-vista">
+              <div v-revelar class="inicio-biblioteca-texto">
                 <p class="etiqueta">{{ texto("inicio.academiaEtiqueta") }}</p>
                 <h2 id="titulo-academia-inicio">{{ texto("inicio.academiaTitulo") }}</h2>
                 <p class="inicio-biblioteca-desc">{{ texto("inicio.academiaDesc") }}</p>
@@ -1890,7 +1901,7 @@ export default defineComponent({
                   {{ texto("inicio.academiaAccion") }}
                 </button>
               </div>
-              <ul class="inicio-tratados" :aria-label="texto('inicio.academiaEtiqueta')">
+              <ul v-revelar.grupo class="inicio-tratados" :aria-label="texto('inicio.academiaEtiqueta')">
                 <li v-for="leccion in leccionesAcademia" :key="leccion.id" class="inicio-tratado-item">
                   <button
                     class="inicio-tratado"
@@ -1928,7 +1939,7 @@ export default defineComponent({
           >
         </div>
 
-        <section class="inicio-honores contenedor" aria-labelledby="titulo-honores">
+        <section v-revelar class="inicio-honores contenedor" aria-labelledby="titulo-honores">
           <h2 id="titulo-honores" class="sr-only">{{ texto("inicio.vitrinaTitulo") }}</h2>
           <VitrinaLogros
             :logros="logrosVista"
@@ -1955,6 +1966,7 @@ export default defineComponent({
       <!-- Vista Configuración / preparación -->
       <section
         v-else-if="vista === 'configuracion'"
+        key="configuracion"
         class="vista-configuracion"
         aria-labelledby="titulo-configuracion"
       >
@@ -1967,6 +1979,7 @@ export default defineComponent({
             :medallon="medallones.configuracion"
           />
           <PreparacionPartida
+            class="movimiento-vista"
             :preferencias="preferencias"
             @cambiar="cambiarPreferencias"
             @empezar="empezarPartida"
@@ -1992,11 +2005,11 @@ export default defineComponent({
       />
 
       <!-- Vista Jugar / Duelo: Cámara de Estrategia -->
-      <section v-else class="vista-juego" aria-labelledby="titulo-juego">
+      <section v-else class="vista-juego" aria-labelledby="titulo-juego" key="juego">
         <div class="vista-juego-escena escena-ambiental" aria-hidden="true" />
         <div class="contenedor">
           <div class="arena" :inert="modal !== null ? 'true' : undefined">
-            <header class="arena-cabecera">
+            <header v-revelar class="arena-cabecera">
               <p class="etiqueta arena-capitulo">{{ texto("juego.capitulo") }}</p>
               <div class="arena-titulo-fila">
                 <img
@@ -2030,7 +2043,7 @@ export default defineComponent({
             </header>
 
             <div class="arena-disposicion">
-              <div class="arena-columna arena-columna-izq">
+              <div v-revelar.grupo class="arena-columna arena-columna-izq">
                 <aside v-if="partida" class="panel-jugador humano panel">
                   <span class="etiqueta jugador-rol">{{ texto("juego.desafiante") }}</span>
                   <div class="retrato-marco">
@@ -2181,7 +2194,7 @@ export default defineComponent({
                 </div>
               </div>
 
-              <div class="arena-columna arena-columna-der">
+              <div v-revelar.grupo class="arena-columna arena-columna-der">
                 <aside v-if="partida" class="panel-jugador rival panel">
                   <span class="etiqueta jugador-rol">{{ texto("juego.adversario") }}</span>
                   <div class="retrato-marco">
@@ -2312,6 +2325,7 @@ export default defineComponent({
 
             <VitrinaLogros
               v-if="partida"
+              v-revelar
               class="vitrina-arena"
               :logros="logrosVista"
               :desbloqueados="logrosDesbloqueados"
@@ -2332,6 +2346,7 @@ export default defineComponent({
           </div>
         </div>
       </section>
+      </Transition>
     </main>
     <!-- Diálogos modales -->
     <div v-if="modal" class="velo" :class="{ 'velo-resultado': modal === 'resultado' }" aria-hidden="true" />
@@ -3242,6 +3257,9 @@ p {
   box-shadow: 0 18px 34px -22px rgba(0, 0, 0, 0.6);
   transform: translateY(-4px);
 }
+.camino-tarjeta:active {
+  transform: translateY(0);
+}
 .camino-tarjeta:focus-visible {
   outline-offset: 4px;
 }
@@ -3345,6 +3363,14 @@ p {
     );
   box-shadow: var(--jv-shadow-soft);
   text-align: center;
+  transition:
+    transform var(--jv-dur-entrada) var(--jv-curva),
+    border-color var(--jv-dur-entrada) var(--jv-curva),
+    box-shadow var(--jv-dur-entrada) var(--jv-curva);
+}
+.variante-vista:hover,
+.variante-vista:focus-within {
+  border-color: var(--jv-gold);
 }
 .variante-vista h3 {
   margin: 0;
@@ -3824,6 +3850,9 @@ p {
     0 16px 22px -12px rgba(0, 0, 0, 0.9),
     0 0 0 1px rgba(240, 212, 142, 0.35);
   transform: translateY(-4px);
+}
+.inicio-tratado:active .inicio-tratado-portada {
+  transform: translateY(-1px);
 }
 .inicio-tratado:focus-visible {
   outline: 2px solid var(--jv-gold-bright);
@@ -5729,10 +5758,19 @@ p {
   .particula {
     display: none;
   }
-  .identidad-indicador {
+  .identidad-indicador,
+  .variante-vista {
     transition: none;
   }
   .identidad-indicador:hover {
+    transform: none;
+  }
+  .camino-tarjeta:hover,
+  .camino-tarjeta:active,
+  .protagonista:hover,
+  .protagonista:active,
+  .inicio-tratado:hover .inicio-tratado-portada,
+  .inicio-tratado:active .inicio-tratado-portada {
     transform: none;
   }
 }

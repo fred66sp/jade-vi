@@ -379,6 +379,19 @@ describe("TableroAjedrez", () => {
     expect(animadas[0]?.attributes("data-pieza")).toBe("P");
     expect(animadas[0]?.attributes("data-bando")).toBe("blancas");
     expect(animadas[0]?.attributes("transform")).toBe("translate(75, 345)");
+    expect(animadas[0]?.attributes("style")).toContain("--pieza-dx: 0px");
+    expect(animadas[0]?.attributes("style")).toContain("--pieza-dy: 90px");
+
+    const giradas = montar({
+      estado: resultado.estado,
+      ultimoMovimiento: ultimo,
+      animar: true,
+      orientacion: "negras",
+    });
+    const girada = giradas.find("g.pieza.pieza-animada");
+    expect(girada.attributes("transform")).toBe("translate(525, 255)");
+    expect(girada.attributes("style")).toContain("--pieza-dx: 0px");
+    expect(girada.attributes("style")).toContain("--pieza-dy: -90px");
 
     const sinAnimacion = montar({
       estado: resultado.estado,
@@ -390,6 +403,8 @@ describe("TableroAjedrez", () => {
     const fuente = readFileSync("src/interfaz/TableroAjedrez.vue", "utf8");
     expect(fuente).toContain("@media (prefers-reduced-motion: reduce)");
     expect(fuente).toContain("animation: none");
+    expect(fuente).toContain("translate(var(--pieza-dx, 0px), var(--pieza-dy, 0px))");
+    expect(fuente).toContain(':key="pieza.clave"');
     expect(fuente).not.toContain("--c4-");
     expect(fuente.toUpperCase()).not.toContain("CONNECT IV");
     expect(conAnimacion.html()).not.toContain("--c4-");

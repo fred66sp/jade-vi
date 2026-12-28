@@ -2922,3 +2922,79 @@ la publicación en destino.
    `public/` y los bundles de código servidos no cambian por este registro
    documental. Las futuras publicaciones o cambios de proveedor siguen exigiendo
    autorización expresa aparte del PO.
+
+## 38. Capa de movimiento, piezas deslizantes y tableros de muestra animados (`jv-60`)
+
+### Alcance entregado (2026-12-28)
+
+- Directiva reutilizable `v-revelar` (`src/interfaz/revelar.ts`): revelado único por montaje con
+  `IntersectionObserver` (`threshold: 0.15`, `rootMargin` inferior de 40 px y `disconnect` tras el
+  primer disparo); modificador `.grupo` con `--i` tope 8 y paso de 40 ms (retardo máximo 320 ms);
+  animación `backwards` para no pisar `:hover`, `:active` ni `.seleccionado`; un `focusin` previo
+  revela al instante sin animación; sin JavaScript, sin `IntersectionObserver` o con
+  `prefers-reduced-motion` no se oculta contenido. `prefiereMovimientoReducido()` se comparte con
+  `TableroDemo.vue`.
+- Estilos en `src/interfaz/tema.css`: `.jv-revelar`, `.jv-revelar-grupo`, `@keyframes
+  jv-revelar-oleada` y transiciones de vista `<Transition name="vista-seccion" mode="out-in"
+  :duration="duracionMovimientoVista">` aplicadas solo a contenedores `.movimiento-vista`, nunca a
+  raíces de vista ni a fondos; duración explícita 340/170 ms (`--jv-dur-panel` y 0,5×), y 0/0 ms
+  en juego y con movimiento reducido; overrides completos en `@media (prefers-reduced-motion:
+  reduce)`.
+- Fondos de imágenes de pantalla siempre estáticos: `.hero-escena`, `.escena-ambiental`
+  (Configuración, Academia, Progreso y Duelo), `.inicio-biblioteca-escena` y el cielo de cabecera.
+  Las cabeceras comunes `CabeceraSeccion` de Configuración, Academia y Progreso son estáticas y
+  aparecen directamente con el fondo: `.movimiento-vista` se traslada a `<PreparacionPartida>` y a
+  `<section class="indice">`, y Progreso usa solo `v-revelar` en sus elementos (incluido `.vacio`).
+- Revelados por scroll: `v-revelar` en `.hero-texto`, cabeceras de sección, `.inicio-honores`,
+  `.leccion-cabecera`, `.lectura`, `.logros` y `.historial`; `v-revelar.grupo` en
+  `.identidad-indicadores`, `.caminos-rejilla`, `.variantes-portada`, `.protagonistas-lista` (×2),
+  `.inicio-tratados`, `.catalogo`, `.kpis`, `.rejilla`, y grupos `.variantes`, `.colores`, `.modos`
+  y `.retratos` (×2) de Configuración. En la Cámara de Estrategia animan `.arena-cabecera` y
+  `.vitrina-arena` con `v-revelar` y `.arena-columna-izq` y `.arena-columna-der` con
+  `v-revelar.grupo`; el fondo, `.mesa-juego`, `.estado-turno`, `.mesa-tablero` y `<TableroAjedrez>`
+  permanecen estáticos y sin directivas.
+- Microinteracciones: pulsación en `.camino-tarjeta` y `.inicio-tratado-portada`, realce de borde
+  en `.variante-vista:hover`/`:focus-within`; se conservan las transiciones existentes con
+  `--jv-dur-micro` (140 ms) y `--jv-dur-entrada` (220 ms); con movimiento reducido se anulan
+  transformaciones y transiciones de hover y pulsación.
+- Deslizamiento de piezas en `src/interfaz/TableroAjedrez.vue`: con `animar` activo (Cámara de
+  Estrategia y demostración de Academia), la pieza en `ultimoMovimiento.hasta` se desplaza desde
+  la casilla de origen (`--pieza-dx`/`--pieza-dy` calculados con las coordenadas de `celdas`,
+  respetando la orientación) durante `--jv-dur-pieza` (260 ms) y `--jv-curva`; la clave incluye la
+  longitud del historial para reiniciar el deslizamiento en cada jugada y `prefers-reduced-motion`
+  la anula.
+- Tableros de muestra en reproducción automática (`src/interfaz/demo-tablero.ts` y
+  `src/interfaz/TableroDemo.vue`): guiones deterministas de 6 jugadas legales por variante
+  validados por el motor puro (`imperial`: e3 d4 Qf3 Nc4 Nc3 Bxf3; `caballeria`: Ne3 Ne4 d3 d4 Qd2
+  Nxd2; `los-alamos`: Nf3 d4 c3 Nf4 Qc2 Qxf3). En portada, cadencia y desfase distintos (Imperial
+  1900 ms / pausa 3200 ms / desfase 0 ms; Caballería 2700 / 4000 / 700 ms; Los Álamos 3600 / 4800
+  / 1400 ms); en Configuración, ritmo único de 1800 / 3000 / 0 ms. Solo reproduce cuando el
+  tablero está visible (se pausa al salir y con la pestaña oculta), reinicia al cambiar de
+  variante y queda estático con `prefers-reduced-motion` o sin `IntersectionObserver`.
+
+### Puerta técnica (orquestador, desde la raíz del proyecto)
+
+- `npm test`: 28 archivos y **378 pruebas** en verde, incluidas `src/interfaz/revelar.test.ts`
+  (19 pruebas), `src/interfaz/demo-tablero.test.ts` (9), `src/interfaz/TableroAjedrez.test.ts`
+  (12) y las guardas estáticas de fondos, cabeceras, juego y legalidad de guiones.
+- `npm run typecheck`: código 0 (`vue-tsc --noEmit`).
+- `npm run build`: código 0 (`vue-tsc --noEmit && vite build`).
+- `npx biome lint` sobre los ficheros tocados: 0 errores y avisos preexistentes sin avisos nuevos;
+  `npx biome format` conforme. Nota de entorno: `npm run lint` (`biome check .`) mantiene el fallo
+  preexistente por `$schema` 2.6.10 frente a CLI 2.6.11, no introducido por esta entrega.
+- `git diff --exit-code -- package.json package-lock.json biome.json public/ src/motor/ src/ia/
+  src/dominio/ src/academia/`: código 0; sin dependencias nuevas, sin cambios de assets,
+  configuración ni capas puras. No se modifica `public/sw.js`: el precache no cambia (sin URLs
+  nuevas) y las navegaciones siguen siendo network-first con bundles con hash.
+
+### Verificación renderizada y revisión del PO
+
+- El agente **no ejecutó** sesión de `playwright-cli` ni CDP en esta entrega: el PO revisó
+  directamente la aplicación en su navegador con el servidor de desarrollo local y declaró el
+  2026-12-28: «No es necesario, he hecho yo una revisión a fondo en el navegador, todo está ok.»
+- Queda acreditado por revisión del PO: fluidez percibida, fondos y cabeceras estáticos,
+  revelados al scroll, transiciones de vista, animación de elementos de la Cámara de Estrategia,
+  deslizamiento de piezas, reproducción desincronizada de los tableros de muestra y comportamiento
+  con movimiento reducido. La medición automatizada de estilos calculados, consola y overflow en
+  1440, 1024, 768, 390 y 320 px **no fue ejecutada por el agente**; la evidencia objetiva de esta
+  entrega se limita a la puerta técnica y las pruebas citadas, más la revisión del PO.

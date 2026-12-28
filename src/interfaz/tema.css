@@ -784,6 +784,65 @@ a {
   );
 }
 
+.jv-revelar {
+  transition:
+    opacity var(--jv-dur-panel) var(--jv-curva),
+    transform var(--jv-dur-panel) var(--jv-curva);
+}
+
+.jv-revelar:not(.jv-revelar-visible) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.jv-revelar-grupo:not(.jv-revelar-visible) > * {
+  opacity: 0;
+}
+
+.jv-revelar-grupo.jv-revelar-visible > * {
+  animation: jv-revelar-oleada var(--jv-dur-panel) var(--jv-curva) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes jv-revelar-oleada {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vista-seccion-enter-active :is(.escena-ambiental, .hero-escena, .inicio-biblioteca-escena),
+.vista-seccion-leave-active :is(.escena-ambiental, .hero-escena, .inicio-biblioteca-escena) {
+  transition: none;
+}
+
+.vista-seccion-enter-active .movimiento-vista {
+  transition:
+    opacity var(--jv-dur-panel) var(--jv-curva),
+    transform var(--jv-dur-panel) var(--jv-curva);
+}
+
+.vista-seccion-leave-active .movimiento-vista {
+  transition:
+    opacity calc(var(--jv-dur-panel) * 0.5) ease,
+    transform calc(var(--jv-dur-panel) * 0.5) ease;
+}
+
+.vista-seccion-enter-from .movimiento-vista {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.vista-seccion-leave-to .movimiento-vista {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --jv-dur-micro: 0.01ms;
@@ -802,6 +861,18 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .vista-seccion-enter-from .movimiento-vista,
+  .vista-seccion-leave-to .movimiento-vista,
+  .jv-revelar:not(.jv-revelar-visible),
+  .jv-revelar-grupo:not(.jv-revelar-visible) > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  .jv-revelar-grupo.jv-revelar-visible > * {
+    animation: none;
   }
 }
 

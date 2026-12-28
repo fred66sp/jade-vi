@@ -13,18 +13,13 @@ import {
   type PersonajeHumano,
 } from "../dominio/index.ts";
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
-import {
-  type Bando,
-  crearEstadoInicial,
-  type EstadoPartida,
-  type TipoPieza,
-  VARIANTES,
-  type VarianteId,
-} from "../motor/index.ts";
+import { type Bando, type TipoPieza, VARIANTES, type VarianteId } from "../motor/index.ts";
 import type { Apariencia, Preferencias } from "../persistencia/index.ts";
 import { imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
-import TableroAjedrez from "./TableroAjedrez.vue";
+import { RITMO_CONFIGURACION, type RitmoDemo } from "./demo-tablero.ts";
+import { vRevelar } from "./revelar.ts";
+import TableroDemo from "./TableroDemo.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 
 interface VarianteVista {
@@ -33,7 +28,6 @@ interface VarianteVista {
   readonly descripcion: string;
   readonly promociones: string;
   readonly piezas: readonly string[];
-  readonly estado: EstadoPartida;
 }
 
 interface ColorVista {
@@ -82,7 +76,8 @@ const OPCIONES_APARIENCIA: readonly { readonly id: Apariencia; readonly clave: C
 
 export default defineComponent({
   name: "PreparacionPartida",
-  components: { Icono, TableroAjedrez },
+  components: { Icono, TableroDemo },
+  directives: { revelar: vRevelar },
   props: {
     preferencias: { type: Object as PropType<Preferencias>, required: true },
   },
@@ -101,7 +96,6 @@ export default defineComponent({
           piezas: variante.promociones.map((pieza) => t(`pieza.${pieza}` as ClaveTexto)).join(", "),
         }),
         piezas: [...variante.filaPrincipal].map((tipo) => imagenPieza("blancas", tipo as TipoPieza)),
-        estado: crearEstadoInicial(variante.id),
       }));
     },
     colores(): readonly ColorVista[] {
@@ -155,6 +149,9 @@ export default defineComponent({
     orientacionPrevia(): Bando {
       return this.preferencias.color === "negras" ? "negras" : "blancas";
     },
+    ritmoConfiguracion(): RitmoDemo {
+      return RITMO_CONFIGURACION;
+    },
     resumenDatos(): readonly DatoResumen[] {
       return [
         { etiqueta: t("config.resumen.variante"), valor: this.varianteElegida.nombre },
@@ -194,7 +191,7 @@ export default defineComponent({
     <div class="preparacion-opciones">
       <fieldset class="seccion panel">
         <legend class="etiqueta">{{ t("config.variante") }}</legend>
-        <div class="rejilla variantes">
+        <div v-revelar.grupo class="rejilla variantes">
           <label
             v-for="variante in variantes"
             :key="variante.id"
@@ -242,7 +239,7 @@ export default defineComponent({
         <fieldset class="seccion panel panel-color">
           <legend class="etiqueta">{{ t("config.color") }}</legend>
           <div class="color-contenido">
-            <div class="colores">
+            <div v-revelar.grupo class="colores">
               <label
                 v-for="color in colores"
                 :key="color.id"
@@ -285,7 +282,7 @@ export default defineComponent({
 
         <fieldset class="seccion panel">
           <legend class="etiqueta">{{ t("config.modo") }}</legend>
-          <div class="modos">
+          <div v-revelar.grupo class="modos">
             <label
               v-for="modo in modos"
               :key="modo.id"
@@ -319,7 +316,7 @@ export default defineComponent({
 
       <fieldset class="seccion panel personalidades">
         <legend class="etiqueta">{{ t("config.personaje") }}</legend>
-        <div class="rejilla retratos">
+        <div v-revelar.grupo class="rejilla retratos">
           <label
             v-for="personaje in personajes"
             :key="personaje.id"
@@ -359,7 +356,7 @@ export default defineComponent({
 
       <fieldset class="seccion panel adversarios">
         <legend class="etiqueta">{{ t("config.nivel") }}</legend>
-        <div class="rejilla retratos">
+        <div v-revelar.grupo class="rejilla retratos">
           <label
             v-for="nivel in niveles"
             :key="nivel.id"
@@ -506,11 +503,10 @@ export default defineComponent({
         class="previa-tablero"
         :aria-label="t('config.variante.previa', { nombre: varianteElegida.nombre })"
       >
-        <TableroAjedrez
-          :estado="varianteElegida.estado"
+        <TableroDemo
+          :variante="varianteElegida.id"
           :orientacion="orientacionPrevia"
-          solo-lectura
-          compacto
+          :ritmo="ritmoConfiguracion"
         />
       </figure>
 
