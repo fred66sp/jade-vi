@@ -318,8 +318,11 @@ mientras que la aceptación visual del PO queda pendiente.
   modificadores `.vistas-configuracion` y `.pie-configuracion` y los estilos
   `.vista-cabecera*`.
 - La composición es de dos columnas por encima de 980 px y de una sola columna
-  en 980 px o menos; todos los ajustes caben en una única pantalla, sin
-  asistentes. Los paneles de opciones son imperiales de jade (`--jv-jade-panel-*`,
+  en 980 px o menos, con reparto `minmax(0, 1.4fr)` para las opciones y
+  `minmax(0, 0.72fr)` para «Tu duelo» (revisado en `jv-64`: la columna de
+  opciones ocupa dos terceras partes y «Tu duelo» queda más estrecha); todos
+  los ajustes caben en una única pantalla, sin asistentes. Los paneles de
+  opciones son imperiales de jade (`--jv-jade-panel-*`,
   textura `--jv-textura-jade` y filete dorado, sin los pseudo-elementos
   `.seccion::before`/`.seccion::after` que pintaban `esquina.svg` en las
   esquinas) y el panel de adversarios usa laca cinabrio con los valores de la
@@ -358,7 +361,10 @@ mientras que la aceptación visual del PO queda pendiente.
   personaje con `personaje.<id>.previa` y el adversario con
   `nivel.<id>.desc`, y sus retratos son botones (`previa-retrato-boton`,
   `aria-haspopup="dialog"`) que abren la ficha correspondiente sin cambiar la
-  selección.
+  selección. El botón fija su ancho en `min(100%, 112px)` (88 px hasta 640 px)
+  y el retrato lo ocupa al 100 %, de modo que queda centrado en su figura
+  (`justify-items: center`); la figura separa retrato y texto con un `gap` de
+  0.55 rem.
 - **«Tu duelo»** (`fieldset.seccion.panel.resumen` con `<legend>Tu duelo</legend>`,
   clave `config.duelo`): panel `fieldset` como el resto de paneles; retratos
   enfrentados de jade (jugador) y cinabrio (adversario) sin sello central; un
@@ -369,13 +375,16 @@ mientras que la aceptación visual del PO queda pendiente.
   0.7 rem mayúsculas y valores en Niramit 0.92 rem/700); y botón principal
   «Comenzar el duelo» (`config.empezar`) con material `--jv-boton-jade`
   (`border-image` con `slice 20 fill`, borde de 12 px, como
-  `.juego-acciones .boton`). Se eliminan el encabezado «Previsualización del
+  `.juego-acciones .boton`), texto dorado `#f0d48e` (no blanco puro) y
+  contenido centrado en ambos ejes con `display: grid; place-items: center;
+  line-height: 1`; un `padding-bottom` de 0.25 rem compensa los 3 px de
+  sombra que el arte deja bajo el filete inferior para que el texto quede en el
+  centro del marco visible. Se eliminan el encabezado «Previsualización del
   duelo», el chip de variante, las etiquetas «Personaje elegido» y «Adversario
   elegido», el sello ◆ central, la fila «Empiezan: Tú / La máquina / Se sortea»,
   el texto resumen `sr-only` y el computed `resumen`. El panel es sticky en
   escritorio solo con `@media (min-width: 981px) and (min-height: 860px)` y
-  `top: 0.75rem`; a 1440 × 900 mide 508 × 814 px (829 px tras recarga, cabe en
-  900 px).
+  `top: 0.75rem`; a 1440 × 900 mide 396 × 865 px y cabe en 900 px.
 - **Ajustes generales**: interruptores accesibles
   `input[type=checkbox][role=switch][name=ayudas|sonido]` con pista y bola que
   conservan `aria-checked` sin texto «Activado»/«Desactivado»; selector

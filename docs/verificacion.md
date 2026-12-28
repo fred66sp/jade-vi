@@ -3144,3 +3144,62 @@ la publicación en destino.
 - El agente abrió y cerró una sesión local de navegador sin tomar capturas ni
   revisar el modal. No realizó una verificación visual propia en ambos temas,
   escritorio y móvil; la aceptación visual corresponde al PO.
+
+## 42. Retratos, columnas y botón de la pantalla de configuración (`jv-64`)
+
+### Alcance entregado (2026-12-28)
+
+- `src/interfaz/PreparacionPartida.vue`: la causa del descentrado de los
+  retratos de personaje y rival era `.previa-retrato` con
+  `width: min(100%, 96px)`: en el cálculo intrínseco del botón la imagen se
+  extendía a todo el ancho de la columna y el botón ocupaba 220 px con la
+  imagen de 96 px pegada a la izquierda. `.previa-retrato-boton` fija ahora
+  `width: min(100%, 112px)` (88 px en el media query de 640 px) y
+  `.previa-retrato` ocupa `width: 100%`, con lo que la figura centra el botón
+  (`justify-items: center`). El `gap` de `.previa-personaje` pasa de 0.3 rem a
+  0.55 rem para separar retrato y texto.
+- Las columnas de `.preparacion` pasan de `1.1fr / 0.85fr` a
+  `1.4fr / 0.72fr`, dando más ancho a la columna de opciones (variante,
+  color, modo, personajes, adversario y ajustes).
+- `.resumen-empezar`: el texto usa `color: #f0d48e` (mismo dorado que
+  `.ficha-elegir` con la textura `--jv-boton-jade`) en lugar de `#f8f1df`, y
+  el contenido se centra con `display: grid; place-items: center;
+  line-height: 1`. El arte `boton-jade.webp` deja unos 3 px de sombra bajo el
+  filete dorado inferior, así que la caja visible no es simétrica respecto al
+  elemento; un `padding: 0 0.35rem 0.25rem` sube el texto 2 px y lo sitúa en
+  el centro del marco visible (sin ese `padding-bottom` el texto quedaba ~2 px
+  por debajo del centro visual).
+- `docs/DESIGN.md` §5.2 actualizado con las proporciones, el tamaño de los
+  retratos, el color y la nueva medida del panel.
+
+### Puerta técnica (ejecutada por el orquestador desde la raíz)
+
+- `npm test`: 30 archivos y 415 pruebas superadas.
+- `npm run typecheck`: código 0.
+- `npm run build`: código 0; mantiene el aviso preexistente sobre la
+  importación estática y dinámica de `src/motor/index.ts`.
+- `npm run lint`: código 1 por la discrepancia preexistente de esquema de
+  Biome (2.6.10 declarado frente a CLI 2.6.11) y por errores preexistentes de
+  organización de imports en varios archivos. `biome check
+  src/interfaz/PreparacionPartida.vue` mantiene 1 error de orden de imports
+  idéntico al de `HEAD`; no lo introduce este cambio.
+- `git diff --check`: limpio.
+
+### Verificación renderizada
+
+- Con `playwright-cli` y Chromium local (perfil aislado) sobre el servidor de
+  desarrollo del proyecto, en la vista Configuración:
+  - 1920 × 1080 y 1440 × 900: columnas de opciones y «Tu duelo» de 770 y
+    396 px (66 % / 34 %), retratos de 112 px centrados en su figura (diferencia
+    entre centro del retrato y centro de la figura: 0 px), separación
+    retrato-texto de 9 px y botón de 367 × 46 px con color `rgb(240, 212, 142)`.
+    Tras el ajuste del `padding-bottom`, la tinta del texto ocupa las filas
+    17–26 de la captura de 47 px, con centro 21,5, igual al centro del marco
+    visible (filete superior en las filas 0–1 y filete inferior en 42–43); con
+    la versión sin compensar ocupaba 19–28 (centro 23,5), 2 px por debajo.
+  - 1024 × 768, 980 × 900, 640 × 900 y 390 × 844: sin desbordamiento
+    horizontal (`scrollWidth` igual a `clientWidth`), retratos centrados, 112 px
+    (88 px a 640 px y menos), columnas apiladas a 980 px o menos.
+- Límites: no se revisaron visualmente el tema claro, los estados hover, focus
+  y active del botón, ni la captura de pantalla completa con el panel en
+  ambos temas. La aceptación visual final corresponde al PO.

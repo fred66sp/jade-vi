@@ -551,7 +551,7 @@ export default defineComponent({
   --panel-oro: var(--jv-jade-panel-gold);
   --panel-textura: var(--jv-textura-jade);
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.72fr);
   align-items: start;
   gap: 0.9rem;
   padding-block: 0.15rem 0.5rem;
@@ -1086,7 +1086,7 @@ export default defineComponent({
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 0.3rem;
+  gap: 0.55rem;
   min-width: 0;
   margin: 0;
   padding: 0.6rem 0.4rem 0.65rem;
@@ -1118,6 +1118,7 @@ export default defineComponent({
 
 .previa-retrato-boton {
   display: block;
+  width: min(100%, 112px);
   padding: 0;
   border: 0;
   border-radius: var(--jv-radius-s);
@@ -1132,7 +1133,7 @@ export default defineComponent({
 
 .previa-retrato {
   display: block;
-  width: min(100%, 96px);
+  width: 100%;
   height: auto;
   aspect-ratio: 434 / 362;
   object-fit: cover;
@@ -1247,13 +1248,13 @@ export default defineComponent({
   --boton-textura: var(--jv-boton-jade);
   position: relative;
   isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 100%;
   min-height: 46px;
   margin: 0;
-  padding: 0.1rem 0.35rem;
+  /* El arte del botón deja 3 px de sombra bajo el filete inferior: se compensa para que el texto quede en el centro del marco visible. */
+  padding: 0 0.35rem 0.25rem;
   border: 12px solid transparent;
   border-image-source: var(--boton-textura);
   border-image-slice: 20 fill;
@@ -1262,11 +1263,11 @@ export default defineComponent({
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: #f8f1df;
+  color: #f0d48e;
   font-family: var(--jv-font);
   font-size: 0.92rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1;
   text-align: center;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   transition:
@@ -1378,7 +1379,7 @@ export default defineComponent({
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .previa-retrato {
+  .previa-retrato-boton {
     width: min(100%, 88px);
   }
 }
