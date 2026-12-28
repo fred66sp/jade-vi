@@ -40,12 +40,8 @@ describe("FichaPersonaje", () => {
       const tituloId = dialogo.attributes("aria-labelledby") ?? "";
       const subtituloId = dialogo.attributes("aria-describedby") ?? "";
       expect(app.get(`#${tituloId}`).text()).toBe(texto(`personaje.${personaje}`));
-      expect(app.get(`#${subtituloId}`).text()).toBe(
-        texto(`ficha.personaje.${personaje}.subtitulo`),
-      );
-      expect(app.get(".ficha-subtitulo").text()).toBe(
-        texto(`ficha.personaje.${personaje}.subtitulo`),
-      );
+      expect(app.get(`#${subtituloId}`).text()).toBe(texto(`ficha.personaje.${personaje}.subtitulo`));
+      expect(app.get(".ficha-subtitulo").text()).toBe(texto(`ficha.personaje.${personaje}.subtitulo`));
       expect(app.get(".ficha-historia").text()).toBe(texto(`ficha.personaje.${personaje}.historia`));
       expect(app.get(".ficha-cita").text()).toContain(texto(`ficha.personaje.${personaje}.cita`));
       expect(app.find(".ficha-dificultad").exists()).toBe(false);
@@ -68,9 +64,7 @@ describe("FichaPersonaje", () => {
       expect(icono.attributes("aria-hidden")).toBe("true");
       expect(icono.attributes("width")).toBe("128");
       expect(icono.attributes("height")).toBe("128");
-      expect(app.get(".ficha-separador").attributes("src")).toBe(
-        "/art/jade-vi/ornamentos/separador.webp",
-      );
+      expect(app.get(".ficha-separador").attributes("src")).toBe("/art/jade-vi/ornamentos/separador.webp");
       expect(app.findAll(".ficha-esquina")).toHaveLength(4);
       expect(app.find(".ficha-dialogo-rival").exists()).toBe(false);
       app.unmount();
@@ -86,9 +80,7 @@ describe("FichaPersonaje", () => {
       expect(app.get(".ficha-cita").text()).toContain(texto(`ficha.rival.${nivel}.cita`));
       expect(app.get(".ficha-dificultad").text()).toBe(texto(`nivel.${nivel}`));
       expect(app.get(".ficha-dialogo").classes()).toContain("ficha-dialogo-rival");
-      expect(app.get(".ficha-separador").attributes("src")).toBe(
-        "/art/jade-vi/ornamentos/separador.webp",
-      );
+      expect(app.get(".ficha-separador").attributes("src")).toBe("/art/jade-vi/ornamentos/separador.webp");
       expect(app.get("img.ficha-imagen").attributes("src")).toBe(ILUSTRACION_FICHA_RIVAL[nivel]);
       app.unmount();
     }
@@ -133,11 +125,12 @@ describe("FichaPersonaje", () => {
 
   it("cierra con Escape, con el botón visible y con el exterior, sin cerrar desde el contenido", async () => {
     const app = montar({ tipo: "personaje", id: "profesor" });
+    expect(app.get(".ficha-fondo").attributes("aria-hidden")).toBe("true");
     await app.get(".ficha-dialogo").trigger("click");
     expect(app.emitted("cerrar")).toBeUndefined();
     await app.get(".ficha-dialogo").trigger("keydown", { key: "Escape" });
     await app.get(".ficha-cerrar").trigger("click");
-    await app.get(".ficha-capa").trigger("click");
+    await app.get(".ficha-fondo").trigger("click");
     expect(app.emitted("cerrar")).toHaveLength(3);
   });
 
@@ -340,7 +333,9 @@ describe("FichaPersonaje", () => {
     expect(fuente).toContain(".ficha-modal-enter-active");
     expect(fuente).toContain(".ficha-modal-leave-active");
     expect(fuente).toContain("@keyframes ficha-salida");
-    expect(fuente).toContain(".ficha-acciones {\n  display: flex;\n  justify-content: center;\n  padding-top: 0.9rem;");
+    expect(fuente).toContain(
+      ".ficha-acciones {\n  display: flex;\n  justify-content: center;\n  padding-top: 0.9rem;",
+    );
 
     const app = montar({ tipo: "rival", id: "experto" });
     const dialogo = app.get(".ficha-dialogo");

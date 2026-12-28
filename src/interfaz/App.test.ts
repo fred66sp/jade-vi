@@ -372,9 +372,7 @@ describe("portada de Jade VI", () => {
     }
 
     const accionHonores = app.get(".inicio-honores-accion");
-    expect(accionHonores.classes()).toEqual(
-      expect.arrayContaining(["hero-boton", "hero-boton-marfil"]),
-    );
+    expect(accionHonores.classes()).toEqual(expect.arrayContaining(["hero-boton", "hero-boton-marfil"]));
     expect(accionHonores.classes()).not.toContain("boton");
     expect(accionHonores.get("img.hero-boton-icono").attributes("src")).toBe(
       "/art/jade-vi/portada/honors-medallion.webp",
@@ -450,9 +448,7 @@ describe("portada de Jade VI", () => {
       ".protagonistas-panel.adversarios .protagonistas-accion",
     ]) {
       const accion = app.get(selector);
-      expect(accion.classes()).toEqual(
-        expect.arrayContaining(["hero-boton", "hero-boton-laca"]),
-      );
+      expect(accion.classes()).toEqual(expect.arrayContaining(["hero-boton", "hero-boton-laca"]));
       expect(accion.classes()).not.toContain("boton");
       expect(accion.find("img, svg").exists()).toBe(false);
     }
@@ -476,7 +472,7 @@ describe("portada de Jade VI", () => {
     const dialogo = app.get(".ficha-dialogo");
     expect(dialogo.attributes("role")).toBe("dialog");
     expect(dialogo.attributes("aria-modal")).toBe("true");
-    expect(app.get('img.ficha-imagen').attributes("src")).toBe(
+    expect(app.get("img.ficha-imagen").attributes("src")).toBe(
       "/art/jade-vi/fichas-personajes/ingeniera.webp",
     );
     expect(document.activeElement).toBe(dialogo.element);
@@ -507,7 +503,7 @@ describe("portada de Jade VI", () => {
     expect(document.activeElement).toBe(capitan.element);
 
     await capitan.trigger("click");
-    await app.get(".ficha-capa").trigger("click");
+    await app.get(".ficha-fondo").trigger("click");
     expect(app.find(".ficha-dialogo").exists()).toBe(false);
     expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
 
@@ -603,9 +599,7 @@ describe("portada de Jade VI", () => {
     expect(seccion.get("h2").text()).toBe("El conocimiento afina el cálculo.");
     expect(seccion.get(".inicio-biblioteca-desc").text()).toContain("Ocho tratados");
     const accionBiblioteca = seccion.get(".biblioteca-accion");
-    expect(accionBiblioteca.classes()).toEqual(
-      expect.arrayContaining(["hero-boton", "hero-boton-marfil"]),
-    );
+    expect(accionBiblioteca.classes()).toEqual(expect.arrayContaining(["hero-boton", "hero-boton-marfil"]));
     expect(accionBiblioteca.classes()).not.toContain("boton");
     expect(accionBiblioteca.get("img.hero-boton-icono").attributes("src")).toBe(
       "/art/jade-vi/portada/botones/academia.webp",

@@ -55,14 +55,10 @@ export default defineComponent({
       return t(this.ficha.tipo === "personaje" ? "inicio.personalidadAccion" : "inicio.adversariosAccion");
     },
     etiquetaAnterior(): string {
-      return t(
-        this.ficha.tipo === "personaje" ? "ficha.anteriorPersonaje" : "ficha.anteriorAdversario",
-      );
+      return t(this.ficha.tipo === "personaje" ? "ficha.anteriorPersonaje" : "ficha.anteriorAdversario");
     },
     etiquetaSiguiente(): string {
-      return t(
-        this.ficha.tipo === "personaje" ? "ficha.siguientePersonaje" : "ficha.siguienteAdversario",
-      );
+      return t(this.ficha.tipo === "personaje" ? "ficha.siguientePersonaje" : "ficha.siguienteAdversario");
     },
   },
   watch: {
@@ -156,7 +152,8 @@ export default defineComponent({
 </script>
 
 <template>
-  <div class="ficha-capa" @click.self="cerrar">
+  <div class="ficha-capa">
+    <div class="ficha-fondo" aria-hidden="true" @click="cerrar"></div>
     <section
       ref="dialogo"
       class="ficha-dialogo panel"
@@ -287,6 +284,11 @@ export default defineComponent({
   padding: 1.85rem clamp(1.85rem, 2.6vw, 2.4rem);
   overflow: visible;
   background: var(--jv-overlay);
+}
+
+.ficha-fondo {
+  position: absolute;
+  inset: 0;
 }
 
 .ficha-modal-enter-active {
@@ -484,11 +486,7 @@ export default defineComponent({
 
 .ficha-dialogo-rival .ficha-ilustracion {
   background:
-    radial-gradient(
-      ellipse at 50% 20%,
-      color-mix(in srgb, #f3d89a 22%, transparent),
-      transparent 62%
-    ),
+    radial-gradient(ellipse at 50% 20%, color-mix(in srgb, #f3d89a 22%, transparent), transparent 62%),
     linear-gradient(180deg, rgba(24, 5, 3, 0.08), rgba(10, 2, 1, 0.42)),
     var(--jv-textura-panel-cinabrio) center / 184px auto repeat,
     linear-gradient(165deg, #742821, #521814 56%, #2a0907);

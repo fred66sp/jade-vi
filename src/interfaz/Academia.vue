@@ -613,7 +613,8 @@ p {
   flex: 1;
   width: 100%;
   padding: clamp(0.65rem, 1.2vw, 0.85rem);
-  background: var(--jv-brillo), linear-gradient(180deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
+  background:
+    var(--jv-brillo), linear-gradient(180deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
   color: var(--jv-text);
   text-align: left;
   transition:

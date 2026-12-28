@@ -80,10 +80,7 @@ describe("arte de Jade VI", () => {
       "/art/jade-vi/fichas-personajes/emperador.webp",
       "/art/jade-vi/fichas-personajes/emperatriz.webp",
     ]);
-    const rutas = [
-      ...Object.values(ILUSTRACION_FICHA_PERSONAJE),
-      ...Object.values(ILUSTRACION_FICHA_RIVAL),
-    ];
+    const rutas = [...Object.values(ILUSTRACION_FICHA_PERSONAJE), ...Object.values(ILUSTRACION_FICHA_RIVAL)];
     expect(rutas).toHaveLength(10);
     expect(new Set(rutas).size).toBe(10);
     for (const ruta of rutas) {

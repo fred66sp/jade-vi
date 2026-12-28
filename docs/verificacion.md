@@ -3320,3 +3320,44 @@ El PO revisó directamente la aplicación corregida y dio su visto bueno al
 estado final del 2026-12-28. El agente no abrió navegador ni tomó capturas
 nuevas durante esta última ronda; el contraste real y el responsive quedan
 respaldados por la revisión del PO, no por una captura automática del agente.
+
+## 44. Diagnósticos globales de lint (`jv-66`)
+
+### Alcance entregado (2026-12-28)
+
+- `biome.json`: `$schema` actualizado de 2.6.10 a 2.6.11, coincidente con la
+  CLI instalada; `biome migrate` solo requiere ese cambio. Sin dependencias
+  nuevas ni reglas degradadas.
+- Formato y orden de imports corregidos con arreglos seguros de
+  `biome check --write .` en `src/interfaz/Academia.vue`, `App.test.ts`,
+  `App.vue`, `FichaPersonaje.test.ts`, `FichaPersonaje.vue`,
+  `PreparacionPartida.vue`, `VistaProgreso.vue`, `arte.test.ts`,
+  `demo-tablero.test.ts`, `tema.css` y `textos.ts`; solo cambios de formato y
+  orden de imports, sin cambios de comportamiento.
+- Accesibilidad del modal de `src/interfaz/FichaPersonaje.vue`: el clic
+  exterior deja de estar en el contenedor `.ficha-capa` y pasa a un fondo
+  decorativo `<div class="ficha-fondo" aria-hidden="true">` con
+  `.ficha-fondo { position: absolute; inset: 0; }`. Se conservan Escape,
+  confinamiento y restauración de foco, botón visible, navegación y no-cierre
+  desde el contenido. Las pruebas de `src/interfaz/FichaPersonaje.test.ts` y
+  `src/interfaz/App.test.ts` pulsan `.ficha-fondo` y comprueban
+  `aria-hidden="true"`.
+- `docs/DESIGN.md` actualizado para nombrar `.ficha-fondo`.
+
+### Puerta técnica (ejecutada por el orquestador desde la raíz)
+
+- `npm run lint`: código 0, 0 errores, 39 avisos preexistentes fuera de
+  alcance (`noDescendingSpecificity`, `noImportantStyles`, `noUnusedImports`,
+  `useOptionalChain`; sus arreglos son inseguros y no se aplican).
+- `npm test`: 31 ficheros y 432 pruebas superadas.
+- `npm run typecheck`: código 0.
+- `npm run build`: código 0 con el aviso preexistente de Vite sobre
+  `src/motor/index.ts`.
+- `git diff --check`: limpio.
+
+### Límites
+
+- No se ejecutó verificación visual en navegador; el modal se verificó en
+  jsdom y con las reglas de accesibilidad de Biome. La revisión del PO del
+  ajuste de accesibilidad del modal queda pendiente. Las 39 advertencias de
+  Biome siguen abiertas.

@@ -4,14 +4,14 @@
  * legalidad, determinismo, ritmos desincronizados, pausa y movimiento reducido.
  */
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { nextTick } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import {
   aplicarMovimiento,
   type Bando,
   crearEstadoInicial,
-  type VarianteId,
   VARIANTES,
+  type VarianteId,
 } from "../motor/index.ts";
 import {
   crearDemostracion,

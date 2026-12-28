@@ -1087,7 +1087,8 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 - **Accesibilidad**: `role="dialog"`, `aria-modal="true"`, `aria-labelledby` al
   nombre y `aria-describedby` al subtítulo; el foco inicial va al diálogo
   (`tabindex="-1"`), Tab y Mayús+Tab quedan confinados a los controles del
-  diálogo, Escape, el botón visible de cierre y la pulsación sobre `.ficha-capa`
+  diálogo, Escape, el botón visible de cierre y la pulsación sobre el fondo
+  exterior (`.ficha-fondo`, un `div` decorativo con `aria-hidden="true"`)
   cierran. Mientras la ficha está abierta o en salida (`fichaModalAbierta`),
   `App.vue` aplica `inert` a cabecera, navegación, `<main>`, `.arena` y pie, y
   desactiva las acciones de juego (`puedeJugar`, deshacer y sugerencia); abrir

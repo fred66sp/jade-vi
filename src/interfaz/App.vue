@@ -1544,7 +1544,9 @@ export default defineComponent({
       class="saltar"
       href="#contenido-principal"
       :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
-      >{{ texto("nav.saltar") }}</a
+      >{{
+        texto("nav.saltar")
+      }}</a
     >
 
     <header class="cabecera" :inert="modal !== null || fichaModalAbierta ? 'true' : undefined">
@@ -3241,8 +3243,7 @@ p {
   border: 1px solid color-mix(in srgb, var(--jv-gold) 64%, var(--jv-border));
   border-radius: var(--jv-radius-m);
   background:
-    var(--jv-brillo),
-    linear-gradient(165deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
+    var(--jv-brillo), linear-gradient(165deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
     var(--jv-shadow-soft);
@@ -3482,8 +3483,7 @@ p {
   border: 1px solid color-mix(in srgb, var(--jv-border) 86%, var(--jv-gold));
   border-radius: var(--jv-radius-l);
   background:
-    var(--jv-brillo),
-    linear-gradient(165deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
+    var(--jv-brillo), linear-gradient(165deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
   box-shadow: var(--jv-shadow-soft);
   text-align: center;
   transition:
