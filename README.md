@@ -60,7 +60,7 @@ Requiere Node 22 o superior (probado con Node 26).
 | `src/dominio/` | Dominio 6×6 implementado en `jv-8`: partida y serie, modos, color y personaje, nivel, turnos, movimientos y promociones vía motor, terminaciones, abandono, ayudas, deshacer de entrenamiento y coordinación con la IA |
 | `src/persistencia/` | Persistencia propia implementada en `jv-8`: almacén versionado, claves `jade-vi.`, preferencias con variante y color, instantánea compacta reconstruida con el motor |
 | `src/progresion/` | Progresión implementada en `jv-8`: historial idempotente por partida, estadísticas globales y por variante/nivel/modo, y ocho logros con estado |
-| `src/academia/` | Academia implementada en `jv-8`: cuatro lecciones 6×6 con demostración y ejercicio validados contra el motor, con diferencias de variante |
+| `src/academia/` | Academia implementada en `jv-8` y ampliada a ocho lecciones en `jv-61`: ocho lecciones 6×6 con demostración y ejercicio validados contra el motor, con diferencias de variante |
 | `public/art/jade-vi/` | Arte servido de Jade VI recortado y optimizado a WebP/SVG: cabecera, cartela, pie, personajes, rivales, portadas de Academia, medallas y ornamentos; hojas fuente intactas; inventario en [`docs/art-inventory.md`](docs/art-inventory.md) |
 | `docs/` | Producto, diseño, reglamento de variantes, plan de evaluación, estudio de posición muerta, motor, IA, dominio, accesibilidad, verificación e inventario de arte |
 

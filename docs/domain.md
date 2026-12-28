@@ -207,7 +207,7 @@ como ronda jugada y no suman victoria.
   legal y, si se indican `piezas`, que pertenezca a esa lista. No existe
   progreso académico persistido: el estado de la lección y del ejercicio vive
   en memoria.
-- `contenidos.ts` define `LECCIONES` con cuatro lecciones:
+- `contenidos.ts` define `LECCIONES` con ocho lecciones:
   1. `tablero-y-piezas` (`imperial`): coordenadas, salto del caballo y avance
      del peón; demostración desde la posición inicial y ejercicio de captura
      con el caballo.
@@ -218,6 +218,18 @@ como ronda jugada y no suman victoria.
   4. `promocion-y-finales` (`los-alamos`): demostración de promoción a dama y
      mate; ejercicio de promoción donde `Q` y `R` conservan material de mate,
      `N` es legal pero lleva a posición muerta y `B` no existe en la variante.
+  5. `ataque-doble` (`caballeria`): demostración de horquilla de caballo sobre
+     el rey y una torre; ejercicio de un único salto (`c3-e4`) que ataca dama y
+     torre a la vez.
+  6. `clavadas-y-enfiladas` (`imperial`): demostración de clavada absoluta del
+     alfil sobre un caballo contra su rey; ejercicio de enfilada (`a3-a5`) sobre
+     el rey y la torre que queda detrás.
+  7. `estructura-de-peones` (`los-alamos`): demostración de una captura que crea
+     un peón pasado y su avance; ejercicio con dos capturas válidas (`d4-c5` y
+     `d4-e5`) que crean un peón pasado.
+  8. `defensa-y-contraataque` (`imperial`): demostración que responde al jaque
+     capturando con jaque y amenazando un caballo; ejercicio de una captura
+     (`d3-c2`) que responde al jaque y da jaque.
 - Todas las posiciones, pasos de demostración y soluciones están validadas
   contra el motor en `src/academia/academia.test.ts`, que también comprueba la
   terminología «columnas»/«filas», el centro `c3, d3, c4 y d4`, las tres
@@ -233,7 +245,7 @@ anteriores: crear partidas con variante, color y personaje; aplicar movimientos
 del humano y de la IA pasando siempre por el dominio; gestionar turnos, ayuda,
 abandono y deshacer de entrenamiento; guardar y recuperar instantánea compacta;
 cerrar partidas de forma idempotente en `src/interfaz/cierre.ts`; mostrar
-estadísticas globales y por variante, estado de los ocho logros y las cuatro
+estadísticas globales y por variante, estado de los ocho logros y las ocho
 lecciones de Academia. La persistencia del navegador se concentra en
 `src/interfaz/almacen-local.ts`. La sesión real puntual en Chromium headless
 registrada en [`verificacion.md`](verificacion.md) comprobó partida con Worker
