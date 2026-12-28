@@ -66,6 +66,15 @@ import {
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
 import {
+  anuncioAviso,
+  anuncioErrorIa,
+  anuncioJugadaHumana,
+  anuncioJugadaMaquina,
+  anuncioResultado,
+  anuncioSugerencia,
+  anuncioTurno,
+} from "./anuncios.ts";
+import {
   ICONOS_MENU,
   imagenCondecoracion,
   imagenPieza,
@@ -79,6 +88,19 @@ import {
 import BandejaCapturas from "./BandejaCapturas.vue";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "./cierre.ts";
+import { atraparFocoEnEvento, ControlFoco, enfocarDialogo } from "./control-foco.ts";
+import {
+  abrirFicha as abrirFichaEnEstado,
+  type Confirmacion,
+  cerrarFicha as cerrarFichaEnEstado,
+  fichaModalAbierta,
+  iniciarSalidaFicha,
+  limpiarModales as limpiarEstadoModales,
+  type Modal,
+  modalAbierto,
+  prepararModal,
+  terminarSalidaFicha,
+} from "./dialogos.ts";
 import {
   crearGestorEscenas,
   type GestorEscenas,
@@ -88,8 +110,7 @@ import {
 } from "./escena-tema.ts";
 import FichaPersonaje from "./FichaPersonaje.vue";
 import type { FichaReferencia } from "./fichas.ts";
-import { atraparFoco } from "./foco.ts";
-import { fechaHoyIso, formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
+import { fechaHoyIso, formatearDuracion, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import PanelJugador from "./PanelJugador.vue";
@@ -106,7 +127,6 @@ import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
 export { RETRATO_PERSONAJE, RETRATO_RIVAL };
 
 type Vista = "inicio" | "configuracion" | "juego" | "progreso" | "academia";
-type Confirmacion = "nueva" | "abandono" | null;
 
 interface CapturaVista {
   readonly clave: string;
@@ -137,12 +157,6 @@ const CLAVES_ESTADO_RESULTADO: Readonly<Record<Resultado, ClaveTexto>> = {
   victoria: "juego.victoria",
   derrota: "juego.derrota",
   tablas: "juego.tablas",
-};
-
-const CLAVES_ANUNCIO_RESULTADO: Readonly<Record<Resultado, ClaveTexto>> = {
-  victoria: "anuncio.victoria",
-  derrota: "anuncio.derrota",
-  tablas: "anuncio.tablas",
 };
 
 const CLAVES_RESULTADO_VISTA: Readonly<
@@ -271,7 +285,6 @@ export default defineComponent({
       confirmacion: null as Confirmacion,
       fichaAbierta: null as FichaReferencia | null,
       fichaEnCierre: false,
-      focoFichaPrevio: null as HTMLElement | null,
       hoy: "",
       ahoraMs: 0,
       inicioMs: 0,
@@ -282,11 +295,11 @@ export default defineComponent({
       gestor: null as GestorIa | null,
       reproductor: null as ReproductorSonido | null,
       cargandoEstado: true,
-      focoPrevio: null as HTMLElement | null,
       solicitudMaquina: 0,
       solicitudSugerencia: 0,
       escenas: null as GestorEscenas | null,
       detenerTemaSistema: null as (() => void) | null,
+      foco: markRaw(new ControlFoco()),
     };
   },
   computed: {
@@ -413,7 +426,7 @@ export default defineComponent({
       return this.vista === "inicio" || this.vista === "configuracion";
     },
     fichaModalAbierta(): boolean {
-      return this.fichaAbierta !== null || this.fichaEnCierre;
+      return fichaModalAbierta(this);
     },
     puedeJugar(): boolean {
       return (
@@ -463,11 +476,8 @@ export default defineComponent({
       if (this.pensando || esTurnoMaquina(partida)) return this.texto("juego.turnoMaquina");
       return this.texto("juego.turnoTu");
     },
-    modal(): "logro" | "resultado" | "confirmacion" | null {
-      if (this.vista !== "juego") return null;
-      if (this.logroActual) return "logro";
-      if (this.resultadoAbierto) return "resultado";
-      return this.confirmacion ? "confirmacion" : null;
+    modal(): Modal {
+      return modalAbierto(this.vista, this);
     },
     confirmacionVista(): (typeof VISTA_CONFIRMACION)[Exclude<Confirmacion, null>] {
       return VISTA_CONFIRMACION[this.confirmacion ?? "nueva"];
@@ -634,41 +644,18 @@ export default defineComponent({
   watch: {
     modal: {
       flush: "post",
-      handler(tipo: string | null, anterior: string | null) {
-        const sobreFicha = tipo !== null && this.fichaModalAbierta;
-        if (sobreFicha) {
-          this.fichaAbierta = null;
-          this.fichaEnCierre = false;
-        }
+      handler(tipo: Modal, anterior: Modal) {
+        const sobreFicha = prepararModal(this, tipo);
         if (tipo !== null && anterior === null) {
-          if (sobreFicha) {
-            this.focoPrevio = this.focoFichaPrevio;
-            this.focoFichaPrevio = null;
-          } else {
-            const activo = document.activeElement;
-            this.focoPrevio = activo instanceof HTMLElement ? markRaw(activo) : null;
-          }
+          if (sobreFicha) this.foco.alAbrirModalSobreFicha();
+          else this.foco.recordarActivo();
         }
         if (tipo === null && anterior !== null) {
           this.dispararResplandor();
-          const previo = this.focoPrevio;
-          this.focoPrevio = null;
-          if (previo instanceof HTMLElement && previo.isConnected) previo.focus();
+          this.foco.alCerrarModal();
           return;
         }
-        if (tipo === "confirmacion") {
-          const destino = this.$refs.cancelarConfirmacion;
-          if (destino instanceof HTMLElement) destino.focus();
-          return;
-        }
-        const nombre =
-          tipo === "resultado"
-            ? "dialogoResultado"
-            : tipo === "logro"
-              ? "dialogoLogro"
-              : "dialogoConfirmacion";
-        const destino = this.$refs[nombre];
-        if (destino instanceof HTMLElement) destino.focus();
+        enfocarDialogo(tipo, this.$refs);
       },
     },
     fichaAbierta(nueva: FichaReferencia | null) {
@@ -866,12 +853,8 @@ export default defineComponent({
       this.nivel = nivel;
     },
     abrirFicha(ficha: FichaReferencia): void {
-      if (!this.fichaModalAbierta) {
-        const activo = document.activeElement;
-        this.focoFichaPrevio = activo instanceof HTMLElement ? markRaw(activo) : null;
-      }
-      this.fichaEnCierre = false;
-      this.fichaAbierta = ficha;
+      if (!this.fichaModalAbierta) this.foco.recordarFicha();
+      abrirFichaEnEstado(this, ficha);
     },
     abrirFichaPersonaje(personaje: PersonajeHumano): void {
       this.abrirFicha({ tipo: "personaje", id: personaje });
@@ -881,27 +864,25 @@ export default defineComponent({
     },
     cerrarFicha(): void {
       if (this.fichaAbierta === null) return;
-      this.fichaAbierta = null;
+      cerrarFichaEnEstado(this);
     },
     alIniciarSalidaFicha(): void {
-      if (this.fichaAbierta === null && this.modal === null) this.fichaEnCierre = true;
+      iniciarSalidaFicha(this, this.modal);
     },
     alTerminarSalidaFicha(): void {
-      this.fichaEnCierre = false;
+      terminarSalidaFicha(this);
       void this.$nextTick().then(() => this.restaurarFocoFicha());
     },
     restaurarFocoFicha(): void {
       if (this.modal !== null || this.fichaModalAbierta) return;
-      const previo = this.focoFichaPrevio;
-      this.focoFichaPrevio = null;
-      if (previo instanceof HTMLElement && previo.isConnected) previo.focus();
+      this.foco.alCerrarFicha();
     },
     elegirFicha(): void {
       const ficha = this.fichaAbierta;
       if (!ficha) return;
       if (ficha.tipo === "personaje") this.seleccionarPersonaje(ficha.id);
       else this.seleccionarNivel(ficha.id);
-      this.fichaAbierta = null;
+      cerrarFichaEnEstado(this);
     },
     abrirJuego(): void {
       if (this.partida && !partidaTerminada(this.partida)) {
@@ -926,12 +907,7 @@ export default defineComponent({
       return idPartidaConRonda(base, ronda);
     },
     limpiarModales(): void {
-      this.fichaAbierta = null;
-      this.fichaEnCierre = false;
-      this.confirmacion = null;
-      this.resultadoAbierto = false;
-      this.logroActual = null;
-      this.logrosPendientes = [];
+      limpiarEstadoModales(this);
     },
     activarTableroPartida(partida: Partida): void {
       this.partida = partida;
@@ -992,15 +968,8 @@ export default defineComponent({
       this.mensajeAyuda = "";
       this.sugerencia = null;
       this.errorMaquina = false;
-      const notacion = notacionMovimiento(movimiento);
       this.reproducir(estaEnJaque(siguiente.estado) ? "jaque" : capturada ? "captura" : "jugada");
-      this.anuncio = this.texto("anuncio.jugada", { jugada: notacion });
-      if (capturada) {
-        this.anuncio += ` ${this.texto("anuncio.captura", { casilla: nombreCasilla(movimiento.hasta) })}`;
-      }
-      if (estaEnJaque(siguiente.estado)) {
-        this.anuncio += ` ${this.texto(siguiente.estado.turno === siguiente.colorHumano ? "anuncio.jaque" : "anuncio.jaqueMaquina")}`;
-      }
+      this.anuncio = anuncioJugadaHumana(siguiente, movimiento, capturada !== null);
       this.persistirPartida();
       if (partidaTerminada(siguiente)) {
         this.finalizarPartida();
@@ -1017,7 +986,7 @@ export default defineComponent({
       this.pensando = true;
       this.errorMaquina = false;
       this.mensajeAyuda = "";
-      this.anuncio = this.texto("anuncio.turnoMaquina");
+      this.anuncio = anuncioTurno(partida);
       this.solicitudMaquina += 1;
       const solicitud = this.solicitudMaquina;
       const identidad = partida.id;
@@ -1041,7 +1010,7 @@ export default defineComponent({
         this.pensando = false;
         if (esTurnoMaquina(actual)) {
           this.errorMaquina = true;
-          this.anuncio = this.texto("anuncio.errorIa");
+          this.anuncio = anuncioErrorIa();
         }
         return;
       }
@@ -1050,7 +1019,7 @@ export default defineComponent({
       if (nueva === actual) {
         if (esTurnoMaquina(actual)) {
           this.errorMaquina = true;
-          this.anuncio = this.texto("anuncio.errorIa");
+          this.anuncio = anuncioErrorIa();
         }
         return;
       }
@@ -1060,7 +1029,7 @@ export default defineComponent({
       const capturada = ultimo ? (actual.estado.tablero[ultimo.hasta] ?? null) : null;
       this.reproducir(estaEnJaque(nueva.estado) ? "jaque" : capturada ? "captura" : "maquina");
       if (ultimo) {
-        this.anuncio = this.texto("anuncio.jugadaMaquina", { jugada: notacionMovimiento(ultimo) });
+        this.anuncio = anuncioJugadaMaquina(ultimo);
       }
       this.persistirPartida();
       if (partidaTerminada(nueva)) {
@@ -1108,11 +1077,11 @@ export default defineComponent({
         this.partida = registrarSugerencia(actual);
         this.sugerencia = resultado.movimiento;
         this.mensajeAyuda = this.texto("juego.ayudaSugerencia", { jugada: notacion });
-        this.anuncio = this.texto("anuncio.sugerencia", { jugada: notacion });
+        this.anuncio = anuncioSugerencia(resultado.movimiento);
         this.persistirPartida();
       } else {
         this.mensajeAyuda = this.texto("juego.ayudaSinSugerencia");
-        this.anuncio = this.texto("anuncio.sinSugerencia");
+        this.anuncio = anuncioSugerencia(null);
       }
     },
     pedirAviso(): void {
@@ -1133,7 +1102,7 @@ export default defineComponent({
         mensaje = this.texto("juego.ayudaSinAviso");
       }
       this.mensajeAyuda = mensaje;
-      this.anuncio = this.texto("anuncio.aviso", { texto: mensaje });
+      this.anuncio = anuncioAviso(mensaje);
       this.persistirPartida();
     },
     deshacer(): void {
@@ -1233,8 +1202,8 @@ export default defineComponent({
       this.logrosPendientes = [...desbloqueados];
       this.resplandorPendiente = [...desbloqueados];
       const resultado = resultadoPartida(partida);
+      this.anuncio = anuncioResultado(partida);
       if (resultado === "victoria") {
-        this.anuncio = this.texto("anuncio.victoria");
         this.reproducir("victoria");
         this.celebracionVictoria = true;
         if (this.temporizadorCelebracion !== null) {
@@ -1245,13 +1214,8 @@ export default defineComponent({
           this.celebracionVictoria = false;
         }, DURACION_CELEBRACION_MS);
       } else if (resultado === "derrota") {
-        this.anuncio = this.texto("anuncio.derrota");
         this.reproducir("derrota");
       } else {
-        const motivo = motivoTerminacion(partida);
-        this.anuncio = this.texto("anuncio.tablas", {
-          motivo: motivo ? this.texto(`motivo.${motivo}` as ClaveTexto) : "",
-        });
         this.reproducir("tablas");
       }
       if (this.logrosPendientes.length > 0) {
@@ -1356,29 +1320,7 @@ export default defineComponent({
       this.reproductor?.reproducir(evento);
     },
     anunciarTurno(): void {
-      const partida = this.partida;
-      if (!partida) {
-        this.anuncio = "";
-        return;
-      }
-      if (partidaTerminada(partida)) {
-        const resultado = resultadoPartida(partida);
-        const motivo = motivoTerminacion(partida);
-        this.anuncio = this.texto(
-          CLAVES_ANUNCIO_RESULTADO[resultado ?? "tablas"],
-          resultado === "tablas"
-            ? { motivo: motivo ? this.texto(`motivo.${motivo}` as ClaveTexto) : "" }
-            : undefined,
-        );
-        return;
-      }
-      if (esTurnoMaquina(partida)) {
-        this.anuncio = this.texto("anuncio.turnoMaquina");
-        return;
-      }
-      this.anuncio = this.texto("anuncio.turnoTu", {
-        bando: this.texto(partida.colorHumano === "blancas" ? "pieza.bando.blancas" : "pieza.bando.negras"),
-      });
+      this.anuncio = anuncioTurno(this.partida);
     },
     iniciarReloj(): void {
       this.detenerReloj();
@@ -1407,8 +1349,7 @@ export default defineComponent({
       this.solicitudSugerencia += 1;
     },
     alPulsarDialogo(evento: KeyboardEvent): void {
-      const dialogo = evento.currentTarget instanceof HTMLElement ? evento.currentTarget : null;
-      if (dialogo) atraparFoco(dialogo, evento);
+      atraparFocoEnEvento(evento);
     },
     persistirPreferencias(): void {
       if (!this.almacen) return;
