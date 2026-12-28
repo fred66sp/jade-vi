@@ -18,6 +18,7 @@ import type { Apariencia, Preferencias } from "../persistencia/index.ts";
 import { imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
 import { RITMO_CONFIGURACION, type RitmoDemo } from "./demo-tablero.ts";
+import type { FichaReferencia } from "./fichas.ts";
 import { vRevelar } from "./revelar.ts";
 import TableroDemo from "./TableroDemo.vue";
 import { type ClaveTexto, t } from "./textos.ts";
@@ -85,6 +86,8 @@ export default defineComponent({
     cambiar: (cambio: Partial<Preferencias>): boolean =>
       typeof cambio === "object" && cambio !== null && Object.keys(cambio).length > 0,
     empezar: (): boolean => true,
+    "abrir-ficha": (ficha: FichaReferencia): boolean =>
+      (ficha.tipo === "personaje" || ficha.tipo === "rival") && typeof ficha.id === "string",
   },
   computed: {
     variantes(): readonly VarianteVista[] {
@@ -181,6 +184,12 @@ export default defineComponent({
     },
     empezar(): void {
       this.$emit("empezar");
+    },
+    abrirFichaPersonaje(personaje: PersonajeHumano): void {
+      this.$emit("abrir-ficha", { tipo: "personaje", id: personaje });
+    },
+    abrirFichaRival(nivel: NivelIa): void {
+      this.$emit("abrir-ficha", { tipo: "rival", id: nivel });
     },
   },
 });
@@ -317,21 +326,17 @@ export default defineComponent({
       <fieldset class="seccion panel personalidades">
         <legend class="etiqueta">{{ t("config.personaje") }}</legend>
         <div v-revelar.grupo class="rejilla retratos">
-          <label
+          <button
             v-for="personaje in personajes"
             :key="personaje.id"
             class="tarjeta retrato-tarjeta"
             :class="{ seleccionada: preferencias.personaje === personaje.id }"
             :data-personaje="personaje.id"
+            type="button"
+            :aria-pressed="preferencias.personaje === personaje.id"
+            aria-haspopup="dialog"
+            @click="abrirFichaPersonaje(personaje.id)"
           >
-            <input
-              class="control"
-              type="radio"
-              name="personaje"
-              :value="personaje.id"
-              :checked="preferencias.personaje === personaje.id"
-              @change="emitir({ personaje: personaje.id })"
-            >
             <span class="retrato-marco">
               <img
                 class="retrato-opcion"
@@ -350,28 +355,24 @@ export default defineComponent({
             <span v-if="preferencias.personaje === personaje.id" class="sr-only">
               {{ t("inicio.seleccionado") }}
             </span>
-          </label>
+          </button>
         </div>
       </fieldset>
 
       <fieldset class="seccion panel adversarios">
         <legend class="etiqueta">{{ t("config.nivel") }}</legend>
         <div v-revelar.grupo class="rejilla retratos">
-          <label
+          <button
             v-for="nivel in niveles"
             :key="nivel.id"
             class="tarjeta retrato-tarjeta"
             :class="{ seleccionada: preferencias.nivel === nivel.id }"
             :data-nivel="nivel.id"
+            type="button"
+            :aria-pressed="preferencias.nivel === nivel.id"
+            aria-haspopup="dialog"
+            @click="abrirFichaRival(nivel.id)"
           >
-            <input
-              class="control"
-              type="radio"
-              name="nivel"
-              :value="nivel.id"
-              :checked="preferencias.nivel === nivel.id"
-              @change="emitir({ nivel: nivel.id })"
-            >
             <span class="retrato-marco">
               <img
                 class="retrato-opcion"
@@ -389,7 +390,7 @@ export default defineComponent({
             <span v-if="preferencias.nivel === nivel.id" class="sr-only">
               {{ t("inicio.seleccionado") }}
             </span>
-          </label>
+          </button>
         </div>
       </fieldset>
 
@@ -468,14 +469,22 @@ export default defineComponent({
 
       <div class="previa-personajes">
         <figure class="previa-personaje previa-humano">
-          <img
-            class="previa-retrato"
-            :src="personajeElegido.retrato"
-            :alt="t('retrato.personaje', { personaje: personajeElegido.nombre })"
-            width="434"
-            height="362"
-            decoding="async"
+          <button
+            class="previa-retrato-boton"
+            type="button"
+            :aria-label="t('ficha.abrir', { personaje: personajeElegido.nombre })"
+            aria-haspopup="dialog"
+            @click="abrirFichaPersonaje(personajeElegido.id)"
           >
+            <img
+              class="previa-retrato"
+              :src="personajeElegido.retrato"
+              :alt="t('retrato.personaje', { personaje: personajeElegido.nombre })"
+              width="434"
+              height="362"
+              decoding="async"
+            >
+          </button>
           <figcaption class="previa-texto">
             <strong class="previa-nombre">{{ personajeElegido.nombre }}</strong>
             <span class="previa-desc">{{ personajeElegido.previa }}</span>
@@ -483,14 +492,22 @@ export default defineComponent({
         </figure>
 
         <figure class="previa-personaje previa-rival">
-          <img
-            class="previa-retrato"
-            :src="rivalElegido.retrato"
-            :alt="t('retrato.rival', { rival: rivalElegido.nombre })"
-            width="434"
-            height="362"
-            decoding="async"
+          <button
+            class="previa-retrato-boton"
+            type="button"
+            :aria-label="t('ficha.abrir', { personaje: rivalElegido.nombre })"
+            aria-haspopup="dialog"
+            @click="abrirFichaRival(rivalElegido.id)"
           >
+            <img
+              class="previa-retrato"
+              :src="rivalElegido.retrato"
+              :alt="t('retrato.rival', { rival: rivalElegido.nombre })"
+              width="434"
+              height="362"
+              decoding="async"
+            >
+          </button>
           <figcaption class="previa-texto">
             <strong class="previa-nombre">{{ rivalElegido.nombre }}</strong>
             <span class="chip previa-nivel">{{ t(`nivel.${rivalElegido.id}` as ClaveTexto) }}</span>
@@ -829,6 +846,12 @@ export default defineComponent({
   text-align: center;
 }
 
+.seccion .retrato-tarjeta:focus-visible {
+  outline: 3px solid var(--panel-oro);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
 .retrato-marco {
   position: relative;
   display: block;
@@ -1091,6 +1114,20 @@ export default defineComponent({
   --panel-texto: #fbf0dd;
   --panel-texto-suave: #f0d9be;
   --panel-oro: #f3d89a;
+}
+
+.previa-retrato-boton {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--jv-radius-s);
+  background: none;
+  line-height: 0;
+}
+
+.previa-retrato-boton:focus-visible {
+  outline: 3px solid var(--panel-oro);
+  outline-offset: 3px;
 }
 
 .previa-retrato {

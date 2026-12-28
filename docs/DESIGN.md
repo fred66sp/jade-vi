@@ -39,7 +39,17 @@ a «Capturas al adversario» y «Capturas al desafiante», elimina los iconos de
 botonera, dota a la Crónica de separador ornamental y altura equilibrada con la
 columna derecha, amplía la vitrina al 74 % del conjunto de tres columnas
 (máximo 930 px) y extiende el escenario ambiental con un fundido más tardío.
-La
+Las fichas narrativas de personajes y adversarios (`FichaPersonaje.vue`) abren
+un único diálogo accesible desde Inicio, Configuración y el duelo, con diez
+ilustraciones de cuerpo entero cargadas bajo demanda; en Inicio y Configuración
+la selección se confirma solo desde la ficha y en partida la ficha es
+informativa. El refinamiento imperial del modal lo ajusta al boceto de la
+Emperatriz: reparto 50/50, doble borde dorado con radio reducido, cierre
+centrado, fondo de retrato jade para personalidades o cinabrio para adversarios,
+contenido y cita sin cartelas, dificultad sin cápsula, botón imperial de duelo y
+transición de entrada y salida accesible. El PO confirmó que había revisado las
+fichas y dio su visto bueno; compartió una captura de El Erudito en modo oscuro
+de escritorio. El agente no tomó capturas propias. La
 tipografía de titulares incorpora Takashi Japan Demo para uso no comercial, con
 KoHo como respaldo de los glifos ausentes de la demo. La
 verificación visual de estas vistas en Chromium headless está registrada en
@@ -336,11 +346,19 @@ mientras que la aceptación visual del PO queda pendiente.
   de tres partidas.».
 - **Personajes y adversarios**: paneles de jade y cinabrio con los diez
   retratos existentes (434 × 362, `img.retrato-opcion`, `alt` originales) en
-  tarjetas uniformes; la selección combina marco dorado, distintivo ◆ y texto
-  accesible «Seleccionado». Las tarjetas de personaje muestran solo retrato y
-  nombre; las de adversario añaden su nivel de dificultad visible. La
-  previsualización muestra el personaje con `personaje.<id>.previa` y el
-  adversario con `nivel.<id>.desc`.
+  tarjetas uniformes convertidas en `<button type="button">` con `aria-pressed`,
+  `aria-haspopup="dialog"` y foco visible que abren la ficha narrativa en lugar
+  de cambiar la selección; se eliminan los radios `input[name=personaje]` e
+  `input[name=nivel]`. La selección solo se confirma desde el modal con
+  «Elegir personaje» o «Elegir adversario» (`inicio.personalidadAccion`,
+  `inicio.adversariosAccion`), y cerrar la ficha no la modifica. La selección
+  visible combina marco dorado, distintivo ◆ y texto accesible «Seleccionado».
+  Las tarjetas de personaje muestran solo retrato y nombre; las de adversario
+  añaden su nivel de dificultad visible. La previsualización muestra el
+  personaje con `personaje.<id>.previa` y el adversario con
+  `nivel.<id>.desc`, y sus retratos son botones (`previa-retrato-boton`,
+  `aria-haspopup="dialog"`) que abren la ficha correspondiente sin cambiar la
+  selección.
 - **«Tu duelo»** (`fieldset.seccion.panel.resumen` con `<legend>Tu duelo</legend>`,
   clave `config.duelo`): panel `fieldset` como el resto de paneles; retratos
   enfrentados de jade (jugador) y cinabrio (adversario) sin sello central; un
@@ -376,7 +394,8 @@ mientras que la aceptación visual del PO queda pendiente.
   gráficos nuevos (se retira `esquina.svg` de los paneles); los ornamentos
   disponibles sin consumo (`cartela`, `dragon`, `borla`, `ondas`, `bambu`, `oro`)
   no se usan.
-- Implementado en `PreparacionPartida.vue`, `CabeceraSeccion.vue`, `App.vue`
+- Implementado en `PreparacionPartida.vue`, `FichaPersonaje.vue`, `fichas.ts`,
+  `CabeceraSeccion.vue`, `App.vue`
   (sección de Configuración ya sin los modificadores `.vistas-configuracion` y
   `.pie-configuracion`), `Academia.vue`, `VistaProgreso.vue`, `arte.ts`
   (`MEDALLON_CABECERA`) y `textos.ts` (`config.duelo`, `config.empezar`,
@@ -455,7 +474,12 @@ mientras que la aceptación visual del PO queda pendiente.
   movimientos, indicador de turno ni texto de color; Desafiante en jade y
   Adversario en cinabrio con
   texturas de panel, borde dorado reforzado, doble filete y esquinas
-  ornamentales de 36 px. Bajo cada contrincante hay una bandeja independiente de
+  ornamentales de 36 px. El medallón de cada contrincante es un `<button>`
+  (`.retrato-marco.retrato-boton`, `aria-label` «Abrir ficha de {personaje}»,
+  `aria-haspopup="dialog"`) que abre la ficha narrativa informativa sin cambiar
+  la partida ni ofrecer acción de selección; mientras la ficha está abierta, el
+  tablero, las ayudas, Deshacer y las acciones de partida quedan bloqueados.
+  Bajo cada contrincante hay una bandeja independiente de
   capturas —«Capturas al adversario» a la izquierda y «Capturas al desafiante» a
   la derecha— con las piezas reales del tablero, agrupación con contador, altura
   fija (92 px escritorio, 90 px móvil), estado vacío y texto accesible; los
@@ -549,9 +573,12 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   cinco personalidades humanas; el derecho, en laca cinabrio con el mismo
   tratamiento ornamental, reúne los cinco adversarios y su nivel. Ambos
   reutilizan los retratos, catálogos y estado de selección existentes, muestran
-  la selección con borde, sello y `aria-pressed`, y sus acciones conducen a
-  Configuración sin duplicar estado. En pantallas pequeñas se apilan y los
-  retratos pasan a dos columnas o a una columna centrada cuando hace falta.
+  la selección con borde, sello y `aria-pressed`, y al pulsar un retrato o
+  tarjeta abren la ficha narrativa (`aria-haspopup="dialog"`) donde «Elegir
+  personaje» o «Elegir adversario» confirma la selección sin duplicar estado;
+  cerrar la ficha no cambia la selección y las acciones de pie conducen a
+  Configuración. En pantallas pequeñas se apilan y los retratos pasan a dos
+  columnas o a una columna centrada cuando hace falta.
 - **«Biblioteca Imperial»**: bloque editorial con antetítulo «Academia de
   Estrategia · La Biblioteca Imperial», titular «El conocimiento afina el
   cálculo.», descripción y botón «Entrar en la Academia». La escena
@@ -615,6 +642,14 @@ El arte servido y optimizado que consume la interfaz está en
 - `retratos/<nombre>.webp`: los cinco retratos de `PERSONAJES_HUMANOS` y los
   cinco de `NIVELES_IA` (`aprendiz`, `erudito`, `general`, `emperador`,
   `emperatriz`).
+- `fichas-personajes/<nombre>.webp` (`estratega`, `ingeniera`, `profesor`,
+  `aristocrata`, `capitan`, `aprendiz`, `erudito`, `general`, `emperador`,
+  `emperatriz`): diez ilustraciones de cuerpo entero de 1024 × 1536 px con alfa,
+  servidas para las fichas narrativas y cargadas solo al abrir la ficha; los
+  retratos existentes no se modifican.
+- `cerrar.webp` (128 × 128, WebP con alfa): icono ilustrado del botón de cierre
+  del modal de fichas; reutiliza además `duelo/esquina-imperial.svg` y
+  `ornamentos/separador.webp`.
 - `academia-tablero-y-piezas.webp`, `academia-desarrollo-y-centro.webp`,
   `academia-jaque-y-jaque-mate.webp`, `academia-promocion-y-finales.webp`,
   `academia-ataque-doble.webp`, `academia-clavadas-y-enfiladas.webp`,
@@ -643,7 +678,7 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v15`, precarga de las fuentes locales Niramit y KoHo,
+  Jade VI, caché `jade-vi-v16`, precarga de las fuentes locales Niramit y KoHo,
   el emblema, la escena de portada día/noche, los cinco paisajes, las ocho
   escenas, los tres accesos ilustrados, las dos mitades del pie, las doce
   piezas, los diez retratos originales, los diez retratos medallón
@@ -662,7 +697,10 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   WebP nuevos de `menu/` al precache (los cuatro reutilizados ya estaban en
   `FIJOS`) y eleva la caché a `jade-vi-v14`; `jv-61` añade las cuatro portadas
   y las cuatro capitulares nuevas de Academia al precache y eleva la caché a
-  `jade-vi-v15`.
+  `jade-vi-v15`; `jv-62` renueva las escenas diurnas y eleva la caché a
+  `jade-vi-v16`. Las diez ilustraciones de `fichas-personajes/` y el icono de
+  cierre `cerrar.webp` no se precargan: se solicitan al abrir la ficha y el
+  service worker los guarda en la caché bajo demanda.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -863,6 +901,124 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   de [`verificacion.md`](verificacion.md); la verificación en navegador no se
   ejecutó y la aceptación visual del PO queda pendiente.
 
+### 5.10 Fichas narrativas de personajes y adversarios
+
+- **Componente único**: `FichaPersonaje.vue` es un diálogo modal reutilizable
+  para las diez fichas, montado por `App.vue` en una `<Transition name="ficha-modal" appear>`
+  a partir de `fichaAbierta` (`FichaReferencia`: `{ tipo: "personaje" | "rival", id }`),
+  con `contenidoFicha` de `fichas.ts` como composición única: nombre y nivel
+  reales de `textos.ts` (`personaje.<id>`, `rival.<id>`, `nivel.<id>`), subtítulo,
+  historia, cita e ilustración. No crea rutas ni pantallas nuevas; las
+  personalidades y adversarios se abren desde Inicio, Configuración y el duelo.
+- **Contenido**: nombre centrado con Takashi Japan y degradado de titular
+  (`--jv-title-gradient`, color de respaldo `--jv-gold`), subtítulo centrado en
+  KoHo itálico dorado y **dificultad sin cápsula** solo en adversarios
+  (`p.ficha-dificultad` sin borde, fondo ni clase `chip`, tipografía mono en
+  mayúsculas, oro `--jv-gold`, `letter-spacing: 28%` y texto centrado; las cinco
+  personalidades no muestran dificultad). La biografía va en Niramit con
+  `--jv-text`, alineación izquierda y sin tarjeta. La **cita** es un
+  `blockquote.ficha-cita` sin cartela: sin borde, radio, fondo ni sombra
+  (`padding: 0`, `background: none`), con KoHo itálico dorado, peso 600,
+  centrada, comillas angulares y `text-wrap: balance`. No añade estadísticas,
+  insignias, poderes ni textos redundantes; el motor, los niveles, las ayudas y
+  el tiempo de partida no cambian.
+- **Selección**: en Inicio y Configuración la ficha muestra la acción explícita
+  «Elegir personaje» o «Elegir adversario» (`puedeElegirFicha`); emitir `elegir`
+  aplica `seleccionarPersonaje` o `seleccionarNivel` y cierra. Cerrar la ficha
+  por botón, Escape o pulsación exterior no cambia la selección. En el duelo
+  (`puedeElegir` falso) la ficha es solo informativa y no ofrece acción.
+- **Marco y ornamentos**: el diálogo tiene **doble borde dorado** —borde
+  exterior de 2 px en `color-mix` de `--jv-gold` y `--jv-border`, y pseudo
+  elemento `::after` con filete interior de 2 px en `--jv-gold`/`--jv-gold-bright`
+  insertado 4 px y sombra de laca—, radio reducido `--jv-radius-m` (interior
+  `calc(var(--jv-radius-m) - 3px)`) y cuatro esquinas `.ficha-esquina` con el SVG
+  existente `duelo/esquina-imperial.svg` girado en cada vértice
+  (`clamp(38px, 4.4vw, 56px)`, `aria-hidden="true"`). El separador existente
+  `ornamentos/separador.webp` (`img.ficha-separador`, `width: min(200px, 60%)`,
+  centrado, `alt=""`, `aria-hidden="true"`) se intercala entre la dificultad y la
+  biografía y, cuando la ficha es selectiva, otra vez antes del botón de acción.
+  El **cierre está centrado en el borde superior**: botón circular `.ficha-cerrar`
+  de 46 × 46 px (mínimo 44 px), `top: -23px`, `left: 50%` y
+  `translateX(-50%)`, borde dorado, fondo de laca y el icono ilustrado
+  `cerrar.webp` (`img.ficha-cerrar-icono`, 128 × 128, `alt=""`,
+  `aria-hidden="true"`); conserva `aria-label` «Cerrar ficha de {personaje}»,
+  hover con `scale(1.06)` y foco visible. La ilustración reutiliza
+  `duelo/esquina-imperial.svg` y `ornamentos/separador.webp` sin duplicar
+  ficheros.
+- **Composición, texturas y temas**: en escritorio (más de 760 px) el diálogo
+  mide hasta 1040 px de ancho, `max-height: min(calc(100dvh - 3.5rem), 820px)` y
+  `overflow: visible` para que asome el cierre centrado; la capa reserva
+  `padding: max(1.75rem, 2.4vw) clamp(0.5rem, 2.4vw, 1.5rem)`. El scroll interno
+  vive en `.ficha-cuerpo` (`max-height: inherit; overflow-y: auto;
+  overscroll-behavior: contain`), con **reparto 50/50**
+  `grid-template-columns: repeat(2, minmax(0, 1fr))`. La ilustración de la
+  izquierda se muestra completa con `object-fit: contain`, `width: 100%` y
+  `max-height: min(86dvh, 760px)`, sin filtros ni variantes por tema, separada
+  por un filete dorado vertical. El fondo de la ilustración de **personalidades**
+  es verde jade con textura `--jv-textura-panel-jade`, degradado
+  `--jv-jade-panel-1` a `--jv-jade-panel-3` y resplandor dorado; el de
+  **adversarios** (`.ficha-dialogo-rival`) es cinabrio rojo con textura
+  `--jv-textura-panel-cinabrio`, degradado `#742821`, `#521814` y `#2a0907` y
+  resplandor dorado `#f3d89a`. El contenido de la derecha tiene fondo de
+  gradiente vertical `--jv-surface`/`--jv-paper-1`, padding
+  `clamp(1rem, 2.4vw, 1.85rem)` con padding superior
+  `clamp(2.6rem, 4.6vw, 3.4rem)` para librar el cierre, y **sin cartelas** en
+  biografía ni cita. Ambos temas comparten las mismas ilustraciones transparentes
+  y las texturas de panel se adaptan a la paleta claro/oscuro; la referencia de
+  composición fue el boceto `docs/Perfil de la Emperatriz Jade VI.png`, material
+  local cuyo descarte autorizó el PO; su ruta se cita como referencia histórica y
+  no forma parte del repositorio.
+- **Botón imperial de duelo**: la acción selectiva
+  `.ficha-elegir.boton.primario` usa el material `--jv-boton-jade` con
+  `border-image` (`slice 20 fill`, borde 12 px, `border-radius: 0`, sin fondo ni
+  sombra), texto marfil `#f8f1df` en Niramit 1 rem/700, ancho máximo 360 px y
+  alto mínimo 52 px, centrada bajo el separador; conserva hover
+  (`brightness`/`translateY(-1px)`), pulsación y foco visible de 3 px con
+  `--jv-jade-panel-gold`. En el duelo no se muestra.
+- **Materiales versionados y fuentes de entrega**: el contenido narrativo vivo
+  está en `src/interfaz/textos.ts`; las ilustraciones servidas, en
+  `public/art/jade-vi/fichas-personajes/*.webp` y
+  `public/art/jade-vi/cerrar.webp`; y el PNG original preservado del icono de
+  cierre, en `docs/art-originals/fichas-personajes/cerrar.png`. El PO autorizó
+  descartar las fuentes locales de esta entrega:
+  `docs/jade-vi-fichas-personajes.zip`, `docs/Jade-VI-Fichas-y-prompt.md`,
+  `docs/cerrar.webp` (idéntico al servido) y el boceto
+  `docs/Perfil de la Emperatriz Jade VI.png`. No forman parte del repositorio; sus
+  rutas, la comprobación de identidad y la referencia de composición se citan
+  solo como procedencia histórica.
+- **Carga bajo demanda**: la ilustración de la ficha (`width="1024"
+  height="1536"`, `decoding="async"`) solo se monta al abrir la ficha; las diez
+  ilustraciones no se precargan al iniciar la aplicación ni se añaden al
+  precache del service worker. El service worker cachea la ilustración y el
+  icono de cierre bajo demanda al solicitarlos.
+- **Accesibilidad**: `role="dialog"`, `aria-modal="true"`, `aria-labelledby` al
+  nombre y `aria-describedby` al subtítulo; el foco inicial va al diálogo
+  (`tabindex="-1"`), Tab y Mayús+Tab quedan confinados a los controles del
+  diálogo, Escape, el botón visible de cierre y la pulsación sobre `.ficha-capa`
+  cierran. Mientras la ficha está abierta o en salida (`fichaModalAbierta`),
+  `App.vue` aplica `inert` a cabecera, navegación, `<main>`, `.arena` y pie, y
+  desactiva las acciones de juego (`puedeJugar`, deshacer y sugerencia); abrir
+  otro modal o cambiar de vista cierra la ficha. El botón de cierre tiene
+  `aria-label` «Cerrar ficha de {personaje}»; las esquinas, los separadores y
+  el icono de cierre son decorativos con `aria-hidden="true"`; los botones de
+  retrato tienen `aria-haspopup="dialog"` o `aria-label` «Abrir ficha de
+  {personaje}». El foco vuelve al elemento de origen tras terminar la salida
+  (`restaurarFoco=false` en el componente y restauración en `App.vue` al
+  completar la transición o al desmontar sin cierre animado). El botón de cierre
+  conserva foco visible de 3 px con `--jv-focus` y el botón de acción con
+  `--jv-jade-panel-gold`.
+- **Movimiento**: la `<Transition name="ficha-modal" appear>` de `App.vue`
+  activa la entrada y la salida del velo y del diálogo solo cuando no hay otro
+  modal (`:css="modal === null"`). La entrada dura `var(--jv-dur-entrada)` con
+  `ficha-velo` y `ficha-entrada` (desplazamiento de 8 px y escala 0,99); la
+  salida dura `calc(var(--jv-dur-entrada) * 0.7)` con `ficha-velo-salida` y
+  `ficha-salida` (desplazamiento de 4 px y escala 0,99), con
+  `pointer-events: none` durante la salida; `@before-leave` y `@after-leave`
+  coordinan el estado `fichaEnCierre` y la restauración del foco. Con
+  `prefers-reduced-motion: reduce` se anulan las animaciones y transiciones del
+  velo, el diálogo, el botón de cierre y el botón de acción. El diseño adaptable
+  se describe en la sección 7.
+
 ## 6. Movimiento
 
 - El cambio entre secciones principales usa
@@ -1009,6 +1165,17 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   rejilla 2×2 en escritorio y una columna hasta 460 px; el panel «Tu duelo» es
   sticky solo con `min-width: 981px` y `min-height: 860px`; sin desbordamiento
   horizontal en 1440, 1024, 768, 390 y 320 px en ambos temas.
+- Las fichas (`FichaPersonaje.vue`) se adaptan a 760 px o menos: la capa reserva
+  `1.75rem` arriba para el cierre centrado, `.ficha-cuerpo` pasa a una columna
+  (`minmax(0, 1fr)`), la ilustración queda arriba con
+  `max-height: min(38dvh, 340px)`, padding superior `1.75rem` y borde inferior,
+  el contenido se apila debajo con scroll interno de `.ficha-cuerpo` y el
+  diálogo conserva `max-height: min(calc(100dvh - 2.5rem), 92dvh)`; el botón de
+  elegir ocupa el ancho completo, los separadores se reducen a
+  `min(160px, 54%)`, las esquinas miden 34 px con 4 px de margen y el cierre
+  centrado mantiene su posición sobre el borde superior. En escritorio el
+  diálogo permanece centrado con dos columnas iguales y no supera
+  `min(calc(100dvh - 3.5rem), 820px)`.
 - La portada conserva las tres previsualizaciones reales de `TableroAjedrez`
   derivadas del catálogo; Configuración (`jv-42`) presenta variantes y color
   como tarjetas homogéneas con piezas derivadas del catálogo (seis piezas
@@ -1035,6 +1202,15 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   diálogos modales con nombre, foco atrapado y cierre por teclado.
 - Respeto de `prefers-reduced-motion`, objetivos táctiles suficientes y
   declaración `lang="es"`.
+- Las fichas narrativas usan un diálogo modal accesible (`role="dialog"`,
+  `aria-modal="true"`, `aria-labelledby`, `aria-describedby`), con foco inicial,
+  confinamiento de Tab, cierre por Escape, botón visible ilustrado con nombre
+  accesible, cierre exterior, restauración del foco al origen tras la salida e
+  `inert` en el resto de la interfaz; las esquinas, los separadores y la imagen
+  del botón de cierre son decorativos (`alt=""`, `aria-hidden="true"`); los
+  retratos que las abren son botones con nombre accesible y
+  `aria-haspopup="dialog"`. La transición de entrada y salida respeta
+  `prefers-reduced-motion`.
 - El detalle y la verificación de accesibilidad viven en
   [`accesibilidad.md`](accesibilidad.md).
 
@@ -1082,5 +1258,15 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   1024, 768, 390 y 320 px en ambos temas, y la revisión v3 (`jv-26`) de la
   portada se registra en la sección 22 del mismo documento y la revisión v4
   (`jv-27`) en la sección 25. Quedan pendientes el lector de pantalla, el
-  dispositivo táctil real, otros navegadores y la aceptación visual del PO. Este
-  documento no declara verificaciones no ejecutadas.
+  dispositivo táctil real, otros navegadores y la aceptación visual del PO. Las
+  fichas narrativas cuentan con pruebas unitarias en `FichaPersonaje.test.ts`,
+  `App.test.ts`, `PreparacionPartida.test.ts`, `arte.test.ts` y `textos.test.ts`
+  que cubren las diez fichas, la carga bajo demanda, la selección exclusiva
+  desde el modal en Configuración, las fichas informativas durante el duelo, el
+  foco, el icono de cierre servido, el marco con esquinas y
+  separador, las texturas por tipo y la transición de salida. El PO confirmó la
+  revisión de las fichas y dio su visto bueno; compartió una captura de El
+  Erudito en modo oscuro de escritorio. El agente no tomó capturas propias. La
+  prueba de foco superpuesto con stub en jsdom pasó, pero no equivale a una
+  comprobación en navegador. Este documento no declara verificaciones no
+  ejecutadas.

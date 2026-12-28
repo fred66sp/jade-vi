@@ -87,6 +87,8 @@ import {
   prefiereTemaClaro,
   temaEfectivo,
 } from "./escena-tema.ts";
+import FichaPersonaje from "./FichaPersonaje.vue";
+import type { FichaReferencia } from "./fichas.ts";
 import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
@@ -183,6 +185,7 @@ export default defineComponent({
   components: {
     Academia,
     CabeceraSeccion,
+    FichaPersonaje,
     Icono,
     PreparacionPartida,
     TableroAjedrez,
@@ -230,6 +233,9 @@ export default defineComponent({
       temporizadorResplandor: null as number | null,
       resultadoAbierto: false,
       confirmacion: null as Confirmacion,
+      fichaAbierta: null as FichaReferencia | null,
+      fichaEnCierre: false,
+      focoFichaPrevio: null as HTMLElement | null,
       hoy: "",
       ahoraMs: 0,
       inicioMs: 0,
@@ -370,8 +376,20 @@ export default defineComponent({
     turnoMaquina(): boolean {
       return this.partida !== null && esTurnoMaquina(this.partida);
     },
+    puedeElegirFicha(): boolean {
+      return this.vista === "inicio" || this.vista === "configuracion";
+    },
+    fichaModalAbierta(): boolean {
+      return this.fichaAbierta !== null || this.fichaEnCierre;
+    },
     puedeJugar(): boolean {
-      return this.partida !== null && esTurnoHumano(this.partida) && !this.pensando && this.modal === null;
+      return (
+        this.partida !== null &&
+        esTurnoHumano(this.partida) &&
+        !this.pensando &&
+        this.modal === null &&
+        !this.fichaModalAbierta
+      );
     },
     bloqueadoTablero(): boolean {
       return !this.puedeJugar || this.vista !== "juego";
@@ -381,6 +399,7 @@ export default defineComponent({
         this.partida !== null &&
         !partidaTerminada(this.partida) &&
         this.modal === null &&
+        !this.fichaModalAbierta &&
         !this.pensando &&
         deshacerPermitido(this.partida)
       );
@@ -390,6 +409,7 @@ export default defineComponent({
         this.partida !== null &&
         esTurnoHumano(this.partida) &&
         this.modal === null &&
+        !this.fichaModalAbierta &&
         !this.pensando &&
         !this.pensandoSugerencia &&
         this.ayudasActivas
@@ -598,9 +618,19 @@ export default defineComponent({
     modal: {
       flush: "post",
       handler(tipo: string | null, anterior: string | null) {
+        const sobreFicha = tipo !== null && this.fichaModalAbierta;
+        if (sobreFicha) {
+          this.fichaAbierta = null;
+          this.fichaEnCierre = false;
+        }
         if (tipo !== null && anterior === null) {
-          const activo = document.activeElement;
-          this.focoPrevio = activo instanceof HTMLElement ? markRaw(activo) : null;
+          if (sobreFicha) {
+            this.focoPrevio = this.focoFichaPrevio;
+            this.focoFichaPrevio = null;
+          } else {
+            const activo = document.activeElement;
+            this.focoPrevio = activo instanceof HTMLElement ? markRaw(activo) : null;
+          }
         }
         if (tipo === null && anterior !== null) {
           this.dispararResplandor();
@@ -623,6 +653,12 @@ export default defineComponent({
         const destino = this.$refs[nombre];
         if (destino instanceof HTMLElement) destino.focus();
       },
+    },
+    fichaAbierta(nueva: FichaReferencia | null) {
+      if (nueva !== null) return;
+      void this.$nextTick().then(() => {
+        if (!this.fichaEnCierre) this.restaurarFocoFicha();
+      });
     },
     vista(nueva: Vista, anterior: Vista) {
       this.vistaPreviaMovimiento = anterior;
@@ -766,6 +802,8 @@ export default defineComponent({
       return grupos;
     },
     cambiarVista(vista: Vista, leccionAcademia: string | null = null): void {
+      this.fichaAbierta = null;
+      this.fichaEnCierre = false;
       if (vista === "juego") {
         this.abrirJuego();
         return;
@@ -810,6 +848,44 @@ export default defineComponent({
     seleccionarNivel(nivel: NivelIa): void {
       this.nivel = nivel;
     },
+    abrirFicha(ficha: FichaReferencia): void {
+      if (!this.fichaModalAbierta) {
+        const activo = document.activeElement;
+        this.focoFichaPrevio = activo instanceof HTMLElement ? markRaw(activo) : null;
+      }
+      this.fichaEnCierre = false;
+      this.fichaAbierta = ficha;
+    },
+    abrirFichaPersonaje(personaje: PersonajeHumano): void {
+      this.abrirFicha({ tipo: "personaje", id: personaje });
+    },
+    abrirFichaRival(nivel: NivelIa): void {
+      this.abrirFicha({ tipo: "rival", id: nivel });
+    },
+    cerrarFicha(): void {
+      if (this.fichaAbierta === null) return;
+      this.fichaAbierta = null;
+    },
+    alIniciarSalidaFicha(): void {
+      if (this.fichaAbierta === null && this.modal === null) this.fichaEnCierre = true;
+    },
+    alTerminarSalidaFicha(): void {
+      this.fichaEnCierre = false;
+      void this.$nextTick().then(() => this.restaurarFocoFicha());
+    },
+    restaurarFocoFicha(): void {
+      if (this.modal !== null || this.fichaModalAbierta) return;
+      const previo = this.focoFichaPrevio;
+      this.focoFichaPrevio = null;
+      if (previo instanceof HTMLElement && previo.isConnected) previo.focus();
+    },
+    elegirFicha(): void {
+      const ficha = this.fichaAbierta;
+      if (!ficha) return;
+      if (ficha.tipo === "personaje") this.seleccionarPersonaje(ficha.id);
+      else this.seleccionarNivel(ficha.id);
+      this.fichaAbierta = null;
+    },
     abrirJuego(): void {
       if (this.partida && !partidaTerminada(this.partida)) {
         this.vista = "juego";
@@ -833,6 +909,8 @@ export default defineComponent({
       return idPartidaConRonda(base, ronda);
     },
     limpiarModales(): void {
+      this.fichaAbierta = null;
+      this.fichaEnCierre = false;
       this.confirmacion = null;
       this.resultadoAbierto = false;
       this.logroActual = null;
@@ -1462,11 +1540,14 @@ export default defineComponent({
 
 <template>
   <div class="app">
-    <a class="saltar" href="#contenido-principal" :inert="modal !== null ? 'true' : undefined">{{
-      texto("nav.saltar")
-    }}</a>
+    <a
+      class="saltar"
+      href="#contenido-principal"
+      :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
+      >{{ texto("nav.saltar") }}</a
+    >
 
-    <header class="cabecera" :inert="modal !== null ? 'true' : undefined">
+    <header class="cabecera" :inert="modal !== null || fichaModalAbierta ? 'true' : undefined">
       <button class="marca" type="button" @click="irAInicio">
         <img
           class="marca-sky cabecera-sky"
@@ -1498,7 +1579,7 @@ export default defineComponent({
           <nav
             class="navegacion"
             :aria-label="texto('nav.principal')"
-            :inert="modal !== null ? 'true' : undefined"
+            :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
           >
             <div class="navegacion-interior">
               <button
@@ -1549,6 +1630,7 @@ export default defineComponent({
         'vistas-inicio': vista === 'inicio',
         'vistas-juego': vista === 'juego',
       }"
+      :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
     >
       <!-- biome-ignore format: preservar la indentación original del bloque de vistas -->
       <Transition name="vista-seccion" mode="out-in" :duration="duracionMovimientoVista">
@@ -1799,7 +1881,8 @@ export default defineComponent({
                   :class="{ seleccionado: personaje === personajeItem }"
                   type="button"
                   :aria-pressed="personaje === personajeItem"
-                  @click="seleccionarPersonaje(personajeItem)"
+                  aria-haspopup="dialog"
+                  @click="abrirFichaPersonaje(personajeItem)"
                 >
                   <span class="protagonista-marco">
                     <img
@@ -1850,7 +1933,8 @@ export default defineComponent({
                   :class="{ seleccionado: nivel === nivelItem }"
                   type="button"
                   :aria-pressed="nivel === nivelItem"
-                  @click="seleccionarNivel(nivelItem)"
+                  aria-haspopup="dialog"
+                  @click="abrirFichaRival(nivelItem)"
                 >
                   <span class="protagonista-marco">
                     <img
@@ -1991,6 +2075,7 @@ export default defineComponent({
             :preferencias="preferencias"
             @cambiar="cambiarPreferencias"
             @empezar="empezarPartida"
+            @abrir-ficha="abrirFicha"
           />
         </div>
       </section>
@@ -2016,7 +2101,10 @@ export default defineComponent({
       <section v-else class="vista-juego" aria-labelledby="titulo-juego" key="juego">
         <div class="vista-juego-escena escena-ambiental" aria-hidden="true" />
         <div class="contenedor">
-          <div class="arena" :inert="modal !== null ? 'true' : undefined">
+          <div
+            class="arena"
+            :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
+          >
             <header v-revelar class="arena-cabecera">
               <p class="etiqueta arena-capitulo">{{ texto("juego.capitulo") }}</p>
               <div class="arena-titulo-fila">
@@ -2054,7 +2142,13 @@ export default defineComponent({
               <div v-revelar.grupo class="arena-columna arena-columna-izq">
                 <aside v-if="partida" class="panel-jugador humano panel">
                   <span class="etiqueta jugador-rol">{{ texto("juego.desafiante") }}</span>
-                  <div class="retrato-marco">
+                  <button
+                    class="retrato-marco retrato-boton"
+                    type="button"
+                    :aria-label="texto('ficha.abrir', { personaje: nombreHumano })"
+                    aria-haspopup="dialog"
+                    @click="abrirFichaPersonaje(partida.personaje)"
+                  >
                     <img
                       class="retrato"
                       :src="retratoHumano"
@@ -2062,7 +2156,7 @@ export default defineComponent({
                       width="448"
                       height="448"
                     >
-                  </div>
+                  </button>
                   <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
                   <p class="jugador-meta jugador-ayudas">
                     <span>{{ texto("juego.ayudasUsadas") }}</span>
@@ -2205,7 +2299,13 @@ export default defineComponent({
               <div v-revelar.grupo class="arena-columna arena-columna-der">
                 <aside v-if="partida" class="panel-jugador rival panel">
                   <span class="etiqueta jugador-rol">{{ texto("juego.adversario") }}</span>
-                  <div class="retrato-marco">
+                  <button
+                    class="retrato-marco retrato-boton"
+                    type="button"
+                    :aria-label="texto('ficha.abrir', { personaje: nombreRivalActual })"
+                    aria-haspopup="dialog"
+                    @click="abrirFichaRival(partida.nivel)"
+                  >
                     <img
                       class="retrato"
                       :src="retratoRivalActual"
@@ -2213,7 +2313,7 @@ export default defineComponent({
                       width="448"
                       height="448"
                     >
-                  </div>
+                  </button>
                   <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
                   <p class="jugador-meta jugador-nivel">{{ nombreNivel(partida.nivel) }}</p>
                   <div class="jugador-color">
@@ -2463,13 +2563,30 @@ export default defineComponent({
       </div>
     </section>
 
+    <Transition
+      name="ficha-modal"
+      appear
+      :css="modal === null"
+      @before-leave="alIniciarSalidaFicha"
+      @after-leave="alTerminarSalidaFicha"
+    >
+      <FichaPersonaje
+        v-if="fichaAbierta"
+        :ficha="fichaAbierta"
+        :puede-elegir="puedeElegirFicha"
+        :restaurar-foco="false"
+        @cerrar="cerrarFicha"
+        @elegir="elegirFicha"
+      />
+    </Transition>
+
     <footer
       class="pie"
       :class="{
         'pie-inicio': vista === 'inicio',
         'pie-juego': vista === 'juego',
       }"
-      :inert="modal !== null ? 'true' : undefined"
+      :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
     >
       <div class="pie-composicion">
         <figure class="pie-lado pie-izquierda" aria-hidden="true">
@@ -4155,6 +4272,13 @@ p {
   place-items: center;
   width: clamp(132px, 12vw, 168px);
   aspect-ratio: 1 / 1;
+}
+.panel-jugador .retrato-boton {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
 }
 .panel-jugador .retrato {
   display: block;

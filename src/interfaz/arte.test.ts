@@ -6,6 +6,8 @@ import { NIVELES_IA } from "../ia/index.ts";
 import { IDS_LOGROS, LOGROS } from "../progresion/index.ts";
 import {
   ICONOS_MENU,
+  ILUSTRACION_FICHA_PERSONAJE,
+  ILUSTRACION_FICHA_RIVAL,
   imagenCondecoracion,
   imagenPieza,
   MEDALLON_CABECERA,
@@ -67,6 +69,42 @@ describe("arte de Jade VI", () => {
     for (const ruta of [...Object.values(RETRATO_PERSONAJE), ...Object.values(RETRATO_RIVAL)]) {
       expect(ruta).not.toContain("/medallones/");
     }
+  });
+
+  it("sirve las diez ilustraciones de ficha con alfa, 1024 × 1536 y sin sustituir retratos", () => {
+    expect(Object.keys(ILUSTRACION_FICHA_PERSONAJE)).toEqual([...PERSONAJES_HUMANOS]);
+    expect(NIVELES_IA.map((nivel) => ILUSTRACION_FICHA_RIVAL[nivel])).toEqual([
+      "/art/jade-vi/fichas-personajes/aprendiz.webp",
+      "/art/jade-vi/fichas-personajes/erudito.webp",
+      "/art/jade-vi/fichas-personajes/general.webp",
+      "/art/jade-vi/fichas-personajes/emperador.webp",
+      "/art/jade-vi/fichas-personajes/emperatriz.webp",
+    ]);
+    const rutas = [
+      ...Object.values(ILUSTRACION_FICHA_PERSONAJE),
+      ...Object.values(ILUSTRACION_FICHA_RIVAL),
+    ];
+    expect(rutas).toHaveLength(10);
+    expect(new Set(rutas).size).toBe(10);
+    for (const ruta of rutas) {
+      expect(ruta).toMatch(/^\/art\/jade-vi\/fichas-personajes\/[a-z]+\.webp$/);
+      const contenido = bytes(ruta);
+      expect(contenido.slice(0, 4), ruta).toBe("RIFF");
+      expect(contenido.slice(8, 12), ruta).toBe("WEBP");
+      expect(contenido.slice(12, 16), ruta).toBe("VP8X");
+      expect(contenido.charCodeAt(20) & 0x10, ruta).toBe(0x10);
+      const byte24 = (inicio: number): number =>
+        contenido.charCodeAt(inicio) |
+        (contenido.charCodeAt(inicio + 1) << 8) |
+        (contenido.charCodeAt(inicio + 2) << 16);
+      const ancho = 1 + byte24(24);
+      const alto = 1 + byte24(27);
+      expect(ancho, ruta).toBe(1024);
+      expect(alto, ruta).toBe(1536);
+      expect(contenido.length, ruta).toBeLessThan(900_000);
+    }
+    const retratos = [...Object.values(RETRATO_PERSONAJE), ...Object.values(RETRATO_RIVAL)];
+    expect(rutas.filter((ruta) => retratos.includes(ruta))).toHaveLength(0);
   });
 
   it("resuelve las doce piezas con nombres normalizados y ficheros distintos", () => {

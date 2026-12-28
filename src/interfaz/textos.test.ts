@@ -49,7 +49,21 @@ describe("diccionario", () => {
     expect(t("retrato.personaje", { personaje: "El Capitán" })).toBe("Retrato de El Capitán");
     const todo = Object.values(TEXTOS).join("\n");
     expect(todo).not.toMatch(/connect\s*iv|conecta\s*4|connect4|gabinete victoriano|pergamino/i);
-    expect(todo).not.toMatch(/\bcolumna\b|\bficha\b|\bfichas\b/i);
+    expect(todo).not.toMatch(/\bcolumna\b/i);
+  });
+
+  it("declara las diez fichas narrativas con subtítulo, historia y cita", () => {
+    const diccionario = TEXTOS as Record<string, string>;
+    for (const personaje of ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"]) {
+      for (const campo of ["subtitulo", "historia", "cita"]) {
+        expect(diccionario[`ficha.personaje.${personaje}.${campo}`], `${personaje}.${campo}`).toBeTruthy();
+      }
+    }
+    for (const nivel of ["principiante", "facil", "normal", "dificil", "experto"]) {
+      for (const campo of ["subtitulo", "historia", "cita"]) {
+        expect(diccionario[`ficha.rival.${nivel}.${campo}`], `${nivel}.${campo}`).toBeTruthy();
+      }
+    }
   });
 
   it("declara las tres variantes, los cinco personajes y los cinco niveles", () => {

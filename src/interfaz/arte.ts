@@ -42,6 +42,22 @@ export const RETRATO_MEDALLON_RIVAL: Readonly<Record<NivelIa, string>> = {
   experto: rutaPublica("/art/jade-vi/retratos/medallones/emperatriz.webp"),
 };
 
+export const ILUSTRACION_FICHA_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
+  estratega: rutaPublica("/art/jade-vi/fichas-personajes/estratega.webp"),
+  ingeniera: rutaPublica("/art/jade-vi/fichas-personajes/ingeniera.webp"),
+  profesor: rutaPublica("/art/jade-vi/fichas-personajes/profesor.webp"),
+  aristocrata: rutaPublica("/art/jade-vi/fichas-personajes/aristocrata.webp"),
+  capitan: rutaPublica("/art/jade-vi/fichas-personajes/capitan.webp"),
+};
+
+export const ILUSTRACION_FICHA_RIVAL: Readonly<Record<NivelIa, string>> = {
+  principiante: rutaPublica("/art/jade-vi/fichas-personajes/aprendiz.webp"),
+  facil: rutaPublica("/art/jade-vi/fichas-personajes/erudito.webp"),
+  normal: rutaPublica("/art/jade-vi/fichas-personajes/general.webp"),
+  dificil: rutaPublica("/art/jade-vi/fichas-personajes/emperador.webp"),
+  experto: rutaPublica("/art/jade-vi/fichas-personajes/emperatriz.webp"),
+};
+
 export const MEDALLON_CABECERA = {
   configuracion: rutaPublica("/art/jade-vi/portada/botones/configurar.webp"),
   academia: rutaPublica("/art/jade-vi/portada/botones/academia.webp"),

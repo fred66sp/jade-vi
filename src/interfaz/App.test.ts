@@ -354,8 +354,19 @@ describe("portada de Jade VI", () => {
     const panelAdversarios = enIndice(paneles, 1);
     const personajeIngeniera = enIndice(panelPersonalidades.findAll(".protagonista"), 1);
     const adversarioEmperatriz = enIndice(panelAdversarios.findAll(".protagonista"), 4);
+    expect(personajeIngeniera.attributes("aria-haspopup")).toBe("dialog");
     await personajeIngeniera.trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("La Ingeniera");
+    expect(app.get(".ficha-dialogo").text()).toContain("La precisión convertida en arte.");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
+    await app.get(".ficha-elegir").trigger("click");
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "ingeniera" });
+
     await adversarioEmperatriz.trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("La Emperatriz");
+    expect(app.get(".ficha-dialogo").text()).toContain("Experto");
+    await app.get(".ficha-elegir").trigger("click");
     expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({
       personaje: "ingeniera",
       nivel: "experto",
@@ -367,6 +378,97 @@ describe("portada de Jade VI", () => {
     await irA(app, "Inicio");
     await app.get(".protagonistas-panel.adversarios .protagonistas-accion").trigger("click");
     expect(expuesta(app).vista).toBe("configuracion");
+  });
+
+  it("no precarga las fichas y abre solo la del retrato pulsado con foco restaurado", async () => {
+    sembrarPreferencias({ personaje: "estratega", nivel: "normal" });
+    const app = montar();
+    expect(app.findAll('img[src*="/fichas-personajes/"]')).toHaveLength(0);
+    const panel = app.get(".protagonistas-panel.personalidades");
+    const boton = panel.findAll(".protagonista")[1];
+    if (!boton) throw new Error("Falta La Ingeniera");
+    (boton.element as HTMLElement).focus();
+    await boton.trigger("click");
+    expect(app.findAll('img[src*="/fichas-personajes/"]')).toHaveLength(1);
+    const dialogo = app.get(".ficha-dialogo");
+    expect(dialogo.attributes("role")).toBe("dialog");
+    expect(dialogo.attributes("aria-modal")).toBe("true");
+    expect(app.get('img.ficha-imagen').attributes("src")).toBe(
+      "/art/jade-vi/fichas-personajes/ingeniera.webp",
+    );
+    expect(document.activeElement).toBe(dialogo.element);
+    expect(app.get("main").attributes("inert")).toBeDefined();
+    expect(app.get(".cabecera").attributes("inert")).toBeDefined();
+    await dialogo.trigger("keydown", { key: "Escape" });
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(app.findAll('img[src*="/fichas-personajes/"]')).toHaveLength(0);
+    expect(document.activeElement).toBe(boton.element);
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
+  });
+
+  it("confirma la selección en Configuración solo desde el modal y restaura el foco", async () => {
+    sembrarPreferencias({ personaje: "estratega", nivel: "normal" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-configurar").trigger("click");
+    expect(app.findAll('input[name="personaje"]')).toHaveLength(0);
+    expect(app.findAll('input[name="nivel"]')).toHaveLength(0);
+    const capitan = app.get('[data-personaje="capitan"]');
+    (capitan.element as HTMLElement).focus();
+    await capitan.trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("El Capitán");
+    expect(app.get(".ficha-elegir").text()).toBe("Elegir personaje");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
+    await app.get(".ficha-cerrar").trigger("click");
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
+    expect(document.activeElement).toBe(capitan.element);
+
+    await capitan.trigger("click");
+    await app.get(".ficha-capa").trigger("click");
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
+
+    await capitan.trigger("click");
+    await app.get(".ficha-elegir").trigger("click");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "capitan" });
+
+    const emperatriz = app.get('[data-nivel="experto"]');
+    await emperatriz.trigger("click");
+    expect(app.get(".ficha-elegir").text()).toBe("Elegir adversario");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ nivel: "normal" });
+    await app.get(".ficha-elegir").trigger("click");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({
+      personaje: "capitan",
+      nivel: "experto",
+    });
+  });
+
+  it("muestra fichas informativas durante el duelo sin modificar la partida", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const partidaAntes = expuesta(app).partida;
+    const retratoRival = app.get(".panel-jugador.rival .retrato-boton");
+    expect(retratoRival.attributes("aria-label")).toBe("Abrir ficha de El Aprendiz");
+    await retratoRival.trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("El Aprendiz");
+    expect(app.get(".ficha-dialogo").text()).toContain("Principiante");
+    expect(app.find(".ficha-elegir").exists()).toBe(false);
+    expect(app.get(".arena").attributes("inert")).toBeDefined();
+    expect(app.get(".panel-jugador.rival .retrato").attributes("src")).toBe(
+      "/art/jade-vi/retratos/medallones/aprendiz.webp",
+    );
+    await app.get(".ficha-dialogo").trigger("keydown", { key: "Escape" });
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(expuesta(app).partida).toBe(partidaAntes);
+    expect(expuesta(app).vista).toBe("juego");
+    expect(app.get(".arena").attributes("inert")).toBeUndefined();
+
+    await app.get(".panel-jugador.humano .retrato-boton").trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("El Estratega");
+    expect(app.find(".ficha-elegir").exists()).toBe(false);
+    await app.get(".ficha-cerrar").trigger("click");
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
   });
 
   it("presenta la Biblioteca Imperial con las ocho portadas sin leyenda y abre cada lección directamente", async () => {
@@ -575,8 +677,12 @@ describe("preparación de partida", () => {
     await app.get(".hero-acciones .hero-boton-configurar").trigger("click");
     await app.get('input[name="variante"][value="caballeria"]').setValue(true);
     await app.get('input[name="color"][value="negras"]').setValue(true);
-    await app.get('input[name="personaje"][value="capitan"]').setValue(true);
-    await app.get('input[name="nivel"][value="experto"]').setValue(true);
+    await app.get('[data-personaje="capitan"]').trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("El Capitán");
+    await app.get(".ficha-elegir").trigger("click");
+    await app.get('[data-nivel="experto"]').trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("La Emperatriz");
+    await app.get(".ficha-elegir").trigger("click");
     const guardado = leerRegistro("jade-vi.preferencias")?.datos;
     expect(guardado).toMatchObject({
       variante: "caballeria",
@@ -915,6 +1021,68 @@ describe("diálogos y cierre de partida", () => {
     expect(app.find(".celebracion-victoria").exists()).toBe(false);
     expect(window.localStorage.getItem("jade-vi.logros")).toContain("primera_victoria");
     expect(window.localStorage.getItem("jade-vi.logros")).toContain("victoria_sin_ayudas");
+  });
+
+  it("restaura el foco al disparador original si el resultado se abre sobre una ficha", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const retrato = app.get(".panel-jugador.rival .retrato-boton");
+    (retrato.element as HTMLElement).focus();
+    await retrato.trigger("click");
+    expect(document.activeElement).toBe(app.get(".ficha-dialogo").element);
+    expuesta(app).partida = {
+      ...(expuesta(app).partida as Record<string, unknown>),
+      estado: {
+        ...(expuesta(app).partida as { estado: Record<string, unknown> }).estado,
+        terminacion: { resultado: "negras", motivo: "abandono" },
+      },
+      colorHumano: "blancas",
+    } as never;
+    expuesta(app).finalizarPartida();
+    await app.vm.$nextTick();
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(app.find(".dialogo.resultado").exists()).toBe(true);
+    expect(document.activeElement).toBe(app.get(".dialogo.resultado").element);
+    await app.get(".dialogo.resultado").trigger("keydown", { key: "Escape" });
+    await app.vm.$nextTick();
+    expect(document.activeElement).toBe(retrato.element);
+  });
+
+  it("mantiene la prioridad del logro sobre el resultado y restaura el foco tras la cadena", async () => {
+    vi.useFakeTimers();
+    sembrarPreferencias({ nivel: "normal", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const retrato = app.get(".panel-jugador.humano .retrato-boton");
+    (retrato.element as HTMLElement).focus();
+    await retrato.trigger("click");
+    expect(document.activeElement).toBe(app.get(".ficha-dialogo").element);
+    expuesta(app).partida = {
+      ...(expuesta(app).partida as Record<string, unknown>),
+      estado: {
+        ...(expuesta(app).partida as { estado: Record<string, unknown> }).estado,
+        terminacion: { resultado: "blancas", motivo: "abandono" },
+      },
+      colorHumano: "blancas",
+      ayudas: { sugerencias: 0, avisos: 0, deshaceres: 0 },
+    } as never;
+    expuesta(app).finalizarPartida();
+    await app.vm.$nextTick();
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(true);
+    expect(app.find(".dialogo.resultado").exists()).toBe(false);
+    expect(document.activeElement).toBe(app.get(".dialogo.desbloqueo").element);
+    await app.get(".dialogo.desbloqueo .boton.primario").trigger("click");
+    await app.vm.$nextTick();
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(true);
+    await app.get(".dialogo.desbloqueo .boton.primario").trigger("click");
+    await app.vm.$nextTick();
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(false);
+    expect(app.find(".dialogo.resultado").exists()).toBe(true);
+    await app.get(".dialogo.resultado").trigger("keydown", { key: "Escape" });
+    await app.vm.$nextTick();
+    expect(document.activeElement).toBe(retrato.element);
   });
 
   it("con el sonido desactivado no construye AudioContext al finalizar", async () => {

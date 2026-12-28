@@ -101,12 +101,6 @@ describe("Preparación de partida", () => {
     await app.get('input[name="modo"][value="mejor_de_tres"]').setValue(true);
     expect(ultimoCambio(app)).toEqual([{ modo: "mejor_de_tres" }]);
 
-    await app.get('input[name="personaje"][value="profesor"]').setValue(true);
-    expect(ultimoCambio(app)).toEqual([{ personaje: "profesor" }]);
-
-    await app.get('input[name="nivel"][value="experto"]').setValue(true);
-    expect(ultimoCambio(app)).toEqual([{ nivel: "experto" }]);
-
     await app.get('input[name="ayudas"]').setValue(false);
     expect(ultimoCambio(app)).toEqual([{ ayudas: false }]);
 
@@ -117,7 +111,30 @@ describe("Preparación de partida", () => {
     expect(ultimoCambio(app)).toEqual([{ apariencia: "dark" }]);
 
     expect(preferencias).toEqual(PREFERENCIAS_POR_DEFECTO);
-    expect(app.emitted("cambiar")).toHaveLength(8);
+    expect(app.emitted("cambiar")).toHaveLength(6);
+  });
+
+  it("abre la ficha desde los retratos sin cambiar la selección", async () => {
+    const app = montar({ personaje: "estratega", nivel: "normal" });
+    expect(app.findAll('input[name="personaje"]')).toHaveLength(0);
+    expect(app.findAll('input[name="nivel"]')).toHaveLength(0);
+
+    const personaje = app.get('[data-personaje="profesor"]');
+    expect(personaje.attributes("aria-haspopup")).toBe("dialog");
+    await personaje.trigger("click");
+    expect(app.emitted("abrir-ficha")).toEqual([[{ tipo: "personaje", id: "profesor" }]]);
+
+    const rival = app.get('[data-nivel="experto"]');
+    expect(rival.attributes("aria-haspopup")).toBe("dialog");
+    await rival.trigger("click");
+    expect(app.emitted("abrir-ficha")?.at(-1)).toEqual([{ tipo: "rival", id: "experto" }]);
+
+    await app.get(".previa-humano .previa-retrato-boton").trigger("click");
+    expect(app.emitted("abrir-ficha")?.at(-1)).toEqual([{ tipo: "personaje", id: "estratega" }]);
+    await app.get(".previa-rival .previa-retrato-boton").trigger("click");
+    expect(app.emitted("abrir-ficha")?.at(-1)).toEqual([{ tipo: "rival", id: "normal" }]);
+
+    expect(app.emitted("cambiar")).toBeUndefined();
   });
 
   it("muestra los cinco retratos de personaje y los cinco de rival con sus alts", () => {

@@ -3107,3 +3107,40 @@ la publicación en destino.
   diurnas corregidas. La compilación mantuvo un aviso `Overfull` preexistente
   en la sección de retratos, fuera de las fichas modificadas. El PDF local no
   está versionado y no sustituye a la revisión del PO de la aplicación.
+
+## 41. Fichas narrativas y refinamiento imperial del modal
+
+### Puerta técnica y comprobaciones registradas
+
+- El orquestador ejecutó `npm test`: 30 archivos y 415 pruebas aprobadas.
+  También ejecutó `npm run typecheck` y `npm run build`, ambos con código 0; el
+  build mantiene el aviso existente sobre la importación estática y dinámica de
+  `src/motor/index.ts`. `git diff --check` quedó limpio.
+- Integridad de recursos: en la comprobación histórica, las diez ilustraciones
+  WebP de `public/art/jade-vi/fichas-personajes/` se compararon byte a byte con
+  la fuente de entrega `docs/jade-vi-fichas-personajes.zip`, y
+  `public/art/jade-vi/cerrar.webp` se comparó con `docs/cerrar.webp`. El PNG
+  original de cierre preservado y versionado está en
+  `docs/art-originals/fichas-personajes/cerrar.png`, y el texto narrativo
+  versionado vive en `src/interfaz/textos.ts`.
+- El PO autorizó descartar las fuentes locales de esta entrega tras el cierre:
+  `docs/jade-vi-fichas-personajes.zip`, `docs/Jade-VI-Fichas-y-prompt.md`,
+  `docs/cerrar.webp` (idéntico al servido) y
+  `docs/Perfil de la Emperatriz Jade VI.png`. No forman parte del repositorio ni
+  se versionan; sus rutas y la comprobación `cmp`/SHA-256 se citan solo como
+  procedencia y comprobación histórica. Lo versionado es el texto en
+  `src/interfaz/textos.ts`, las WebP en `public/` y el PNG de cierre en
+  `docs/art-originals/fichas-personajes/cerrar.png`.
+- El catálogo PDF local `.explanations/art-catalog/jade-vi-asset-catalog.pdf`
+  se actualizó a 25 páginas; el PDF local no está versionado y no sustituye la
+  revisión de la aplicación por el PO.
+- La prueba de foco superpuesto pasó en jsdom con un stub; no es una
+  comprobación en navegador ni demuestra accesibilidad real.
+
+### Revisión visual del PO y límites
+
+- El PO confirmó que había revisado las fichas y dio su visto bueno. Compartió
+  una captura de El Erudito en modo oscuro de escritorio.
+- El agente abrió y cerró una sesión local de navegador sin tomar capturas ni
+  revisar el modal. No realizó una verificación visual propia en ambos temas,
+  escritorio y móvil; la aceptación visual corresponde al PO.

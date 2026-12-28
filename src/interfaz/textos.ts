@@ -103,6 +103,55 @@ const TEXTOS_ES = {
   "rival.dificil": "El Emperador",
   "rival.experto": "La Emperatriz",
 
+  "ficha.cerrar": "Cerrar ficha de {personaje}",
+  "ficha.abrir": "Abrir ficha de {personaje}",
+  "ficha.ilustracion": "Ilustración de {personaje}",
+  "ficha.personaje.estratega.subtitulo": "El arte de anticiparse.",
+  "ficha.personaje.estratega.historia":
+    "Educado entre los jardines y salones del palacio, aprendió que una victoria comienza mucho antes del primer movimiento. Pasaba las tardes estudiando antiguas partidas y observando cómo sus maestros resolvían situaciones aparentemente imposibles. Sereno y paciente, prefiere construir una posición sólida y esperar el momento preciso para actuar.",
+  "ficha.personaje.estratega.cita": "La mejor jugada comienza antes de tocar una pieza.",
+  "ficha.personaje.ingeniera.subtitulo": "La precisión convertida en arte.",
+  "ficha.personaje.ingeniera.historia":
+    "Hija de una familia de artesanos, creció entre planos, instrumentos de medida y mecanismos de madera. Su curiosidad la llevó a estudiar la geometría del tablero como si fuera una obra de arquitectura. Para ella, cada pieza forma parte de una estructura en la que todo tiene su propósito.",
+  "ficha.personaje.ingeniera.cita": "Incluso la estrategia más compleja nace de una idea sencilla.",
+  "ficha.personaje.profesor.subtitulo": "El guardián del conocimiento.",
+  "ficha.personaje.profesor.historia":
+    "Durante décadas recorrió las bibliotecas del reino recopilando tratados y enseñanzas de grandes maestros. Al regresar al palacio, consagró su vida a transmitir cuanto había aprendido. Considera que una derrota bien comprendida vale más que una victoria obtenida por azar.",
+  "ficha.personaje.profesor.cita": "Quien aprende de sus errores nunca pierde del todo.",
+  "ficha.personaje.aristocrata.subtitulo": "La elegancia de la inteligencia.",
+  "ficha.personaje.aristocrata.historia":
+    "Criada en los círculos culturales de la corte, descubrió el ajedrez durante las reuniones de poetas y filósofos. Su refinamiento esconde una mente observadora y una extraordinaria capacidad para comprender las intenciones ajenas. Busca la armonía entre la belleza de una posición y la eficacia de sus movimientos.",
+  "ficha.personaje.aristocrata.cita":
+    "La verdadera elegancia está en vencer sin movimientos innecesarios.",
+  "ficha.personaje.capitan.subtitulo": "El valor de tomar la iniciativa.",
+  "ficha.personaje.capitan.historia":
+    "Desde joven sirvió en la guardia del palacio, donde aprendió que el coraje debe ir acompañado de disciplina. Encontró en el tablero una forma de perfeccionar su capacidad de decisión. Frente a la incertidumbre, confía en la preparación, la determinación y el valor de actuar cuando llega el momento.",
+  "ficha.personaje.capitan.cita":
+    "La oportunidad favorece a quien está preparado para aprovecharla.",
+  "ficha.rival.principiante.subtitulo": "La curiosidad de quien empieza.",
+  "ficha.rival.principiante.historia":
+    "Llegó al palacio atraído por las enseñanzas del Profesor y por las historias de los grandes duelos imperiales. Todavía está descubriendo los secretos del tablero y no teme experimentar ni equivocarse. Su entusiasmo recuerda a los maestros que toda gran trayectoria comienza con una primera partida.",
+  "ficha.rival.principiante.cita": "Cada partida me enseña algo que ayer desconocía.",
+  "ficha.rival.facil.subtitulo": "El discípulo de los antiguos maestros.",
+  "ficha.rival.facil.historia":
+    "Conoce de memoria numerosos tratados de estrategia y dedica largas jornadas al estudio en la Biblioteca Imperial. Su gran desafío es trasladar el conocimiento de los libros a las situaciones imprevisibles de una partida real. Disfruta descubriendo patrones y poniendo a prueba sus teorías.",
+  "ficha.rival.facil.cita": "El conocimiento es la primera pieza que debemos mover.",
+  "ficha.rival.normal.subtitulo": "La fuerza de la disciplina.",
+  "ficha.rival.normal.historia":
+    "Durante años dirigió la guardia imperial y destacó por su capacidad para organizar fuerzas dispares en torno a un objetivo común. En el tablero aplica esa misma disciplina: concede importancia a la coordinación, las posiciones sólidas y el aprovechamiento de los errores del adversario.",
+  "ficha.rival.normal.cita":
+    "Una pieza aislada es vulnerable; un ejército coordinado es invencible.",
+  "ficha.rival.dificil.subtitulo": "El maestro de la paciencia.",
+  "ficha.rival.dificil.historia":
+    "Impulsor de la Cámara de Estrategia, ha dedicado buena parte de su vida a perfeccionar el arte del juego. Su experiencia le permite conservar la calma incluso en las situaciones más comprometidas. Rara vez se deja seducir por una ventaja inmediata si puede alcanzar una posición superior.",
+  "ficha.rival.dificil.cita":
+    "Gobernar el tablero exige, ante todo, gobernarse a uno mismo.",
+  "ficha.rival.experto.subtitulo": "La culminación del arte estratégico.",
+  "ficha.rival.experto.historia":
+    "Respetada por todos los maestros del Palacio de Jade, ha convertido el ajedrez en una disciplina donde convergen intuición, cálculo y creatividad. Su capacidad para adaptarse a las circunstancias la distingue de los demás adversarios. Enfrentarse a ella representa el desafío más exigente para cualquier visitante del palacio.",
+  "ficha.rival.experto.cita":
+    "Cuando comprendes todas las posibilidades, descubres la libertad de elegir.",
+
   "config.titulo": "Prepara la partida",
   "config.descripcion":
     "Elige variante, color, adversario, modo y ayudas. La configuración se recuerda en este navegador.",

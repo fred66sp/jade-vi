@@ -60,7 +60,24 @@ incorpora cuatro portadas WebP nuevas (`academia-ataque-doble.webp`,
 (`capitulares/a.webp`, `capitulares/l.webp`, `capitulares/p.webp` y
 `capitulares/d.webp`) servidas también byte a byte desde el mismo paquete, con
 la hoja original `capitulares-a-l-p-d.png` de 1254 × 1254 px RGBA conservada
-con SHA-256 idéntico en `docs/art-originals/capitulares/`. El arte se sirve en
+con SHA-256 idéntico en `docs/art-originals/capitulares/`. La integración de las
+fichas narrativas incorpora diez ilustraciones WebP de cuerpo entero con alfa en
+`public/art/jade-vi/fichas-personajes/`, servidas byte a byte desde
+`docs/jade-vi-fichas-personajes.zip` (fuente de entrega local cuyo descarte
+autorizó el PO; ruta histórica) sin recodificar, reescalar ni recolorear, y
+conserva intactos los diez retratos pequeños ya aprobados; el ZIP incluía además
+`fichas-personajes.json` y `HISTORIAS.md` como fuentes legibles del contenido y
+`PROMPT-ORQUESTADOR.md` como documento de entrega, ninguno de los cuales se
+sirve. El texto narrativo versionado vive en `src/interfaz/textos.ts`, y las
+ilustraciones vivas en `public/art/jade-vi/fichas-personajes/*.webp`. El
+refinamiento imperial del modal de fichas incorpora el icono ilustrado de cierre
+`public/art/jade-vi/cerrar.webp`, servido byte a byte desde el WebP
+`docs/cerrar.webp` (ruta histórica; descarte autorizado por el PO), con su PNG
+original de 400 × 400 px conservado sin modificar y versionado en
+`docs/art-originals/fichas-personajes/cerrar.png`; reutiliza
+`duelo/esquina-imperial.svg` y `ornamentos/separador.webp` sin duplicar ficheros
+y conserva las diez ilustraciones de `fichas-personajes/`, sus narraciones y los
+retratos existentes. El arte se sirve en
 local, sin recursos externos en ejecución. Al añadir o modificar recursos gráficos se actualizan siempre
 este inventario y el catálogo PDF local, siguiendo `.explanations/art-catalog/AGENTS.md`.
 
@@ -118,7 +135,12 @@ quedó registrada el 2026-12-26 y las de `jv-57` y `jv-58` el 2026-12-27 (esta
   `menu/sonido-activo.webp`, `menu/sonido-silenciado.webp`,
   `menu/tema-claro.webp`, `menu/tema-oscuro.webp` y `menu/tema-automatico.webp`)
   también están disponibles e integrados en la barra de navegación principal, que
-  reutiliza además los cuatro WebP citados arriba sin duplicarlos.
+  reutiliza además los cuatro WebP citados arriba sin duplicarlos. Las diez
+  ilustraciones de fichas de personajes y adversarios
+  (`fichas-personajes/*.webp`) están disponibles e integradas en el diálogo
+  modal único `FichaPersonaje.vue`; se cargan solo al abrir cada ficha y no se
+  precargan en el service worker. El icono de cierre `cerrar.webp` está
+  disponible e integrado en el mismo diálogo, también sin precarga.
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
   `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
@@ -399,7 +421,7 @@ letra y ambos con `aria-hidden="true"`.
 |---|---|---|---:|---|---:|---:|---|
 | `emblema.webp` | `docs/jade-vi-portada-v3-assets.zip` → `assets/emblema.png` (444 × 236 RGB, fondo negro) limpiado por flood-fill desde bordes, banda de borde suave y color desmultiplicado; sin ampliar | Emblema transparente de marca | 442 × 236 | WebP con alfa (VP8X/ALPH) | 55 928 | 54,6 | Disponible e integrado |
 | `footer.webp` | `docs/art-originals/source/footer-original.png` | Fuente de los recortes `pie/izquierda.webp` y `pie/derecha.webp`; conservada en `docs/art-originals/footer.webp`, fuera del directorio servido | 1600 × 533 | WebP sin alfa | 148 594 | 145,1 | Fuente no consumida ni desplegada |
-| `ornamentos/separador.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/separador.png` | Separador ornamental de secciones | 256 × 34 | WebP con alfa | 2 286 | 2,2 | Disponible e integrado |
+| `ornamentos/separador.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/separador.png` | Separador ornamental de secciones y del modal de fichas (`ficha-separador`) | 256 × 34 | WebP con alfa | 2 286 | 2,2 | Disponible e integrado |
 | `ornamentos/cartela.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/cartela.png` | Cartela ornamental; disponible para vistas posteriores | 139 × 58 | WebP con alfa | 3 552 | 3,5 | Disponible y preparado |
 | `ornamentos/dragon.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/dragon.png` | Motivo de dragón; disponible para vistas posteriores | 108 × 108 | WebP con alfa | 4 010 | 3,9 | Disponible y preparado |
 | `ornamentos/borla.webp` | `docs/jade-vi-ornamentos-v2.zip` → `ornamentos/borla.png` | Borla ornamental; disponible para vistas posteriores | 58 × 129 | WebP con alfa | 3 034 | 3,0 | Disponible y preparado |
@@ -477,7 +499,7 @@ siguen siendo los recursos existentes del tablero.
 | `duelo/boton-marfil.webp` | `docs/jade-vi-duelo-texturas.zip` → `boton-marfil.png` | Botón Aviso | 403 × 54 | WebP con alfa | 3 828 | 3,7 | Disponible e integrado |
 | `duelo/boton-oscuro.webp` | `docs/jade-vi-duelo-texturas.zip` → `boton-oscuro.png` | Botón Nueva partida | 408 × 54 | WebP con alfa | 3 124 | 3,1 | Disponible e integrado |
 | `duelo/boton-cinabrio.webp` | `docs/jade-vi-duelo-texturas.zip` → `boton-cinabrio.png` | Botón Abandonar partida | 407 × 54 | WebP con alfa | 3 986 | 3,9 | Disponible e integrado |
-| `duelo/esquina-imperial.svg` | Vector local propio inspirado en los motivos de greca de `marco-tablero-referencia.png` y de las bandejas del paquete | Ornamento de esquina de paneles, bandejas, acciones, Crónica y vitrina | 72 × 72 (`viewBox`) | SVG | 629 | 0,6 | Disponible e integrado |
+| `duelo/esquina-imperial.svg` | Vector local propio inspirado en los motivos de greca de `marco-tablero-referencia.png` y de las bandejas del paquete | Ornamento de esquina de paneles, bandejas, acciones, Crónica, vitrina y las cuatro esquinas del modal de fichas | 72 × 72 (`viewBox`) | SVG | 629 | 0,6 | Disponible e integrado |
 
 Tratamiento: las casillas se escalaron a 224 × 224 px; `casilla-jade` se
 aclaró y desaturó (`modulate` 1,7 / 0,70) y se comprimió su contraste
@@ -640,6 +662,72 @@ sobre lienzo de 256 px (`honors`, 17,6 × 21,8 px). Los PNG de 400 px quedan fue
 de lo servido. Verificación renderizada en ambos temas y aceptación visual del PO
 el 2026-12-27 en la sección 36 de [`verificacion.md`](verificacion.md).
 
+### 2.14 Ilustraciones de fichas de personajes y adversarios
+
+Diez ilustraciones WebP de cuerpo entero, de 1024 × 1536 px con canal alfa
+(VP8X/ALPH), entregadas en `docs/jade-vi-fichas-personajes.zip` (material de
+entrega local cuyo descarte autorizó el PO; ruta histórica, no parte del
+repositorio) bajo
+`public/art/jade-vi/fichas-personajes/` y servidas byte a byte en esa misma ruta
+y nombre, sin recodificación, reescalado ni recoloreado. Cada fichero se
+corresponde con una personalidad de `PERSONAJES_HUMANOS` o un nivel de
+`NIVELES_IA` mediante `ILUSTRACION_FICHA_PERSONAJE` e `ILUSTRACION_FICHA_RIVAL`
+de `src/interfaz/arte.ts`; los nombres y niveles mostrados proceden de
+`textos.ts` y los retratos existentes de `retratos/` no se modifican. El
+contenido narrativo legible del paquete estaba en `fichas-personajes.json` y
+`HISTORIAS.md` dentro del ZIP, y su copia de entrega
+`docs/Jade-VI-Fichas-y-prompt.md` fue descartada por acuerdo del PO; el texto
+narrativo vivo y
+versionado está en `src/interfaz/textos.ts`, y las ilustraciones vivas en
+`public/art/jade-vi/fichas-personajes/*.webp`. Las ilustraciones se muestran una
+sola vez y sirven para ambos temas, sin filtros ni recortes
+(`object-fit: contain`), y solo se solicitan al abrir la ficha correspondiente.
+
+| Fichero | Origen | Correspondencia | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---|---:|---|---:|---:|---|
+| `fichas-personajes/estratega.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/estratega.webp` | `PERSONAJES_HUMANOS`: `estratega` (El Estratega) | 1024 × 1536 | WebP con alfa | 267 906 | 261,6 | Disponible e integrado |
+| `fichas-personajes/ingeniera.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/ingeniera.webp` | `PERSONAJES_HUMANOS`: `ingeniera` (La Ingeniera) | 1024 × 1536 | WebP con alfa | 313 770 | 306,4 | Disponible e integrado |
+| `fichas-personajes/profesor.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/profesor.webp` | `PERSONAJES_HUMANOS`: `profesor` (El Profesor) | 1024 × 1536 | WebP con alfa | 270 376 | 264,0 | Disponible e integrado |
+| `fichas-personajes/aristocrata.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/aristocrata.webp` | `PERSONAJES_HUMANOS`: `aristocrata` (La Aristócrata) | 1024 × 1536 | WebP con alfa | 374 192 | 365,4 | Disponible e integrado |
+| `fichas-personajes/capitan.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/capitan.webp` | `PERSONAJES_HUMANOS`: `capitan` (El Capitán) | 1024 × 1536 | WebP con alfa | 278 192 | 271,7 | Disponible e integrado |
+| `fichas-personajes/aprendiz.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/aprendiz.webp` | `NIVELES_IA`: `principiante` (El Aprendiz) | 1024 × 1536 | WebP con alfa | 265 154 | 258,9 | Disponible e integrado |
+| `fichas-personajes/erudito.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/erudito.webp` | `NIVELES_IA`: `facil` (El Erudito) | 1024 × 1536 | WebP con alfa | 291 916 | 285,1 | Disponible e integrado |
+| `fichas-personajes/general.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/general.webp` | `NIVELES_IA`: `normal` (El General) | 1024 × 1536 | WebP con alfa | 331 914 | 324,1 | Disponible e integrado |
+| `fichas-personajes/emperador.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/emperador.webp` | `NIVELES_IA`: `dificil` (El Emperador) | 1024 × 1536 | WebP con alfa | 423 038 | 413,1 | Disponible e integrado |
+| `fichas-personajes/emperatriz.webp` | `docs/jade-vi-fichas-personajes.zip` → `public/art/jade-vi/fichas-personajes/emperatriz.webp` | `NIVELES_IA`: `experto` (La Emperatriz) | 1024 × 1536 | WebP con alfa | 455 468 | 444,8 | Disponible e integrado |
+
+Limitaciones: el paquete de entrega local cuyo descarte autorizó el PO solo
+aportó los WebP finales de 1024 × 1536 con alfa, sin PNG originales individuales
+ni hoja fuente separada; no se conserva otra versión de los originales fuera del
+ZIP en `docs/`. Las diez ilustraciones no se
+precargan en el service worker y se descargan al abrir cada ficha, por lo que su
+primera visualización requiere red o caché de ejecución previa. La verificación
+visual en ambos temas y en móvil y las capturas para el PO quedan pendientes.
+
+### 2.15 Icono de cierre del modal de fichas
+
+El refinamiento imperial del modal de fichas añade un icono ilustrado de cierre
+servido en `public/art/jade-vi/cerrar.webp`, byte a byte idéntico al WebP
+`docs/cerrar.webp` en la comprobación histórica con `cmp` y SHA-256 (ruta
+histórica; descarte autorizado por el PO; sin recodificación, reescalado ni
+recoloreado). El PNG original de 400 × 400 px RGBA entregado como
+`docs/cerrar.png` se conserva sin modificar y versionado en
+`docs/art-originals/fichas-personajes/cerrar.png` y no se sirve. El icono se
+muestra en el botón circular de cierre de `FichaPersonaje.vue` como imagen
+decorativa (`alt=""`, `aria-hidden="true"`, atributos `width="128"` y
+`height="128"` coincidentes con el WebP nativo), dentro de un botón con
+`aria-label` «Cerrar ficha de {personaje}», y no se precarga en el service
+worker: se solicita al abrir la ficha. El modal reutiliza además
+`duelo/esquina-imperial.svg` y `ornamentos/separador.webp` sin copiarlos.
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `cerrar.webp` | `docs/cerrar.webp` (ruta histórica; descarte autorizado por el PO; byte a byte; PNG fuente preservado en `docs/art-originals/fichas-personajes/cerrar.png`) | Icono ilustrado del botón de cierre del diálogo de fichas narrativas | 128 × 128 | WebP con alfa (VP8X/ALPH) | 6 928 | 6,8 | Disponible e integrado |
+
+Limitaciones: el PNG original de 400 × 400 px se conserva como fuente sin
+servirse; el render final del icono a 46 × 46 px en el botón y su contraste en
+ambos temas no se han validado visualmente en esta entrega.
+
 ## 3. Originales conservados fuera del directorio servido
 
 Las hojas fuente y los paquetes entregados por el PO no se sirven desde
@@ -657,7 +745,13 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
   y 2 898 273 bytes; ver «Original individual en `docs/`»), y los originales de
   la ampliación de Academia `docs/art-originals/academia-ampliacion/academia-*.png`
   y `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (ver sección 2.6,
-  2.6.2 y la tabla de originales individuales).
+  2.6.2 y la tabla de originales individuales), y el PNG original del icono de
+  cierre `docs/art-originals/fichas-personajes/cerrar.png` (sección 2.15). El
+  WebP `docs/cerrar.webp`, cuyo descarte autorizó el PO, fue byte a byte idéntico
+  a `public/art/jade-vi/cerrar.webp` en la comprobación histórica; su ruta se cita
+  como procedencia y no forma parte del repositorio. El original PNG entregado
+  como `docs/cerrar.png` se movió sin modificar y quedó preservado y versionado en
+  `docs/art-originals/fichas-personajes/cerrar.png` tras comprobar su SHA-256.
 - La tabla documenta los paquetes entregados como fuentes históricas y los
   PNG originales individuales. El destino de cada paquete es el siguiente:
 
@@ -679,6 +773,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `jade-vi-menu-iconos.zip` (en `docs/`, no versionado) | 1 105 468 | Seis WebP finales de 128 × 128 servidos byte a byte en `menu/`, seis PNG originales de 400 × 400 px conservados en `docs/art-originals/menu/` y `LEEME.txt` con las rutas a reutilizar; ver sección 2.13 | Procesado e integrado en `jv-58` |
 | `jade-vi-academia-ampliacion-assets.zip` (en `docs/`, no versionado) | 14 453 232 | Cuatro WebP finales de portada y cuatro de capitulares servidos byte a byte, cuatro PNG originales de portada de 1136 × 1384 px conservados en `docs/art-originals/academia-ampliacion/` y hoja `capitulares-a-l-p-d.png` de 1254 × 1254 px RGBA conservada en `docs/art-originals/capitulares/`; ver secciones 2.6, 2.6.2 y 3 | Procesado e integrado en `jv-61` |
 | `jade-vi-escenas-dia-noche.zip` (fuente histórica) | 3 606 875 | Cuatro parejas de escenas WebP; las diurnas sustituyen a las anteriores sin recodificar y las nocturnas coinciden con las ya servidas | Integrado en `jv-62` |
+| `jade-vi-fichas-personajes.zip` (ruta histórica; entrega local cuyo descarte autorizó el PO) | 3 272 388 | Diez WebP finales de 1024 × 1536 con alfa servidos byte a byte en `fichas-personajes/`, más `fichas-personajes.json`, `HISTORIAS.md` y `PROMPT-ORQUESTADOR.md` (fuentes legibles y documento de entrega; no se sirven); texto narrativo versionado en `src/interfaz/textos.ts`; ver sección 2.14 | Descartado por acuerdo del PO tras la entrega; procesado e integrado sin recodificar; no forma parte del repositorio |
 
 | Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
 |---|---:|---|---:|---|---|
@@ -714,6 +809,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `art-originals/academia-ampliacion/academia-estructura-de-peones.png` | 1136 × 1384 | PNG RGB | 2 931 289 | Original `originales/academia-estructura-de-peones.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `67b642ab…` idéntico al del ZIP); origen de `academia-estructura-de-peones.webp` | Conservado; no se sirve |
 | `art-originals/academia-ampliacion/academia-defensa-y-contraataque.png` | 1136 × 1384 | PNG RGB | 3 109 731 | Original `originales/academia-defensa-y-contraataque.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `4478a801…` idéntico al del ZIP); origen de `academia-defensa-y-contraataque.webp` | Conservado; no se sirve |
 | `art-originals/capitulares/capitulares-a-l-p-d.png` | 1254 × 1254 | PNG RGBA | 2 330 630 | Hoja original `originales/capitulares-a-l-p-d.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `70e22604…` idéntico al del ZIP); origen de `capitulares/{a,l,p,d}.webp` | Conservado; no se sirve |
+| `art-originals/fichas-personajes/cerrar.png` | 400 × 400 | PNG RGBA | 158 793 | Original entregado `docs/cerrar.png`, conservado sin modificar (SHA-256 idéntico antes y tras mover a `art-originals/fichas-personajes/`); origen de `cerrar.webp` | Conservado; no se sirve |
 
 Comprobación de duplicados: los seis PNG individuales de escenas son
 byte a byte idénticos a los PNG de sus ZIP (mismo SHA-256); el PNG de piezas
@@ -745,6 +841,9 @@ interfaz.
 | `hero-claro.png`, `hero-oscuro.png` | `docs/jade-vi-portada-v3-assets.zip` → `assets/` | Recortes de 524 × 239 y 530 × 239 px; sustituidos por los originales de 1983 × 793 aportados en `docs/art-originals/` | Descartados; no se sirven |
 | `marco-tablero-referencia.png` | `docs/jade-vi-duelo-texturas.zip` | 280 × 262 px con marco exterior pintado; el LEEME indica que es referencia y no sustituye el tablero funcional | No se sirve; inspira las grecas SVG del marco de `TableroAjedrez.vue` |
 | `bandeja-capturas.png`, `bandeja-condecoraciones.png` | `docs/jade-vi-duelo-texturas.zip` | 541 × 103 y 587 × 105 px con paisaje integrado y fondo exterior; las proporciones de las bandejas del duelo cambian entre escritorio y móvil y su uso directo deformaría el ornamento o recortaría el paisaje | No se sirven; se usan como referencia de material y esquinas para bandejas y vitrina con textura de panel y CSS/SVG |
+| `fichas-personajes.json`, `HISTORIAS.md` | `docs/jade-vi-fichas-personajes.zip` (ruta histórica; descarte autorizado por el PO) | Contenido narrativo legible de las diez fichas (título, subtítulo, historia, cita e imagen); el texto vivo está en `src/interfaz/textos.ts` y la composición en `src/interfaz/fichas.ts` | No se sirven; fuente de entrega descartada por acuerdo del PO; ruta histórica |
+| `PROMPT-ORQUESTADOR.md` | `docs/jade-vi-fichas-personajes.zip` (ruta histórica; descarte autorizado por el PO) | Documento de encargo de la entrega; sin destino en la interfaz | No se sirve; fuente de entrega descartada por acuerdo del PO; ruta histórica |
+| `docs/Jade-VI-Fichas-y-prompt.md` | Ruta histórica; descarte autorizado por el PO | Copia legible del contenido narrativo y del encargo; el texto vivo está en `src/interfaz/textos.ts` | No se sirve; descartado por acuerdo del PO; no forma parte del repositorio |
 
 ### 4.2 Correcciones de recortes y limitaciones
 
@@ -801,7 +900,23 @@ interfaz.
   registradas en `verificacion.md`, sección 39; el PO la revisó en su navegador
   sobre el servidor local y dio su visto bueno el 2026-12-28 tras pedir que
   Inicio mostrara las ocho portadas en dos filas de cuatro columnas sin leyenda
-  bajo cada imagen.
+  bajo cada imagen. Las diez ilustraciones de `fichas-personajes/` se midieron
+  como ficheros (dimensiones, alfa, peso y SHA-256 idéntico al del ZIP de
+  entrega local desechable), pero la verificación visual propia
+  en ambos temas y en móvil queda pendiente. El icono de cierre `cerrar.webp` se
+  comprobó como fichero (128 × 128, alfa, peso y byte a byte idéntico a
+  `docs/cerrar.webp` en la comprobación histórica; ruta histórica) y su
+  PNG original de 400 × 400 se conserva sin modificar y versionado en
+  `docs/art-originals/fichas-personajes/cerrar.png`; la validación visual del
+  icono, de las esquinas, del distintivo, de la cita, de las texturas y de la
+  transición en ambos temas no se declara completa. El PO autorizó descartar los
+  materiales de entrega locales de esta tarea:
+  `docs/jade-vi-fichas-personajes.zip`, `docs/Jade-VI-Fichas-y-prompt.md`,
+  `docs/cerrar.webp` (idéntico al servido) y `docs/Perfil de la Emperatriz Jade
+  VI.png`; no forman parte del repositorio y sus rutas se citan como procedencia
+  histórica. Lo versionado es el texto en `src/interfaz/textos.ts`, las WebP en
+  `public/` y el PNG de cierre en
+  `docs/art-originals/fichas-personajes/cerrar.png`.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.
 - El inventario cubre todo el arte servido por la interfaz; no se referencia
