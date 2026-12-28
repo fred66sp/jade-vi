@@ -594,12 +594,28 @@ export default defineComponent({
 }
 .filtro.activo,
 .filtro.activo:hover:not(:disabled) {
-  border-color: var(--jv-gold);
-  background: color-mix(in srgb, var(--jv-accent-jade) 26%, var(--jv-surface-2));
+  border-color: color-mix(in srgb, #f0d48e 84%, #6b4f1e);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 42%),
+    radial-gradient(120% 100% at 50% 0%, #25755f 0%, #1b6251 46%, #0f3b31 100%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold) 40%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--jv-gold-bright) 18%, transparent);
-  color: var(--jv-text);
+    inset 0 -8px 14px rgba(3, 20, 16, 0.4), 0 8px 16px -12px rgba(0, 0, 0, 0.7),
+    0 0 0 2px rgba(240, 212, 142, 0.16);
+  color: #f0d48e;
+}
+.paginacion .boton {
+  border-color: color-mix(in srgb, #f0d48e 62%, #6b4f1e);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 48%),
+    linear-gradient(180deg, #28685a, #17473d);
+  box-shadow: inset 0 -8px 12px rgba(3, 20, 16, 0.28), 0 8px 16px -12px rgba(0, 0, 0, 0.65);
+  color: #f0d48e;
+}
+.paginacion .boton:hover:not(:disabled) {
+  border-color: #f7dfa6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 48%),
+    linear-gradient(180deg, #2d7565, #1b5246);
 }
 .paginacion {
   display: flex;

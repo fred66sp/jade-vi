@@ -51,7 +51,11 @@ transición de entrada y salida accesible. El PO confirmó que había revisado l
 fichas y dio su visto bueno; compartió una captura de El Erudito en modo oscuro
 de escritorio. El agente no tomó capturas propias. La
 tipografía de titulares incorpora Takashi Japan Demo para uso no comercial, con
-KoHo como respaldo de los glifos ausentes de la demo. La
+KoHo como respaldo de los glifos ausentes de la demo. La primera muestra P1
+(`jv-65`) fue rechazada por el PO: el hero y el duelo recuperan su estilo
+anterior, se retiran los patrones nuevos y las fichas conservan la navegación
+circular y el fundido de opacidad; la revisión visual y la aceptación del PO
+siguen pendientes y P2 no está implementado. La
 verificación visual de estas vistas en Chromium headless está registrada en
 [`verificacion.md`](verificacion.md) (secciones 22 y 25 para `jv-26` y `jv-27`); la
 medición de contraste sobre el render final se registra en la sección 21 y la
@@ -98,7 +102,9 @@ noche en los dos bloques claros), los fondos del pie `--jv-pie-fondo-1..3`, así
 `--jv-textura-panel-jade`, `--jv-textura-panel-cinabrio`,
 `--jv-barra-turno-jade`, `--jv-barra-turno-cinabrio`, `--jv-boton-jade`,
 `--jv-boton-marfil`, `--jv-boton-oscuro` y `--jv-boton-cinabrio`, viven en ese
-fichero. El contraste se ha calculado sobre los tokens de
+fichero. El alias `--jv-textura-panel` resuelve `--jv-textura-jade` en oscuro y
+`--jv-textura-pergamino` en claro, pero no tiene consumidor en producción:
+`texturas/pergamino.webp` permanece disponible sin uso visual. El contraste se ha calculado sobre los tokens de
 `tema.css` y se ha medido sobre el render final en Chromium headless (detalle en
 [`verificacion.md`](verificacion.md), secciones 21 y 27).
 
@@ -238,7 +244,11 @@ fichero. El contraste se ha calculado sobre los tokens de
   gradación material sin depender de un filtro global sobre el tema claro.
 - **Papel de arroz, marfil y pergamino**: fondos y superficies de lectura con
   textura contenida, sin ruido que reduzca la legibilidad
-  (`--jv-paper-1`, `--jv-paper-2`, `--jv-bg`, `--jv-surface`).
+  (`--jv-paper-1`, `--jv-paper-2`, `--jv-bg`, `--jv-surface`). Los bloques
+  `.panel`, las tarjetas `.libro` de Academia y la narrativa de
+  `FichaPersonaje.vue` usan `--jv-ficha-contenido-1/2`: lino cálido
+  (`#e9dcc4`–`#e0cfb1`) en tema claro y gradación jade oscura en tema oscuro,
+  sin imágenes de pergamino.
 - **Filetes de oro envejecido**: bordes, separadores y remates finos que marcan
   jerarquía sin saturar (`--jv-gold`, `--jv-gold-bright`, `--jv-gold-deep`).
 - **Acentos de jade y cinabrio**: foco, selección, confirmaciones, sellos y
@@ -291,7 +301,20 @@ mientras que la aceptación visual del PO queda pendiente.
 - Controles de juego en el hero: iniciar o continuar según el modo, elegir modo
   y abrir configuración.
 - Botones y controles con estados normal, hover, activo, deshabilitado y foco
-  visible; áreas táctiles suficientes y etiquetas accesibles.
+  visible; áreas táctiles suficientes y etiquetas accesibles. La familia
+  compartida `.boton` de `tema.css` usa `border-image` (`slice 20 fill`, borde
+  12 px) con cuatro texturas de `duelo/`: `--jv-boton-jade` (`.primario` y
+  `.accion-jade`), `--jv-boton-oscuro` (`.secundario`, `.accion-oscura` y base
+  `.boton`), `--jv-boton-marfil` (`.especial` y `.accion-marfil`) y
+  `--jv-boton-cinabrio` (`.destructivo`, `.peligro`, `.accion-cinabrio` y
+  `.accion-abandonar`); comparte hover, active, deshabilitado y `focus-visible`
+  de 3 px sin deformar las esquinas. El hero usa `.hero-boton` y el duelo
+  `.juego-acciones .boton`, con recetas locales propias. Los tres botones
+  «Elegir en Configuración» de las variantes reutilizan `hero-boton-laca` con
+  `configurar.webp` a 24 px, sin la base global `.boton`; son más pequeños
+  (`min-height: 54px`, texto de 0.9 rem en `--jv-boton-laca-texto`: oro cálido
+  en oscuro y marrón oscuro sobre fondo marfil dorado en claro) y separan la acción
+  de los datos con 0.75 rem.
 - Diálogos accesibles de resultado, confirmación, desbloqueo de logro y
   promoción, con gestión de foco y cierre por teclado.
 - **Cabecera interior común** (`CabeceraSeccion.vue`, `jv-42`): componente
@@ -373,13 +396,10 @@ mientras que la aceptación visual del PO queda pendiente.
   `crearEstadoInicial(variante)`; banda compacta `dl.resumen-datos` con cuatro
   datos (Variante, Modalidad, Dificultad y Color; etiquetas en Niramit de
   0.7 rem mayúsculas y valores en Niramit 0.92 rem/700); y botón principal
-  «Comenzar el duelo» (`config.empezar`) con material `--jv-boton-jade`
-  (`border-image` con `slice 20 fill`, borde de 12 px, como
-  `.juego-acciones .boton`), texto dorado `#f0d48e` (no blanco puro) y
-  contenido centrado en ambos ejes con `display: grid; place-items: center;
-  line-height: 1`; un `padding-bottom` de 0.25 rem compensa los 3 px de
-  sombra que el arte deja bajo el filete inferior para que el texto quede en el
-  centro del marco visible. Se eliminan el encabezado «Previsualización del
+  «Comenzar el duelo» (`config.empezar`) con el jade intenso de
+  `.boton.primario`: degradado verde con luz superior, borde y filete dorados,
+  texto oro cálido `#f0d48e`, relleno interior y estados hover, active,
+  disabled y foco. Se conserva al 100 % de ancho y con alto mínimo 52 px. Se eliminan el encabezado «Previsualización del
   duelo», el chip de variante, las etiquetas «Personaje elegido» y «Adversario
   elegido», el sello ◆ central, la fila «Empiezan: Tú / La máquina / Se sortea»,
   el texto resumen `sr-only` y el computed `resumen`. El panel es sticky en
@@ -426,9 +446,11 @@ mientras que la aceptación visual del PO queda pendiente.
   y la lógica de rotación no depende del recurso concreto; cada paisaje define
   su posición vertical de encuadre.
 - **Navegación y controles**: barra de jade oscuro con textura de celosía
-  (`texturas/celosia.webp` en `.cabecera-barra::before`) y detalles dorados donde
-  conviven los cinco destinos, el sonido y la apariencia; el foco y los estados
-  activos mantienen contraste en ambos temas. Desde `jv-58` los siete controles
+  (`texturas/celosia.webp` en `.cabecera-barra::before`) exterior al bloque
+  central; `.navegacion` es un grupo opaco de jade lacado con borde fino de oro
+  envejecido para que la celosía no atraviese los nombres ni el fondo del
+  grupo, y donde conviven los cinco destinos, el sonido y la apariencia. El
+  foco y los estados activos mantienen contraste en ambos temas. Desde `jv-58` los siete controles
   usan pictogramas ilustrados WebP sin medallón circular en lugar de los SVG de
   `Icono.vue` (que se conserva sin cambios para iconos interiores): los seis
   recursos nuevos de `menu/` (`inicio`, `sonido-activo`, `sonido-silenciado`,
@@ -443,10 +465,11 @@ mientras que la aceptación visual del PO queda pendiente.
   `object-fit: contain` en todos los anchos. Los cinco `.nav-boton` comparten
   `min-height: 44px`, `gap: 0.5rem`, `padding: 0.35rem clamp(0.65rem, 1.4vw, 1.25rem)`,
   `font-family: inherit`, `font-size: 0.95rem`, `font-weight: 700` y
-  `line-height: 1.2`, y los dos botones de acción miden `44 × 44 px`. La sección
-  activa conserva fondo jade luminoso, borde `--jv-gold-bright`, texto `--jv-paper-1`
-  y filete inferior dorado (`::after`), frente al fondo translúcido y texto marfil
-  atenuado de los inactivos.
+  `line-height: 1.2`, y los dos botones de acción son medallones opacos de
+  `44 × 44 px` con jade y oro. La sección activa conserva fondo jade luminoso,
+  borde `--jv-gold-bright`, texto `--jv-paper-1` y filete inferior dorado
+  (`::after`), frente al fondo interior más oscuro y el texto marfil atenuado de
+  los inactivos.
 - **Pie**: pie común con dos recursos independientes
   (`pie/izquierda.webp` y `pie/derecha.webp`, 600 × 533 cada uno), texto HTML
   central con marca, lema e información, ornamento `separador.webp` y
@@ -496,8 +519,12 @@ mientras que la aceptación visual del PO queda pendiente.
   un panel propio con dos grupos (Ayudas de juego y Gestión de partida) y
   botones sin iconos con marcos gráficos de jade (Sugerir jugada, Deshacer y
   Otra partida), marfil y oro (Aviso), laca oscura (Nueva partida) y cinabrio
-  (Abandonar partida); los textos son HTML y las esquinas no se deforman, con
-  hover, foco visible, activo y deshabilitado propios. La Crónica del duelo
+  (Abandonar partida); los textos son HTML en tonos cálidos —oro `#f0d48e`,
+  `#ecd5a1` y `#ffe4b0`, nunca blanco puro, con texto oscuro sobre marfil— y
+  las esquinas no se deforman. El texto se centra en el marco visible con
+  `line-height: 1` y `padding: 0.08rem 0.35rem 0.3rem`, compensando la sombra
+  inferior del arte; conservan hover, foco visible, activo y deshabilitado
+  propios. La Crónica del duelo
   comparte el acabado de jade, esquinas y oro de los paneles, con título
   editorial centrado, separador ornamental `separador.webp`, numeración,
   notación existente, marcas de bando, última jugada resaltada y desplazamiento
@@ -553,22 +580,29 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   sustituidos en `jv-57` por los recursos de `jade-vi-iconos-v2.zip` con las
   mismas rutas, sin máscara ni filtros), y la cartela «Continuar partida» usa el
   suyo. Los cuatro comparten estados de reposo, hover, pulsación, foco visible y
-  deshabilitado y respetan `prefers-reduced-motion`. La botonera forma una
-  rejilla de dos columnas y dos filas en escritorio (una columna en móvil), con
-  botones de 76 px de alto, etiquetas Niramit de 18 px y peso 700, iconos de
-  48 × 48 px (44 × 44 px en `jv-41`, elevados a 48 × 48 px en `jv-57`),
-  12 px de separación y contenido alineado a la izquierda; los colores
-  diferencian jade (Jugar ahora), marfil (Entrar en la Academia) y laca oscura
-  (Configurar partida y Continuar partida). Cuando existe partida recuperable
-  aparece el botón «Continuar partida» con su icono; nunca se muestra sin
-  partida.
+  deshabilitado, usan la clase local `.hero-boton` (no la base `.boton` global)
+  y respetan `prefers-reduced-motion`. La botonera forma una rejilla de dos
+  columnas y dos filas en escritorio (una columna en móvil), con botones de
+  60 px de alto, etiquetas Niramit de 16 px y peso 700, iconos de 36 × 36 px
+  (44 × 44 px en `jv-41`, 48 × 48 px en `jv-57`, reducidos a 36 × 36 px en
+  `jv-65`), 8 px de separación y contenido alineado a la izquierda; los colores diferencian jade
+  (Jugar ahora), marfil (Entrar en la Academia) y laca oscura (Configurar
+  partida y Continuar partida). Cuando existe partida recuperable aparece el
+  botón «Continuar partida» con su icono; nunca se muestra sin partida. En tema
+  claro el fundido inferior del hero (`--jv-hero-velo-inferior`) es localizado:
+  transparente hasta el 62 %, velo gradual al 84–96 % y `--jv-bg` al 100 %,
+  para conservar silueta y color de la escena. El velo lateral
+  `--jv-hero-velo-lateral` también cambia por tema: sepia cálido con menor
+  opacidad en claro, frente al verde oscuro de laca en el tema nocturno.
 - **Paneles de resumen (`jv-41`, recursos sustituidos en `jv-57`)**: cuatro
   tarjetas equilibradas bajo el hero con su icono WebP
   (`portada/*-medallion.webp`, sin medallón circular desde `jv-57`, sin recorte
   ni deformación y con caja `clamp(44px, 4vw, 56px)` sin cambios), una cifra
   real derivada del dominio y del catálogo —3
   variantes, 5 personalidades, 5 adversarios y 8 condecoraciones—, título HTML,
-  descripción breve y una acción discreta. Las tres primeras conducen a
+  descripción breve y una acción discreta. Las tarjetas usan el fondo de
+  bloque `--jv-ficha-contenido-1/2` (lino cálido en claro, jade oscuro en
+  oscuro). Las tres primeras conducen a
   Configuración y la de condecoraciones a Progreso reutilizando
   `cambiarVista`; la rejilla muestra cuatro columnas en escritorio, dos en
   tablet y una en móvil, con ambos temas coherentes.
@@ -576,7 +610,9 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   «Academia» y «Progreso», con sus recursos `accesos/*.webp`.
 - **«Las variantes de Jade VI»**: tres previsualizaciones reales de
   `TableroAjedrez` derivadas del catálogo (`imperial`, `caballeria`,
-  `los-alamos`) y botón «Elegir en Configuración».
+  `los-alamos`), con fondo lino cálido en tema claro mediante
+  `--jv-ficha-contenido-1/2`, y botón «Elegir en Configuración» con el engranaje
+  `portada/botones/configurar.webp` de 24 px y el acabado de laca del hero.
 - **«Los protagonistas del duelo»**: dos paneles equilibrados de igual anchura.
   El izquierdo, en jade profundo con textura y esquinas doradas, reúne las
   cinco personalidades humanas; el derecho, en laca cinabrio con el mismo
@@ -585,12 +621,18 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   la selección con borde, sello y `aria-pressed`, y al pulsar un retrato o
   tarjeta abren la ficha narrativa (`aria-haspopup="dialog"`) donde «Elegir
   personaje» o «Elegir adversario» confirma la selección sin duplicar estado;
-  cerrar la ficha no cambia la selección y las acciones de pie conducen a
-  Configuración. En pantallas pequeñas se apilan y los retratos pasan a dos
+  cerrar la ficha no cambia la selección y las acciones de pie «Elegir
+  personaje» y «Elegir adversario» conducen a Configuración con el acabado de
+  laca del hero, sin icono, alto mínimo 56 px, relleno interior
+  `0.7rem 2rem`, texto de 0.95 rem con los tokens `--jv-boton-laca-*` (laca y
+  oro en oscuro; marfil dorado y marrón cálido en claro). En pantallas pequeñas se apilan y los retratos pasan a dos
   columnas o a una columna centrada cuando hace falta.
 - **«Biblioteca Imperial»**: bloque editorial con antetítulo «Academia de
   Estrategia · La Biblioteca Imperial», titular «El conocimiento afina el
-  cálculo.», descripción y botón «Entrar en la Academia». La escena
+  cálculo.», descripción y botón «Entrar en la Academia»: reutiliza el diseño
+  de botón claro del hero (`hero-boton hero-boton-marfil`), con el icono
+  ilustrado `portada/botones/academia.webp` de 24 px y sin la base `.boton`.
+  La escena
   `--jv-escena-biblioteca` del tema actúa como fondo ambiental bajo una
   veladura de jade; a la derecha se exponen como volúmenes sobre estante de
   madera las ocho portadas de la Academia en dos filas de cuatro columnas,
@@ -601,7 +643,9 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   doble dorado, esquinas ornamentales y ocho condecoraciones reales; el título
   y el contador ganan protagonismo, la textura de jade se contiene para no
   competir con las medallas y el botón «Consultar mi progreso» comparte el
-  tratamiento de oro envejecido. Los criterios de desbloqueo no cambian.
+  diseño claro del hero con el icono ilustrado
+  `portada/honors-medallion.webp` de 24 px, sin la base `.boton`. Los
+  criterios de desbloqueo no cambian.
 - **Pie común**: dos recursos independientes con fundido sobre la imagen,
   texto HTML central, ornamento y adaptación móvil; en escritorio la altura se
   reduce alrededor de un 20 % y el fondo del pie usa los tokens
@@ -657,8 +701,9 @@ El arte servido y optimizado que consume la interfaz está en
   servidas para las fichas narrativas y cargadas solo al abrir la ficha; los
   retratos existentes no se modifican.
 - `cerrar.webp` (128 × 128, WebP con alfa): icono ilustrado del botón de cierre
-  del modal de fichas; reutiliza además `duelo/esquina-imperial.svg` y
-  `ornamentos/separador.webp`.
+  del modal de fichas; reutiliza además `duelo/esquina-imperial.svg`,
+  `ornamentos/separador.webp` y `portada/botones/continuar.webp` para los
+  controles circulares anterior/siguiente (el anterior refleja solo la imagen).
 - `academia-tablero-y-piezas.webp`, `academia-desarrollo-y-centro.webp`,
   `academia-jaque-y-jaque-mate.webp`, `academia-promocion-y-finales.webp`,
   `academia-ataque-doble.webp`, `academia-clavadas-y-enfiladas.webp`,
@@ -674,7 +719,9 @@ El arte servido y optimizado que consume la interfaz está en
   `esquina.svg` se usa en vitrina, protagonistas y Biblioteca Imperial.
 - `texturas/pergamino.webp`, `jade.webp`, `madera.webp`, `celosia.webp`,
   `ondas.webp`, `bambu.webp`, `cinabrio.webp` y `oro.webp`: muestras de
-  material expuestas mediante tokens.
+  material expuestas mediante tokens. `pergamino.webp`, `ondas.webp`,
+  `bambu.webp` y `oro.webp` siguen sin consumo visual; `--jv-textura-panel`
+  no tiene consumidor en producción.
 - Icono propio en `public/favicon.svg`.
 
 Las hojas fuente originales se conservan fuera del directorio servido en
@@ -709,7 +756,10 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   `jade-vi-v15`; `jv-62` renueva las escenas diurnas y eleva la caché a
   `jade-vi-v16`. Las diez ilustraciones de `fichas-personajes/` y el icono de
   cierre `cerrar.webp` no se precargan: se solicitan al abrir la ficha y el
-  service worker los guarda en la caché bajo demanda.
+  service worker los guarda en la caché bajo demanda. La primera muestra P1
+  (`jv-65`) fue rechazada y no altera bytes de assets ni añade recursos al
+  precache; la caché permanece en `jade-vi-v16` y no se declara verificada la
+  aceptación offline real.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -737,7 +787,9 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   ilustradas originales (`academia-<id>.webp`) como protagonistas y se
   presentan en rejilla `.catalogo` de 4 columnas en escritorio (dos filas de
   4), 2 hasta 1024 px y 1 hasta 640 px, con estiramiento igual de altura. Cada
-  `<li>` contiene `<article class="libro panel">` con el estilo base `.panel`:
+  `<li>` contiene `<article class="libro panel">` con el estilo base `.panel`
+  y fondo de tarjeta con los tokens `--jv-ficha-contenido-1/2` (lino cálido en
+  claro, jade oscuro en oscuro):
   la portada a ancho completo y `height: auto` (proporción natural, sin
   paspartú, degradado ni doble marco exterior, solo esquina redondeada y
   sombra suave, cargada de inmediato sin `loading="lazy"` ni `decoding="async"`
@@ -807,10 +859,16 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   con `n` de 0 a 3, en `--jv-gold`) y botones `.segmento` circulares de 40 px
   (`completo` borde y texto `--jv-gold`; `actual` fondo `--jv-accent-jade` y
   tinta `--jv-accent-jade-ink`, con `aria-current="step"`), sin `min-height`
-  artificial en `.demo-texto`. Botones homogeneizados con el sistema común:
-  Anterior y Reiniciar en `.boton.secundario` y Siguiente paso / Practicar lo
-  aprendido en `.boton.primario`; en práctica Pista, Ver solución y Reiniciar
-  son `.boton.secundario`.
+  artificial en `.demo-texto`. Los botones de acción de la Academia conservan
+  relleno `0.6rem 1.4rem` y sus estados. Las acciones principales `.boton.primario`
+  —«Abrir lección», Siguiente paso, Practicar lo aprendido, «Jugar una
+  partida» y Ver solución— usan el jade intenso del «Jugar ahora» del hero:
+  degradado verde con luz superior, borde y filete dorados, sombra de asiento y
+  texto oro cálido `#f0d48e`. Las secundarias —«Volver al índice», Anterior,
+  Reiniciar y Pista— y la navegación entre lecciones usan los tokens de laca
+  `--jv-boton-laca-*` (laca y oro en oscuro; marfil dorado y marrón cálido en
+  claro). Las pestañas `.fase` y los pasos `.segmento` mantienen su lenguaje
+  propio.
 - **Estados y mensajes diferenciados**: etiqueta textual siempre presente y
   barra/borde de 3 px sobre fondo sólido `var(--jv-surface)` y cuerpo en
   `--jv-text` (contraste AA verificado): acierto con `--jv-victory` (jade) y
@@ -901,7 +959,10 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   le pasa su título propio «La Vitrina de Honores».
 - **Historial**: tabla con cabecera diferenciada, filas alternas, chips de
   resultado con texto y los tokens semánticos, filtros y paginación con el
-  estilo base `.boton`; en pantallas estrechas cada partida se presenta como
+  mismo diseño y ornamentos de laca, diferenciados por color: el filtro activo
+  usa el jade intenso con borde y texto dorados, y la paginación un jade más
+  sereno también con texto dorado; los filtros inactivos conservan la laca
+  temática. En pantallas estrechas cada partida se presenta como
   ficha con etiquetas de columna. Se elimina la nota inferior «Datos locales de
   este navegador» y su clave `progreso.nota` en `textos.ts`.
 - Contratos de estadísticas y logros sin cambios y sin datos ficticios; los
@@ -934,8 +995,23 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 - **Selección**: en Inicio y Configuración la ficha muestra la acción explícita
   «Elegir personaje» o «Elegir adversario» (`puedeElegirFicha`); emitir `elegir`
   aplica `seleccionarPersonaje` o `seleccionarNivel` y cierra. Cerrar la ficha
-  por botón, Escape o pulsación exterior no cambia la selección. En el duelo
-  (`puedeElegir` falso) la ficha es solo informativa y no ofrece acción.
+  por botón, Escape o pulsación exterior no cambia la selección. La navegación
+  entre fichas emite `navegar`, que `App.vue` atiende con `abrirFicha` sin
+  modificar la selección; «Elegir» sigue siendo el único cambio de selección.
+  En el duelo (`puedeElegir` falso) la ficha es solo informativa y no ofrece
+  acción.
+- **Navegación de fichas**: dos controles circulares montados sobre el punto
+  medio de los bordes laterales (`.ficha-nav-anterior` y `.ficha-nav-siguiente`,
+  `46 × 46 px`, mínimo `44 px`, `top: 50%`, `left`/`right: -23px`), con aro
+  dorado y fondo de laca como el cierre. Reutilizan
+  `portada/botones/continuar.webp` (`width`/`height` 128): el siguiente se
+  muestra normal y el anterior refleja solo la imagen (`scaleX(-1)`), no la
+  zona interactiva. `fichasVecinas` de `fichas.ts` recorre en circular las
+  cinco personalidades o los cinco adversarios en el orden del catálogo, sin
+  mezclar grupos. Los nombres accesibles son «Personaje anterior/siguiente» o
+  «Adversario anterior/siguiente» (`textos.ts`); `ArrowLeft`/`ArrowRight`
+  navegan cuando el modal está abierto y el foco no está en un campo editable,
+  y se precargan como máximo las dos imágenes vecinas.
 - **Marco y ornamentos**: el diálogo tiene **doble borde dorado** —borde
   exterior de 2 px en `color-mix` de `--jv-gold` y `--jv-border`, y pseudo
   elemento `::after` con filete interior de 2 px en `--jv-gold`/`--jv-gold-bright`
@@ -952,12 +1028,14 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   `cerrar.webp` (`img.ficha-cerrar-icono`, 128 × 128, `alt=""`,
   `aria-hidden="true"`); conserva `aria-label` «Cerrar ficha de {personaje}»,
   hover con `scale(1.06)` y foco visible. La ilustración reutiliza
-  `duelo/esquina-imperial.svg` y `ornamentos/separador.webp` sin duplicar
-  ficheros.
+  `duelo/esquina-imperial.svg`, `ornamentos/separador.webp` y
+  `portada/botones/continuar.webp` sin duplicar ficheros; el conjunto de tres
+  controles circulares no recorta su desbordamiento porque `.ficha-capa` reserva
+  `padding: 1.85rem clamp(1.85rem, 2.6vw, 2.4rem)`.
 - **Composición, texturas y temas**: en escritorio (más de 760 px) el diálogo
-  mide hasta 1040 px de ancho, `max-height: min(calc(100dvh - 3.5rem), 820px)` y
-  `overflow: visible` para que asome el cierre centrado; la capa reserva
-  `padding: max(1.75rem, 2.4vw) clamp(0.5rem, 2.4vw, 1.5rem)`. El scroll interno
+  mide hasta 1040 px de ancho, `max-height: min(calc(100dvh - 3.7rem), 820px)` y
+  `overflow: visible` para que asomen cierre y controles laterales; la capa
+  reserva `padding: 1.85rem clamp(1.85rem, 2.6vw, 2.4rem)`. El scroll interno
   vive en `.ficha-cuerpo` (`max-height: inherit; overflow-y: auto;
   overscroll-behavior: contain`), con **reparto 50/50**
   `grid-template-columns: repeat(2, minmax(0, 1fr))`. La ilustración de la
@@ -968,9 +1046,12 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   `--jv-jade-panel-1` a `--jv-jade-panel-3` y resplandor dorado; el de
   **adversarios** (`.ficha-dialogo-rival`) es cinabrio rojo con textura
   `--jv-textura-panel-cinabrio`, degradado `#742821`, `#521814` y `#2a0907` y
-  resplandor dorado `#f3d89a`. El contenido de la derecha tiene fondo de
-  gradiente vertical `--jv-surface`/`--jv-paper-1`, padding
-  `clamp(1rem, 2.4vw, 1.85rem)` con padding superior
+  resplandor dorado `#f3d89a`. El contenido de la derecha es un bloque narrativo
+  centrado verticalmente (`display: flex; flex-direction: column;
+  justify-content: center; gap: 0.65rem`) sin `margin-top: auto` y con fondo
+  liso con los tokens `--jv-ficha-contenido-1/2` (lino cálido
+  `#e9dcc4`–`#e0cfb1` en claro; superficie jade oscura en oscuro), sin textura
+  de pergamino, padding `clamp(1rem, 2.4vw, 1.85rem)` con padding superior
   `clamp(2.6rem, 4.6vw, 3.4rem)` para librar el cierre, y **sin cartelas** en
   biografía ni cita. Ambos temas comparten las mismas ilustraciones transparentes
   y las texturas de panel se adaptan a la paleta claro/oscuro; la referencia de
@@ -980,8 +1061,11 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 - **Botón imperial de duelo**: la acción selectiva
   `.ficha-elegir.boton.primario` usa el material `--jv-boton-jade` con
   `border-image` (`slice 20 fill`, borde 12 px, `border-radius: 0`, sin fondo ni
-  sombra), texto marfil `#f8f1df` en Niramit 1 rem/700, ancho máximo 360 px y
-  alto mínimo 52 px, centrada bajo el separador; conserva hover
+  sombra), texto dorado `#f0d48e` en Niramit 1 rem/700, ancho máximo 360 px y
+  alto mínimo 52 px, centrada bajo el separador y separada 0.9 rem por arriba
+  (`.ficha-acciones`); el filete visible es el del
+  borde exterior de la textura, sin pseudo-elemento interior adicional, y
+  conserva hover
   (`brightness`/`translateY(-1px)`), pulsación y foco visible de 3 px con
   `--jv-jade-panel-gold`. En el duelo no se muestra.
 - **Materiales versionados y fuentes de entrega**: el contenido narrativo vivo
@@ -1015,18 +1099,25 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   (`restaurarFoco=false` en el componente y restauración en `App.vue` al
   completar la transición o al desmontar sin cierre animado). El botón de cierre
   conserva foco visible de 3 px con `--jv-focus` y el botón de acción con
-  `--jv-jade-panel-gold`.
+  `--jv-jade-panel-gold`; los botones de navegación tienen nombres accesibles
+  «Personaje/Adversario anterior/siguiente», foco visible y flechas
+  izquierda/derecha cuando el modal está abierto y no interfieren con un campo
+  editable. La restauración del foco al elemento original se mantiene al cerrar
+  y al navegar no se cierra ni reabre el modal.
 - **Movimiento**: la `<Transition name="ficha-modal" appear>` de `App.vue`
   activa la entrada y la salida del velo y del diálogo solo cuando no hay otro
   modal (`:css="modal === null"`). La entrada dura `var(--jv-dur-entrada)` con
-  `ficha-velo` y `ficha-entrada` (desplazamiento de 8 px y escala 0,99); la
-  salida dura `calc(var(--jv-dur-entrada) * 0.7)` con `ficha-velo-salida` y
-  `ficha-salida` (desplazamiento de 4 px y escala 0,99), con
+  `ficha-velo` y `ficha-entrada` solo de opacidad (sin desplazamiento ni
+  escala); la salida dura `calc(var(--jv-dur-entrada) * 0.7)` con
+  `ficha-velo-salida` y `ficha-salida` también solo de opacidad, con
   `pointer-events: none` durante la salida; `@before-leave` y `@after-leave`
-  coordinan el estado `fichaEnCierre` y la restauración del foco. Con
+  coordinan el estado `fichaEnCierre` y la restauración del foco. Al cambiar de
+  ficha, `.ficha-cuerpo-navegada .ficha-imagen` y `.ficha-narrativa` aplican
+  `ficha-intercambio` solo de opacidad (0→1, `ease`, `var(--jv-dur-entrada)`),
+  sin desplazamiento y sin animar todo el modal. Con
   `prefers-reduced-motion: reduce` se anulan las animaciones y transiciones del
-  velo, el diálogo, el botón de cierre y el botón de acción. El diseño adaptable
-  se describe en la sección 7.
+  velo, el diálogo, los controles de cierre y navegación, el botón de acción y
+  el intercambio de ficha. El diseño adaptable se describe en la sección 7.
 
 ## 6. Movimiento
 
@@ -1175,16 +1266,16 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   sticky solo con `min-width: 981px` y `min-height: 860px`; sin desbordamiento
   horizontal en 1440, 1024, 768, 390 y 320 px en ambos temas.
 - Las fichas (`FichaPersonaje.vue`) se adaptan a 760 px o menos: la capa reserva
-  `1.75rem` arriba para el cierre centrado, `.ficha-cuerpo` pasa a una columna
-  (`minmax(0, 1fr)`), la ilustración queda arriba con
-  `max-height: min(38dvh, 340px)`, padding superior `1.75rem` y borde inferior,
-  el contenido se apila debajo con scroll interno de `.ficha-cuerpo` y el
-  diálogo conserva `max-height: min(calc(100dvh - 2.5rem), 92dvh)`; el botón de
-  elegir ocupa el ancho completo, los separadores se reducen a
-  `min(160px, 54%)`, las esquinas miden 34 px con 4 px de margen y el cierre
-  centrado mantiene su posición sobre el borde superior. En escritorio el
-  diálogo permanece centrado con dos columnas iguales y no supera
-  `min(calc(100dvh - 3.5rem), 820px)`.
+  `padding: 1.85rem 1.85rem 1rem` para no recortar cierre ni controles laterales,
+  `.ficha-cuerpo` pasa a una columna (`minmax(0, 1fr)`), la ilustración queda
+  arriba con `max-height: min(38dvh, 340px)`, padding superior `1.75rem` y borde
+  inferior, el contenido se apila debajo con scroll interno de `.ficha-cuerpo` y
+  el diálogo conserva `max-height: min(calc(100dvh - 3.2rem), 92dvh)`; el botón
+  de elegir ocupa el ancho completo, los separadores se reducen a
+  `min(160px, 54%)`, las esquinas miden 34 px con 4 px de margen y el cierre y
+  los controles laterales mantienen su posición sobre los bordes. En escritorio
+  el diálogo permanece centrado con dos columnas iguales y no supera
+  `min(calc(100dvh - 3.7rem), 820px)`.
 - La portada conserva las tres previsualizaciones reales de `TableroAjedrez`
   derivadas del catálogo; Configuración (`jv-42`) presenta variantes y color
   como tarjetas homogéneas con piezas derivadas del catálogo (seis piezas
@@ -1218,8 +1309,13 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   `inert` en el resto de la interfaz; las esquinas, los separadores y la imagen
   del botón de cierre son decorativos (`alt=""`, `aria-hidden="true"`); los
   retratos que las abren son botones con nombre accesible y
-  `aria-haspopup="dialog"`. La transición de entrada y salida respeta
-  `prefers-reduced-motion`.
+  `aria-haspopup="dialog"`. Los controles circulares de navegación de ficha
+  tienen nombre accesible por grupo («Personaje/Adversario anterior/siguiente»)
+  y flechas izquierda/derecha cuando el modal está abierto; la navegación no
+  cambia la selección. La transición de entrada, salida e intercambio de ficha
+  respeta `prefers-reduced-motion`. No se ha medido sobre el render real el
+  contraste de temas, móvil ni esta primera muestra P1; la aceptación visual del
+  PO está pendiente.
 - El detalle y la verificación de accesibilidad viven en
   [`accesibilidad.md`](accesibilidad.md).
 
@@ -1259,6 +1355,15 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   en la sección 33 de `verificacion.md`. La aceptación visual del PO queda
   pendiente.
 - El movimiento reducido está cubierto y nada decorativo compite con el tablero.
+- La primera muestra P1 (`jv-65`) fue rechazada por el PO: el hero recupera
+  su estilo local y el PO pide después reducirlo a 60 px de alto, iconos de
+  36 px, letra de 16 px y 8 px de separación; el duelo conserva su
+  receta local de `.juego-acciones` y overrides de resultado, se retiran los
+  patrones nuevos de `.panel` y de la ficha, y la ficha mantiene la navegación
+  circular 5+5 con fundido de opacidad sin desplazamiento. El menú central
+  opaco y los tokens vivos en claro se conservan. La revisión visual en
+  aplicación, el contraste real en ambos temas y móvil, y la aceptación del PO
+  siguen pendientes; P2 no se declara implementado.
 - Las previsualizaciones de variantes se derivan del catálogo real y no
   duplican posiciones iniciales.
 - El contraste calculado sobre los tokens de `tema.css` y la medición sobre

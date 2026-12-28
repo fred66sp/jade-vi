@@ -5,6 +5,7 @@
  * persistencia y recuperación tras recarga, serie al mejor de tres, fallos
  * parciales de escritura, sonido, tema y vistas de Academia y Progreso.
  */
+import { readFileSync } from "node:fs";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarMovimientoHumano } from "../dominio/index.ts";
@@ -250,6 +251,60 @@ describe("portada de Jade VI", () => {
     expect(app.get('[aria-live="polite"]').classes()).toContain("sr-only");
   });
 
+  it("mantiene el hero y el duelo fuera de la primitiva global de botones", () => {
+    sembrarPreferencias();
+    const app = montar();
+    const botonesHero = app.findAll(".hero-acciones .hero-boton");
+    expect(botonesHero).toHaveLength(3);
+    for (const boton of botonesHero) expect(boton.classes()).not.toContain("boton");
+    const fuente = readFileSync("src/interfaz/App.vue", "utf8");
+    for (const tarjeta of [".identidad-indicador {", ".variante-vista {"]) {
+      const bloque = fuente.slice(fuente.indexOf(tarjeta));
+      expect(bloque.slice(0, 700)).toContain("var(--jv-ficha-contenido-1)");
+      expect(bloque.slice(0, 700)).toContain("var(--jv-ficha-contenido-2)");
+    }
+    const inicioDuelo = fuente.indexOf(".juego-acciones .boton {");
+    const finDuelo = fuente.indexOf("\n.mesa-juego {", inicioDuelo);
+    const bloqueDuelo = fuente.slice(inicioDuelo, finDuelo);
+    expect(bloqueDuelo).toContain("--boton-textura: var(--jv-boton-jade)");
+    expect(bloqueDuelo).toContain("border-image-source: var(--boton-textura)");
+    expect(bloqueDuelo).toContain("border-image-slice: 20 fill");
+    expect(bloqueDuelo).toContain("min-height: 44px");
+    expect(bloqueDuelo).toContain("padding: 0.08rem 0.35rem 0.3rem");
+    expect(bloqueDuelo).toContain("line-height: 1;");
+    for (const color of ["#f8f1df", "#f1e9d6", "#fbeadf"]) {
+      expect(bloqueDuelo).not.toContain(color);
+    }
+    for (const variante of [
+      ".accion-jade",
+      ".accion-marfil",
+      ".accion-oscura",
+      ".accion-cinabrio",
+      ".accion-abandonar",
+      ":hover:not(:disabled)",
+      ":active:not(:disabled)",
+      ":disabled",
+      ":focus-visible",
+    ]) {
+      expect(bloqueDuelo).toContain(variante);
+    }
+    const inicioHero = fuente.indexOf(".hero-boton {");
+    const finHero = fuente.indexOf("\n.hero-boton-icono {", inicioHero);
+    expect(fuente.slice(inicioHero, finHero)).toContain("min-height: 60px");
+    const finIcono = fuente.indexOf("\n.hero-boton-etiqueta {", finHero);
+    expect(fuente.slice(finHero, finIcono)).toContain("width: 36px");
+    const bloqueLaca = fuente.slice(fuente.indexOf(".variante-accion,"));
+    for (const propiedad of [
+      "--hero-borde: var(--jv-boton-laca-borde)",
+      "--hero-fondo: var(--jv-boton-laca-fondo)",
+      "--hero-texto: var(--jv-boton-laca-texto)",
+    ]) {
+      expect(bloqueLaca.slice(0, 800)).toContain(propiedad);
+    }
+    const bloquePanel = fuente.slice(fuente.lastIndexOf("\n.protagonistas-accion {"));
+    expect(bloquePanel.slice(0, 420)).toContain("padding: 0.7rem 2rem");
+  });
+
   it("orienta cada panel de resumen a la sección existente relacionada", async () => {
     sembrarPreferencias();
     const app = montar();
@@ -306,8 +361,25 @@ describe("portada de Jade VI", () => {
     for (const variante of variantes) {
       expect(variante.findAll(".tablero.compacto g.pieza")).toHaveLength(24);
       expect(variante.findAll(".chip")).toHaveLength(2);
+      const accion = variante.get(".variante-accion");
+      expect(accion.classes()).toEqual(expect.arrayContaining(["hero-boton", "hero-boton-laca"]));
+      expect(accion.classes()).not.toContain("boton");
+      expect(accion.get("img.hero-boton-icono").attributes("src")).toBe(
+        "/art/jade-vi/portada/botones/configurar.webp",
+      );
+      expect(accion.get("img.hero-boton-icono").attributes("width")).toBe("128");
+      expect(accion.get("img.hero-boton-icono").attributes("alt")).toBe("");
     }
 
+    const accionHonores = app.get(".inicio-honores-accion");
+    expect(accionHonores.classes()).toEqual(
+      expect.arrayContaining(["hero-boton", "hero-boton-marfil"]),
+    );
+    expect(accionHonores.classes()).not.toContain("boton");
+    expect(accionHonores.get("img.hero-boton-icono").attributes("src")).toBe(
+      "/art/jade-vi/portada/honors-medallion.webp",
+    );
+    expect(accionHonores.get("img.hero-boton-icono").attributes("alt")).toBe("");
     const vitrina = app.get(".inicio-honores .vitrina");
     expect(vitrina.findAll(".vitrina-logro")).toHaveLength(8);
     expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(8);
@@ -373,6 +445,17 @@ describe("portada de Jade VI", () => {
     });
     expect(enIndice(panelPersonalidades.findAll(".protagonista"), 1).classes()).toContain("seleccionado");
     expect(enIndice(panelAdversarios.findAll(".protagonista"), 4).classes()).toContain("seleccionado");
+    for (const selector of [
+      ".protagonistas-panel.personalidades .protagonistas-accion",
+      ".protagonistas-panel.adversarios .protagonistas-accion",
+    ]) {
+      const accion = app.get(selector);
+      expect(accion.classes()).toEqual(
+        expect.arrayContaining(["hero-boton", "hero-boton-laca"]),
+      );
+      expect(accion.classes()).not.toContain("boton");
+      expect(accion.find("img, svg").exists()).toBe(false);
+    }
     await app.get(".protagonistas-panel.personalidades .protagonistas-accion").trigger("click");
     expect(expuesta(app).vista).toBe("configuracion");
     await irA(app, "Inicio");
@@ -471,6 +554,47 @@ describe("portada de Jade VI", () => {
     expect(app.find(".ficha-dialogo").exists()).toBe(false);
   });
 
+  it("navegar entre fichas no cambia la selección y elegir confirma la ficha mostrada", async () => {
+    sembrarPreferencias({ personaje: "estratega", nivel: "normal" });
+    const app = montar();
+    const boton = app.get(".protagonistas-panel.personalidades .protagonista");
+    (boton.element as HTMLElement).focus();
+    await boton.trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("El Estratega");
+    await app.get(".ficha-nav-siguiente").trigger("click");
+    await app.vm.$nextTick();
+    expect(app.get(".ficha-dialogo").text()).toContain("La Ingeniera");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
+    await app.get(".ficha-cerrar").trigger("click");
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "estratega" });
+    expect(document.activeElement).toBe(boton.element);
+
+    await boton.trigger("click");
+    await app.get(".ficha-nav-siguiente").trigger("click");
+    await app.vm.$nextTick();
+    expect(app.get(".ficha-dialogo").text()).toContain("La Ingeniera");
+    await app.get(".ficha-elegir").trigger("click");
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ personaje: "ingeniera" });
+  });
+
+  it("en partida la ficha navegada sigue siendo informativa y no altera la partida", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const partidaAntes = expuesta(app).partida;
+    await app.get(".panel-jugador.rival .retrato-boton").trigger("click");
+    expect(app.get(".ficha-dialogo").text()).toContain("El Aprendiz");
+    await app.get(".ficha-nav-siguiente").trigger("click");
+    await app.vm.$nextTick();
+    expect(app.get(".ficha-dialogo").text()).toContain("El Erudito");
+    expect(app.find(".ficha-elegir").exists()).toBe(false);
+    expect(leerRegistro("jade-vi.preferencias")?.datos).toMatchObject({ nivel: "principiante" });
+    expect(expuesta(app).partida).toBe(partidaAntes);
+    await app.get(".ficha-dialogo").trigger("keydown", { key: "Escape" });
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+  });
+
   it("presenta la Biblioteca Imperial con las ocho portadas sin leyenda y abre cada lección directamente", async () => {
     sembrarPreferencias();
     const app = montar();
@@ -478,6 +602,15 @@ describe("portada de Jade VI", () => {
     expect(seccion.get(".etiqueta").text()).toBe("Academia de Estrategia · La Biblioteca Imperial");
     expect(seccion.get("h2").text()).toBe("El conocimiento afina el cálculo.");
     expect(seccion.get(".inicio-biblioteca-desc").text()).toContain("Ocho tratados");
+    const accionBiblioteca = seccion.get(".biblioteca-accion");
+    expect(accionBiblioteca.classes()).toEqual(
+      expect.arrayContaining(["hero-boton", "hero-boton-marfil"]),
+    );
+    expect(accionBiblioteca.classes()).not.toContain("boton");
+    expect(accionBiblioteca.get("img.hero-boton-icono").attributes("src")).toBe(
+      "/art/jade-vi/portada/botones/academia.webp",
+    );
+    expect(accionBiblioteca.get("img.hero-boton-icono").attributes("alt")).toBe("");
     const tratados = seccion.findAll(".inicio-tratado");
     expect(tratados).toHaveLength(8);
     expect(seccion.findAll(".inicio-tratado img").map((img) => img.attributes("src"))).toEqual([
@@ -975,6 +1108,8 @@ describe("diálogos y cierre de partida", () => {
       .get(".dialogo.confirmacion")
       .findAll(".boton")
       .find((b) => b.text() === "Sí, abandonar");
+    expect(confirmar?.classes()).toContain("destructivo");
+    expect(confirmar?.classes()).not.toContain("primario");
     await confirmar?.trigger("click");
     expect(app.get("#titulo-resultado").text()).toBe("Derrota");
     expect(longitudHistorialGuardado()).toBe(1);

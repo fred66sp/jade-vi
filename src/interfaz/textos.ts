@@ -106,6 +106,10 @@ const TEXTOS_ES = {
   "ficha.cerrar": "Cerrar ficha de {personaje}",
   "ficha.abrir": "Abrir ficha de {personaje}",
   "ficha.ilustracion": "Ilustración de {personaje}",
+  "ficha.anteriorPersonaje": "Personaje anterior",
+  "ficha.siguientePersonaje": "Personaje siguiente",
+  "ficha.anteriorAdversario": "Adversario anterior",
+  "ficha.siguienteAdversario": "Adversario siguiente",
   "ficha.personaje.estratega.subtitulo": "El arte de anticiparse.",
   "ficha.personaje.estratega.historia":
     "Educado entre los jardines y salones del palacio, aprendió que una victoria comienza mucho antes del primer movimiento. Pasaba las tardes estudiando antiguas partidas y observando cómo sus maestros resolvían situaciones aparentemente imposibles. Sereno y paciente, prefiere construir una posición sólida y esperar el momento preciso para actuar.",

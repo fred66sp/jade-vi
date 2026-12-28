@@ -4,6 +4,7 @@
  * guiada con el motor, ejercicio interactivo, pestañas accesibles y ausencia
  * de persistencia.
  */
+import { readFileSync } from "node:fs";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -107,6 +108,28 @@ function jugadaIncorrecta(leccion: Leccion): Movimiento {
 }
 
 describe("Academia de Estrategia", () => {
+  it("comparte el acabado de laca y oro cálido con Progreso y Configuración", () => {
+    const fuente = readFileSync("src/interfaz/tema.css", "utf8");
+    const bloque = fuente.slice(fuente.indexOf(".academia .boton,"));
+    for (const ambito of [".academia .boton", ".vista-progreso .boton", ".vista-configuracion .boton"]) {
+      expect(bloque).toContain(ambito);
+    }
+    expect(bloque).toContain("border-image: none");
+    expect(bloque).toContain("color: var(--jv-boton-laca-texto)");
+    expect(bloque).toContain("background: var(--jv-boton-laca-fondo)");
+    expect(bloque.slice(0, 1000)).toContain("padding: 0.6rem 1.4rem");
+    expect(bloque).toContain(".academia .boton:hover:not(:disabled)");
+    expect(bloque).toContain(".academia .boton:active:not(:disabled)");
+    const primario = fuente.slice(fuente.indexOf(".boton.primario {"));
+    expect(primario).toContain("radial-gradient(120% 100% at 50% 0%, #25755f");
+    expect(primario).toContain("color: #f0d48e");
+    expect(primario.slice(0, 1000)).toContain("border-image: none");
+    const academia = readFileSync("src/interfaz/Academia.vue", "utf8");
+    const tarjeta = academia.slice(academia.indexOf(".libro {"));
+    expect(tarjeta.slice(0, 800)).toContain("var(--jv-ficha-contenido-1)");
+    expect(tarjeta.slice(0, 800)).toContain("var(--jv-ficha-contenido-2)");
+  });
+
   it("presenta el índice con ocho libros, portadas, botones reales y sin paneles redundantes", () => {
     const app = montar();
     expect(app.get("h1").text()).toBe(t("academia.titulo"));
@@ -360,6 +383,7 @@ describe("Academia de Estrategia", () => {
     expect(acierto.classes()).toContain("mensaje-acierto");
     expect(acierto.find(".mensaje-etiqueta").text()).toBe(t("academia.etiquetaAcierto"));
     expect(acierto.text()).toContain(leccion.ejercicio.paso.textoAcierto);
+    expect(app.get(".controles .boton.primario").text()).toBe(t("academia.solucion"));
     expect(acierto.text()).not.toContain(leccion.ejercicio.conclusion);
     expect(acierto.text()).not.toContain(t("academia.demoCompleta"));
   });

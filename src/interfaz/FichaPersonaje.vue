@@ -2,10 +2,27 @@
 /** Diálogo único de la ficha narrativa de una personalidad o un adversario. */
 import { defineComponent, markRaw, type PropType } from "vue";
 import { rutaPublica } from "./arte.ts";
-import { contenidoFicha, type FichaContenido, type FichaReferencia } from "./fichas.ts";
+import {
+  contenidoFicha,
+  type FichaContenido,
+  type FichaReferencia,
+  type FichasVecinas,
+  fichasVecinas,
+} from "./fichas.ts";
 import { t } from "./textos.ts";
 
 let siguienteId = 0;
+
+function esCampoEditable(objetivo: EventTarget | null): boolean {
+  if (!(objetivo instanceof HTMLElement)) return false;
+  return (
+    objetivo.tagName === "INPUT" ||
+    objetivo.tagName === "SELECT" ||
+    objetivo.tagName === "TEXTAREA" ||
+    objetivo.isContentEditable ||
+    objetivo.closest('[contenteditable]:not([contenteditable="false"])') !== null
+  );
+}
 
 export default defineComponent({
   name: "FichaPersonaje",
@@ -17,20 +34,41 @@ export default defineComponent({
   emits: {
     cerrar: (): boolean => true,
     elegir: (): boolean => true,
+    navegar: (ficha: FichaReferencia): boolean => ficha.tipo === "personaje" || ficha.tipo === "rival",
   },
   data() {
     siguienteId += 1;
     return {
       idBase: `ficha-personaje-${siguienteId}`,
       focoPrevio: null as HTMLElement | null,
+      navegado: false,
     };
   },
   computed: {
     contenido(): FichaContenido {
       return contenidoFicha(this.ficha);
     },
+    vecinas(): FichasVecinas {
+      return fichasVecinas(this.ficha);
+    },
     etiquetaElegir(): string {
       return t(this.ficha.tipo === "personaje" ? "inicio.personalidadAccion" : "inicio.adversariosAccion");
+    },
+    etiquetaAnterior(): string {
+      return t(
+        this.ficha.tipo === "personaje" ? "ficha.anteriorPersonaje" : "ficha.anteriorAdversario",
+      );
+    },
+    etiquetaSiguiente(): string {
+      return t(
+        this.ficha.tipo === "personaje" ? "ficha.siguientePersonaje" : "ficha.siguienteAdversario",
+      );
+    },
+  },
+  watch: {
+    ficha() {
+      this.navegado = true;
+      this.precargarVecinas();
     },
   },
   mounted() {
@@ -38,6 +76,7 @@ export default defineComponent({
     this.focoPrevio = activo instanceof HTMLElement ? markRaw(activo) : null;
     const dialogo = this.$refs.dialogo;
     if (dialogo instanceof HTMLElement) dialogo.focus();
+    this.precargarVecinas();
   },
   beforeUnmount() {
     const previo = this.focoPrevio;
@@ -54,10 +93,35 @@ export default defineComponent({
     elegir(): void {
       this.$emit("elegir");
     },
+    navegar(destino: FichaReferencia): void {
+      this.$emit("navegar", destino);
+    },
+    precargarVecinas(): void {
+      if (typeof Image === "undefined") return;
+      for (const vecina of [this.vecinas.anterior, this.vecinas.siguiente]) {
+        const imagen = new Image();
+        imagen.src = contenidoFicha(vecina).imagen;
+      }
+    },
     alPulsarTecla(evento: KeyboardEvent): void {
       if (evento.key === "Escape") {
         evento.preventDefault();
         this.cerrar();
+        return;
+      }
+      if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
+        if (
+          evento.defaultPrevented ||
+          evento.altKey ||
+          evento.ctrlKey ||
+          evento.metaKey ||
+          evento.shiftKey ||
+          esCampoEditable(evento.target)
+        ) {
+          return;
+        }
+        evento.preventDefault();
+        this.navegar(evento.key === "ArrowLeft" ? this.vecinas.anterior : this.vecinas.siguiente);
         return;
       }
       if (evento.key !== "Tab") return;
@@ -127,8 +191,42 @@ export default defineComponent({
         >
       </button>
 
-      <div class="ficha-cuerpo">
-        <figure class="ficha-ilustracion">
+      <button
+        class="ficha-nav ficha-nav-anterior"
+        type="button"
+        :aria-label="etiquetaAnterior"
+        @click="navegar(vecinas.anterior)"
+      >
+        <img
+          class="ficha-nav-icono ficha-nav-icono-anterior"
+          :src="rutaPublica('/art/jade-vi/portada/botones/continuar.webp')"
+          alt=""
+          aria-hidden="true"
+          width="128"
+          height="128"
+          decoding="async"
+        >
+      </button>
+
+      <button
+        class="ficha-nav ficha-nav-siguiente"
+        type="button"
+        :aria-label="etiquetaSiguiente"
+        @click="navegar(vecinas.siguiente)"
+      >
+        <img
+          class="ficha-nav-icono"
+          :src="rutaPublica('/art/jade-vi/portada/botones/continuar.webp')"
+          alt=""
+          aria-hidden="true"
+          width="128"
+          height="128"
+          decoding="async"
+        >
+      </button>
+
+      <div class="ficha-cuerpo" :class="{ 'ficha-cuerpo-navegada': navegado }">
+        <figure :key="`imagen-${contenido.id}`" class="ficha-ilustracion">
           <img
             class="ficha-imagen"
             :src="contenido.imagen"
@@ -140,22 +238,24 @@ export default defineComponent({
         </figure>
 
         <div class="ficha-contenido">
-          <h2 :id="`${idBase}-titulo`" class="ficha-nombre">{{ contenido.nombre }}</h2>
-          <p :id="`${idBase}-subtitulo`" class="ficha-subtitulo">{{ contenido.subtitulo }}</p>
-          <p v-if="contenido.dificultad" class="ficha-dificultad">{{ contenido.dificultad }}</p>
-          <img
-            class="ficha-separador"
-            :src="rutaPublica('/art/jade-vi/ornamentos/separador.webp')"
-            alt=""
-            aria-hidden="true"
-            width="256"
-            height="34"
-            decoding="async"
-          >
-          <p class="ficha-historia">{{ contenido.historia }}</p>
-          <blockquote class="ficha-cita">
-            <p>«{{ contenido.cita }}»</p>
-          </blockquote>
+          <div :key="`texto-${contenido.id}`" class="ficha-narrativa">
+            <h2 :id="`${idBase}-titulo`" class="ficha-nombre">{{ contenido.nombre }}</h2>
+            <p :id="`${idBase}-subtitulo`" class="ficha-subtitulo">{{ contenido.subtitulo }}</p>
+            <p v-if="contenido.dificultad" class="ficha-dificultad">{{ contenido.dificultad }}</p>
+            <img
+              class="ficha-separador"
+              :src="rutaPublica('/art/jade-vi/ornamentos/separador.webp')"
+              alt=""
+              aria-hidden="true"
+              width="256"
+              height="34"
+              decoding="async"
+            >
+            <p class="ficha-historia">{{ contenido.historia }}</p>
+            <blockquote class="ficha-cita">
+              <p>«{{ contenido.cita }}»</p>
+            </blockquote>
+          </div>
           <img
             v-if="puedeElegir"
             class="ficha-separador ficha-separador-accion"
@@ -184,7 +284,8 @@ export default defineComponent({
   z-index: 80;
   display: grid;
   place-items: center;
-  padding: max(1.75rem, 2.4vw) clamp(0.5rem, 2.4vw, 1.5rem);
+  padding: 1.85rem clamp(1.85rem, 2.6vw, 2.4rem);
+  overflow: visible;
   background: var(--jv-overlay);
 }
 
@@ -208,7 +309,7 @@ export default defineComponent({
 .ficha-dialogo {
   position: relative;
   width: min(100%, 1040px);
-  max-height: min(calc(100dvh - 3.5rem), 820px);
+  max-height: min(calc(100dvh - 3.7rem), 820px);
   overflow: visible;
   padding: 0;
   border: 2px solid color-mix(in srgb, var(--jv-gold) 88%, var(--jv-border));
@@ -287,11 +388,9 @@ export default defineComponent({
   transform: rotate(180deg);
 }
 
-.ficha-cerrar {
+.ficha-cerrar,
+.ficha-nav {
   position: absolute;
-  top: -23px;
-  left: 50%;
-  right: auto;
   z-index: 4;
   display: grid;
   place-items: center;
@@ -305,35 +404,63 @@ export default defineComponent({
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
     0 6px 16px -8px rgba(0, 0, 0, 0.85);
-  transform: translateX(-50%);
+  transform: var(--ficha-control-transform);
   transition:
     border-color var(--jv-dur-micro) ease,
     box-shadow var(--jv-dur-micro) ease,
     transform var(--jv-dur-micro) var(--jv-curva);
 }
 
-.ficha-cerrar:hover {
+.ficha-cerrar {
+  --ficha-control-transform: translateX(-50%);
+  top: -23px;
+  left: 50%;
+  right: auto;
+}
+
+.ficha-nav {
+  --ficha-control-transform: translateY(-50%);
+  top: 50%;
+}
+
+.ficha-nav-anterior {
+  left: -23px;
+}
+
+.ficha-nav-siguiente {
+  right: -23px;
+}
+
+.ficha-cerrar:hover,
+.ficha-nav:hover {
   border-color: var(--jv-gold-bright);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 38%, transparent),
     0 8px 18px -8px rgba(0, 0, 0, 0.9);
-  transform: translateX(-50%) scale(1.06);
+  transform: var(--ficha-control-transform) scale(1.06);
 }
 
-.ficha-cerrar:active {
-  transform: translateX(-50%) scale(0.98);
+.ficha-cerrar:active,
+.ficha-nav:active {
+  transform: var(--ficha-control-transform) scale(0.98);
 }
 
-.ficha-cerrar:focus-visible {
+.ficha-cerrar:focus-visible,
+.ficha-nav:focus-visible {
   outline: 3px solid var(--jv-focus);
   outline-offset: 3px;
 }
 
-.ficha-cerrar-icono {
+.ficha-cerrar-icono,
+.ficha-nav-icono {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.ficha-nav-icono-anterior {
+  transform: scaleX(-1);
 }
 
 .ficha-ilustracion {
@@ -380,16 +507,20 @@ export default defineComponent({
 .ficha-contenido {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  justify-content: center;
+  gap: 0.65rem;
   min-width: 0;
   padding: clamp(1rem, 2.4vw, 1.85rem);
   padding-top: clamp(2.6rem, 4.6vw, 3.4rem);
   overflow-wrap: anywhere;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--jv-surface) 98%, var(--jv-paper-1)),
-    var(--jv-surface)
-  );
+  background: linear-gradient(180deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
+}
+
+.ficha-narrativa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
 }
 
 .ficha-nombre {
@@ -473,8 +604,7 @@ export default defineComponent({
 .ficha-acciones {
   display: flex;
   justify-content: center;
-  margin-top: auto;
-  padding-top: 0.35rem;
+  padding-top: 0.9rem;
 }
 
 .ficha-elegir.boton.primario {
@@ -552,34 +682,45 @@ export default defineComponent({
 @keyframes ficha-entrada {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes ficha-salida {
   from {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 
   to {
     opacity: 0;
-    transform: translateY(4px) scale(0.99);
+  }
+}
+
+.ficha-cuerpo-navegada .ficha-imagen,
+.ficha-cuerpo-navegada .ficha-narrativa {
+  animation: ficha-intercambio var(--jv-dur-entrada) ease both;
+}
+
+@keyframes ficha-intercambio {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 
 @media (max-width: 760px) {
   .ficha-capa {
-    padding: 1.75rem 0.5rem 0.75rem;
+    padding: 1.85rem 1.85rem 1rem;
   }
 
   .ficha-dialogo {
-    max-height: min(calc(100dvh - 2.5rem), 92dvh);
+    max-height: min(calc(100dvh - 3.2rem), 92dvh);
     border-radius: var(--jv-radius-m);
   }
 
@@ -649,7 +790,10 @@ export default defineComponent({
   .ficha-modal-enter-active .ficha-dialogo,
   .ficha-modal-leave-active .ficha-dialogo,
   .ficha-cerrar,
-  .ficha-elegir {
+  .ficha-nav,
+  .ficha-elegir,
+  .ficha-cuerpo-navegada .ficha-imagen,
+  .ficha-cuerpo-navegada .ficha-narrativa {
     animation: none;
     transition: none;
   }

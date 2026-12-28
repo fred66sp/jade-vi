@@ -3203,3 +3203,120 @@ la publicación en destino.
 - Límites: no se revisaron visualmente el tema claro, los estados hover, focus
   y active del botón, ni la captura de pantalla completa con el panel en
   ambos temas. La aceptación visual final corresponde al PO.
+
+## 43. Primera muestra de refinamiento visual rechazada (`jv-65`)
+
+### Alcance y corrección (2026-12-28)
+
+- El PO rechazó la primera muestra: los botones de la portada y del hero
+  volvieron a su estilo anterior (`App.vue`: `.hero-boton` local, 76 px de alto
+  e iconos de 48 px, sin la base global `.boton`), el duelo recuperó su receta
+  local `.juego-acciones .boton` y los overrides de resultados de `main`, y se
+  retiraron los patrones nuevos de `.panel` y de `FichaPersonaje.vue`.
+- `FichaPersonaje.vue` conserva la navegación circular 5+5, foco, teclado y la
+  elección exclusiva; sus transiciones de entrada, salida e intercambio son
+  solo de opacidad, sin desplazamiento ni escala, y el intercambio afecta a
+  imagen y narrativa, no al figure.
+- El menú central opaco y celosía exterior se conservan. `--jv-textura-panel`
+  queda sin consumidor en producción y `texturas/pergamino.webp` permanece
+  disponible sin uso visual. No hay recursos nuevos ni cambios de bytes; la
+  caché PWA sigue en `jade-vi-v16`.
+- El PO aprueba el acabado de laca en los tres botones «Elegir en
+  Configuración» y pide hacerlos más pequeños, suavizar el texto y añadir el
+  icono `configurar.webp`. Reutilizan la clase local `hero-boton-laca` (no la
+  base global `.boton`), texto oro cálido `--jv-gold-bright`, icono de 24 px,
+  `min-height: 54px`, `font-size: 0.9rem` y 0.75 rem de separación sobre los
+  datos. No se incorporan recursos. Los botones «Elegir personaje» y «Elegir
+  adversario» de los paneles de protagonistas adoptan el acabado de laca y el
+  mismo tamaño, sin icono ni clase `.boton` global; el botón de elección del
+  modal conserva su presentación `--jv-boton-jade`.
+- Los botones «Entrar en la Academia» y «Consultar mi progreso» usan el
+  acabado claro del hero y reutilizan sus iconos ilustrados `academia.webp` y
+  `honors-medallion.webp` a 24 px. La pasada dirigida posterior de `App.test.ts`
+  y `tema.test.ts` supera 62 pruebas y `npm run build` termina con código 0.
+- Los botones de pie de los paneles «Los protagonistas del duelo» usan
+  `hero-boton hero-boton-laca` sin icono, con relleno interior `0.7rem 2rem`,
+  alto mínimo 56 px y texto de 0.95 rem en oro cálido `--jv-gold-bright`. La
+  prueba dirigida de protagonistas de `App.test.ts` comprueba ambas acciones;
+  la guarda de estilos de laca comprueba el color cálido y el relleno.
+- Los botones de acción de Academia, Progreso y Configuración comparten los
+  tokens `--jv-boton-laca-*` de `tema.css` (`.academia .boton`,
+  `.vista-progreso .boton` y `.vista-configuracion .boton`), con relleno
+  interior y estados de interacción. En tema oscuro son laca oscura con oro
+  cálido; en tema claro, marfil dorado con borde envejecido y marrón cálido.
+  Los botones de variantes y protagonistas consumen los mismos tokens. El
+  filtros activos de Progreso consumen ese acabado; «Comenzar el duelo» usa el
+  jade intenso de `.boton.primario`, a ancho completo.
+- Ajuste posterior del PO: las acciones principales `.boton.primario`
+  recuperan el jade intenso del hero (degradado, borde y filete dorados, texto
+  oro cálido) para destacar «Abrir lección», «Jugar una partida», «Ver
+  solución» y «Comenzar el duelo», sin alterar los botones propios del Duelo;
+  las acciones secundarias mantienen la laca con su versión clara. La pasada
+  dirigida de cinco suites supera 98 pruebas.
+- El historial de Progreso conserva el mismo diseño de botón en filtros y
+  paginación y los diferencia por color: filtro activo en jade intenso,
+  paginación en jade sereno y filtros inactivos en laca temática. La prueba
+  dirigida de Progreso, tema y Academia supera 38 pruebas.
+- En la portada, las tarjetas de resumen de identidad `.identidad-indicador` y
+  las tarjetas `.variante-vista` usan el mismo lino claro
+  `--jv-ficha-contenido-1/2`; la guarda de App comprueba ambas.
+- Todos los bloques `.panel` usan el fondo lino cálido en tema claro mediante
+  `--jv-ficha-contenido-1/2`; en oscuro conservan la gradación jade original.
+  La guarda de tema comprueba el panel y los tokens claros. La pasada dirigida
+  de tema, Academia, fichas y Progreso supera 50 pruebas.
+- Las tarjetas `.libro` del índice de Academia usan el mismo fondo lino cálido
+  en tema claro mediante `--jv-ficha-contenido-1/2`; la guarda de Academia
+  comprueba ambos tokens.
+- El panel narrativo de las fichas usa fondo lino cálido en tema claro
+  (`#e9dcc4`–`#e0cfb1`) y conserva el fondo oscuro actual en tema nocturno,
+  mediante `--jv-ficha-contenido-1/2`. La prueba dirigida de tema, fichas y App
+  supera 74 pruebas.
+- El botón de elección de las fichas conserva únicamente el marco exterior de
+  su textura; el filete pseudo-interior de `.boton.primario` se excluye para
+  `.ficha-elegir` y `.accion-jade`. Su contenedor añade 0.9 rem de separación
+  superior. La prueba dirigida de fichas supera 12 pruebas; la de fichas, tema
+  y App supera 74.
+- El velo lateral del hero tiene degradado propio en tema claro (sepia cálido
+  y menor opacidad) y conserva el verde de laca en oscuro; la guarda de tema
+  comprueba que ambos difieren.
+- Los botones de la Cámara de Estrategia y la acción secundaria del resultado
+  dejan los textos casi blancos y pasan a tonos dorados cálidos; el centrado
+  vertical compensa la sombra inferior del marco con `line-height: 1` y
+  relleno inferior de 0.3 rem. La prueba dirigida de App y tema supera 62
+  pruebas.
+- Ajuste posterior del PO: los botones del hero se reducen a 60 px de alto,
+  iconos de 36 px, letra de 16 px y 8 px de separación; conservan su estilo
+  local original (`App.vue`, `.hero-boton`). La guarda de estilos de
+  `App.test.ts` comprueba ambas medidas.
+- El PO revisó la aplicación en ambos temas, en escritorio y móvil, y dio su
+  visto bueno expreso al estado entregado el 2026-12-28. Las propuestas del
+  documento de plan no incluidas en esta ronda no se declaran implementadas.
+- Cierre técnico final: `npm test`, 31 archivos y 432 pruebas superadas;
+  `npm run typecheck`, código 0; `npm run build`, código 0 con el aviso
+  preexistente de Vite; `git diff --check`, sin errores. `npm run lint`
+  mantiene el fallo global preexistente y no se declara superado.
+
+### Comprobaciones de código
+
+- Bases: `npm test` con 62 pruebas superadas (`tema.test.ts` y `App.test.ts`) y
+  `npm run typecheck` sin errores, ejecutados por el agente.
+- Fichas: `npm test` con 26 pruebas superadas (`FichaPersonaje.test.ts`,
+  `fichas.test.ts` y `textos.test.ts`), ejecutados por el agente padre.
+- Agente padre: `npm run build` con código 0 y el aviso preexistente de Vite
+  sobre la importación estática y dinámica de `src/motor/index.ts`. La pasada
+  dirigida posterior sobre las cinco pruebas de interfaz y fichas supera 88
+  pruebas; incluye las acciones de laca con icono de variantes y la acción de
+  elección sin icono.
+- `npm run lint` mantiene el fallo global preexistente; no se declara superado.
+  No se ejecutó una nueva pasada global de pruebas tras la corrección (las 429
+  pruebas corresponden a la primera muestra, no a este estado).
+- Sin nuevas capturas ni revisión visual automática. Contraste real, temas,
+  móvil, movimiento reducido en navegador y aceptación PWA/offline quedan sin
+  verificar. Estado de render: UNKNOWN.
+
+### Aceptación visual
+
+El PO revisó directamente la aplicación corregida y dio su visto bueno al
+estado final del 2026-12-28. El agente no abrió navegador ni tomó capturas
+nuevas durante esta última ronda; el contraste real y el responsive quedan
+respaldados por la revisión del PO, no por una captura automática del agente.

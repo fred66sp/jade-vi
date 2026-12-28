@@ -319,4 +319,12 @@ describe("VistaProgreso límites técnicos", () => {
     expect(fuente).not.toContain("CONNECT IV");
     expect(fuente).not.toContain("--c4-");
   });
+
+  it("diferencia por color el filtro activo y la paginación sin cambiar el diseño", () => {
+    const activo = fuente.slice(fuente.indexOf(".filtro.activo,"));
+    expect(activo.slice(0, 600)).toContain("radial-gradient(120% 100% at 50% 0%, #25755f");
+    const paginacion = fuente.slice(fuente.indexOf(".paginacion .boton {"));
+    expect(paginacion.slice(0, 700)).toContain("linear-gradient(180deg, #28685a, #17473d)");
+    expect(paginacion.slice(0, 700)).toContain("color: #f0d48e");
+  });
 });

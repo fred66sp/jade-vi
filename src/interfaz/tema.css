@@ -176,6 +176,40 @@
   --jv-boton-oscuro: url("/art/jade-vi/duelo/boton-oscuro.webp");
   --jv-boton-cinabrio: url("/art/jade-vi/duelo/boton-cinabrio.webp");
   --jv-cielo-filtro: saturate(0.85) brightness(0.68) contrast(1.06);
+  --jv-boton-laca-borde: color-mix(in srgb, #f0d48e 56%, #6d5426);
+  --jv-boton-laca-borde-hover: #f7dfa6;
+  --jv-boton-laca-fondo:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09), transparent 55%),
+    linear-gradient(180deg, rgba(11, 32, 27, 0.86), rgba(7, 22, 19, 0.74));
+  --jv-boton-laca-fondo-hover:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 55%),
+    linear-gradient(180deg, rgba(13, 38, 32, 0.92), rgba(7, 22, 19, 0.86));
+  --jv-boton-laca-texto: #f0d48e;
+  --jv-boton-laca-texto-sombra: 0 1px 2px rgba(0, 0, 0, 0.55);
+  --jv-boton-laca-filete: rgba(240, 212, 142, 0.42);
+  --jv-boton-laca-rombo: var(--jv-gold-bright);
+  --jv-boton-laca-sombra: inset 0 0 0 1px rgba(240, 212, 142, 0.16), 0 8px 18px -12px rgba(0, 0, 0, 0.65);
+  --jv-boton-laca-sombra-hover:
+    inset 0 0 0 1px rgba(240, 212, 142, 0.24), 0 12px 22px -12px rgba(0, 0, 0, 0.78);
+  --jv-boton-laca-sombra-activo:
+    inset 0 3px 7px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(255, 244, 208, 0.18);
+  --jv-ficha-contenido-1: color-mix(in srgb, var(--jv-surface) 94%, var(--jv-paper-1));
+  --jv-ficha-contenido-2: color-mix(in srgb, var(--jv-surface) 92%, var(--jv-lacquer));
+  --jv-hero-velo-lateral: linear-gradient(
+    90deg,
+    rgba(8, 26, 22, 0.95) 0%,
+    rgba(8, 26, 22, 0.86) 22%,
+    rgba(8, 26, 22, 0.46) 46%,
+    rgba(8, 26, 22, 0.04) 68%,
+    transparent 100%
+  );
+  --jv-hero-velo-inferior: linear-gradient(
+    180deg,
+    rgba(8, 26, 22, 0.12) 0%,
+    transparent 30%,
+    color-mix(in srgb, var(--jv-bg) 74%, transparent) 92%,
+    var(--jv-bg) 100%
+  );
 
   --jv-radius-s: 4px;
   --jv-radius-m: 8px;
@@ -293,6 +327,42 @@
     --jv-boton-oscuro: url("/art/jade-vi/duelo/boton-oscuro.webp");
     --jv-boton-cinabrio: url("/art/jade-vi/duelo/boton-cinabrio.webp");
     --jv-cielo-filtro: saturate(0.96) brightness(0.98);
+    --jv-boton-laca-borde: color-mix(in srgb, #b98a2e 68%, #5e4214);
+    --jv-boton-laca-borde-hover: #5e4214;
+    --jv-boton-laca-fondo:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
+      linear-gradient(180deg, #f1e4c9 0%, #dfc28c 52%, #b99157 100%);
+    --jv-boton-laca-fondo-hover:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 46%),
+      linear-gradient(180deg, #f7ecd7 0%, #e8ce9b 52%, #c39c61 100%);
+    --jv-boton-laca-texto: #2a1b08;
+    --jv-boton-laca-texto-sombra: 0 1px 0 rgba(255, 244, 214, 0.5);
+    --jv-boton-laca-filete: color-mix(in srgb, #8c6b30 48%, transparent);
+    --jv-boton-laca-rombo: #8c6b30;
+    --jv-boton-laca-sombra:
+      inset 0 -8px 12px rgba(103, 70, 24, 0.28), 0 8px 16px -12px rgba(0, 0, 0, 0.62);
+    --jv-boton-laca-sombra-hover:
+      inset 0 -8px 12px rgba(103, 70, 24, 0.22), 0 12px 20px -12px rgba(0, 0, 0, 0.68);
+    --jv-boton-laca-sombra-activo:
+      inset 0 3px 7px rgba(103, 70, 24, 0.28), inset 0 0 0 1px rgba(255, 250, 232, 0.36);
+    --jv-ficha-contenido-1: #e9dcc4;
+    --jv-ficha-contenido-2: #e0cfb1;
+    --jv-hero-velo-lateral: linear-gradient(
+      90deg,
+      rgba(47, 29, 15, 0.92) 0%,
+      rgba(55, 34, 18, 0.8) 22%,
+      rgba(70, 45, 24, 0.42) 46%,
+      rgba(76, 48, 25, 0.03) 68%,
+      transparent 100%
+    );
+    --jv-hero-velo-inferior: linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 62%,
+      color-mix(in srgb, var(--jv-bg) 20%, transparent) 84%,
+      color-mix(in srgb, var(--jv-bg) 78%, transparent) 96%,
+      var(--jv-bg) 100%
+    );
 
     --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);
     --jv-shadow-soft: 0 10px 24px -18px rgba(68, 44, 20, 0.34);
@@ -390,6 +460,41 @@
   --jv-boton-oscuro: url("/art/jade-vi/duelo/boton-oscuro.webp");
   --jv-boton-cinabrio: url("/art/jade-vi/duelo/boton-cinabrio.webp");
   --jv-cielo-filtro: saturate(0.96) brightness(0.98);
+  --jv-boton-laca-borde: color-mix(in srgb, #b98a2e 68%, #5e4214);
+  --jv-boton-laca-borde-hover: #5e4214;
+  --jv-boton-laca-fondo:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
+    linear-gradient(180deg, #f1e4c9 0%, #dfc28c 52%, #b99157 100%);
+  --jv-boton-laca-fondo-hover:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 46%),
+    linear-gradient(180deg, #f7ecd7 0%, #e8ce9b 52%, #c39c61 100%);
+  --jv-boton-laca-texto: #2a1b08;
+  --jv-boton-laca-texto-sombra: 0 1px 0 rgba(255, 244, 214, 0.5);
+  --jv-boton-laca-filete: color-mix(in srgb, #8c6b30 48%, transparent);
+  --jv-boton-laca-rombo: #8c6b30;
+  --jv-boton-laca-sombra: inset 0 -8px 12px rgba(103, 70, 24, 0.28), 0 8px 16px -12px rgba(0, 0, 0, 0.62);
+  --jv-boton-laca-sombra-hover:
+    inset 0 -8px 12px rgba(103, 70, 24, 0.22), 0 12px 20px -12px rgba(0, 0, 0, 0.68);
+  --jv-boton-laca-sombra-activo:
+    inset 0 3px 7px rgba(103, 70, 24, 0.28), inset 0 0 0 1px rgba(255, 250, 232, 0.36);
+  --jv-ficha-contenido-1: #e9dcc4;
+  --jv-ficha-contenido-2: #e0cfb1;
+  --jv-hero-velo-lateral: linear-gradient(
+    90deg,
+    rgba(47, 29, 15, 0.92) 0%,
+    rgba(55, 34, 18, 0.8) 22%,
+    rgba(70, 45, 24, 0.42) 46%,
+    rgba(76, 48, 25, 0.03) 68%,
+    transparent 100%
+  );
+  --jv-hero-velo-inferior: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 62%,
+    color-mix(in srgb, var(--jv-bg) 20%, transparent) 84%,
+    color-mix(in srgb, var(--jv-bg) 78%, transparent) 96%,
+    var(--jv-bg) 100%
+  );
 
   --jv-shadow: 0 1px 0 rgba(255, 252, 240, 0.75), 0 22px 50px -30px rgba(68, 44, 20, 0.45);
   --jv-shadow-soft: 0 10px 24px -18px rgba(68, 44, 20, 0.34);
@@ -602,11 +707,7 @@ a {
 .panel {
   background:
     var(--jv-brillo),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--jv-surface) 94%, var(--jv-paper-1)),
-      color-mix(in srgb, var(--jv-surface) 92%, var(--jv-lacquer))
-    );
+    linear-gradient(180deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
   border: 1px solid color-mix(in srgb, var(--jv-border) 82%, var(--jv-gold-deep));
   border-radius: var(--jv-radius-l);
   box-shadow:
@@ -627,103 +728,249 @@ a {
 }
 
 .boton {
+  --boton-textura: var(--jv-boton-oscuro);
+  --boton-color: #f1e9d6;
+  --boton-sombra-texto: 0 1px 2px rgba(0, 0, 0, 0.55);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.62rem 1.15rem;
-  border: 1px solid color-mix(in srgb, var(--jv-border-strong) 86%, var(--jv-wood-deep));
-  border-radius: var(--jv-radius-m);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--jv-surface-2) 94%, var(--jv-paper-1)),
-    color-mix(in srgb, var(--jv-surface-2) 88%, var(--jv-lacquer))
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--jv-gold-bright) 18%, transparent),
-    0 2px 6px color-mix(in srgb, var(--jv-lacquer) 28%, transparent);
-  color: var(--jv-text);
+  padding: 0.15rem 0.35rem 0.25rem;
+  border: 12px solid transparent;
+  border-image-source: var(--boton-textura);
+  border-image-slice: 20 fill;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--boton-color);
   font-family: var(--jv-font);
   font-size: 1rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   text-align: center;
   text-decoration: none;
+  text-shadow: var(--boton-sombra-texto);
   transition:
-    background-color var(--jv-dur-micro) ease,
-    border-color var(--jv-dur-micro) ease,
-    box-shadow var(--jv-dur-micro) ease,
-    transform var(--jv-dur-micro) ease;
+    filter var(--jv-dur-micro) var(--jv-curva),
+    transform var(--jv-dur-micro) var(--jv-curva);
 }
 
 .boton:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--jv-gold) 80%, var(--jv-border-strong));
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--jv-surface-3) 92%, var(--jv-paper-1)),
-    color-mix(in srgb, var(--jv-surface-3) 88%, var(--jv-lacquer))
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
-    0 4px 10px color-mix(in srgb, var(--jv-lacquer) 32%, transparent);
+  filter: brightness(1.13) saturate(1.04);
+  transform: translateY(-1px);
 }
 
 .boton:active:not(:disabled) {
+  filter: brightness(0.95);
   transform: translateY(1px);
-  box-shadow: inset 0 2px 4px color-mix(in srgb, var(--jv-lacquer) 30%, transparent);
 }
 
 .boton:disabled,
 .boton[aria-disabled="true"] {
   cursor: not-allowed;
-  opacity: 0.55;
-  box-shadow: none;
+  filter: grayscale(0.72) brightness(0.8);
+  opacity: 0.56;
+  transform: none;
 }
 
-.boton.primario {
-  border-color: color-mix(in srgb, var(--jv-gold) 62%, var(--jv-wood-deep));
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--jv-accent-jade) 96%, white),
-    color-mix(in srgb, var(--jv-accent-jade) 92%, black)
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 28%, transparent),
-    0 4px 12px color-mix(in srgb, var(--jv-accent-jade) 26%, transparent);
-  color: var(--jv-accent-jade-ink);
+.boton:focus-visible {
+  outline: 3px solid var(--jv-focus);
+  outline-offset: 3px;
+  filter: brightness(1.08);
 }
 
-.boton.primario:hover:not(:disabled) {
-  border-color: var(--jv-gold);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--jv-accent-jade) 98%, white),
-    color-mix(in srgb, var(--jv-accent-jade) 88%, black)
-  );
+.boton.primario,
+.boton.accion-jade {
+  --boton-textura: var(--jv-boton-jade);
+  --boton-color: #f8f1df;
 }
 
-.boton.secundario {
-  border-color: color-mix(in srgb, var(--jv-border-strong) 84%, var(--jv-wood));
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--jv-surface-2) 90%, var(--jv-paper-1)),
-    color-mix(in srgb, var(--jv-surface-2) 84%, var(--jv-wood))
-  );
+.boton.secundario,
+.boton.accion-oscura {
+  --boton-textura: var(--jv-boton-oscuro);
+  --boton-color: #f1e9d6;
+}
+
+.boton.especial,
+.boton.accion-marfil {
+  --boton-textura: var(--jv-boton-marfil);
+  --boton-color: #2a1b08;
+  --boton-sombra-texto: 0 1px 0 rgba(255, 244, 214, 0.45);
+}
+
+.boton.destructivo,
+.boton.peligro,
+.boton.accion-cinabrio,
+.boton.accion-abandonar {
+  --boton-textura: var(--jv-boton-cinabrio);
+  --boton-color: #fbeadf;
 }
 
 .boton.fantasma {
-  border-color: transparent;
+  padding: 0.62rem 1.15rem;
+  border: 1px solid transparent;
+  border-image: none;
+  border-radius: var(--jv-radius-m);
   background: transparent;
   box-shadow: none;
   color: var(--jv-text-soft);
+  text-shadow: none;
 }
 
 .boton.fantasma:hover:not(:disabled) {
   border-color: var(--jv-border);
   background: color-mix(in srgb, var(--jv-surface-2) 70%, transparent);
-  box-shadow: none;
   color: var(--jv-text);
+  filter: none;
+  transform: none;
+}
+
+.boton.filtro {
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 48%, var(--jv-jade-panel-3));
+  border-image: none;
+  border-radius: var(--jv-radius-s);
+  background: linear-gradient(180deg, var(--jv-jade-panel-2), var(--jv-jade-panel-3));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 14%, transparent);
+  color: var(--jv-jade-panel-text);
+  font-size: 0.85rem;
+  text-shadow: none;
+}
+
+.boton.filtro:hover:not(:disabled) {
+  border-color: var(--jv-gold-bright);
+  background: linear-gradient(180deg, var(--jv-jade-panel-1), var(--jv-jade-panel-2));
+  filter: brightness(1.06);
+  transform: none;
+}
+
+.academia .boton,
+.vista-progreso .boton,
+.vista-configuracion .boton {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--jv-boton-laca-borde);
+  border-image: none;
+  border-radius: var(--jv-radius-m);
+  background: var(--jv-boton-laca-fondo);
+  backdrop-filter: blur(4px);
+  box-shadow: var(--jv-boton-laca-sombra);
+  color: var(--jv-boton-laca-texto);
+  font-size: 0.95rem;
+  line-height: 1.15;
+  text-shadow: var(--jv-boton-laca-texto-sombra);
+  transition:
+    transform var(--jv-dur-micro) var(--jv-curva),
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva),
+    filter var(--jv-dur-micro) var(--jv-curva);
+}
+
+.academia .boton::before,
+.vista-progreso .boton::before,
+.vista-configuracion .boton::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--jv-boton-laca-filete);
+  border-radius: calc(var(--jv-radius-m) - 3px);
+  pointer-events: none;
+}
+
+.academia .boton::after,
+.vista-progreso .boton::after,
+.vista-configuracion .boton::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 4px;
+  height: 4px;
+  background: var(--jv-boton-laca-rombo);
+  opacity: 0.68;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.academia .boton:hover:not(:disabled),
+.vista-progreso .boton:hover:not(:disabled),
+.vista-configuracion .boton:hover:not(:disabled) {
+  border-color: var(--jv-boton-laca-borde-hover);
+  background: var(--jv-boton-laca-fondo-hover);
+  box-shadow: var(--jv-boton-laca-sombra-hover);
+  transform: translateY(-1px);
+}
+
+.academia .boton:active:not(:disabled),
+.vista-progreso .boton:active:not(:disabled),
+.vista-configuracion .boton:active:not(:disabled) {
+  box-shadow: var(--jv-boton-laca-sombra-activo);
+  transform: translateY(1px);
+}
+
+.boton.primario {
+  gap: 0.45rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid color-mix(in srgb, #f0d48e 84%, #6b4f1e);
+  border-image: none;
+  border-radius: var(--jv-radius-m);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 42%),
+    radial-gradient(120% 100% at 50% 0%, #25755f 0%, #1b6251 46%, #0f3b31 100%);
+  box-shadow:
+    inset 0 -10px 16px rgba(3, 20, 16, 0.42), 0 11px 22px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 3px rgba(240, 212, 142, 0.12);
+  color: #f0d48e;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.boton.primario:not(.ficha-elegir):not(.accion-jade)::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255, 244, 208, 0.32);
+  border-radius: calc(var(--jv-radius-m) - 3px);
+  pointer-events: none;
+}
+
+.boton.primario:not(.ficha-elegir):not(.accion-jade)::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 4px;
+  height: 4px;
+  background: #f0d48e;
+  opacity: 0.68;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.boton.primario:hover:not(:disabled) {
+  border-color: #f7dfa6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 44%),
+    radial-gradient(120% 100% at 50% 0%, #287560 0%, #1e6a58 46%, #12453a 100%);
+  box-shadow:
+    inset 0 -10px 16px rgba(3, 20, 16, 0.38), 0 14px 26px -12px rgba(0, 0, 0, 0.78),
+    0 0 0 3px rgba(240, 212, 142, 0.2);
+  transform: translateY(-1px);
+}
+
+.boton.primario:active:not(:disabled) {
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 244, 208, 0.18);
+  transform: translateY(1px);
 }
 
 .boton-icono {

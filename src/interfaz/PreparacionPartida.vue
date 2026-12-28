@@ -1244,55 +1244,12 @@ export default defineComponent({
   overflow-wrap: anywhere;
 }
 
-.resumen-empezar.boton.primario {
-  --boton-textura: var(--jv-boton-jade);
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
+.resumen-empezar {
   width: 100%;
-  min-height: 46px;
+  min-height: 52px;
   margin: 0;
-  /* El arte del botón deja 3 px de sombra bajo el filete inferior: se compensa para que el texto quede en el centro del marco visible. */
-  padding: 0 0.35rem 0.25rem;
-  border: 12px solid transparent;
-  border-image-source: var(--boton-textura);
-  border-image-slice: 20 fill;
-  border-image-width: 12px;
-  border-image-repeat: stretch;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: #f0d48e;
-  font-family: var(--jv-font);
-  font-size: 0.92rem;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  transition:
-    filter var(--jv-dur-micro) var(--jv-curva),
-    transform var(--jv-dur-micro) var(--jv-curva);
-}
-
-.resumen-empezar.boton.primario:focus-visible {
-  outline: 3px solid var(--jv-jade-panel-gold);
-  outline-offset: 3px;
-}
-
-.resumen-empezar.boton.primario:hover:not(:disabled) {
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-  filter: brightness(1.13) saturate(1.04);
-  transform: translateY(-1px);
-}
-
-.resumen-empezar.boton.primario:active:not(:disabled) {
-  background: none;
-  box-shadow: none;
-  filter: brightness(0.98);
-  transform: translateY(0);
+  padding: 0.65rem 1.4rem;
+  font-size: 1rem;
 }
 
 .seccion .tarjeta:hover,

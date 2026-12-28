@@ -143,8 +143,9 @@ quedó registrada el 2026-12-26 y las de `jv-57` y `jv-58` el 2026-12-27 (esta
   disponible e integrado en el mismo diálogo, también sin precarga.
 - **Disponible y preparado**: recursos v2 convertidos y servidos que aún no
   tienen consumo visual directo (`ornamentos/cartela.webp`,
-  `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas `ondas`,
-  `bambu` y `oro`). Quedan disponibles para las vistas posteriores de la épica.
+  `ornamentos/dragon.webp`, `ornamentos/borla.webp` y las texturas
+  `pergamino`, `ondas`, `bambu` y `oro`). Quedan disponibles para las vistas
+  posteriores de la épica.
 - **Fuente no consumida directamente**: `footer.webp` (1600 × 533) se conserva
   fuera del directorio servido, en `docs/art-originals/footer.webp`, como fuente
   de los recortes `pie/izquierda.webp` y `pie/derecha.webp`; la interfaz no lo
@@ -440,7 +441,7 @@ cortados (sección 4).
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
-| `texturas/pergamino.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/pergamino.png` | Token `--jv-textura-pergamino`; textura de panel en tema claro | 87 × 75 | WebP con alfa | 3 134 | 3,1 | Disponible e integrado |
+| `texturas/pergamino.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/pergamino.png` | Token `--jv-textura-pergamino`; el alias `--jv-textura-panel` no tiene consumidor en producción. Sin uso visual; preparada para vistas posteriores | 87 × 75 | WebP con alfa | 3 134 | 3,1 | Disponible; sin uso visual |
 | `texturas/jade.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/jade.png` | Token `--jv-textura-jade`; textura de panel en tema oscuro | 87 × 75 | WebP con alfa | 4 756 | 4,6 | Disponible e integrado |
 | `texturas/madera.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/madera.png` | Token `--jv-textura-madera`; marcos de tablero | 87 × 75 | WebP con alfa | 2 956 | 2,9 | Disponible e integrado |
 | `texturas/celosia.webp` | `docs/jade-vi-ornamentos-v2.zip` → `texturas/celosia.png` | Token `--jv-textura-celosia`; barra de navegación | 87 × 75 | WebP con alfa | 4 968 | 4,9 | Disponible e integrado |
@@ -573,38 +574,50 @@ ancho y alto, ±1 px), con filete oscuro que conserva la legibilidad sobre jade,
 marfil, laca y el panel verde de cabecera en ambos temas.
 
 Se muestran con `object-fit: contain`, alineación vertical centrada y sin
-máscara circular ni filtros. El único ajuste CSS de `jv-57` es
-`.hero-boton-icono` en `src/interfaz/App.vue`, que pasa de `44 × 44` a
-**48 × 48 px** para equilibrar la presencia de los motivos apaisados (libro y
-flecha) frente al triángulo y el engranaje; los botones conservan
-`min-height: 76px` (76 px medidos) y `gap: 0.7rem` (11,2 px) y los atributos
-HTML `width="128" height="128"` siguen coincidiendo con el WebP nativo. Los
-mismos ficheros `configurar.webp` y `academia.webp` se reutilizan en las
-cabeceras interiores de Configuración y Academia mediante
-`MEDALLON_CABECERA` (`arte.ts`), donde mantienen sin cambios la caja
-`clamp(56px, 5.4vw, 76px)` (`52px` en ≤ 640 px). En `jv-58` `jugar.webp`, `academia.webp` y
-`configurar.webp` se reutilizan también en los botones «Jugar», «Academia» y
-«Configuración» de la navegación principal (`ICONOS_MENU`, caja de 24 × 24 px),
-sin copiar ni duplicar recursos. Las etiquetas HTML y las
-acciones de los botones no cambian.
+máscara circular ni filtros. En `jv-57`, `.hero-boton-icono` en
+`src/interfaz/App.vue` pasó de `44 × 44` a `48 × 48 px` y los botones
+conservaban `min-height: 76px` y `gap: 0.7rem`; la primera muestra P1 (`jv-65`)
+fue rechazada y el hero recupera su diseño con la receta local `.hero-boton`,
+sin la base global `.boton`. En el ajuste final del PO, el hero reduce sus
+botones a `min-height: 60px`, iconos de `36 × 36 px`, letra de 16 px y 8 px de
+separación. Los atributos HTML `width="128"
+height="128"` siguen coincidiendo con el WebP nativo. Los mismos ficheros
+`configurar.webp` y `academia.webp` se reutilizan en las cabeceras interiores
+de Configuración y Academia mediante `MEDALLON_CABECERA` (`arte.ts`), donde
+mantienen sin cambios la caja `clamp(56px, 5.4vw, 76px)` (`52px` en ≤ 640 px).
+En `jv-58` `jugar.webp`, `academia.webp` y `configurar.webp` se reutilizan
+también en los botones «Jugar», «Academia» y «Configuración» de la navegación
+principal (`ICONOS_MENU`, caja de 24 × 24 px), sin copiar ni duplicar recursos.
+`configurar.webp` se reutiliza además, a 24 px, en los tres botones «Elegir en
+Configuración» de las variantes (`App.vue`, `.variante-accion`); los botones
+«Elegir personaje» y «Elegir adversario» de los paneles de protagonistas usan
+el mismo acabado de laca sin icono. `academia.webp`
+y `honors-medallion.webp` se reutilizan, respectivamente, en los botones
+«Entrar en la Academia» de la Biblioteca Imperial y «Consultar mi progreso» de
+la Vitrina, con el diseño claro del hero y cajas de 24 × 24 px.
+`continuar.webp` se reutiliza además en los controles circulares de navegación
+de fichas de `FichaPersonaje.vue` (siguiente normal y anterior reflejado
+horizontalmente en la imagen). Las etiquetas HTML y las acciones de los botones
+no cambian.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
 | `portada/botones/jugar.webp` | `docs/art-originals/portada-iconos-botones/jugar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Jugar ahora» y botón «Jugar» de la navegación principal (`jv-58`); triángulo dorado sin medallón circular | 128 × 128 | WebP con alfa | 4 912 | 4,8 | Disponible e integrado |
 | `portada/botones/academia.webp` | `docs/art-originals/portada-iconos-botones/academia.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Entrar en la Academia», cabecera interior de Academia y botón «Academia» de la navegación principal (`jv-58`); libro abierto sin medallón circular | 128 × 128 | WebP con alfa | 6 902 | 6,7 | Disponible e integrado |
 | `portada/botones/configurar.webp` | `docs/art-originals/portada-iconos-botones/configurar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Botón «Configurar partida», cabecera interior de Configuración y botón «Configuración» de la navegación principal (`jv-58`); engranaje sin medallón circular | 128 × 128 | WebP con alfa | 8 124 | 7,9 | Disponible e integrado |
-| `portada/botones/continuar.webp` | `docs/art-originals/portada-iconos-botones/continuar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Cartela «Continuar partida»; flecha hacia la derecha sin medallón circular | 128 × 128 | WebP con alfa | 3 978 | 3,9 | Disponible e integrado |
+| `portada/botones/continuar.webp` | `docs/art-originals/portada-iconos-botones/continuar.png` (`jade-vi-iconos-v2.zip` → `originales/`; WebP servido directo del ZIP) | Cartela «Continuar partida» y navegación de fichas (siguiente normal y anterior reflejado en la imagen); flecha hacia la derecha sin medallón circular | 128 × 128 | WebP con alfa | 3 978 | 3,9 | Disponible e integrado |
 
 Recuadro visible medido sobre los WebP servidos (píxeles con alfa ≥ 32):
 `jugar` 96 × 117 en (16, 6), `academia` 116 × 86 en (6, 21), `configurar`
-116 × 116 en (6, 6) y `continuar` 117 × 79 en (5, 24); en la caja de botón de
-48 px se renderizan respectivamente a 36 × 43,9, 43,5 × 32,3, 43,5 × 43,5 y
-43,9 × 29,6 px. Limitaciones: al ser iconos sin medallón, los motivos apaisados
-(libro y flecha) tienen menor altura visible que el engranaje o el triángulo por
-proporción natural de su dibujo; se acepta esa proporción tras revisar el
-conjunto a 320, 390, 768 y 1440 px en claro y oscuro. Los PNG originales de
-400 px quedan fuera de lo servido. Aceptación visual del PO registrada el
-2026-12-27 (sección 35 de [`verificacion.md`](verificacion.md)).
+116 × 116 en (6, 6) y `continuar` 117 × 79 en (5, 24). En la caja de botón de
+48 px se renderizan a 36 × 43,9, 43,5 × 32,3, 43,5 × 43,5 y 43,9 × 29,6 px.
+Limitaciones:
+al ser iconos sin medallón, los motivos apaisados (libro y flecha) tienen menor
+altura visible que el engranaje o el triángulo por proporción natural de su
+dibujo. Los PNG originales de 400 px quedan fuera de lo servido. La aceptación
+visual del PO de `jv-57` se registró el 2026-12-27 (sección 35 de
+[`verificacion.md`](verificacion.md)); la primera muestra P1 (`jv-65`) fue
+rechazada y las correcciones quedan pendientes de revisión visual y aceptación.
 
 ### 2.13 Iconos de la navegación principal (`jv-58`)
 
@@ -682,6 +695,8 @@ versionado está en `src/interfaz/textos.ts`, y las ilustraciones vivas en
 `public/art/jade-vi/fichas-personajes/*.webp`. Las ilustraciones se muestran una
 sola vez y sirven para ambos temas, sin filtros ni recortes
 (`object-fit: contain`), y solo se solicitan al abrir la ficha correspondiente.
+El modal permite recorrer en circular las cinco fichas del mismo grupo sin
+cambiar la selección y precarga como máximo las dos ilustraciones vecinas.
 
 | Fichero | Origen | Correspondencia | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---|---:|---|---:|---:|---|
@@ -718,7 +733,9 @@ decorativa (`alt=""`, `aria-hidden="true"`, atributos `width="128"` y
 `height="128"` coincidentes con el WebP nativo), dentro de un botón con
 `aria-label` «Cerrar ficha de {personaje}», y no se precarga en el service
 worker: se solicita al abrir la ficha. El modal reutiliza además
-`duelo/esquina-imperial.svg` y `ornamentos/separador.webp` sin copiarlos.
+`duelo/esquina-imperial.svg`, `ornamentos/separador.webp` y
+`portada/botones/continuar.webp` (controles circulares anterior/siguiente,
+normal y reflejado en la imagen) sin copiarlos.
 
 | Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
@@ -917,6 +934,12 @@ interfaz.
   histórica. Lo versionado es el texto en `src/interfaz/textos.ts`, las WebP en
   `public/` y el PNG de cierre en
   `docs/art-originals/fichas-personajes/cerrar.png`.
+- La primera muestra P1 (`jv-65`) fue rechazada por el PO. No añade ni sustituye
+  recursos: `texturas/pergamino.webp` permanece **disponible sin uso visual**
+  (`--jv-textura-panel` sin consumidor en producción) y `continuar.webp` se
+  reutiliza en la navegación de fichas. El catálogo local conserva 134 recursos,
+  125 en uso y 9 sin uso visual; la precarga PWA permanece en `jade-vi-v16`.
+  La revisión visual y la aceptación del PO quedan pendientes.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.
 - El inventario cubre todo el arte servido por la interfaz; no se referencia

@@ -70,6 +70,21 @@ const NUEVOS_TOKENS = [
   "--jv-boton-oscuro",
   "--jv-boton-cinabrio",
   "--jv-cielo-filtro",
+  "--jv-hero-velo-lateral",
+  "--jv-hero-velo-inferior",
+  "--jv-boton-laca-borde",
+  "--jv-boton-laca-borde-hover",
+  "--jv-boton-laca-fondo",
+  "--jv-boton-laca-fondo-hover",
+  "--jv-boton-laca-texto",
+  "--jv-boton-laca-texto-sombra",
+  "--jv-boton-laca-filete",
+  "--jv-boton-laca-rombo",
+  "--jv-boton-laca-sombra",
+  "--jv-boton-laca-sombra-hover",
+  "--jv-boton-laca-sombra-activo",
+  "--jv-ficha-contenido-1",
+  "--jv-ficha-contenido-2",
   "--jv-title-gradient",
   "--jv-title-gradient-inverse",
   "--jv-scroll-track",
@@ -238,6 +253,43 @@ describe("tema", () => {
         }
       }
     }
+  });
+
+  it("centraliza la familia de botones imperiales en las cuatro texturas del duelo", () => {
+    for (const token of [
+      "--jv-boton-jade",
+      "--jv-boton-oscuro",
+      "--jv-boton-marfil",
+      "--jv-boton-cinabrio",
+    ]) {
+      expect(css).toContain(`--boton-textura: var(${token})`);
+    }
+    expect(css).toContain("border-image-slice: 20 fill");
+    expect(css).toContain("border-image-width: 12px");
+    expect(css).toContain("border-image-repeat: stretch");
+    expect(css).toContain(".boton.primario");
+    expect(css).toContain(".boton.destructivo");
+    expect(css).toContain(".boton:disabled");
+    expect(css).toContain(".boton:focus-visible");
+  });
+
+  it("mantiene el panel sin capa de textura", () => {
+    const panel = bloque(".panel {");
+    expect(panel).toContain("var(--jv-ficha-contenido-1)");
+    expect(panel).toContain("var(--jv-ficha-contenido-2)");
+    expect(bloque('[data-theme="light"]')).toContain("--jv-ficha-contenido-1: #e9dcc4");
+    expect(panel).not.toContain("--jv-textura-panel");
+    expect(panel).not.toContain("background-blend-mode");
+  });
+
+  it("diferencia el velo lateral y localiza el fundido inferior del hero en tema claro", () => {
+    const claro = declaraciones(bloque('[data-theme="light"]'));
+    expect(claro.get("--jv-hero-velo-lateral")).toContain("rgba(47, 29, 15, 0.92)");
+    expect(claro.get("--jv-hero-velo-lateral")).not.toContain("rgba(8, 26, 22, 0.95)");
+    expect(claro.get("--jv-hero-velo-inferior")).toContain("transparent 62%");
+    const oscuro = declaraciones(bloque(":root {"));
+    expect(oscuro.get("--jv-hero-velo-lateral")).toContain("rgba(8, 26, 22, 0.95)");
+    expect(oscuro.get("--jv-hero-velo-inferior")).toContain("rgba(8, 26, 22, 0.12) 0%");
   });
 
   it("personaliza las barras de desplazamiento con los tokens del tema", () => {

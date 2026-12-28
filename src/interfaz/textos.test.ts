@@ -66,6 +66,13 @@ describe("diccionario", () => {
     }
   });
 
+  it("nombra los controles laterales de personajes y adversarios", () => {
+    expect(TEXTOS["ficha.anteriorPersonaje"]).toBe("Personaje anterior");
+    expect(TEXTOS["ficha.siguientePersonaje"]).toBe("Personaje siguiente");
+    expect(TEXTOS["ficha.anteriorAdversario"]).toBe("Adversario anterior");
+    expect(TEXTOS["ficha.siguienteAdversario"]).toBe("Adversario siguiente");
+  });
+
   it("declara las tres variantes, los cinco personajes y los cinco niveles", () => {
     const diccionario = TEXTOS as Record<string, string>;
     for (const clave of [

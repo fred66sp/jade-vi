@@ -508,7 +508,7 @@ export default defineComponent({
               <button class="boton secundario" type="button" :disabled="resuelto" @click="mostrarPista">
                 {{ texto("academia.pista") }}
               </button>
-              <button class="boton secundario" type="button" :disabled="resuelto" @click="verSolucion">
+              <button class="boton primario" type="button" :disabled="resuelto" @click="verSolucion">
                 {{ texto("academia.solucion") }}
               </button>
               <button class="boton secundario" type="button" @click="reiniciarEjercicio">
@@ -613,6 +613,7 @@ p {
   flex: 1;
   width: 100%;
   padding: clamp(0.65rem, 1.2vw, 0.85rem);
+  background: var(--jv-brillo), linear-gradient(180deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
   color: var(--jv-text);
   text-align: left;
   transition:
@@ -1107,7 +1108,7 @@ p {
 }
 
 .nav-etiqueta {
-  color: var(--jv-text-soft);
+  color: color-mix(in srgb, var(--jv-gold-bright) 78%, transparent);
   font-family: var(--jv-font);
   font-size: 0.8rem;
   font-weight: 700;
@@ -1115,7 +1116,7 @@ p {
 }
 
 .nav-titulo {
-  color: var(--jv-text);
+  color: var(--jv-gold-bright);
   font-family: var(--jv-font-title);
   font-size: 0.98rem;
   font-weight: 700;

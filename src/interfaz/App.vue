@@ -1838,11 +1838,19 @@ export default defineComponent({
                 <span class="chip">{{ variante.promociones }}</span>
               </div>
               <button
-                class="boton variante-accion"
+                class="hero-boton hero-boton-laca variante-accion"
                 type="button"
                 :aria-label="`${texto('inicio.varianteAccion')}: ${variante.nombre}`"
                 @click="abrirVariante(variante.id)"
               >
+                <img
+                  class="hero-boton-icono"
+                  src="/art/jade-vi/portada/botones/configurar.webp"
+                  alt=""
+                  width="128"
+                  height="128"
+                  decoding="async"
+                >
                 {{ texto("inicio.varianteAccion") }}
               </button>
             </article>
@@ -1910,12 +1918,11 @@ export default defineComponent({
               </div>
               <div class="protagonistas-pie">
                 <button
-                  class="boton protagonistas-accion"
+                  class="hero-boton hero-boton-laca protagonistas-accion"
                   type="button"
                   @click="cambiarVista('configuracion')"
                 >
-                  <Icono nombre="personalidades" />
-                  {{ texto("inicio.personalidadAccion") }}
+                  <span class="hero-boton-etiqueta">{{ texto("inicio.personalidadAccion") }}</span>
                 </button>
               </div>
             </article>
@@ -1959,12 +1966,11 @@ export default defineComponent({
               </div>
               <div class="protagonistas-pie">
                 <button
-                  class="boton protagonistas-accion"
+                  class="hero-boton hero-boton-laca protagonistas-accion"
                   type="button"
                   @click="cambiarVista('configuracion')"
                 >
-                  <Icono nombre="adversarios" />
-                  {{ texto("inicio.adversariosAccion") }}
+                  <span class="hero-boton-etiqueta">{{ texto("inicio.adversariosAccion") }}</span>
                 </button>
               </div>
             </article>
@@ -1990,9 +1996,16 @@ export default defineComponent({
                 <p class="etiqueta">{{ texto("inicio.academiaEtiqueta") }}</p>
                 <h2 id="titulo-academia-inicio">{{ texto("inicio.academiaTitulo") }}</h2>
                 <p class="inicio-biblioteca-desc">{{ texto("inicio.academiaDesc") }}</p>
-                <button class="boton biblioteca-accion" type="button" @click="cambiarVista('academia')">
-                  <Icono nombre="academia" />
-                  {{ texto("inicio.academiaAccion") }}
+                <button class="hero-boton hero-boton-marfil biblioteca-accion" type="button" @click="cambiarVista('academia')">
+                  <img
+                    class="hero-boton-icono"
+                    src="/art/jade-vi/portada/botones/academia.webp"
+                    alt=""
+                    width="128"
+                    height="128"
+                    decoding="async"
+                  >
+                  <span class="hero-boton-etiqueta">{{ texto("inicio.academiaAccion") }}</span>
                 </button>
               </div>
               <ul v-revelar.grupo class="inicio-tratados" :aria-label="texto('inicio.academiaEtiqueta')">
@@ -2045,9 +2058,16 @@ export default defineComponent({
                 <p class="inicio-honores-contador">
                   {{ texto("inicio.vitrinaContador", { n: logrosDesbloqueados, total: logrosVista.length }) }}
                 </p>
-                <button class="boton inicio-honores-accion" type="button" @click="cambiarVista('progreso')">
-                  <Icono nombre="progreso" />
-                  {{ texto("inicio.vitrinaAccion") }}
+                <button class="hero-boton hero-boton-marfil inicio-honores-accion" type="button" @click="cambiarVista('progreso')">
+                  <img
+                    class="hero-boton-icono"
+                    src="/art/jade-vi/portada/honors-medallion.webp"
+                    alt=""
+                    width="256"
+                    height="256"
+                    decoding="async"
+                  >
+                  <span class="hero-boton-etiqueta">{{ texto("inicio.vitrinaAccion") }}</span>
                 </button>
               </div>
             </template>
@@ -2484,7 +2504,8 @@ export default defineComponent({
           {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandonoNo" : "juego.confirmarNo") }}
         </button>
         <button
-          class="boton primario"
+          class="boton"
+          :class="confirmacion === 'abandono' ? 'destructivo' : 'primario'"
           type="button"
           @click="confirmacion === 'abandono' ? confirmarAbandono() : confirmarNueva()"
         >
@@ -2577,6 +2598,7 @@ export default defineComponent({
         :restaurar-foco="false"
         @cerrar="cerrarFicha"
         @elegir="elegirFicha"
+        @navegar="abrirFicha"
       />
     </Transition>
 
@@ -2777,14 +2799,17 @@ export default defineComponent({
   justify-content: center;
   max-width: 100%;
   padding: 3px;
-  border: 1px solid color-mix(in srgb, var(--jv-gold) 62%, transparent);
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 68%, var(--jv-jade-panel-3));
   border-radius: var(--jv-radius-m);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 46%),
-    color-mix(in srgb, var(--jv-lacquer) 24%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--jv-jade-panel-1) 0%,
+    var(--jv-jade-panel-2) 52%,
+    var(--jv-jade-panel-3) 100%
+  );
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .navegacion-interior {
   display: flex;
@@ -2831,8 +2856,8 @@ export default defineComponent({
   padding: 0.35rem clamp(0.65rem, 1.4vw, 1.25rem);
   border: 1px solid transparent;
   border-radius: var(--jv-radius-s);
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.06), rgba(0, 0, 0, 0.16));
-  color: color-mix(in srgb, var(--jv-ivory) 84%, transparent);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.24));
+  color: color-mix(in srgb, var(--jv-ivory) 92%, transparent);
   font-family: inherit;
   font-weight: 700;
   font-size: 0.95rem;
@@ -2876,20 +2901,16 @@ export default defineComponent({
 }
 .nav-boton.activo {
   border-color: var(--jv-gold-bright);
-  background:
-    radial-gradient(110% 80% at 50% 0%, rgba(255, 255, 255, 0.24), transparent 58%),
-    linear-gradient(
-      180deg,
-      var(--jv-jade-panel-1) 0%,
-      var(--jv-jade-panel-2) 44%,
-      var(--jv-jade-panel-3) 100%
-    );
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--jv-jade-panel-1) 86%, var(--jv-gold-bright)) 0%,
+    var(--jv-jade-panel-2) 55%,
+    var(--jv-jade-panel-3) 100%
+  );
   color: var(--jv-paper-1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
-    inset 0 -8px 12px rgba(0, 0, 0, 0.26),
-    0 2px 0 rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 18%, transparent);
 }
 .nav-boton:focus-visible {
   outline: 2px solid var(--jv-jade-panel-gold);
@@ -3006,22 +3027,7 @@ p {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(8, 26, 22, 0.95) 0%,
-      rgba(8, 26, 22, 0.86) 22%,
-      rgba(8, 26, 22, 0.46) 46%,
-      rgba(8, 26, 22, 0.04) 68%,
-      transparent 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(8, 26, 22, 0.12) 0%,
-      transparent 30%,
-      color-mix(in srgb, var(--jv-bg) 74%, transparent) 92%,
-      var(--jv-bg) 100%
-    );
+  background: var(--jv-hero-velo-lateral), var(--jv-hero-velo-inferior);
 }
 .hero-contenido {
   position: relative;
@@ -3064,7 +3070,7 @@ p {
 .hero-acciones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
   margin-top: 1.45rem;
 }
 .hero-boton {
@@ -3087,8 +3093,8 @@ p {
   gap: 0.7rem;
   width: 100%;
   min-width: 0;
-  min-height: 76px;
-  padding: 0.5rem 0.75rem;
+  min-height: 60px;
+  padding: 0.35rem 0.6rem;
   overflow: hidden;
   border: 1px solid var(--hero-borde);
   border-radius: var(--jv-radius-m);
@@ -3096,7 +3102,7 @@ p {
   box-shadow: var(--hero-sombra);
   color: var(--hero-texto);
   font-family: var(--jv-font);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.01em;
@@ -3169,8 +3175,8 @@ p {
   flex: none;
   position: relative;
   z-index: 1;
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
 }
 .hero-boton-etiqueta {
@@ -3236,11 +3242,7 @@ p {
   border-radius: var(--jv-radius-m);
   background:
     var(--jv-brillo),
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--jv-surface) 96%, var(--jv-paper-1)),
-      color-mix(in srgb, var(--jv-surface) 90%, var(--jv-lacquer))
-    );
+    linear-gradient(165deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 24%, transparent),
     var(--jv-shadow-soft);
@@ -3481,11 +3483,7 @@ p {
   border-radius: var(--jv-radius-l);
   background:
     var(--jv-brillo),
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--jv-surface) 96%, var(--jv-paper-1)),
-      color-mix(in srgb, var(--jv-surface) 92%, var(--jv-lacquer))
-    );
+    linear-gradient(165deg, var(--jv-ficha-contenido-1), var(--jv-ficha-contenido-2));
   box-shadow: var(--jv-shadow-soft);
   text-align: center;
   transition:
@@ -3533,15 +3531,35 @@ p {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.35rem;
+  margin-bottom: 0.75rem;
 }
 .variante-datos .chip {
   font-size: 0.72rem;
 }
+.variante-accion,
+.protagonistas-accion {
+  --hero-borde: var(--jv-boton-laca-borde);
+  --hero-borde-hover: var(--jv-boton-laca-borde-hover);
+  --hero-filete: var(--jv-boton-laca-filete);
+  --hero-marca: var(--jv-boton-laca-rombo);
+  --hero-fondo: var(--jv-boton-laca-fondo);
+  --hero-fondo-hover: var(--jv-boton-laca-fondo-hover);
+  --hero-texto: var(--jv-boton-laca-texto);
+  --hero-texto-hover: var(--jv-boton-laca-texto);
+  --hero-sombra: var(--jv-boton-laca-sombra);
+  --hero-sombra-hover: var(--jv-boton-laca-sombra-hover);
+}
 .variante-accion {
-  min-height: 40px;
+  gap: 0.45rem;
   margin-top: auto;
-  padding: 0.45rem 0.75rem;
-  font-size: 0.84rem;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+}
+.variante-accion .hero-boton-icono {
+  width: 24px;
+  height: 24px;
 }
 
 .protagonistas-rejilla {
@@ -3761,24 +3779,15 @@ p {
   padding-top: 1rem;
 }
 .protagonistas-accion {
-  min-height: 44px;
-  padding: 0.55rem 1.1rem;
-  border-color: color-mix(in srgb, var(--panel-oro) 64%, transparent);
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.14), rgba(0, 0, 0, 0.2));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 24%, transparent),
-    0 3px 8px rgba(0, 0, 0, 0.28);
-  color: var(--panel-texto);
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 56px;
+  padding: 0.7rem 2rem;
   font-size: 0.95rem;
 }
-.protagonistas-accion:hover:not(:disabled) {
-  border-color: var(--panel-oro);
-  background: linear-gradient(180deg, rgba(255, 246, 218, 0.24), rgba(0, 0, 0, 0.12));
-  color: #f5ecd8;
-}
-.protagonistas-accion .icono {
-  width: 18px;
-  height: 18px;
+.protagonistas-accion:focus-visible {
+  outline-color: var(--panel-oro);
 }
 
 .inicio-biblioteca-panel {
@@ -3884,30 +3893,23 @@ p {
   font-size: 0.98rem;
   line-height: 1.55;
 }
+.biblioteca-accion,
+.inicio-honores-accion {
+  justify-content: center;
+  gap: 0.45rem;
+  width: auto;
+  max-width: 100%;
+  min-height: 54px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+}
 .biblioteca-accion {
   margin-top: 0.65rem;
-  min-height: 48px;
-  border-color: color-mix(in srgb, #f0d48e 66%, #8c6b30);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
-    linear-gradient(180deg, #f7ead0 0%, #e6c98f 55%, #bf9658 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 250, 232, 0.5),
-    inset 0 -8px 12px rgba(103, 70, 24, 0.25),
-    0 6px 14px -10px rgba(0, 0, 0, 0.6);
-  color: #2a1b08;
-  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.5);
 }
-.biblioteca-accion:hover:not(:disabled) {
-  border-color: #f2e0b6;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 45%),
-    linear-gradient(180deg, #fbf1db 0%, #ecd3a0 55%, #c9a265 100%);
-  color: #211506;
-}
-.biblioteca-accion .icono {
-  width: 20px;
-  height: 20px;
+.biblioteca-accion .hero-boton-icono,
+.inicio-honores-accion .hero-boton-icono {
+  width: 24px;
+  height: 24px;
 }
 .inicio-tratados {
   display: grid;
@@ -4029,29 +4031,7 @@ p {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 .inicio-honores-accion {
-  min-height: 46px;
-  padding: 0.58rem 1.15rem;
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 70%, #6d5426);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 45%),
-    linear-gradient(180deg, #f7ead0 0%, #e6c98f 55%, #bf9658 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 250, 232, 0.5),
-    inset 0 -8px 12px rgba(103, 70, 24, 0.25),
-    0 6px 14px -10px rgba(0, 0, 0, 0.6);
-  color: #2a1b08;
-  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.5);
-}
-.inicio-honores-accion:hover:not(:disabled) {
-  border-color: #f2e0b6;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 45%),
-    linear-gradient(180deg, #fbf1db 0%, #ecd3a0 55%, #c9a265 100%);
-  color: #211506;
-}
-.inicio-honores-accion .icono {
-  width: 18px;
-  height: 18px;
+  margin-top: 0;
 }
 
 .vista-configuracion {
@@ -4563,7 +4543,7 @@ p {
 }
 .juego-acciones .boton {
   --boton-textura: var(--jv-boton-jade);
-  --boton-color: #f8f1df;
+  --boton-color: #f0d48e;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -4572,7 +4552,8 @@ p {
   width: 100%;
   min-height: 44px;
   margin: 0;
-  padding: 0.1rem 0.35rem;
+  /* El arte deja ~3 px de sombra bajo el filete inferior; se compensa para centrar el texto en el marco visible. */
+  padding: 0.08rem 0.35rem 0.3rem;
   border: 12px solid transparent;
   border-image-source: var(--boton-textura);
   border-image-slice: 20 fill;
@@ -4585,7 +4566,7 @@ p {
   font-family: var(--jv-font);
   font-size: 0.85rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1;
   text-align: center;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   transition:
@@ -4599,7 +4580,7 @@ p {
 }
 .juego-acciones .boton.accion-jade {
   --boton-textura: var(--jv-boton-jade);
-  --boton-color: #f8f1df;
+  --boton-color: #f0d48e;
 }
 .juego-acciones .boton.accion-marfil {
   --boton-textura: var(--jv-boton-marfil);
@@ -4608,12 +4589,12 @@ p {
 }
 .juego-acciones .boton.accion-oscura {
   --boton-textura: var(--jv-boton-oscuro);
-  --boton-color: #f1e9d6;
+  --boton-color: #ecd5a1;
 }
 .juego-acciones .boton.accion-cinabrio,
 .juego-acciones .boton.accion-abandonar {
   --boton-textura: var(--jv-boton-cinabrio);
-  --boton-color: #fbeadf;
+  --boton-color: #ffe4b0;
 }
 .juego-acciones .boton:hover:not(:disabled) {
   background: none;
@@ -5268,12 +5249,12 @@ p {
 .dialogo.resultado .dialogo-acciones .boton.secundario {
   border-color: color-mix(in srgb, #f0d48e 52%, transparent);
   background: rgba(7, 22, 19, 0.5);
-  color: #f1e9d6;
+  color: #f0d48e;
 }
 .dialogo.resultado .dialogo-acciones .boton.secundario:hover:not(:disabled) {
   border-color: #f7dfa6;
   background: rgba(7, 22, 19, 0.72);
-  color: #f5ecd6;
+  color: #f7dfa6;
 }
 .dialogo.resultado .dialogo-acciones .boton.primario {
   border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, #6b4f1e);

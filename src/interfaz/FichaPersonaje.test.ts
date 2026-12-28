@@ -7,8 +7,14 @@ import { PERSONAJES_HUMANOS } from "../dominio/index.ts";
 import { NIVELES_IA } from "../ia/index.ts";
 import { ILUSTRACION_FICHA_PERSONAJE, ILUSTRACION_FICHA_RIVAL } from "./arte.ts";
 import FichaPersonaje from "./FichaPersonaje.vue";
-import type { FichaReferencia } from "./fichas.ts";
+import { contenidoFicha, type FichaReferencia } from "./fichas.ts";
 import { type TEXTOS, t } from "./textos.ts";
+
+const PERSONAJES: readonly FichaReferencia[] = PERSONAJES_HUMANOS.map((id) => ({
+  tipo: "personaje",
+  id,
+}));
+const RIVALES: readonly FichaReferencia[] = NIVELES_IA.map((id) => ({ tipo: "rival", id }));
 
 function texto(clave: string, valores?: Record<string, string | number>): string {
   return t(clave as keyof typeof TEXTOS, valores);
@@ -135,6 +141,170 @@ describe("FichaPersonaje", () => {
     expect(app.emitted("cerrar")).toHaveLength(3);
   });
 
+  it("monta los controles laterales con nombre accesible y la flecha ilustrada reutilizada", () => {
+    const personaje = montar({ tipo: "personaje", id: "estratega" });
+    expect(personaje.findAll(".ficha-nav")).toHaveLength(2);
+    const anterior = personaje.get(".ficha-nav-anterior");
+    expect(anterior.attributes("type")).toBe("button");
+    expect(anterior.attributes("aria-label")).toBe("Personaje anterior");
+    expect(anterior.text()).toBe("");
+    const iconoAnterior = anterior.get("img.ficha-nav-icono");
+    expect(iconoAnterior.attributes("src")).toBe("/art/jade-vi/portada/botones/continuar.webp");
+    expect(iconoAnterior.attributes("width")).toBe("128");
+    expect(iconoAnterior.attributes("height")).toBe("128");
+    expect(iconoAnterior.attributes("alt")).toBe("");
+    expect(iconoAnterior.attributes("aria-hidden")).toBe("true");
+    expect(iconoAnterior.classes()).toContain("ficha-nav-icono-anterior");
+    const siguiente = personaje.get(".ficha-nav-siguiente");
+    expect(siguiente.attributes("aria-label")).toBe("Personaje siguiente");
+    const iconoSiguiente = siguiente.get("img.ficha-nav-icono");
+    expect(iconoSiguiente.attributes("src")).toBe("/art/jade-vi/portada/botones/continuar.webp");
+    expect(iconoSiguiente.classes()).not.toContain("ficha-nav-icono-anterior");
+    personaje.unmount();
+
+    const rival = montar({ tipo: "rival", id: "experto" });
+    expect(rival.get(".ficha-nav-anterior").attributes("aria-label")).toBe("Adversario anterior");
+    expect(rival.get(".ficha-nav-siguiente").attributes("aria-label")).toBe("Adversario siguiente");
+    rival.unmount();
+  });
+
+  it("recorre en circular las diez fichas por grupos, con extremos, foco estable y sin elegir", async () => {
+    for (const grupo of [PERSONAJES, RIVALES]) {
+      const primero = grupo[0];
+      if (!primero) throw new Error("Grupo vacío");
+      const app = montar(primero, true);
+      const dialogo = app.get('[role="dialog"]').element;
+      let emitidos = 0;
+      for (let i = 0; i < grupo.length; i += 1) {
+        const siguiente = grupo[(i + 1) % grupo.length];
+        if (!siguiente) throw new Error("Falta siguiente");
+        const boton = app.get(".ficha-nav-siguiente");
+        const elemento = boton.element as HTMLElement;
+        elemento.focus();
+        await boton.trigger("click");
+        emitidos += 1;
+        expect(app.emitted("navegar")).toHaveLength(emitidos);
+        expect(app.emitted("navegar")?.[emitidos - 1]).toEqual([siguiente]);
+        await app.setProps({ ficha: siguiente });
+        expect(app.get('[role="dialog"]').element).toBe(dialogo);
+        expect(app.get(".ficha-nombre").text()).toBe(contenidoFicha(siguiente).nombre);
+        expect(document.activeElement).toBe(elemento);
+      }
+      expect(app.get(".ficha-nombre").text()).toBe(contenidoFicha(primero).nombre);
+
+      const ultimo = grupo[grupo.length - 1];
+      if (!ultimo) throw new Error("Falta último");
+      const anterior = app.get(".ficha-nav-anterior");
+      const elementoAnterior = anterior.element as HTMLElement;
+      elementoAnterior.focus();
+      await anterior.trigger("click");
+      emitidos += 1;
+      expect(app.emitted("navegar")?.[emitidos - 1]).toEqual([ultimo]);
+      await app.setProps({ ficha: ultimo });
+      expect(app.get(".ficha-nombre").text()).toBe(contenidoFicha(ultimo).nombre);
+      expect(document.activeElement).toBe(elementoAnterior);
+      expect(app.emitted("elegir")).toBeUndefined();
+      expect(app.emitted("cerrar")).toBeUndefined();
+      app.unmount();
+    }
+  });
+
+  it("navega con las flechas izquierda y derecha en ambos grupos, también en modo informativo", async () => {
+    for (const grupo of [PERSONAJES, RIVALES]) {
+      const primero = grupo[0];
+      const ultimo = grupo[grupo.length - 1];
+      if (!primero || !ultimo) throw new Error("Grupo incompleto");
+      const app = montar(primero, false);
+      const dialogo = app.get('[role="dialog"]');
+      const derecha = new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      });
+      dialogo.element.dispatchEvent(derecha);
+      expect(derecha.defaultPrevented).toBe(true);
+      expect(app.emitted("navegar")?.[0]).toEqual([grupo[1]]);
+
+      const izquierda = new KeyboardEvent("keydown", {
+        key: "ArrowLeft",
+        bubbles: true,
+        cancelable: true,
+      });
+      dialogo.element.dispatchEvent(izquierda);
+      expect(izquierda.defaultPrevented).toBe(true);
+      expect(app.emitted("navegar")?.[1]).toEqual([ultimo]);
+
+      await app.setProps({ ficha: ultimo });
+      const derechaUltimo = new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      });
+      dialogo.element.dispatchEvent(derechaUltimo);
+      expect(app.emitted("navegar")?.[2]).toEqual([primero]);
+      expect(app.emitted("elegir")).toBeUndefined();
+      app.unmount();
+    }
+  });
+
+  it("no roba flechas a campos editables ni a combinaciones modificadas", () => {
+    const app = montar({ tipo: "personaje", id: "estratega" }, true);
+    const dialogo = app.get('[role="dialog"]');
+    const objetivo = dialogo.element as HTMLElement;
+    const probar = (destino: HTMLElement, key: string, init: KeyboardEventInit = {}): void => {
+      const evento = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      destino.dispatchEvent(evento);
+      expect(evento.defaultPrevented).toBe(false);
+      expect(app.emitted("navegar")).toBeUndefined();
+    };
+    for (const etiqueta of ["input", "select", "textarea"]) {
+      const campo = document.createElement(etiqueta);
+      objetivo.appendChild(campo);
+      probar(campo, "ArrowRight");
+      probar(campo, "ArrowLeft");
+      campo.remove();
+    }
+    const editable = document.createElement("div");
+    editable.setAttribute("contenteditable", "true");
+    const hijo = document.createElement("span");
+    editable.appendChild(hijo);
+    objetivo.appendChild(editable);
+    probar(hijo, "ArrowRight");
+    editable.remove();
+    for (const init of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) {
+      probar(objetivo, "ArrowRight", init);
+      probar(objetivo, "ArrowLeft", init);
+    }
+    app.unmount();
+  });
+
+  it("aplica la transición breve solo al retrato y al texto al cambiar de ficha", async () => {
+    const app = montar({ tipo: "personaje", id: "estratega" });
+    expect(app.get(".ficha-cuerpo").classes()).not.toContain("ficha-cuerpo-navegada");
+    await app.setProps({ ficha: { tipo: "personaje", id: "ingeniera" } });
+    expect(app.get(".ficha-cuerpo").classes()).toContain("ficha-cuerpo-navegada");
+    expect(app.get(".ficha-nombre").text()).toBe(texto("personaje.ingeniera"));
+    const fuente = readFileSync("src/interfaz/FichaPersonaje.vue", "utf8");
+    expect(fuente).toContain(".ficha-cuerpo-navegada .ficha-imagen");
+    expect(fuente).toContain(".ficha-cuerpo-navegada .ficha-narrativa");
+    expect(fuente).toContain("var(--jv-dur-entrada)");
+    expect(fuente).toContain("@keyframes ficha-intercambio");
+    for (const nombre of ["ficha-entrada", "ficha-salida", "ficha-intercambio"]) {
+      const inicio = fuente.indexOf(`@keyframes ${nombre}`);
+      const fin = fuente.indexOf("\n}", inicio);
+      const animacion = fuente.slice(inicio, fin);
+      expect(animacion).toContain("opacity:");
+      expect(animacion).not.toContain("transform:");
+    }
+    expect(fuente).not.toContain("var(--jv-textura-panel) center");
+    app.unmount();
+  });
+
   it("declara ilustración completa sin filtros, responsive y movimiento reducido", () => {
     const fuente = readFileSync("src/interfaz/FichaPersonaje.vue", "utf8");
     expect(fuente).toContain("object-fit: contain");
@@ -160,9 +330,17 @@ describe("FichaPersonaje", () => {
     expect(fuente).toContain("var(--jv-textura-panel-jade)");
     expect(fuente).toContain("var(--jv-textura-panel-cinabrio)");
     expect(fuente).toContain("var(--jv-boton-jade)");
+    expect(fuente).toContain("var(--jv-ficha-contenido-1)");
+    const tema = readFileSync("src/interfaz/tema.css", "utf8");
+    const claro = tema.slice(tema.indexOf('[data-theme="light"]'));
+    expect(claro).toContain("--jv-ficha-contenido-1: #e9dcc4");
+    expect(claro).toContain("--jv-ficha-contenido-2: #e0cfb1");
+    expect(tema).toContain(".boton.primario:not(.ficha-elegir):not(.accion-jade)::before");
+    expect(tema).not.toContain("\n.boton.primario::before");
     expect(fuente).toContain(".ficha-modal-enter-active");
     expect(fuente).toContain(".ficha-modal-leave-active");
     expect(fuente).toContain("@keyframes ficha-salida");
+    expect(fuente).toContain(".ficha-acciones {\n  display: flex;\n  justify-content: center;\n  padding-top: 0.9rem;");
 
     const app = montar({ tipo: "rival", id: "experto" });
     const dialogo = app.get(".ficha-dialogo");
