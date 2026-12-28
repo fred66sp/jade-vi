@@ -27,6 +27,11 @@ export function formatearDuracion(ms: number): string {
   return `${minutos}:${String(segundos).padStart(2, "0")}`;
 }
 
+/** Fecha actual en formato `AAAA-MM-DD` (UTC, como `toISOString`). */
+export function fechaHoyIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function formatearFecha(iso: string): string {
   const fecha = new Date(iso);
   if (Number.isNaN(fecha.getTime())) return iso;

@@ -72,6 +72,10 @@ export default defineComponent({
     demoTotal(): number {
       return this.leccion?.demostracion.pasos.length ?? 0;
     },
+    capitularPrimera(): string | null {
+      const parrafo = this.leccion?.explicacion[0];
+      return parrafo === undefined ? null : this.capitularDe(parrafo);
+    },
     demoCompleta(): boolean {
       return this.demoTotal > 0 && this.demoPaso >= this.demoTotal;
     },
@@ -336,13 +340,13 @@ export default defineComponent({
             <p
               v-for="(parrafo, indice) in leccion.explicacion"
               :key="indice"
-              :class="{ 'parrafo-capitular': indice === 0 && capitularDe(parrafo) !== null }"
+              :class="{ 'parrafo-capitular': indice === 0 && capitularPrimera !== null }"
             >
-              <template v-if="indice === 0 && capitularDe(parrafo) !== null">
+              <template v-if="indice === 0 && capitularPrimera !== null">
                 <span class="sr-only">{{ parrafo }}</span>
                 <img
                   class="capitular"
-                  :src="capitularDe(parrafo) ?? ''"
+                  :src="capitularPrimera ?? ''"
                   alt=""
                   aria-hidden="true"
                   width="256"

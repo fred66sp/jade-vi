@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { indiceDeCasilla } from "../motor/index.ts";
 import {
+  fechaHoyIso,
   formatearDuracion,
   formatearFecha,
   nombreCasilla,
@@ -37,5 +38,6 @@ describe("formato", () => {
     expect(formatearDuracion(-5)).toBe("0:00");
     expect(formatearFecha("2026-12-24T10:05:00.000Z")).toMatch(/^\d{2}\/\d{2} \d{2}:\d{2}$/);
     expect(formatearFecha("no-es-fecha")).toBe("no-es-fecha");
+    expect(fechaHoyIso()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

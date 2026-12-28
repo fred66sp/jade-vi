@@ -17,6 +17,7 @@ import {
   varianteDe,
 } from "../motor/index.ts";
 import { imagenPieza, rutaPublica } from "./arte.ts";
+import { atraparFoco } from "./foco.ts";
 import { nombreCasilla } from "./formato.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 
@@ -124,6 +125,7 @@ interface OpcionPromocion {
   readonly pieza: PiezaPromocion;
   readonly nombre: string;
   readonly etiqueta: string;
+  readonly imagen: string;
 }
 
 function textoPieza(pieza: Pieza): string {
@@ -342,6 +344,7 @@ export default defineComponent({
           pieza: opcion,
           nombre,
           etiqueta: t("juego.promocionA", { pieza: nombre }),
+          imagen: imagenPieza(this.estado.turno, opcion),
         };
       });
     },
@@ -435,26 +438,8 @@ export default defineComponent({
         this.cancelarPromocion();
         return;
       }
-      if (evento.key !== "Tab") return;
-      const dialogo = this.$refs.dialogo as unknown as HTMLElement | null | undefined;
-      if (!dialogo) return;
-      const enfocables = Array.from(dialogo.querySelectorAll<HTMLElement>("button:not([disabled])"));
-      if (enfocables.length === 0) {
-        evento.preventDefault();
-        return;
-      }
-      const primero = enfocables[0];
-      const ultimo = enfocables[enfocables.length - 1];
-      const activo = document.activeElement;
-      if (evento.shiftKey) {
-        if (activo === primero || !dialogo.contains(activo)) {
-          evento.preventDefault();
-          ultimo?.focus();
-        }
-      } else if (activo === ultimo) {
-        evento.preventDefault();
-        primero?.focus();
-      }
+      const dialogo = this.$refs.dialogo;
+      if (dialogo instanceof HTMLElement) atraparFoco(dialogo, evento);
     },
     alPulsarTecla(evento: KeyboardEvent, celda: CeldaVista): void {
       if (!this.interactivo) return;
@@ -752,7 +737,7 @@ export default defineComponent({
           >
             <img
               class="opcion-promocion-imagen"
-              :src="imagenPieza(estado.turno, opcion.pieza)"
+              :src="opcion.imagen"
               alt=""
               aria-hidden="true"
               width="54"

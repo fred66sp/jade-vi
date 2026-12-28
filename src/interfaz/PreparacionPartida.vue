@@ -58,6 +58,12 @@ interface PersonajeVista {
   readonly retrato: string;
 }
 
+function elegirPorId<T extends { readonly id: string }>(lista: readonly T[], id: string): T {
+  const elegido = lista.find((item) => item.id === id) ?? lista[0];
+  if (elegido === undefined) throw new Error("Catálogo vacío");
+  return elegido;
+}
+
 interface DatoResumen {
   readonly etiqueta: string;
   readonly valor: string;
@@ -133,21 +139,16 @@ export default defineComponent({
       }));
     },
     personajeElegido(): PersonajeVista {
-      const elegido =
-        this.personajes.find((item) => item.id === this.preferencias.personaje) ?? this.personajes[0];
-      return elegido as PersonajeVista;
+      return elegirPorId(this.personajes, this.preferencias.personaje);
     },
     rivalElegido(): RetratoVista<NivelIa> {
-      const elegido = this.niveles.find((item) => item.id === this.preferencias.nivel) ?? this.niveles[0];
-      return elegido as RetratoVista<NivelIa>;
+      return elegirPorId(this.niveles, this.preferencias.nivel);
     },
     apariencias(): readonly { readonly id: Apariencia; readonly nombre: string }[] {
       return OPCIONES_APARIENCIA.map((opcion) => ({ id: opcion.id, nombre: t(opcion.clave) }));
     },
     varianteElegida(): VarianteVista {
-      const elegida =
-        this.variantes.find((item) => item.id === this.preferencias.variante) ?? this.variantes[0];
-      return elegida as VarianteVista;
+      return elegirPorId(this.variantes, this.preferencias.variante);
     },
     orientacionPrevia(): Bando {
       return this.preferencias.color === "negras" ? "negras" : "blancas";

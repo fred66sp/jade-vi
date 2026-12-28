@@ -19,7 +19,7 @@ import {
 } from "../progresion/index.ts";
 import { MEDALLON_CABECERA } from "./arte.ts";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
-import { formatearDuracion, formatearFecha } from "./formato.ts";
+import { fechaHoyIso, formatearDuracion, formatearFecha } from "./formato.ts";
 import Icono from "./Icono.vue";
 import MedallaLogro from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
@@ -68,7 +68,7 @@ export default defineComponent({
   },
   computed: {
     diaHoy(): string {
-      return this.hoy ? this.hoy : new Date().toISOString().slice(0, 10);
+      return this.hoy ? this.hoy : fechaHoyIso();
     },
     estadisticas(): Estadisticas {
       return calcularEstadisticas(this.historial, this.diaHoy);

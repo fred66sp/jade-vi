@@ -9,6 +9,7 @@ import {
   type FichasVecinas,
   fichasVecinas,
 } from "./fichas.ts";
+import { atraparFoco } from "./foco.ts";
 import { t } from "./textos.ts";
 
 let siguienteId = 0;
@@ -120,32 +121,8 @@ export default defineComponent({
         this.navegar(evento.key === "ArrowLeft" ? this.vecinas.anterior : this.vecinas.siguiente);
         return;
       }
-      if (evento.key !== "Tab") return;
       const dialogo = this.$refs.dialogo;
-      if (!(dialogo instanceof HTMLElement)) return;
-      const enfocables = Array.from(
-        dialogo.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      const primero = enfocables[0];
-      const ultimo = enfocables[enfocables.length - 1];
-      if (!primero || !ultimo) {
-        evento.preventDefault();
-        dialogo.focus();
-        return;
-      }
-      const activo = document.activeElement;
-      const fuera = !dialogo.contains(activo);
-      if (evento.shiftKey) {
-        if (activo === primero || activo === dialogo || fuera) {
-          evento.preventDefault();
-          ultimo.focus();
-        }
-      } else if (activo === ultimo || activo === dialogo || fuera) {
-        evento.preventDefault();
-        primero.focus();
-      }
+      if (dialogo instanceof HTMLElement) atraparFoco(dialogo, evento);
     },
   },
 });

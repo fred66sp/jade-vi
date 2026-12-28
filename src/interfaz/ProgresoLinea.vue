@@ -47,6 +47,9 @@ export default defineComponent({
         return { x, y };
       });
     },
+    hayVarios(): boolean {
+      return this.puntos.length > 1;
+    },
     polilinea(): string {
       return this.coordenadas.map((punto) => `${punto.x},${punto.y}`).join(" ");
     },
@@ -174,9 +177,9 @@ export default defineComponent({
         :y2="marca.y2"
       />
     </g>
-    <path v-if="puntos.length > 1" class="area" :d="area" :fill="`url(#${idGradiente})`" />
+    <path v-if="hayVarios" class="area" :d="area" :fill="`url(#${idGradiente})`" />
     <polyline
-      v-if="puntos.length > 1"
+      v-if="hayVarios"
       class="trazo-halo"
       :points="polilinea"
       fill="none"
@@ -185,14 +188,14 @@ export default defineComponent({
       aria-hidden="true"
     />
     <polyline
-      v-if="puntos.length > 1"
+      v-if="hayVarios"
       class="trazo"
       :points="polilinea"
       fill="none"
       stroke-linecap="round"
       stroke-linejoin="round"
     />
-    <g v-if="puntos.length > 1" class="puntos" aria-hidden="true">
+    <g v-if="hayVarios" class="puntos" aria-hidden="true">
       <circle
         v-for="(punto, indice) in coordenadas"
         :key="`halo-${indice}`"

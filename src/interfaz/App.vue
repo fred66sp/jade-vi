@@ -87,7 +87,8 @@ import {
 } from "./escena-tema.ts";
 import FichaPersonaje from "./FichaPersonaje.vue";
 import type { FichaReferencia } from "./fichas.ts";
-import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
+import { atraparFoco } from "./foco.ts";
+import { fechaHoyIso, formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import PreparacionPartida from "./PreparacionPartida.vue";
@@ -147,6 +148,26 @@ const CLAVES_RESULTADO_VISTA: Readonly<
   victoria: { titulo: "resultado.victoria.titulo", texto: "resultado.victoria.texto" },
   derrota: { titulo: "resultado.derrota.titulo", texto: "resultado.derrota.texto" },
   tablas: { titulo: "resultado.tablas.titulo", texto: "resultado.tablas.texto" },
+};
+
+const VISTA_CONFIRMACION: Readonly<
+  Record<
+    Exclude<Confirmacion, null>,
+    { readonly titulo: ClaveTexto; readonly no: ClaveTexto; readonly si: ClaveTexto; readonly clase: string }
+  >
+> = {
+  nueva: {
+    titulo: "juego.confirmarNueva",
+    no: "juego.confirmarNo",
+    si: "juego.confirmarSi",
+    clase: "primario",
+  },
+  abandono: {
+    titulo: "juego.confirmarAbandono",
+    no: "juego.confirmarAbandonoNo",
+    si: "juego.confirmarAbandonoSi",
+    clase: "destructivo",
+  },
 };
 
 /**
@@ -452,6 +473,9 @@ export default defineComponent({
       if (this.resultadoAbierto) return "resultado";
       return this.confirmacion ? "confirmacion" : null;
     },
+    confirmacionVista(): (typeof VISTA_CONFIRMACION)[Exclude<Confirmacion, null>] {
+      return VISTA_CONFIRMACION[this.confirmacion ?? "nueva"];
+    },
     resultadoVista(): { titulo: string; texto: string; motivo: string } | null {
       const partida = this.partida;
       if (!partida || !partidaTerminada(partida)) return null;
@@ -552,7 +576,7 @@ export default defineComponent({
         descripcion: this.texto(`logro.${estado.id}.desc` as ClaveTexto),
         desbloqueado: estado.conseguido,
         progresoTexto: this.texto("progreso.progresoLogro", {
-          valor: Math.min(estado.valor, estado.meta),
+          valor: estado.valor,
           meta: estado.meta,
         }),
       }));
@@ -709,7 +733,7 @@ export default defineComponent({
     this.reproductor = markRaw(crearReproductorSonido({ activo: () => this.sonidoActivo }));
     this.ahoraMs = Date.now();
     this.inicioMs = this.ahoraMs;
-    this.hoy = new Date().toISOString().slice(0, 10);
+    this.hoy = fechaHoyIso();
     this.cargarEstado();
     this.cargandoEstado = false;
     this.escenas = markRaw(
@@ -809,7 +833,7 @@ export default defineComponent({
         this.cancelarIa();
         this.confirmacion = null;
       }
-      if (vista === "progreso") this.hoy = new Date().toISOString().slice(0, 10);
+      if (vista === "progreso") this.hoy = fechaHoyIso();
       if (vista === "academia") {
         this.leccionAcademia = leccionAcademia;
         this.academiaVersion += 1;
@@ -1163,6 +1187,10 @@ export default defineComponent({
     cancelarConfirmacion(): void {
       this.confirmacion = null;
     },
+    confirmarModal(): void {
+      if (this.confirmacion === "abandono") this.confirmarAbandono();
+      else if (this.confirmacion === "nueva") this.confirmarNueva();
+    },
     cerrarPartidaActual(
       partida: Partida,
       serie: Serie | null,
@@ -1383,27 +1411,8 @@ export default defineComponent({
       this.solicitudSugerencia += 1;
     },
     alPulsarDialogo(evento: KeyboardEvent): void {
-      if (evento.key !== "Tab") return;
       const dialogo = evento.currentTarget instanceof HTMLElement ? evento.currentTarget : null;
-      if (!dialogo) return;
-      const enfocables = Array.from(dialogo.querySelectorAll<HTMLElement>("button:not([disabled])"));
-      const primero = enfocables[0];
-      const ultimo = enfocables[enfocables.length - 1];
-      if (!primero || !ultimo) {
-        evento.preventDefault();
-        dialogo.focus();
-        return;
-      }
-      const activo = document.activeElement;
-      if (evento.shiftKey) {
-        if (activo === primero || activo === dialogo) {
-          evento.preventDefault();
-          ultimo.focus();
-        }
-      } else if (activo === ultimo || activo === dialogo) {
-        evento.preventDefault();
-        primero.focus();
-      }
+      if (dialogo) atraparFoco(dialogo, evento);
     },
     persistirPreferencias(): void {
       if (!this.almacen) return;
@@ -2472,7 +2481,7 @@ export default defineComponent({
     >
       <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
       <h2 id="titulo-confirmacion">
-        {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandono" : "juego.confirmarNueva") }}
+        {{ texto(confirmacionVista.titulo) }}
       </h2>
       <div class="dialogo-acciones">
         <button
@@ -2481,15 +2490,10 @@ export default defineComponent({
           ref="cancelarConfirmacion"
           @click="cancelarConfirmacion"
         >
-          {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandonoNo" : "juego.confirmarNo") }}
+          {{ texto(confirmacionVista.no) }}
         </button>
-        <button
-          class="boton"
-          :class="confirmacion === 'abandono' ? 'destructivo' : 'primario'"
-          type="button"
-          @click="confirmacion === 'abandono' ? confirmarAbandono() : confirmarNueva()"
-        >
-          {{ texto(confirmacion === "abandono" ? "juego.confirmarAbandonoSi" : "juego.confirmarSi") }}
+        <button class="boton" :class="confirmacionVista.clase" type="button" @click="confirmarModal">
+          {{ texto(confirmacionVista.si) }}
         </button>
       </div>
     </section>
