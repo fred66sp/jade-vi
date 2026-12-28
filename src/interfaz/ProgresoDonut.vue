@@ -1,6 +1,7 @@
 <script lang="ts">
 /** Donut de resultados: marco de latón, esmalte por resultado y cifras centrales. */
 import { defineComponent } from "vue";
+import { t } from "./textos.ts";
 
 const RADIO = 42;
 const PERIMETRO = 2 * Math.PI * RADIO;
@@ -54,7 +55,13 @@ export default defineComponent({
       });
     },
     descripcion(): string {
-      return `${this.etiqueta}: ${this.victorias} victorias, ${this.derrotas} derrotas, ${this.empates} tablas, ${this.porcentaje}% de victorias`;
+      return t("progreso.donutDescripcion", {
+        etiqueta: this.etiqueta,
+        victorias: this.victorias,
+        derrotas: this.derrotas,
+        empates: this.empates,
+        porcentaje: this.porcentaje,
+      });
     },
     radio(): number {
       return RADIO;

@@ -1,6 +1,7 @@
 <script lang="ts">
 /** Actividad diaria: tira de casillas esmaltadas; intensidad, altura y marca de nivel. */
 import { defineComponent, type PropType } from "vue";
+import { t } from "./textos.ts";
 
 export interface DiaActividad {
   readonly dia: string;
@@ -54,7 +55,10 @@ export default defineComponent({
           alto,
           opacidad,
           nivel,
-          texto: `${dia.dia}: ${valor} ${valor === 1 ? "partida" : "partidas"}`,
+          texto: t(valor === 1 ? "progreso.actividad.partida" : "progreso.actividad.partidas", {
+            dia: dia.dia,
+            valor,
+          }),
         };
       });
     },

@@ -100,8 +100,20 @@ export default defineComponent({
     },
     descripcion(): string {
       const sentido = t("progreso.evolucionSentido");
-      const fechas = this.fechaInicio && this.fechaFin ? ` De ${this.fechaInicio} a ${this.fechaFin}.` : "";
-      return `${this.etiqueta}: ${this.puntos.length} puntos. ${sentido}.${fechas}`;
+      if (this.fechaInicio && this.fechaFin) {
+        return t("progreso.lineaDescripcionFechas", {
+          etiqueta: this.etiqueta,
+          n: this.puntos.length,
+          sentido,
+          inicio: this.fechaInicio,
+          fin: this.fechaFin,
+        });
+      }
+      return t("progreso.lineaDescripcion", {
+        etiqueta: this.etiqueta,
+        n: this.puntos.length,
+        sentido,
+      });
     },
     puntoUnico(): { x: number; y: number } | null {
       return this.puntos.length === 1 ? (this.coordenadas[0] ?? null) : null;

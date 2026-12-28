@@ -7,6 +7,7 @@
  */
 import type { MotivoFinBusqueda, NivelIa, ResultadoBusqueda } from "../ia/index.ts";
 import type { EstadoPartida, Movimiento } from "../motor/index.ts";
+import { esNumero, esObjeto } from "./ia-guardas.ts";
 
 export interface OpcionesPeticionIa {
   /** Semilla del azar inyectado; por defecto se usa el id de la petición. */
@@ -51,14 +52,6 @@ export interface GestorIa {
 interface Pendiente {
   readonly id: number;
   readonly resolver: (resultado: ResultadoBusqueda | null) => void;
-}
-
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
-  return typeof valor === "object" && valor !== null;
-}
-
-function esNumero(valor: unknown): valor is number {
-  return typeof valor === "number" && Number.isFinite(valor);
 }
 
 function esMovimientoIa(valor: unknown): valor is Movimiento | null {

@@ -329,6 +329,12 @@ const TEXTOS_ES = {
   "progreso.porModo": "Por modo",
   "progreso.actividad": "Actividad",
   "progreso.actividadDesc": "Partidas de los últimos 14 días.",
+  "progreso.actividad.partida": "{dia}: {valor} partida",
+  "progreso.actividad.partidas": "{dia}: {valor} partidas",
+  "progreso.donutDescripcion":
+    "{etiqueta}: {victorias} victorias, {derrotas} derrotas, {empates} tablas, {porcentaje}% de victorias",
+  "progreso.lineaDescripcion": "{etiqueta}: {n} puntos. {sentido}.",
+  "progreso.lineaDescripcionFechas": "{etiqueta}: {n} puntos. {sentido}. De {inicio} a {fin}.",
   "progreso.logros": "Vitrina de honores",
   "progreso.logrosDesc": "{n} de {total} desbloqueadas.",
   "progreso.historial": "Historial reciente",

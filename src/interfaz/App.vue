@@ -191,18 +191,8 @@ function crearFuenteNavegador(): FuenteIa | null {
     postMessage: (peticion) => {
       queueMicrotask(async () => {
         try {
-          const { buscarMovimiento, azarConSemilla } = await import("../ia/index.ts");
-          const { validarEstadoExterno } = await import("../motor/index.ts");
-          const estado = validarEstadoExterno(peticion.estado);
-          if (estado === null) throw new Error("Estado inválido");
-          const resultado = buscarMovimiento(estado, peticion.nivel, {
-            azar: azarConSemilla(peticion.semilla),
-            ahora: Date.now,
-            ...(peticion.presupuestoNodos !== undefined
-              ? { presupuestoNodos: peticion.presupuestoNodos }
-              : {}),
-            ...(peticion.presupuestoMs !== undefined ? { presupuestoMs: peticion.presupuestoMs } : {}),
-          });
+          const { ejecutarBusquedaIa, leerPeticionIa } = await import("./ia-ejecucion.ts");
+          const resultado = ejecutarBusquedaIa(leerPeticionIa(peticion, peticion.id));
           fuente.onmessage?.({ data: { tipo: "resultado", id: peticion.id, resultado } });
         } catch (error) {
           fuente.onmessage?.({
