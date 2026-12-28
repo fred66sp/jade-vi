@@ -3,10 +3,12 @@
 import { defineComponent, type PropType } from "vue";
 import type { Logro } from "../progresion/index.ts";
 import { imagenCondecoracion } from "./arte.ts";
+import IconoCandado from "./IconoCandado.vue";
 import { t } from "./textos.ts";
 
 export default defineComponent({
   name: "MedallaLogro",
+  components: { IconoCandado },
   props: {
     logro: { type: String as PropType<Logro>, required: true },
     nombre: { type: String, required: true },
@@ -39,12 +41,7 @@ export default defineComponent({
         loading="lazy"
         decoding="async"
       >
-      <svg v-if="!desbloqueado" class="candado" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path class="candado-arco" d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
-        <rect class="candado-cuerpo" x="6" y="10" width="12" height="10" rx="2" />
-        <circle class="candado-hoja" cx="12" cy="14.4" r="1.5" />
-        <path class="candado-garganta" d="M12 15.2v2.6" />
-      </svg>
+      <IconoCandado v-if="!desbloqueado" />
     </div>
     <div class="medalla-texto">
       <h3 class="medalla-nombre">{{ nombre }}</h3>
@@ -126,24 +123,6 @@ export default defineComponent({
   border-radius: 50%;
   color: var(--jv-text);
   background: color-mix(in srgb, var(--jv-surface) 88%, transparent);
-}
-.candado-arco {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-.candado-cuerpo {
-  fill: currentColor;
-}
-.candado-hoja {
-  fill: var(--jv-surface);
-}
-.candado-garganta {
-  fill: none;
-  stroke: var(--jv-surface);
-  stroke-width: 1.6;
-  stroke-linecap: round;
 }
 .medalla-texto {
   display: flex;

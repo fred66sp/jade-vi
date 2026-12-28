@@ -776,8 +776,6 @@ a {
 }
 
 .boton:focus-visible {
-  outline: 3px solid var(--jv-focus);
-  outline-offset: 3px;
   filter: brightness(1.08);
 }
 

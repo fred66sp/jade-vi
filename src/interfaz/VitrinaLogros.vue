@@ -3,6 +3,7 @@
 import { defineComponent, type PropType } from "vue";
 import type { Logro } from "../progresion/index.ts";
 import { imagenCondecoracion } from "./arte.ts";
+import IconoCandado from "./IconoCandado.vue";
 import { t } from "./textos.ts";
 
 export interface LogroVitrina {
@@ -15,6 +16,7 @@ export interface LogroVitrina {
 
 export default defineComponent({
   name: "VitrinaLogros",
+  components: { IconoCandado },
   props: {
     logros: { type: Array as PropType<readonly LogroVitrina[]>, required: true },
     desbloqueados: { type: Number, required: true },
@@ -91,18 +93,7 @@ export default defineComponent({
                 loading="lazy"
                 decoding="async"
               >
-              <svg
-                v-if="!logro.desbloqueado"
-                class="candado"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path class="candado-arco" d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
-                <rect class="candado-cuerpo" x="6" y="10" width="12" height="10" rx="2" />
-                <circle class="candado-hoja" cx="12" cy="14.4" r="1.5" />
-                <path class="candado-garganta" d="M12 15.2v2.6" />
-              </svg>
+              <IconoCandado v-if="!logro.desbloqueado" />
             </span>
           </button>
           <span class="vitrina-tooltip" role="tooltip" :id="tooltipId(logro.id)">
@@ -410,24 +401,6 @@ export default defineComponent({
   color: var(--jv-text);
   background: color-mix(in srgb, var(--jv-surface) 90%, transparent);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--jv-lacquer) 50%, transparent);
-}
-.candado-arco {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 2.2;
-}
-.candado-cuerpo {
-  fill: currentColor;
-}
-.candado-hoja {
-  fill: var(--jv-surface);
-}
-.candado-garganta {
-  fill: none;
-  stroke: var(--jv-surface);
-  stroke-linecap: round;
-  stroke-width: 1.6;
 }
 .vitrina-tooltip {
   position: absolute;

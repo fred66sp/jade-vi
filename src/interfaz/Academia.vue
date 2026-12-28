@@ -587,10 +587,6 @@ p {
   margin: 0;
 }
 
-.etiqueta {
-  margin: 0;
-}
-
 .indice {
   display: grid;
   gap: 1rem;
@@ -870,7 +866,6 @@ p {
 }
 
 .fase:focus-visible {
-  outline: 3px solid var(--jv-focus);
   outline-offset: 2px;
 }
 
@@ -957,7 +952,6 @@ p {
 }
 
 .segmento:focus-visible {
-  outline: 3px solid var(--jv-focus);
   outline-offset: 2px;
 }
 

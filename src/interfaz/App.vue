@@ -76,6 +76,7 @@ import {
   RETRATO_RIVAL,
   rutaPublica,
 } from "./arte.ts";
+import BandejaCapturas from "./BandejaCapturas.vue";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "./cierre.ts";
 import {
@@ -91,8 +92,10 @@ import { atraparFoco } from "./foco.ts";
 import { fechaHoyIso, formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } from "./formato.ts";
 import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
+import PanelJugador from "./PanelJugador.vue";
 import PreparacionPartida from "./PreparacionPartida.vue";
 import { duracionTransicionVista, prefiereMovimientoReducido, vRevelar } from "./revelar.ts";
+import SeparadorOrnamental from "./SeparadorOrnamental.vue";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroAjedrez from "./TableroAjedrez.vue";
 import TableroDemo from "./TableroDemo.vue";
@@ -214,10 +217,13 @@ export default defineComponent({
   name: "AppJadeVi",
   components: {
     Academia,
+    BandejaCapturas,
     CabeceraSeccion,
     FichaPersonaje,
     Icono,
+    PanelJugador,
     PreparacionPartida,
+    SeparadorOrnamental,
     TableroAjedrez,
     TableroDemo,
     VistaProgreso,
@@ -1782,14 +1788,7 @@ export default defineComponent({
         </section>
 
         <div class="separador-ornamental" aria-hidden="true">
-          <img
-            src="/art/jade-vi/ornamentos/separador.webp"
-            alt=""
-            width="256"
-            height="34"
-            loading="lazy"
-            decoding="async"
-          >
+          <SeparadorOrnamental />
         </div>
 
         <section class="inicio-seccion inicio-variantes contenedor movimiento-vista" aria-labelledby="titulo-variantes">
@@ -1837,14 +1836,7 @@ export default defineComponent({
         </section>
 
         <div class="separador-ornamental" aria-hidden="true">
-          <img
-            src="/art/jade-vi/ornamentos/separador.webp"
-            alt=""
-            width="256"
-            height="34"
-            loading="lazy"
-            decoding="async"
-          >
+          <SeparadorOrnamental />
         </div>
 
         <section
@@ -1957,14 +1949,7 @@ export default defineComponent({
         </section>
 
         <div class="separador-ornamental" aria-hidden="true">
-          <img
-            src="/art/jade-vi/ornamentos/separador.webp"
-            alt=""
-            width="256"
-            height="34"
-            loading="lazy"
-            decoding="async"
-          >
+          <SeparadorOrnamental />
         </div>
 
         <section class="inicio-seccion inicio-biblioteca contenedor" aria-labelledby="titulo-academia-inicio">
@@ -2013,14 +1998,7 @@ export default defineComponent({
         </section>
 
         <div class="separador-ornamental" aria-hidden="true">
-          <img
-            src="/art/jade-vi/ornamentos/separador.webp"
-            alt=""
-            width="256"
-            height="34"
-            loading="lazy"
-            decoding="async"
-          >
+          <SeparadorOrnamental />
         </div>
 
         <section v-revelar class="inicio-honores contenedor" aria-labelledby="titulo-honores">
@@ -2107,25 +2085,9 @@ export default defineComponent({
             <header v-revelar class="arena-cabecera">
               <p class="etiqueta arena-capitulo">{{ texto("juego.capitulo") }}</p>
               <div class="arena-titulo-fila">
-                <img
-                  class="arena-ornamento"
-                  src="/art/jade-vi/ornamentos/separador.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width="256"
-                  height="34"
-                  decoding="async"
-                >
+                <SeparadorOrnamental class="arena-ornamento" />
                 <h1 id="titulo-juego">{{ texto("juego.duelo") }}</h1>
-                <img
-                  class="arena-ornamento arena-ornamento-der"
-                  src="/art/jade-vi/ornamentos/separador.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width="256"
-                  height="34"
-                  decoding="async"
-                >
+                <SeparadorOrnamental class="arena-ornamento arena-ornamento-der" />
               </div>
               <p v-if="partida" class="arena-chips">
                 <span class="arena-dato">{{ nombreVariante(partida.estado.variante) }}</span>
@@ -2139,84 +2101,31 @@ export default defineComponent({
 
             <div class="arena-disposicion">
               <div v-revelar.grupo class="arena-columna arena-columna-izq">
-                <aside v-if="partida" class="panel-jugador humano panel">
-                  <span class="etiqueta jugador-rol">{{ texto("juego.desafiante") }}</span>
-                  <button
-                    class="retrato-marco retrato-boton"
-                    type="button"
-                    :aria-label="texto('ficha.abrir', { personaje: nombreHumano })"
-                    aria-haspopup="dialog"
-                    @click="abrirFichaPersonaje(partida.personaje)"
-                  >
-                    <img
-                      class="retrato"
-                      :src="retratoHumano"
-                      :alt="texto('retrato.personaje', { personaje: nombreHumano })"
-                      width="448"
-                      height="448"
-                    >
-                  </button>
-                  <h2 class="jugador-nombre">{{ nombreHumano }}</h2>
-                  <p class="jugador-meta jugador-ayudas">
-                    <span>{{ texto("juego.ayudasUsadas") }}</span>
-                    <strong class="jugador-ayudas-cifra">{{ ayudasUsadasHumano }}</strong>
-                  </p>
-                  <div class="jugador-color">
-                    <img
-                      class="jugador-rey"
-                      :src="imagenReyHumano"
-                      alt=""
-                      aria-hidden="true"
-                      width="256"
-                      height="360"
-                      loading="lazy"
-                      decoding="async"
-                    >
-                    <span class="sr-only">{{ texto("pieza.K") }} {{ nombreBando(partida.colorHumano) }}</span>
-                  </div>
-                </aside>
-
-                <section
+                <PanelJugador
                   v-if="partida"
-                  class="bandeja-capturas bandeja-desafiante"
-                  :aria-label="texto('juego.capturasDesafiante')"
-                >
-                  <h2 class="etiqueta bandeja-titulo">{{ texto("juego.capturasDesafiante") }}</h2>
-                  <p v-if="capturasVista.desafiante.length === 0" class="bandeja-vacio">
-                    {{ texto("juego.sinCapturas") }}
-                  </p>
-                  <ul v-else class="bandeja-lista">
-                    <li v-for="captura in capturasVista.desafiante" :key="captura.clave" class="captura">
-                      <img
-                        class="captura-pieza"
-                        :src="captura.imagen"
-                        alt=""
-                        aria-hidden="true"
-                        width="256"
-                        height="360"
-                        loading="lazy"
-                        decoding="async"
-                      >
-                      <span v-if="captura.cantidad > 1" class="captura-contador" aria-hidden="true">
-                        ×{{ captura.cantidad }}
-                      </span>
-                      <span class="sr-only">{{ captura.etiqueta }}</span>
-                    </li>
-                  </ul>
-                </section>
+                  class="humano"
+                  :rol="texto('juego.desafiante')"
+                  :nombre="nombreHumano"
+                  :retrato="retratoHumano"
+                  :alt-retrato="texto('retrato.personaje', { personaje: nombreHumano })"
+                  :etiqueta-abrir="texto('ficha.abrir', { personaje: nombreHumano })"
+                  :imagen-rey="imagenReyHumano"
+                  :bando="partida.colorHumano"
+                  :ayudas="ayudasUsadasHumano"
+                  @abrir="abrirFichaPersonaje(partida.personaje)"
+                />
+
+                <BandejaCapturas
+                  v-if="partida"
+                  class="bandeja-desafiante"
+                  :titulo="texto('juego.capturasDesafiante')"
+                  :capturas="capturasVista.desafiante"
+                />
 
                 <section v-if="partida" class="juego-historial panel" aria-labelledby="titulo-historial">
                   <header class="cronica-cabecera">
                     <h2 id="titulo-historial" class="cronica-titulo">{{ texto("juego.cronica") }}</h2>
-                    <img
-                      class="cronica-ornamento"
-                      src="/art/jade-vi/ornamentos/separador.webp"
-                      alt=""
-                      aria-hidden="true"
-                      width="256"
-                      height="34"
-                      decoding="async"
-                    >
+                    <SeparadorOrnamental class="cronica-ornamento" />
                   </header>
                   <div v-if="movimientosVista.length === 0" class="cronica-vacia">
                     <span class="cronica-vacia-marca" aria-hidden="true">◆</span>
@@ -2296,68 +2205,26 @@ export default defineComponent({
               </div>
 
               <div v-revelar.grupo class="arena-columna arena-columna-der">
-                <aside v-if="partida" class="panel-jugador rival panel">
-                  <span class="etiqueta jugador-rol">{{ texto("juego.adversario") }}</span>
-                  <button
-                    class="retrato-marco retrato-boton"
-                    type="button"
-                    :aria-label="texto('ficha.abrir', { personaje: nombreRivalActual })"
-                    aria-haspopup="dialog"
-                    @click="abrirFichaRival(partida.nivel)"
-                  >
-                    <img
-                      class="retrato"
-                      :src="retratoRivalActual"
-                      :alt="texto('retrato.rival', { rival: nombreRivalActual })"
-                      width="448"
-                      height="448"
-                    >
-                  </button>
-                  <h2 class="jugador-nombre">{{ nombreRivalActual }}</h2>
-                  <p class="jugador-meta jugador-nivel">{{ nombreNivel(partida.nivel) }}</p>
-                  <div class="jugador-color">
-                    <img
-                      class="jugador-rey"
-                      :src="imagenReyRival"
-                      alt=""
-                      aria-hidden="true"
-                      width="256"
-                      height="360"
-                      loading="lazy"
-                      decoding="async"
-                    >
-                    <span class="sr-only">{{ texto("pieza.K") }} {{ nombreBando(bandoRival) }}</span>
-                  </div>
-                </aside>
-
-                <section
+                <PanelJugador
                   v-if="partida"
-                  class="bandeja-capturas bandeja-adversario"
-                  :aria-label="texto('juego.capturasAdversario')"
-                >
-                  <h2 class="etiqueta bandeja-titulo">{{ texto("juego.capturasAdversario") }}</h2>
-                  <p v-if="capturasVista.adversario.length === 0" class="bandeja-vacio">
-                    {{ texto("juego.sinCapturas") }}
-                  </p>
-                  <ul v-else class="bandeja-lista">
-                    <li v-for="captura in capturasVista.adversario" :key="captura.clave" class="captura">
-                      <img
-                        class="captura-pieza"
-                        :src="captura.imagen"
-                        alt=""
-                        aria-hidden="true"
-                        width="256"
-                        height="360"
-                        loading="lazy"
-                        decoding="async"
-                      >
-                      <span v-if="captura.cantidad > 1" class="captura-contador" aria-hidden="true">
-                        ×{{ captura.cantidad }}
-                      </span>
-                      <span class="sr-only">{{ captura.etiqueta }}</span>
-                    </li>
-                  </ul>
-                </section>
+                  class="rival"
+                  :rol="texto('juego.adversario')"
+                  :nombre="nombreRivalActual"
+                  :retrato="retratoRivalActual"
+                  :alt-retrato="texto('retrato.rival', { rival: nombreRivalActual })"
+                  :etiqueta-abrir="texto('ficha.abrir', { personaje: nombreRivalActual })"
+                  :imagen-rey="imagenReyRival"
+                  :bando="bandoRival"
+                  :nivel="nombreNivel(partida.nivel)"
+                  @abrir="abrirFichaRival(partida.nivel)"
+                />
+
+                <BandejaCapturas
+                  v-if="partida"
+                  class="bandeja-adversario"
+                  :titulo="texto('juego.capturasAdversario')"
+                  :capturas="capturasVista.adversario"
+                />
 
                 <section v-if="partida" class="acciones-panel" aria-labelledby="titulo-acciones">
                   <h2 id="titulo-acciones" class="etiqueta acciones-titulo">{{ texto("juego.acciones") }}</h2>
@@ -2420,14 +2287,7 @@ export default defineComponent({
             </div>
 
             <div class="separador-ornamental separador-duelo" aria-hidden="true">
-              <img
-                src="/art/jade-vi/ornamentos/separador.webp"
-                alt=""
-                width="256"
-                height="34"
-                loading="lazy"
-                decoding="async"
-              >
+              <SeparadorOrnamental />
             </div>
 
             <VitrinaLogros
@@ -2528,15 +2388,7 @@ export default defineComponent({
       @keydown.esc="cerrarResultado"
       @keydown="alPulsarDialogo"
     >
-      <img
-        class="dialogo-ornamento"
-        src="/art/jade-vi/ornamentos/separador.webp"
-        alt=""
-        aria-hidden="true"
-        width="256"
-        height="34"
-        decoding="async"
-      >
+      <SeparadorOrnamental class="dialogo-ornamento" />
       <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
       <h2 id="titulo-resultado">{{ resultadoVista.titulo }}</h2>
       <p class="resultado-texto">{{ resultadoVista.texto }}</p>
@@ -2596,26 +2448,10 @@ export default defineComponent({
           >
         </figure>
         <div class="pie-centro">
-          <img
-            class="pie-ornamento"
-            src="/art/jade-vi/ornamentos/separador.webp"
-            alt=""
-            width="256"
-            height="34"
-            loading="lazy"
-            decoding="async"
-          >
+          <SeparadorOrnamental class="pie-ornamento" />
           <p class="pie-marca">{{ texto("marca.nombre") }}</p>
           <p class="pie-lema">{{ texto("pie.lema") }}</p>
-          <img
-            class="pie-ornamento pie-ornamento-inferior"
-            src="/art/jade-vi/ornamentos/separador.webp"
-            alt=""
-            width="256"
-            height="34"
-            loading="lazy"
-            decoding="async"
-          >
+          <SeparadorOrnamental class="pie-ornamento pie-ornamento-inferior" />
           <p class="pie-info">{{ texto("pie.info") }}</p>
         </div>
         <figure class="pie-lado pie-derecha" aria-hidden="true">
@@ -2732,7 +2568,6 @@ export default defineComponent({
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.56)) brightness(1.04);
 }
 .marca:focus-visible {
-  outline: 3px solid var(--jv-focus);
   outline-offset: -3px;
 }
 
@@ -2912,41 +2747,28 @@ export default defineComponent({
   padding-bottom: 0;
 }
 
-h1,
-h2,
-h3 {
+h1:where(:not(.etiqueta)),
+h2:where(:not(.etiqueta)),
+h3:where(:not(.etiqueta)) {
   font-family: var(--jv-font-display);
   line-height: var(--jv-leading-display);
   letter-spacing: 0.01em;
   text-wrap: balance;
 }
-h1.etiqueta,
-h2.etiqueta,
-h3.etiqueta {
-  background-image: none;
-  color: var(--jv-gold);
-  font-family: var(--jv-font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  -webkit-text-fill-color: currentColor;
-}
 .acciones-titulo.etiqueta {
   font-size: 0.68rem;
 }
-h1 {
+h1:where(:not(.etiqueta)) {
   margin: 0.2rem 0 0.6rem;
   font-size: clamp(1.55rem, 3.2vw, 2.1rem);
   line-height: var(--jv-leading-display);
   color: var(--jv-text);
 }
-h2 {
+h2:where(:not(.etiqueta)) {
   font-size: clamp(1.08rem, 1.8vw, 1.32rem);
   color: var(--jv-text);
 }
-h3 {
+h3:where(:not(.etiqueta)) {
   font-size: 0.96rem;
   color: var(--jv-text);
 }
@@ -4135,296 +3957,6 @@ p {
   min-width: 0;
   align-content: start;
 }
-.panel-jugador.panel {
-  --panel-1: var(--jv-jade-panel-1);
-  --panel-2: var(--jv-jade-panel-2);
-  --panel-3: var(--jv-jade-panel-3);
-  --panel-texto: var(--jv-jade-panel-text);
-  --panel-texto-suave: var(--jv-jade-panel-text-soft);
-  --panel-oro: var(--jv-jade-panel-gold);
-  --panel-textura: var(--jv-textura-panel-jade);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.24rem;
-  min-width: 0;
-  padding: 0.78rem 0.8rem 0.74rem;
-  border: 1.5px solid color-mix(in srgb, var(--jv-gold-bright) 82%, #5e4214);
-  border-radius: var(--jv-radius-l);
-  background:
-    linear-gradient(180deg, rgba(4, 18, 14, 0.08), rgba(3, 14, 11, 0.38)),
-    var(--panel-textura) center / 148px auto repeat;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 42%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 54%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, var(--panel-3) 55%, transparent),
-    inset 0 0 0 6.5px color-mix(in srgb, var(--jv-gold) 46%, transparent),
-    inset 0 0 28px rgba(0, 0, 0, 0.36),
-    var(--jv-shadow-soft);
-  color: var(--panel-texto);
-  text-align: center;
-}
-.panel-jugador.panel::before,
-.panel-jugador.panel::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  width: 36px;
-  height: 36px;
-  background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
-  pointer-events: none;
-  opacity: 0.96;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
-}
-.panel-jugador.panel::before {
-  top: 4px;
-  left: 4px;
-}
-.panel-jugador.panel::after {
-  right: 4px;
-  bottom: 4px;
-  transform: rotate(180deg);
-}
-.panel-jugador.rival.panel {
-  --panel-1: #742821;
-  --panel-2: #521814;
-  --panel-3: #2a0907;
-  --panel-texto: #fbf0dd;
-  --panel-texto-suave: #f0d9be;
-  --panel-oro: #f3d89a;
-  --panel-textura: var(--jv-textura-panel-cinabrio);
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, #5a1a12);
-}
-.panel-jugador :focus-visible {
-  outline-color: #f7dfa6;
-}
-.jugador-rol {
-  margin: 0;
-  color: var(--panel-oro);
-  font-family: var(--jv-font-mono);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  line-height: 1.3;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-.retrato-marco {
-  display: grid;
-  place-items: center;
-  width: clamp(132px, 12vw, 168px);
-  aspect-ratio: 1 / 1;
-}
-.panel-jugador .retrato-boton {
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-}
-.panel-jugador .retrato {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.jugador-nombre {
-  margin: 0.1rem 0 0;
-  background-image: none;
-  color: var(--panel-oro);
-  font-family: var(--jv-font-display);
-  font-size: clamp(0.9rem, 0.98vw, 1.04rem);
-  font-weight: 700;
-  line-height: 1.55;
-  letter-spacing: 0.01em;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-  -webkit-text-fill-color: currentColor;
-}
-.jugador-meta {
-  margin: 0;
-  color: var(--panel-texto-suave);
-  font-family: var(--jv-font-title);
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.jugador-nivel {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.04rem 0.5rem 0.06rem;
-  border: 1px solid color-mix(in srgb, var(--panel-oro) 34%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel-3) 42%, transparent);
-  color: var(--panel-oro);
-  font-family: var(--jv-font-mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.jugador-ayudas {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  padding: 0.04rem 0.5rem 0.06rem;
-  border: 1px solid color-mix(in srgb, var(--panel-oro) 34%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel-3) 42%, transparent);
-  font-family: var(--jv-font-mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.jugador-ayudas-cifra {
-  color: var(--panel-oro);
-  font-size: 0.74rem;
-  font-variant-numeric: tabular-nums;
-}
-.jugador-color {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-top: 0.08rem;
-  padding-top: 0.16rem;
-  border-top: 1px solid color-mix(in srgb, var(--panel-oro) 24%, transparent);
-}
-.jugador-rey {
-  display: block;
-  width: auto;
-  height: clamp(48px, 4.2vw, 60px);
-  max-width: none;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
-}
-.bandeja-capturas {
-  --panel-1: var(--jv-jade-panel-1);
-  --panel-2: var(--jv-jade-panel-2);
-  --panel-3: var(--jv-jade-panel-3);
-  --panel-texto: var(--jv-jade-panel-text);
-  --panel-texto-suave: var(--jv-jade-panel-text-soft);
-  --panel-oro: var(--jv-jade-panel-gold);
-  --panel-textura: var(--jv-textura-panel-jade);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-  height: 92px;
-  padding: 0.52rem 0.72rem 0.56rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 58%, #4c3612);
-  border-radius: var(--jv-radius-l);
-  background:
-    linear-gradient(180deg, rgba(4, 18, 14, 0.06), rgba(3, 14, 11, 0.34)),
-    var(--panel-textura) center / 140px auto repeat;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
-    inset 0 0 0 3px color-mix(in srgb, var(--panel-3) 52%, transparent),
-    inset 0 0 18px rgba(0, 0, 0, 0.28),
-    var(--jv-shadow-soft);
-  color: var(--panel-texto);
-}
-.bandeja-capturas::before,
-.bandeja-capturas::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  width: 22px;
-  height: 22px;
-  background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
-  opacity: 0.78;
-  pointer-events: none;
-}
-.bandeja-capturas::before {
-  top: 5px;
-  left: 5px;
-}
-.bandeja-capturas::after {
-  right: 5px;
-  bottom: 5px;
-  transform: rotate(180deg);
-}
-.bandeja-capturas > * {
-  position: relative;
-  z-index: 1;
-}
-.bandeja-adversario {
-  --panel-1: #742821;
-  --panel-2: #521814;
-  --panel-3: #2a0907;
-  --panel-texto: #fbf0dd;
-  --panel-texto-suave: #f0d9be;
-  --panel-oro: #f3d89a;
-  --panel-textura: var(--jv-textura-panel-cinabrio);
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 54%, #5a1a12);
-}
-.bandeja-capturas .bandeja-titulo {
-  margin: 0;
-  color: var(--panel-oro);
-  font-family: var(--jv-font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1.25;
-  text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-.bandeja-vacio {
-  display: grid;
-  flex: 1;
-  place-items: center;
-  margin: 0;
-  color: var(--panel-texto-suave);
-  font-size: 0.76rem;
-  font-style: italic;
-  line-height: 1.3;
-  text-align: center;
-}
-.bandeja-lista {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
-  justify-content: center;
-  gap: 0.22rem 0.34rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.captura {
-  position: relative;
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-width: 24px;
-  padding: 2px 3px 1px;
-  border-radius: var(--jv-radius-s);
-  background: color-mix(in srgb, var(--panel-3) 36%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 20%, transparent);
-}
-.captura-pieza {
-  display: block;
-  width: auto;
-  height: 36px;
-  max-width: none;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
-}
-.captura-contador {
-  margin-left: 0.1rem;
-  color: var(--panel-oro);
-  font-family: var(--jv-font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
 .acciones-panel {
   position: relative;
   isolation: isolate;
@@ -4882,10 +4414,6 @@ p {
   position: relative;
   z-index: 1;
 }
-.panel-jugador.panel > * {
-  position: relative;
-  z-index: 1;
-}
 .cronica-cabecera {
   display: grid;
   justify-items: center;
@@ -5095,13 +4623,6 @@ p {
   padding: 1.25rem;
   text-align: center;
   transform: translate(-50%, -50%);
-}
-.dialogo:focus {
-  outline: none;
-}
-.dialogo:focus-visible {
-  outline: 3px solid var(--jv-focus);
-  outline-offset: 3px;
 }
 .dialogo h2 {
   margin: 0;
@@ -5431,50 +4952,6 @@ p {
   .serie {
     grid-column: 1 / -1;
   }
-  .panel-jugador.panel {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 0.6rem;
-    padding: 0.5rem 0.55rem;
-    text-align: left;
-  }
-  .panel-jugador .retrato-marco {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    align-self: center;
-    width: 72px;
-    margin: 0;
-  }
-  .jugador-rol,
-  .jugador-nombre,
-  .jugador-meta {
-    grid-column: 2;
-    justify-self: start;
-  }
-  .jugador-nombre {
-    margin: 0;
-  }
-  .jugador-color {
-    grid-column: 3;
-    grid-row: 1 / -1;
-    align-self: stretch;
-    width: auto;
-    margin: 0;
-    padding: 0 0 0 0.45rem;
-    border-top: 0;
-    border-left: 1px solid color-mix(in srgb, var(--panel-oro) 24%, transparent);
-  }
-  .jugador-rey {
-    height: 48px;
-  }
-  .bandeja-capturas {
-    height: 88px;
-    padding: 0.45rem 0.55rem;
-  }
-  .captura-pieza {
-    height: 32px;
-  }
   .acciones-panel {
     align-self: start;
   }
@@ -5699,72 +5176,6 @@ p {
   .estado-punto {
     width: 7px;
     height: 7px;
-  }
-  .panel-jugador.panel {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: 0.25rem;
-    padding: 0.35rem 0.35rem;
-  }
-  .panel-jugador .retrato-marco {
-    width: 42px;
-  }
-  .panel-jugador .jugador-nombre {
-    font-size: 0.7rem;
-    line-height: 1.35;
-    letter-spacing: 0;
-  }
-  .jugador-rol {
-    font-size: 0.5rem;
-    letter-spacing: 0.06em;
-  }
-  .jugador-nivel,
-  .jugador-meta {
-    font-size: 0.58rem;
-  }
-  .jugador-nivel {
-    padding: 0.02rem 0.28rem 0.04rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.05em;
-  }
-  .jugador-ayudas {
-    gap: 0.18rem;
-    padding: 0.02rem 0.28rem 0.04rem;
-    font-size: 0.5rem;
-    letter-spacing: 0.04em;
-  }
-  .jugador-ayudas-cifra {
-    font-size: 0.58rem;
-  }
-  .jugador-color {
-    padding-left: 0.2rem;
-  }
-  .jugador-rey {
-    height: 30px;
-  }
-  .bandeja-capturas {
-    height: 90px;
-    gap: 0.2rem;
-    padding: 0.4rem 0.4rem 0.45rem;
-  }
-  .bandeja-capturas::before,
-  .bandeja-capturas::after {
-    width: 17px;
-    height: 17px;
-  }
-  .bandeja-capturas .bandeja-titulo {
-    font-size: 0.52rem;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-  .captura-pieza {
-    height: 24px;
-  }
-  .captura {
-    min-width: 18px;
-    padding: 1px 2px;
-  }
-  .captura-contador {
-    font-size: 0.6rem;
   }
   .acciones-panel,
   .juego-historial {

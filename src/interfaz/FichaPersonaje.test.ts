@@ -319,7 +319,9 @@ describe("FichaPersonaje", () => {
     const fuente = readFileSync("src/interfaz/FichaPersonaje.vue", "utf8");
     expect(fuente).toContain("/art/jade-vi/cerrar.webp");
     expect(fuente).toContain("/art/jade-vi/duelo/esquina-imperial.svg");
-    expect(fuente).toContain("/art/jade-vi/ornamentos/separador.webp");
+    expect(fuente).toContain("SeparadorOrnamental");
+    const separador = readFileSync("src/interfaz/SeparadorOrnamental.vue", "utf8");
+    expect(separador).toContain("/art/jade-vi/ornamentos/separador.webp");
     expect(fuente).toContain("var(--jv-textura-panel-jade)");
     expect(fuente).toContain("var(--jv-textura-panel-cinabrio)");
     expect(fuente).toContain("var(--jv-boton-jade)");

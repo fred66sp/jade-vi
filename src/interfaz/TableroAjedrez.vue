@@ -923,7 +923,6 @@ export default defineComponent({
 .boton-casilla:focus-visible {
   position: relative;
   z-index: 1;
-  outline: 3px solid var(--jv-focus);
   outline-offset: -3px;
 }
 .boton-casilla:hover:not(:disabled) {
@@ -1006,7 +1005,6 @@ export default defineComponent({
 }
 .opcion-promocion:focus-visible,
 .boton-cancelar:focus-visible {
-  outline: 3px solid var(--jv-focus);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {

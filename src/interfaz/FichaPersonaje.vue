@@ -10,6 +10,7 @@ import {
   fichasVecinas,
 } from "./fichas.ts";
 import { atraparFoco } from "./foco.ts";
+import SeparadorOrnamental from "./SeparadorOrnamental.vue";
 import { t } from "./textos.ts";
 
 let siguienteId = 0;
@@ -27,6 +28,7 @@ function esCampoEditable(objetivo: EventTarget | null): boolean {
 
 export default defineComponent({
   name: "FichaPersonaje",
+  components: { SeparadorOrnamental },
   props: {
     ficha: { type: Object as PropType<FichaReferencia>, required: true },
     puedeElegir: { type: Boolean, default: false },
@@ -216,30 +218,13 @@ export default defineComponent({
             <h2 :id="`${idBase}-titulo`" class="ficha-nombre">{{ contenido.nombre }}</h2>
             <p :id="`${idBase}-subtitulo`" class="ficha-subtitulo">{{ contenido.subtitulo }}</p>
             <p v-if="contenido.dificultad" class="ficha-dificultad">{{ contenido.dificultad }}</p>
-            <img
-              class="ficha-separador"
-              :src="rutaPublica('/art/jade-vi/ornamentos/separador.webp')"
-              alt=""
-              aria-hidden="true"
-              width="256"
-              height="34"
-              decoding="async"
-            >
+            <SeparadorOrnamental class="ficha-separador" />
             <p class="ficha-historia">{{ contenido.historia }}</p>
             <blockquote class="ficha-cita">
               <p>«{{ contenido.cita }}»</p>
             </blockquote>
           </div>
-          <img
-            v-if="puedeElegir"
-            class="ficha-separador ficha-separador-accion"
-            :src="rutaPublica('/art/jade-vi/ornamentos/separador.webp')"
-            alt=""
-            aria-hidden="true"
-            width="256"
-            height="34"
-            decoding="async"
-          >
+          <SeparadorOrnamental v-if="puedeElegir" class="ficha-separador ficha-separador-accion" />
           <div v-if="puedeElegir" class="ficha-acciones">
             <button class="boton primario ficha-elegir" type="button" @click="elegir">
               {{ etiquetaElegir }}
@@ -314,15 +299,6 @@ export default defineComponent({
   border-radius: calc(var(--jv-radius-m) - 3px);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--jv-lacquer) 88%, var(--jv-jade-panel-3));
   pointer-events: none;
-}
-
-.ficha-dialogo:focus {
-  outline: none;
-}
-
-.ficha-dialogo:focus-visible {
-  outline: 3px solid var(--jv-focus);
-  outline-offset: 3px;
 }
 
 .ficha-cuerpo {
@@ -425,11 +401,6 @@ export default defineComponent({
 }
 
 .ficha-cerrar:focus-visible,
-.ficha-nav:focus-visible {
-  outline: 3px solid var(--jv-focus);
-  outline-offset: 3px;
-}
-
 .ficha-cerrar-icono,
 .ficha-nav-icono {
   display: block;
