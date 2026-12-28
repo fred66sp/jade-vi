@@ -109,7 +109,6 @@ function resolverColorHumano(color: ColorElegido, azar: () => number): Bando {
 export function crearPartida(opciones: OpcionesPartida): Partida {
   validarOpciones(opciones);
   const variante = opciones.variante ?? VARIANTE_PREDETERMINADA;
-  if (!esVarianteId(variante)) throw new Error("Variante desconocida");
   const azar = opciones.azar ?? Math.random;
   return {
     id: opciones.id,

@@ -222,6 +222,17 @@ function buscarRaiz(
   };
 }
 
+function resultadoVacio(motivoFin: MotivoFinBusqueda): ResultadoBusqueda {
+  return {
+    movimiento: null,
+    nodos: 0,
+    profundidad: 0,
+    tiempoMs: 0,
+    motivoFin,
+    valor: null,
+  };
+}
+
 function resultadoCancelado(ctx: Contexto, profundidad: number, tiempoMs: number): ResultadoBusqueda {
   return {
     movimiento: null,
@@ -295,37 +306,10 @@ export function buscarMovimiento(
   opciones: OpcionesBusqueda = {},
 ): ResultadoBusqueda {
   const perfil: PerfilNivel = perfilDe(nivel);
-  if (estado.terminacion !== null) {
-    return {
-      movimiento: null,
-      nodos: 0,
-      profundidad: 0,
-      tiempoMs: 0,
-      motivoFin: "terminal",
-      valor: null,
-    };
-  }
+  if (estado.terminacion !== null) return resultadoVacio("terminal");
   const legales = movimientosLegales(estado);
-  if (legales.length === 0) {
-    return {
-      movimiento: null,
-      nodos: 0,
-      profundidad: 0,
-      tiempoMs: 0,
-      motivoFin: "sin_jugadas",
-      valor: null,
-    };
-  }
-  if (opciones.senal?.cancelado === true) {
-    return {
-      movimiento: null,
-      nodos: 0,
-      profundidad: 0,
-      tiempoMs: 0,
-      motivoFin: "cancelada",
-      valor: null,
-    };
-  }
+  if (legales.length === 0) return resultadoVacio("sin_jugadas");
+  if (opciones.senal?.cancelado === true) return resultadoVacio("cancelada");
 
   const azar = opciones.azar ?? Math.random;
   const ahora = opciones.ahora ?? Date.now;
@@ -342,16 +326,7 @@ export function buscarMovimiento(
   };
   const tiempo = (): number => Math.max(0, ahora() - inicio);
   const respaldo = ordenarMovimientos(estado, legales, null)[0] ?? legales[0];
-  if (respaldo === undefined) {
-    return {
-      movimiento: null,
-      nodos: 0,
-      profundidad: 0,
-      tiempoMs: 0,
-      motivoFin: "sin_jugadas",
-      valor: null,
-    };
-  }
+  if (respaldo === undefined) return resultadoVacio("sin_jugadas");
 
   if (ctx.presupuestoNodos <= 0) {
     return resultadoRespaldo(respaldo, ctx, "presupuesto_nodos", tiempo());
@@ -382,26 +357,17 @@ export function buscarMovimiento(
     }
     const noMates = legales.filter((legal) => !mates.some((mate) => mismoMovimiento(legal, mate)));
     const candidatos = noMates.length > 0 ? noMates : legales;
-    return {
-      movimiento: jugadaAleatoria(candidatos, azar) ?? respaldo,
-      nodos: ctx.nodos,
-      profundidad: 0,
-      tiempoMs: tiempo(),
-      motivoFin: "error_deliberado",
-      valor: null,
-    };
+    return resultadoRespaldo(
+      jugadaAleatoria(candidatos, azar) ?? respaldo,
+      ctx,
+      "error_deliberado",
+      tiempo(),
+    );
   }
 
   // Errores controlados de niveles bajos, siempre con el azar inyectado.
   if (perfil.azar > 0 && azar() < perfil.azar) {
-    return {
-      movimiento: jugadaAleatoria(legales, azar) ?? respaldo,
-      nodos: ctx.nodos,
-      profundidad: 0,
-      tiempoMs: tiempo(),
-      motivoFin: "error_deliberado",
-      valor: null,
-    };
+    return resultadoRespaldo(jugadaAleatoria(legales, azar) ?? respaldo, ctx, "error_deliberado", tiempo());
   }
 
   let mejorMovimiento = respaldo;

@@ -18,8 +18,14 @@ import {
 import { esNivelIa, type NivelIa } from "../ia/index.ts";
 import { esVarianteId, type VarianteId } from "../motor/index.ts";
 import type { Almacen, ResultadoRegistro } from "../persistencia/index.ts";
-import { CLAVES, cargarRegistro, guardarRegistro } from "../persistencia/index.ts";
-import { esEnteroNoNegativo, esFechaValida, esObjeto } from "../persistencia/validacion.ts";
+import {
+  CLAVES,
+  cargarRegistro,
+  esEnteroNoNegativo,
+  esFechaValida,
+  esObjeto,
+  guardarRegistro,
+} from "../persistencia/index.ts";
 
 export interface RegistroPartida {
   /** Fecha ISO 8601 en UTC del cierre. */

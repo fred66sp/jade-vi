@@ -349,6 +349,9 @@ export default defineComponent({
   opacity: 0.82;
   filter: saturate(0.52) brightness(0.9) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
 }
+.vitrina-logro.desbloqueada.resplandor .vitrina-imagen {
+  animation: brillo-vitrina var(--jv-dur-celebracion) var(--jv-curva) 1;
+}
 .vitrina-logro.desbloqueada .vitrina-ficha:hover .vitrina-imagen,
 .vitrina-logro.desbloqueada .vitrina-ficha:focus-visible .vitrina-imagen {
   filter: drop-shadow(0 0 10px color-mix(in srgb, var(--jv-gold-bright) 62%, transparent));
@@ -370,9 +373,6 @@ export default defineComponent({
 }
 .vitrina-logro.resplandor .vitrina-halo {
   animation: resplandor-vitrina var(--jv-dur-celebracion) var(--jv-curva) 1;
-}
-.vitrina-logro.desbloqueada.resplandor .vitrina-imagen {
-  animation: brillo-vitrina var(--jv-dur-celebracion) var(--jv-curva) 1;
 }
 @keyframes resplandor-vitrina {
   0% {

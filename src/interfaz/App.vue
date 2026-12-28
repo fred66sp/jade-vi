@@ -11,7 +11,6 @@ import {
   aplicarMovimientoHumano,
   aplicarRespuestaMaquina,
   avisoPartida,
-  COLORES,
   type ColorElegido,
   crearPartida,
   crearSerie,
@@ -43,7 +42,6 @@ import {
   type Pieza,
   VARIANTES,
   type VarianteId,
-  varianteDe,
 } from "../motor/index.ts";
 import {
   type Almacen,
@@ -79,7 +77,7 @@ import {
   rutaPublica,
 } from "./arte.ts";
 import CabeceraSeccion from "./CabeceraSeccion.vue";
-import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
+import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "./cierre.ts";
 import {
   crearGestorEscenas,
   type GestorEscenas,
@@ -93,7 +91,7 @@ import { formatearDuracion, nombreCasilla, nombrePieza, notacionMovimiento } fro
 import Icono from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import PreparacionPartida from "./PreparacionPartida.vue";
-import { duracionTransicionVista, vRevelar } from "./revelar.ts";
+import { duracionTransicionVista, prefiereMovimientoReducido, vRevelar } from "./revelar.ts";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroAjedrez from "./TableroAjedrez.vue";
 import TableroDemo from "./TableroDemo.vue";
@@ -129,6 +127,26 @@ const POSICION_CIELO: Readonly<Record<string, string>> = {
   [CIELOS_CABECERA[2]]: "center 56%",
   [CIELOS_CABECERA[3]]: "center 52%",
   [CIELOS_CABECERA[4]]: "center 48%",
+};
+
+const CLAVES_ESTADO_RESULTADO: Readonly<Record<Resultado, ClaveTexto>> = {
+  victoria: "juego.victoria",
+  derrota: "juego.derrota",
+  tablas: "juego.tablas",
+};
+
+const CLAVES_ANUNCIO_RESULTADO: Readonly<Record<Resultado, ClaveTexto>> = {
+  victoria: "anuncio.victoria",
+  derrota: "anuncio.derrota",
+  tablas: "anuncio.tablas",
+};
+
+const CLAVES_RESULTADO_VISTA: Readonly<
+  Record<Resultado, { readonly titulo: ClaveTexto; readonly texto: ClaveTexto }>
+> = {
+  victoria: { titulo: "resultado.victoria.titulo", texto: "resultado.victoria.texto" },
+  derrota: { titulo: "resultado.derrota.titulo", texto: "resultado.derrota.texto" },
+  tablas: { titulo: "resultado.tablas.titulo", texto: "resultado.tablas.texto" },
 };
 
 /**
@@ -255,10 +273,7 @@ export default defineComponent({
   },
   computed: {
     duracionMovimientoVista(): { enter: number; leave: number } {
-      const reducido =
-        typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-      return duracionTransicionVista(this.vista, this.vistaPreviaMovimiento, reducido);
+      return duracionTransicionVista(this.vista, this.vistaPreviaMovimiento, prefiereMovimientoReducido());
     },
     navegacion(): {
       vista: Vista;
@@ -425,14 +440,7 @@ export default defineComponent({
       const partida = this.partida;
       if (!partida) return "";
       if (partidaTerminada(partida)) {
-        const resultado = resultadoPartida(partida);
-        return this.texto(
-          resultado === "victoria"
-            ? "juego.victoria"
-            : resultado === "derrota"
-              ? "juego.derrota"
-              : "juego.tablas",
-        );
+        return this.texto(CLAVES_ESTADO_RESULTADO[resultadoPartida(partida) ?? "tablas"]);
       }
       if (this.pensando || esTurnoMaquina(partida)) return this.texto("juego.turnoMaquina");
       return this.texto("juego.turnoTu");
@@ -446,23 +454,11 @@ export default defineComponent({
     resultadoVista(): { titulo: string; texto: string; motivo: string } | null {
       const partida = this.partida;
       if (!partida || !partidaTerminada(partida)) return null;
-      const resultado = resultadoPartida(partida);
+      const claves = CLAVES_RESULTADO_VISTA[resultadoPartida(partida) ?? "tablas"];
       const motivo = motivoTerminacion(partida);
       return {
-        titulo: this.texto(
-          resultado === "victoria"
-            ? "resultado.victoria.titulo"
-            : resultado === "derrota"
-              ? "resultado.derrota.titulo"
-              : "resultado.tablas.titulo",
-        ),
-        texto: this.texto(
-          resultado === "victoria"
-            ? "resultado.victoria.texto"
-            : resultado === "derrota"
-              ? "resultado.derrota.texto"
-              : "resultado.tablas.texto",
-        ),
+        titulo: this.texto(claves.titulo),
+        texto: this.texto(claves.texto),
         motivo: motivo ? this.texto(`motivo.${motivo}` as ClaveTexto) : "",
       };
     },
@@ -916,23 +912,8 @@ export default defineComponent({
       this.logroActual = null;
       this.logrosPendientes = [];
     },
-    empezarPartida(): void {
-      this.cancelarIa();
-      this.limpiarCelebracion();
-      this.cancelarResplandor();
-      this.limpiarModales();
-      this.instantaneaPendiente = null;
-      this.serie = this.modo === "mejor_de_tres" ? crearSerie(this.variante, this.nivel) : null;
-      const ronda = this.serie ? this.serie.ronda + 1 : null;
-      const id = this.nuevoIdPartida(ronda);
-      this.partida = crearPartida({
-        id,
-        modo: this.modo,
-        nivel: this.nivel,
-        variante: this.variante,
-        color: this.color,
-        personaje: this.personaje,
-      });
+    activarTableroPartida(partida: Partida): void {
+      this.partida = partida;
       this.partidaCerradaId = null;
       this.inicioMs = Date.now();
       this.ahoraMs = this.inicioMs;
@@ -945,10 +926,29 @@ export default defineComponent({
       this.sugerencia = null;
       this.vista = "juego";
       this.iniciarReloj();
+    },
+    empezarPartida(): void {
+      this.cancelarIa();
+      this.limpiarCelebracion();
+      this.cancelarResplandor();
+      this.limpiarModales();
+      this.instantaneaPendiente = null;
+      this.serie = this.modo === "mejor_de_tres" ? crearSerie(this.variante, this.nivel) : null;
+      const ronda = this.serie ? this.serie.ronda + 1 : null;
+      const id = this.nuevoIdPartida(ronda);
+      const partida = crearPartida({
+        id,
+        modo: this.modo,
+        nivel: this.nivel,
+        variante: this.variante,
+        color: this.color,
+        personaje: this.personaje,
+      });
+      this.activarTableroPartida(partida);
       this.persistirPreferencias();
       this.persistirPartida();
       this.anunciarTurno();
-      if (esTurnoMaquina(this.partida)) void this.jugarMaquina();
+      if (esTurnoMaquina(partida)) void this.jugarMaquina();
     },
     cambiarPreferencias(cambios: Partial<Preferencias>): void {
       if (cambios.apariencia !== undefined) this.apariencia = cambios.apariencia;
@@ -1162,6 +1162,30 @@ export default defineComponent({
     cancelarConfirmacion(): void {
       this.confirmacion = null;
     },
+    cerrarPartidaActual(
+      partida: Partida,
+      serie: Serie | null,
+      fecha: string,
+      duracionMs: number,
+    ): ResultadoCierre | null {
+      const almacen = this.almacen;
+      if (!almacen) return null;
+      const cierre = cerrarPartidaEnAlmacen(almacen, {
+        partida,
+        serie,
+        fecha,
+        duracionMs,
+        historialActual: this.historial,
+        logrosActuales: this.logros,
+      });
+      this.historial = cierre.historial;
+      this.logros = cierre.logros;
+      this.serie = cierre.serie;
+      if (!cierre.historialGuardado || !cierre.logrosGuardados || !cierre.instantaneaGuardada) {
+        this.almacenLleno = true;
+      }
+      return cierre;
+    },
     finalizarPartida(): void {
       const partida = this.partida;
       if (!partida || !partidaTerminada(partida) || this.partidaCerradaId === partida.id) return;
@@ -1172,25 +1196,13 @@ export default defineComponent({
       this.errorMaquina = false;
       this.ahoraMs = Date.now();
       this.duracionFinalMs = Math.max(0, this.ahoraMs - this.inicioMs);
-      const almacen = this.almacen;
-      let desbloqueados: readonly Logro[] = [];
-      if (almacen) {
-        const cierre = cerrarPartidaEnAlmacen(almacen, {
-          partida,
-          serie: this.serie,
-          fecha: new Date().toISOString(),
-          duracionMs: this.duracionFinalMs,
-          historialActual: this.historial,
-          logrosActuales: this.logros,
-        });
-        this.historial = cierre.historial;
-        this.logros = cierre.logros;
-        this.serie = cierre.serie;
-        desbloqueados = cierre.desbloqueados;
-        if (!cierre.historialGuardado || !cierre.logrosGuardados || !cierre.instantaneaGuardada) {
-          this.almacenLleno = true;
-        }
-      }
+      const cierre = this.cerrarPartidaActual(
+        partida,
+        this.serie,
+        new Date().toISOString(),
+        this.duracionFinalMs,
+      );
+      const desbloqueados: readonly Logro[] = cierre?.desbloqueados ?? [];
       this.confirmacion = null;
       this.logroActual = null;
       this.logrosPendientes = [...desbloqueados];
@@ -1235,7 +1247,7 @@ export default defineComponent({
       const serie = this.serie;
       const ronda = serie.ronda + 1;
       const id = this.nuevoIdPartida(ronda);
-      this.partida = crearPartida({
+      const partida = crearPartida({
         id,
         modo: "mejor_de_tres",
         nivel: serie.nivel,
@@ -1243,20 +1255,10 @@ export default defineComponent({
         color: this.color,
         personaje: this.personaje,
       });
-      this.partidaCerradaId = null;
-      this.inicioMs = Date.now();
-      this.ahoraMs = this.inicioMs;
-      this.duracionFinalMs = 0;
-      this.pensando = false;
-      this.errorMaquina = false;
-      this.almacenLleno = false;
-      this.mensajeAyuda = "";
-      this.sugerencia = null;
-      this.vista = "juego";
-      this.iniciarReloj();
+      this.activarTableroPartida(partida);
       this.persistirPartida();
       this.anunciarTurno();
-      if (this.partida && esTurnoMaquina(this.partida)) void this.jugarMaquina();
+      if (esTurnoMaquina(partida)) void this.jugarMaquina();
     },
     mostrarSiguienteLogro(): void {
       const [siguiente, ...resto] = this.logrosPendientes;
@@ -1336,18 +1338,11 @@ export default defineComponent({
       }
       if (partidaTerminada(partida)) {
         const resultado = resultadoPartida(partida);
+        const motivo = motivoTerminacion(partida);
         this.anuncio = this.texto(
-          resultado === "victoria"
-            ? "anuncio.victoria"
-            : resultado === "derrota"
-              ? "anuncio.derrota"
-              : "anuncio.tablas",
+          CLAVES_ANUNCIO_RESULTADO[resultado ?? "tablas"],
           resultado === "tablas"
-            ? {
-                motivo: motivoTerminacion(partida)
-                  ? this.texto(`motivo.${motivoTerminacion(partida)}` as ClaveTexto)
-                  : "",
-              }
+            ? { motivo: motivo ? this.texto(`motivo.${motivo}` as ClaveTexto) : "" }
             : undefined,
         );
         return;
@@ -1476,25 +1471,15 @@ export default defineComponent({
       const almacen = this.almacen;
       if (!almacen) return;
       const preferencias = cargarPreferencias(almacen);
-      if (preferencias.ok) {
-        this.apariencia = preferencias.valor.apariencia;
-        this.sonidoActivo = preferencias.valor.sonido;
-        this.nivel = preferencias.valor.nivel;
-        this.modo = preferencias.valor.modo;
-        this.variante = preferencias.valor.variante;
-        this.color = preferencias.valor.color;
-        this.ayudasActivas = preferencias.valor.ayudas;
-        this.personaje = preferencias.valor.personaje;
-      } else {
-        this.apariencia = PREFERENCIAS_POR_DEFECTO.apariencia;
-        this.sonidoActivo = PREFERENCIAS_POR_DEFECTO.sonido;
-        this.nivel = PREFERENCIAS_POR_DEFECTO.nivel;
-        this.modo = PREFERENCIAS_POR_DEFECTO.modo;
-        this.variante = PREFERENCIAS_POR_DEFECTO.variante;
-        this.color = PREFERENCIAS_POR_DEFECTO.color;
-        this.ayudasActivas = PREFERENCIAS_POR_DEFECTO.ayudas;
-        this.personaje = PREFERENCIAS_POR_DEFECTO.personaje;
-      }
+      const valores = preferencias.ok ? preferencias.valor : PREFERENCIAS_POR_DEFECTO;
+      this.apariencia = valores.apariencia;
+      this.sonidoActivo = valores.sonido;
+      this.nivel = valores.nivel;
+      this.modo = valores.modo;
+      this.variante = valores.variante;
+      this.color = valores.color;
+      this.ayudasActivas = valores.ayudas;
+      this.personaje = valores.personaje;
       const historial = cargarHistorial(almacen);
       if (historial.ok) this.historial = historial.valor;
       const logros = cargarLogros(almacen);
@@ -1503,21 +1488,13 @@ export default defineComponent({
       if (instantanea.ok) {
         const valor = instantanea.valor;
         if (partidaTerminada(valor.partida)) {
-          const cierre = cerrarPartidaEnAlmacen(almacen, {
-            partida: valor.partida,
-            serie: valor.serie,
-            fecha: valor.guardadaEn,
-            duracionMs: valor.transcurridoMs,
-            historialActual: this.historial,
-            logrosActuales: this.logros,
-          });
-          this.historial = cierre.historial;
-          this.logros = cierre.logros;
-          this.serie = cierre.serie;
-          if (!cierre.historialGuardado || !cierre.logrosGuardados || !cierre.instantaneaGuardada) {
-            this.almacenLleno = true;
-          }
-          if (cierre.historialGuardado && cierre.logrosGuardados) {
+          const cierre = this.cerrarPartidaActual(
+            valor.partida,
+            valor.serie,
+            valor.guardadaEn,
+            valor.transcurridoMs,
+          );
+          if (cierre?.historialGuardado && cierre.logrosGuardados) {
             if (cierre.serie && !serieTerminada(cierre.serie)) {
               this.instantaneaPendiente = {
                 partida: valor.partida,
@@ -3160,6 +3137,17 @@ p {
     linear-gradient(180deg, rgba(13, 38, 32, 0.92), rgba(7, 22, 19, 0.86));
   backdrop-filter: blur(4px);
 }
+.hero-boton:focus-visible {
+  outline: 3px solid #f7dfa6;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(240, 212, 142, 0.22);
+}
+.hero-boton:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.55) brightness(0.82);
+  opacity: 0.62;
+  transform: none;
+}
 .hero-boton:hover:not(:disabled) {
   border-color: var(--hero-borde-hover);
   background: var(--hero-fondo-hover);
@@ -3206,17 +3194,6 @@ p {
   opacity: 0.68;
   transform: rotate(45deg);
   pointer-events: none;
-}
-.hero-boton:focus-visible {
-  outline: 3px solid #f7dfa6;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgba(240, 212, 142, 0.22);
-}
-.hero-boton:disabled {
-  cursor: not-allowed;
-  filter: saturate(0.55) brightness(0.82);
-  opacity: 0.62;
-  transform: none;
 }
 
 .vista-juego-escena {
@@ -3413,10 +3390,6 @@ p {
   transition:
     transform var(--jv-dur-panel) var(--jv-curva),
     filter var(--jv-dur-panel) var(--jv-curva);
-}
-.camino-tarjeta:hover .camino-ilustracion img {
-  filter: brightness(1.06);
-  transform: scale(1.035);
 }
 .camino-cartela {
   position: relative;
@@ -4220,10 +4193,6 @@ p {
   bottom: 4px;
   transform: rotate(180deg);
 }
-.panel-jugador.panel > * {
-  position: relative;
-  z-index: 1;
-}
 .panel-jugador.rival.panel {
   --panel-1: #742821;
   --panel-2: #521814;
@@ -4596,20 +4565,6 @@ p {
   --boton-textura: var(--jv-boton-cinabrio);
   --boton-color: #ffe4b0;
 }
-.juego-acciones .boton:hover:not(:disabled) {
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
-  filter: brightness(1.13) saturate(1.04);
-  transform: translateY(-1px);
-}
-.juego-acciones .boton:active:not(:disabled) {
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
-  filter: brightness(0.95);
-  transform: translateY(1px);
-}
 .juego-acciones .boton:disabled,
 .juego-acciones .boton[aria-disabled="true"] {
   cursor: not-allowed;
@@ -4624,6 +4579,20 @@ p {
   outline: 3px solid #f7dfa6;
   outline-offset: 3px;
   filter: brightness(1.08);
+}
+.juego-acciones .boton:hover:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: brightness(1.13) saturate(1.04);
+  transform: translateY(-1px);
+}
+.juego-acciones .boton:active:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: brightness(0.95);
+  transform: translateY(1px);
 }
 
 .mesa-juego {
@@ -4915,6 +4884,10 @@ p {
   transform: rotate(180deg);
 }
 .juego-historial > * {
+  position: relative;
+  z-index: 1;
+}
+.panel-jugador.panel > * {
   position: relative;
   z-index: 1;
 }
@@ -5346,6 +5319,10 @@ p {
     linear-gradient(270deg, #000 0%, #000 70%, transparent 100%),
     linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
   mask-composite: intersect;
+}
+.camino-tarjeta:hover .camino-ilustracion img {
+  filter: brightness(1.06);
+  transform: scale(1.035);
 }
 .pie-centro {
   position: relative;

@@ -386,13 +386,13 @@ describe("Academia: lecciones y contenidos", () => {
   it("en la Lección VII c3-d4 crea un peón pasado y las dos capturas del ejercicio lo logran", () => {
     function esPeonPasado(estado: EstadoPartida, indice: number): boolean {
       const pieza = estado.tablero[indice];
-      if (!pieza || pieza.tipo !== "P") return false;
+      if (pieza?.tipo !== "P") return false;
       const fila = Math.floor(indice / 6);
       const columna = indice % 6;
       const bandoRival = pieza.bando === "blancas" ? "negras" : "blancas";
       for (let casilla = 0; casilla < 36; casilla += 1) {
         const otra = estado.tablero[casilla];
-        if (!otra || otra.tipo !== "P" || otra.bando !== bandoRival) continue;
+        if (otra?.tipo !== "P" || otra.bando !== bandoRival) continue;
         const otraFila = Math.floor(casilla / 6);
         const otraColumna = casilla % 6;
         const delante = bandoRival === "negras" ? otraFila > fila : otraFila < fila;

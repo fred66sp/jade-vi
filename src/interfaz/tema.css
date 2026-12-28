@@ -643,14 +643,23 @@ a {
 }
 
 .sr-only {
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   position: absolute !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   width: 1px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   height: 1px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   padding: 0 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   margin: -1px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   overflow: hidden !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   clip: rect(0, 0, 0, 0) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   white-space: nowrap !important;
+  /* biome-ignore lint/complexity/noImportantStyles: utilidad de ocultación visual que debe vencer a las reglas de componente */
   border: 0 !important;
 }
 
@@ -756,16 +765,6 @@ a {
   transition:
     filter var(--jv-dur-micro) var(--jv-curva),
     transform var(--jv-dur-micro) var(--jv-curva);
-}
-
-.boton:hover:not(:disabled) {
-  filter: brightness(1.13) saturate(1.04);
-  transform: translateY(-1px);
-}
-
-.boton:active:not(:disabled) {
-  filter: brightness(0.95);
-  transform: translateY(1px);
 }
 
 .boton:disabled,
@@ -898,6 +897,16 @@ a {
   pointer-events: none;
 }
 
+.boton:hover:not(:disabled) {
+  filter: brightness(1.13) saturate(1.04);
+  transform: translateY(-1px);
+}
+
+.boton:active:not(:disabled) {
+  filter: brightness(0.95);
+  transform: translateY(1px);
+}
+
 .academia .boton:hover:not(:disabled),
 .vista-progreso .boton:hover:not(:disabled),
 .vista-configuracion .boton:hover:not(:disabled) {
@@ -999,6 +1008,13 @@ a {
     transform var(--jv-dur-micro) ease;
 }
 
+.boton-icono:disabled,
+.boton-icono[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
 .boton-icono:hover:not(:disabled) {
   border-color: var(--jv-gold);
   background: color-mix(in srgb, var(--jv-surface-3) 90%, transparent);
@@ -1006,13 +1022,6 @@ a {
 
 .boton-icono:active:not(:disabled) {
   transform: translateY(1px);
-}
-
-.boton-icono:disabled,
-.boton-icono[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: 0.55;
-  box-shadow: none;
 }
 
 .chip {
@@ -1122,9 +1131,13 @@ a {
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular la animación aunque otra regla la declare */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular la animación aunque otra regla la declare */
     animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular la animación aunque otra regla la declare */
     transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular la animación aunque otra regla la declare */
     scroll-behavior: auto !important;
   }
 

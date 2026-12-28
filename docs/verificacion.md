@@ -3361,3 +3361,129 @@ respaldados por la revisión del PO, no por una captura automática del agente.
   jsdom y con las reglas de accesibilidad de Biome. El PO revisó y aprobó el
   ajuste de accesibilidad del modal el 2026-12-28. Las 39 advertencias de Biome
   siguen abiertas.
+
+## 45. Avisos de Biome y revisión de calidad (`jv-67`)
+
+### jv-69 — Avisos TypeScript de Biome (2026-12-28)
+
+- `src/interfaz/App.vue`: retirados los imports sin usar `COLORES`,
+  `varianteDe` y `rondaDePartidaId`.
+- `src/academia/academia.test.ts`: las dos comprobaciones señaladas pasan a
+  cadena opcional (`pieza?.tipo !== "P"` y
+  `otra?.tipo !== "P" || otra.bando !== bandoRival`), con la misma lógica.
+- Comprobado: `npm run lint` salida 0 y 0 avisos de reglas TypeScript (quedan
+  los 34 avisos CSS de `jv-68`); `npm test` 432/432; `npm run typecheck`
+  salida 0; `npm run build` salida 0.
+
+### jv-68 — Avisos CSS de Biome y verificación visual (2026-12-28)
+
+- `noDescendingSpecificity` (21 avisos): corregidos reordenando selectores
+  por especificidad ascendente sin cambiar propiedades ni especificidad real.
+  - `src/interfaz/tema.css`: `.boton:hover:not(:disabled)` y
+    `.boton:active:not(:disabled)` pasan tras el bloque de
+    `.academia/.vista-progreso/.vista-configuracion .boton`;
+    `.boton-icono:disabled` pasa antes de `.boton-icono:hover:not(:disabled)`.
+  - `src/interfaz/App.vue`: `.hero-boton:focus-visible` y `.hero-boton:disabled`
+    pasan antes de `.hero-boton:hover:not(:disabled)`;
+    `.juego-acciones .boton:disabled` y `.juego-acciones .boton:focus-visible`
+    pasan antes de `.juego-acciones .boton:hover:not(:disabled)`;
+    `.camino-tarjeta:hover .camino-ilustracion img` pasa tras las reglas `img`
+    de menor especificidad del bloque; `.panel-jugador.panel > *` pasa tras
+    `.juego-historial > *`.
+  - `src/interfaz/FichaPersonaje.vue`: los bloques
+    `.ficha-modal-enter-active/leave-active .ficha-dialogo` pasan tras
+    `.ficha-dialogo`.
+  - `src/interfaz/VitrinaLogros.vue`:
+    `.vitrina-logro.desbloqueada.resplandor .vitrina-imagen` pasa antes de
+    `.vitrina-logro.desbloqueada .vitrina-ficha:hover .vitrina-imagen`.
+- `noImportantStyles` (13 avisos): suprimidos por declaración con
+  `/* biome-ignore lint/complexity/noImportantStyles: ... */` en
+  `src/interfaz/tema.css`, sin retirar los `!important` porque `.sr-only` (9)
+  y el bloque `@media (prefers-reduced-motion: reduce) *` (4) deben vencer a
+  las reglas de componente.
+- Verificación visual en Chromium headless (`playwright-cli` 0.1.23, sesión
+  local contra `vite preview`, perfil en memoria, `prefers-reduced-motion`
+  activo, imágenes y fuentes cargadas): comparación de capturas de página
+  completa entre la base y el estado actual a 1440×900 y 390×844, en temas
+  oscuro y claro. En las cuatro configuraciones, **0 píxeles distintos** fuera
+  de la cabecera. La única diferencia (filas 0-199) es la imagen de cielo de
+  la cabecera, elegida al azar en cada carga en `App.vue`
+  (`CIELOS_CABECERA[Math.floor(Math.random() * CIELOS_CABECERA.length)]`),
+  ajena a los cambios. Sesión y artefactos temporales eliminados.
+- Puerta técnica: `npm run lint` salida 0 con 0 errores y 0 avisos;
+  `npm test` 432/432; `npm run typecheck` salida 0; `npm run build` salida 0.
+
+### jv-70 — Revisión de capas puras (2026-12-28)
+
+- Correcciones seguras aplicadas: `src/dominio/partida.ts` retira la
+  comprobación de variante duplicada e inalcanzable tras `validarOpciones`;
+  `src/progresion/logros.ts` hace que `cumpleLogro` delegue en `valorLogro` y
+  en la `meta` de `LOGROS` con comportamiento equivalente; `src/ia/busqueda.ts`
+  extrae `resultadoVacio` y reutiliza `resultadoRespaldo` para
+  `error_deliberado`; `src/progresion/historial.ts` unifica en el barrel de
+  persistencia las importaciones de `esEnteroNoNegativo`, `esFechaValida` y
+  `esObjeto`; `src/motor/posicion.ts` deja `esPiezaValida` como función
+  interna sin consumidores externos.
+- Propuestas pendientes declaradas (requieren decisión de diseño, no
+  aplicadas): unificar `mismoMovimiento` entre `src/ia/busqueda.ts:125-127` y
+  `src/academia/ejercicios.ts:37-39`; unificar guardas de objeto entre
+  `src/motor/posicion.ts:7-9`, `src/persistencia/validacion.ts:3-5` y
+  `src/dominio/partida.ts:91`; revisar `Math.random`/`Date.now` por defecto en
+  `src/ia/busqueda.ts:44-46,330-331` (contrato en `docs/ia.md`); y corregir
+  `docs/domain.md` §5, que describe cuatro lecciones frente a las ocho de
+  `src/academia/contenidos.ts:443-452`.
+- Puerta técnica (evidencia del subagente, revisada contra el diff):
+  `npm test` 432/432; `npm run typecheck` salida 0; `npm run build` salida 0;
+  `npm run lint` salida 0.
+
+### jv-71 — Revisión de la interfaz (2026-12-28)
+
+- Correcciones seguras aplicadas: `src/interfaz/App.vue` usa
+  `prefiereMovimientoReducido` de `src/interfaz/revelar.ts` en
+  `duracionMovimientoVista`; extrae los mapas `CLAVES_ESTADO_RESULTADO`,
+  `CLAVES_ANUNCIO_RESULTADO` y `CLAVES_RESULTADO_VISTA` en lugar de ternarios
+  anidados; unifica el arranque de partida en `activarTableroPartida`
+  (`empezarPartida` y `siguienteRonda`) y el cierre en almacén en
+  `cerrarPartidaActual` (`finalizarPartida` y `cargarEstado`); simplifica la
+  asignación de preferencias en `cargarEstado`. `src/interfaz/TableroAjedrez.vue`
+  reutiliza `nombreCasilla` de `src/interfaz/formato.ts` y `src/interfaz/arte.ts`
+  mueve sus imports al inicio. Sin cambios de CSS ni de plantilla.
+- Propuestas pendientes declaradas (no aplicadas, requieren decisión):
+  duplicación de CSS en `src/interfaz/tema.css:242`, `375`, `725`;
+  `src/interfaz/App.vue:2740`; `src/interfaz/App.vue:2928`;
+  `src/interfaz/FichaPersonaje.vue:347`; `src/interfaz/Academia.vue:869`;
+  `src/interfaz/Academia.vue:586` y `src/interfaz/TableroAjedrez.vue:941`;
+  limitar el progreso de logros en `src/interfaz/VistaProgreso.vue:141` como en
+  `src/interfaz/App.vue:554`; textos fuera de `src/interfaz/textos.ts` en
+  `src/interfaz/ProgresoActividad.vue:57`, `src/interfaz/ProgresoDonut.vue:57` y
+  `src/interfaz/ProgresoLinea.vue:100`; validación duplicada entre
+  `src/interfaz/App.vue:157`, `src/interfaz/ia.worker.ts:53`,
+  `src/interfaz/ia-gestor.ts:56-62` y `src/interfaz/ia.worker.ts:24-30`;
+  separar parte de `src/interfaz/App.vue` (~5.9k líneas y ~55 campos reactivos);
+  casts `as` en `src/interfaz/PreparacionPartida.vue:138,142,150`; helper de
+  fecha duplicado en `src/interfaz/App.vue:711,811` y
+  `src/interfaz/VistaProgreso.vue:71`; rutas de arte literales sin
+  `rutaPublica` en la plantilla de `src/interfaz/App.vue` (entre otras líneas
+  1545, 1629, 1640, 1655, 1671, 1786, 1827, 1981, 2043, 2112, 2213, 2538,
+  2595, 2606, 2617 y 2628), con efecto con base `/jade-vi/`; marcado
+  `.separador-ornamental` duplicado; SVG del candado duplicado entre
+  `src/interfaz/VitrinaLogros.vue:96-105` y `src/interfaz/MedallaLogro.vue:42-47`;
+  panel de jugador y bandeja de capturas casi gemelos en
+  `src/interfaz/App.vue:2142-2208` y `2299-2362`; ternarios de confirmación
+  repetidos en `src/interfaz/App.vue:2474,2483,2491`; trampa de foco duplicada
+  entre `src/interfaz/App.vue:1384`, `src/interfaz/TableroAjedrez.vue:431` y
+  `src/interfaz/FichaPersonaje.vue:130`; y detalles de plantilla en
+  `src/interfaz/ProgresoLinea.vue:177,179,188,195`,
+  `src/interfaz/Academia.vue:339,341,345` y
+  `src/interfaz/TableroAjedrez.vue:755`.
+- Puerta técnica (evidencia del subagente, revisada contra el diff):
+  `npm test` 432/432; `npm run typecheck` salida 0; `npm run build` salida 0
+  con el aviso previo de Vite sobre `src/motor/index.ts`; `npm run lint` 0
+  errores y 0 avisos. La comparación visual de `jv-68` es anterior a estos
+  cambios; no se repitió porque no cambiaron CSS ni la estructura de plantilla
+  y la lógica equivalente queda cubierta por la suite.
+- Comprobación adicional de una propuesta: un build con `--base=/jade-vi/`
+  reescribe las rutas estáticas `src="/art/..."` de la plantilla a
+  `/jade-vi/art/...` (transformación de assets de Vite) y las rutas dinámicas
+  pasan por `rutaPublica`; la propuesta sobre rutas literales de plantilla no
+  aplica a las estáticas.

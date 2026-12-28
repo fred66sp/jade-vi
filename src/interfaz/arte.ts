@@ -1,14 +1,13 @@
 /** Rutas únicas del arte servido de Jade VI consumido por la interfaz (prefijadas con la base de Vite). */
+import type { PersonajeHumano } from "../dominio/index.ts";
+import type { NivelIa } from "../ia/index.ts";
+import type { Bando, TipoPieza } from "../motor/index.ts";
+import type { Logro } from "../progresion/index.ts";
 
 /** Convierte una ruta absoluta desde raíz en la ruta pública bajo BASE_URL ("/" o "/jade-vi/"). */
 export function rutaPublica(ruta: string): string {
   return `${import.meta.env.BASE_URL}${ruta.replace(/^\/+/, "")}`;
 }
-
-import type { PersonajeHumano } from "../dominio/index.ts";
-import type { NivelIa } from "../ia/index.ts";
-import type { Bando, TipoPieza } from "../motor/index.ts";
-import type { Logro } from "../progresion/index.ts";
 
 export const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
   estratega: rutaPublica("/art/jade-vi/retratos/estratega.webp"),

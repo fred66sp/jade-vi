@@ -12,7 +12,7 @@ export function esBandoValor(valor: unknown): valor is Bando {
   return valor === "blancas" || valor === "negras";
 }
 
-export function esPiezaValida(valor: unknown): valor is Pieza {
+function esPiezaValida(valor: unknown): valor is Pieza {
   if (!esObjetoPlano(valor)) return false;
   if (typeof valor.tipo !== "string" || !(TIPOS_PIEZA as readonly string[]).includes(valor.tipo))
     return false;

@@ -66,28 +66,9 @@ export function valorLogro(logro: Logro, historial: readonly RegistroPartida[]):
 }
 
 export function cumpleLogro(logro: Logro, historial: readonly RegistroPartida[]): boolean {
-  switch (logro) {
-    case "primera_victoria":
-      return victorias(historial).length >= 1;
-    case "racha_tres":
-      return rachasDe(historial).mejor >= 3;
-    case "victoria_facil":
-      return victorias(historial).some((registro) => registro.nivel === "facil");
-    case "victoria_dificil":
-      return victorias(historial).some((registro) => registro.nivel === "dificil");
-    case "victoria_experto":
-      return victorias(historial).some((registro) => registro.nivel === "experto");
-    case "victoria_sin_ayudas":
-      return victorias(historial).some((registro) => registro.ayudas === 0);
-    case "diez_partidas":
-      return historial.length >= 10;
-    case "serie_ganada":
-      return historial.some((registro) => registro.serie === "ganada");
-    default: {
-      const inalcanzable: never = logro;
-      return inalcanzable;
-    }
-  }
+  const definicion = LOGROS.find((candidato) => candidato.id === logro);
+  if (definicion === undefined) return false;
+  return valorLogro(logro, historial) >= definicion.meta;
 }
 
 /** Todos los logros cuya condición se cumple con el historial actual. */

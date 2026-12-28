@@ -300,14 +300,6 @@ export default defineComponent({
   pointer-events: none;
 }
 
-.ficha-modal-enter-active .ficha-dialogo {
-  animation: ficha-entrada var(--jv-dur-entrada) var(--jv-curva) both;
-}
-
-.ficha-modal-leave-active .ficha-dialogo {
-  animation: ficha-salida calc(var(--jv-dur-entrada) * 0.7) var(--jv-curva) both;
-}
-
 .ficha-dialogo {
   position: relative;
   width: min(100%, 1040px);
@@ -326,6 +318,14 @@ export default defineComponent({
   background-blend-mode: soft-light, normal;
   box-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.92);
   color: var(--jv-text);
+}
+
+.ficha-modal-enter-active .ficha-dialogo {
+  animation: ficha-entrada var(--jv-dur-entrada) var(--jv-curva) both;
+}
+
+.ficha-modal-leave-active .ficha-dialogo {
+  animation: ficha-salida calc(var(--jv-dur-entrada) * 0.7) var(--jv-curva) both;
 }
 
 .ficha-dialogo::after {

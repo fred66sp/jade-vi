@@ -17,6 +17,7 @@ import {
   varianteDe,
 } from "../motor/index.ts";
 import { imagenPieza, rutaPublica } from "./arte.ts";
+import { nombreCasilla } from "./formato.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 
 const ARCHIVOS = "abcdef" as const;
@@ -123,12 +124,6 @@ interface OpcionPromocion {
   readonly pieza: PiezaPromocion;
   readonly nombre: string;
   readonly etiqueta: string;
-}
-
-function nombreCasilla(indice: number): string {
-  const fila = Math.floor(indice / 6);
-  const columna = indice % 6;
-  return `${ARCHIVOS[columna] ?? "a"}${fila + 1}`;
 }
 
 function textoPieza(pieza: Pieza): string {
