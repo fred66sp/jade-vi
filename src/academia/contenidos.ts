@@ -215,9 +215,238 @@ const PROMOCION_Y_FINALES: Leccion = {
     "Al coronar, piensa en qué pieza necesita tu bando para rematar el final que queda en el tablero.",
 };
 
+const ATAQUE_DOBLE: Leccion = {
+  id: "ataque-doble",
+  numero: "V",
+  titulo: "El ataque doble",
+  resumen: "Amenazar dos objetivos a la vez con un caballo para ganar material.",
+  conceptos: ["Ataque doble", "Horquilla", "Material"],
+  explicacion: [
+    "Atacar dos objetivos con una sola jugada obliga al adversario a elegir qué amenaza responder. Si los dos objetivos son piezas de valor y solo puede salvar uno, la jugada produce ganancia de material.",
+    "La horquilla de caballo es el ataque doble más característico de la Caballería: el salto en L puede alcanzar dos casillas muy separadas y atacar a la vez al rey y a una pieza, o a dos piezas distintas. El rey obliga a responder en el acto y deja la otra amenaza sin defensa.",
+    "Antes de lanzar el salto, comprueba que el caballo no pueda ser capturado en su casilla de destino y cuenta qué piezas enemigas quedan atacadas. Un ataque doble sobre dos piezas de valor gana al menos una de ellas si no hay contratiempo.",
+  ],
+  principio:
+    "Antes de lanzar un salto, busca la casilla desde la que el caballo ataque dos piezas de valor a la vez.",
+  demostracion: {
+    variante: "caballeria",
+    posicion: "3r2/4k1/6/6/1N2P1/K5 w",
+    pasos: [
+      {
+        jugada: { desde: "b2", hasta: "c4", promocion: null },
+        texto:
+          "El caballo blanco salta de b2 a c4: da jaque al rey negro de e5 y ataca a la torre negra de d6. Es una horquilla sobre dos objetivos de valor.",
+      },
+      {
+        jugada: { desde: "e5", hasta: "f5", promocion: null },
+        texto:
+          "El rey negro atiende el jaque y se retira de e5 a f5: es una de sus salidas legales, pero deja atacada la torre de d6.",
+      },
+      {
+        jugada: { desde: "c4", hasta: "d6", promocion: null },
+        texto:
+          "El caballo blanco salta de c4 a d6, captura la torre negra y da jaque al rey de f5. Con una sola jugada había amenazado al rey y a la torre, y ahora gana material.",
+      },
+    ],
+    cierre:
+      "La horquilla de caballo amenazó a la vez al rey y a la torre; al tener que atender el jaque, las negras perdieron la torre.",
+  },
+  ejercicio: {
+    variante: "caballeria",
+    posicion: "k2q1r/6/6/2N3/6/K5 w",
+    paso: {
+      enunciado:
+        "El caballo blanco de c3 puede crear una amenaza doble. Encuentra el salto que ataca a la vez dos piezas negras de valor.",
+      pista:
+        "Busca la casilla desde la que el caballo ataca la dama negra de d6 y la torre negra de f6 al mismo tiempo.",
+      criterio: { tipo: "jugada", jugada: { desde: "c3", hasta: "e4", promocion: null } },
+      textoAcierto:
+        "c3-e4: el caballo ataca la dama negra de d6 y la torre negra de f6 en la misma jugada. Las negras solo pueden salvar una de las dos piezas.",
+    },
+    conclusion:
+      "La horquilla funciona cuando el caballo queda seguro en su casilla y obliga a elegir entre dos pérdidas.",
+  },
+  conclusion:
+    "Antes de mover un caballo, mira los saltos que atacan dos piezas a la vez y comprueba que el salto sea seguro.",
+};
+
+const CLAVADAS_Y_ENFILADAS: Leccion = {
+  id: "clavadas-y-enfiladas",
+  numero: "VI",
+  titulo: "Clavadas y enfiladas",
+  resumen: "Aprovechar las líneas de ataque para inmovilizar piezas o ganar material.",
+  conceptos: ["Clavada", "Enfilada", "Línea de ataque"],
+  explicacion: [
+    "La clavada limita los movimientos de una pieza al exponer otra más valiosa detrás de ella. En una clavada absoluta la pieza de detrás es el rey, así que la pieza clavada no puede moverse en absoluto; en una clavada relativa la pieza de detrás es otra pieza de más valor, y mover la clavada cuesta material.",
+    "La enfilada es la maniobra inversa: la pieza más valiosa está delante y la atacada detrás. La pieza valiosa se aparta para no ser capturada y deja al descubierto a la que estaba protegida en la misma línea; por eso conviene buscar alineaciones de dos piezas enemigas en una columna, fila o diagonal.",
+    "Antes de capturar, comprueba qué pieza está clavada y si conviene atacarla de nuevo o presionar la línea; en una enfilada, el ataque empieza por la pieza que está delante, que suele verse obligada a moverse.",
+  ],
+  principio:
+    "Cuando dos piezas enemigas comparten una línea, ataca a la de más valor para descubrir a la que está detrás.",
+  demostracion: {
+    variante: "imperial",
+    posicion: "6/4k1/6/2n3/P5/2B2K w",
+    pasos: [
+      {
+        jugada: { desde: "c1", hasta: "b2", promocion: null },
+        texto:
+          "El alfil blanco se coloca en b2 y clava al caballo negro de c3 contra el rey de e5: el caballo no puede moverse porque dejaría al rey en jaque. Es una clavada absoluta; en una enfilada, en cambio, la pieza valiosa estaría delante y la atacada detrás.",
+      },
+      {
+        jugada: { desde: "e5", hasta: "e6", promocion: null },
+        texto:
+          "El rey negro se aparta de e5 a e6: al salir de la diagonal rompe la clavada, pero el caballo de c3 sigue atacado por el alfil y no ha podido escapar.",
+      },
+      {
+        jugada: { desde: "b2", hasta: "c3", promocion: null },
+        texto:
+          "El alfil blanco captura el caballo negro de c3. La clavada mantuvo al caballo inmovilizado mientras el rey estuvo en la diagonal.",
+      },
+    ],
+    cierre:
+      "El caballo de c3 no tenía ninguna jugada legal mientras su rey estaba en e5: la clavada absoluta lo condenó antes de que el rey se apartara.",
+  },
+  ejercicio: {
+    variante: "imperial",
+    posicion: "6/4kr/6/R5/6/K5 w",
+    paso: {
+      enunciado:
+        "Identifica la maniobra sobre la línea de la quinta fila: encuentra la jugada blanca que ataca al rey negro y deja expuesta la torre que está detrás.",
+      pista:
+        "Coloca la torre blanca en la quinta fila, frente al rey negro de e5 y con la torre negra de f5 detrás.",
+      criterio: { tipo: "jugada", jugada: { desde: "a3", hasta: "a5", promocion: null } },
+      textoAcierto:
+        "a3-a5: la torre blanca da jaque al rey negro de e5 y, detrás, en la misma fila, queda la torre negra de f5. Es una enfilada: el rey vale más y debe apartarse.",
+    },
+    conclusion:
+      "Cuando el rey y una pieza comparten fila, columna o diagonal, el ataque al rey por delante suele ganar la pieza de detrás.",
+  },
+  conclusion:
+    "Busca alineaciones enemigas: si la pieza valiosa está detrás, hay clavada; si está delante, hay enfilada.",
+};
+
+const ESTRUCTURA_DE_PEONES: Leccion = {
+  id: "estructura-de-peones",
+  numero: "VII",
+  titulo: "Estructura de peones",
+  resumen: "Peones conectados, aislados y pasados: cómo se apoyan y abren camino.",
+  conceptos: ["Peón pasado", "Peones conectados", "Control de casillas"],
+  explicacion: [
+    "Proteger y coordinar los peones es especialmente importante en un tablero de 6×6. Dos peones en columnas vecinas que se defienden entre sí forman una cadena conectada; un peón sin peones aliados en columnas vecinas queda aislado, y ningún peón enemigo en su columna o en las vecinas por delante lo convierte en peón pasado.",
+    "El peón pasado tiene el camino libre hacia la última fila y obliga al adversario a gastar piezas o el rey para detenerlo. En 6×6 la distancia a la promoción es corta, así que crear uno o avanzarlo a tiempo suele decidir el final.",
+    "Los peones también controlan casillas: cada peón ataca las dos casillas diagonales de delante. Coordinar qué casillas cubren y no dejarlos bloqueados ni atacados sin apoyo evita perder esa ventaja.",
+  ],
+  principio: "Antes de avanzar un peón, mira si queda apoyado, bloqueado o convertido en peón pasado.",
+  demostracion: {
+    variante: "los-alamos",
+    posicion: "5k/6/1p1p2/2P3/6/K5 w",
+    pasos: [
+      {
+        jugada: { desde: "c3", hasta: "d4", promocion: null },
+        texto:
+          "El peón blanco captura de c3 a d4 al peón negro y elimina uno de los peones que lo flanqueaban. Al quedar el único peón negro de b4 en otra columna, el peón de d4 es un peón pasado: tiene libre el camino hacia d5 y d6.",
+      },
+      {
+        jugada: { desde: "b4", hasta: "b3", promocion: null },
+        texto:
+          "El peón negro de b4 avanza a b3, lejos de la columna del peón pasado, que sigue teniendo el camino libre.",
+      },
+      {
+        jugada: { desde: "d4", hasta: "d5", promocion: null },
+        texto:
+          "El peón blanco avanza de d4 a d5 y aprovecha su peón pasado: gana espacio y se acerca a la última fila sin que ningún peón enemigo pueda detenerlo.",
+      },
+    ],
+    cierre:
+      "La captura c3-d4 creó un peón pasado; como las negras no podían atacarlo con peones, el avance a d5 lo aprovechó.",
+  },
+  ejercicio: {
+    variante: "los-alamos",
+    posicion: "5k/2pnp1/3P2/6/6/K5 w",
+    paso: {
+      enunciado:
+        "El peón blanco de d4 está rodeado por los peones negros de c5 y e5. Encuentra la jugada que lo convierte en un peón pasado; hay dos capturas válidas.",
+      pista:
+        "Captura en diagonal uno de los dos peones que flanquean a tu peón: así eliminas el único obstáculo en las columnas vecinas.",
+      criterio: {
+        tipo: "una_de",
+        jugadas: [
+          { desde: "d4", hasta: "c5", promocion: null },
+          { desde: "d4", hasta: "e5", promocion: null },
+        ],
+      },
+      textoAcierto:
+        "d4-c5 y d4-e5 capturan uno de los dos peones que flanqueaban al peón blanco: el peón restante queda en la otra columna y el peón blanco pasa a ser un peón pasado, con el camino libre hacia la sexta fila.",
+    },
+    conclusion:
+      "Cambiar una captura por un peón pasado elimina un obstáculo y obliga al rival a vigilar el avance.",
+  },
+  conclusion:
+    "La estructura de peones decide qué peón puede avanzar y cuál queda bloqueado; crear un peón pasado vale tanto como ganar una pieza en el final.",
+};
+
+const DEFENSA_Y_CONTRAATAQUE: Leccion = {
+  id: "defensa-y-contraataque",
+  numero: "VIII",
+  titulo: "Defensa y contraataque",
+  resumen: "Reconocer una amenaza y responder defendiéndose con una amenaza propia.",
+  conceptos: ["Defensa activa", "Contraataque", "Iniciativa"],
+  explicacion: [
+    "Defender una posición empieza por identificar la amenaza del adversario. Antes de mover conviene preguntarse qué pieza ataca, a qué pieza o casilla se dirige y si el rey está en jaque; solo entonces se elige entre proteger, capturar al atacante o apartarse.",
+    "La defensa activa no se limita a retirarse: protege lo amenazado y a la vez crea una amenaza propia, como un jaque o un ataque a una pieza de valor. Así el adversario debe responder y pierde la iniciativa que tenía.",
+    "Cuando el ataque enemigo llega a tu rey, cuenta todas las respuestas legales: mover el rey, capturar la pieza atacante o interponer una pieza. Si una de ellas además da jaque o ataca una pieza, la defensa se convierte en contraataque.",
+  ],
+  principio:
+    "No te limites a esquivar la amenaza: responde de forma que el adversario tenga que preocuparse por la tuya.",
+  demostracion: {
+    variante: "imperial",
+    posicion: "5k/6/1n4/2b3/3Q2/K5 w",
+    pasos: [
+      {
+        jugada: { desde: "d2", hasta: "c3", promocion: null },
+        texto:
+          "El alfil negro de c3 da jaque al rey blanco de a1. La dama blanca captura al alfil en c3 y, desde esa diagonal, da jaque al rey negro de f6 y ataca al caballo negro de b4: la defensa se convierte en contraataque.",
+      },
+      {
+        jugada: { desde: "f6", hasta: "e6", promocion: null },
+        texto:
+          "El rey negro debe responder al jaque y se retira de f6 a e6; el caballo de b4 sigue atacado y no puede salvarse en la misma jugada.",
+      },
+      {
+        jugada: { desde: "c3", hasta: "b4", promocion: null },
+        texto:
+          "La dama blanca captura el caballo negro de b4. Con una sola jugada había parado el jaque, dado jaque y ganado una pieza.",
+      },
+    ],
+    cierre:
+      "Capturar al alfil que daba jaque y dar jaque a la vez obligó al rey negro a responder y decidió el caballo de b4.",
+  },
+  ejercicio: {
+    variante: "imperial",
+    posicion: "2k3/6/6/3Q2/2n3/K5 w",
+    paso: {
+      enunciado:
+        "Tu rey está en jaque por el caballo negro de c2. Encuentra la captura que responde al jaque y da jaque a la vez al rey negro de c6.",
+      pista:
+        "La dama blanca de d3 puede capturar al caballo de c2 y, desde la columna c, atacar al rey negro de c6.",
+      criterio: { tipo: "jugada", jugada: { desde: "d3", hasta: "c2", promocion: null } },
+      textoAcierto:
+        "d3-c2: la dama captura al caballo que daba jaque y, al quedar en la columna c, da jaque al rey negro de c6. Has neutralizado la amenaza y recuperado la iniciativa con la misma jugada.",
+    },
+    conclusion:
+      "Cuando puedas, responde al ataque con una amenaza propia: el rival pierde tiempo y tú recuperas la iniciativa.",
+  },
+  conclusion:
+    "Identificar la amenaza es el primer paso; responder creando una amenaza propia es lo que cambia el rumbo de la partida.",
+};
+
 export const LECCIONES: readonly Leccion[] = [
   TABLERO_Y_PIEZAS,
   DESARROLLO_Y_CENTRO,
   JAQUE_Y_JAQUE_MATE,
   PROMOCION_Y_FINALES,
+  ATAQUE_DOBLE,
+  CLAVADAS_Y_ENFILADAS,
+  ESTRUCTURA_DE_PEONES,
+  DEFENSA_Y_CONTRAATAQUE,
 ];

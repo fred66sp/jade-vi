@@ -53,7 +53,7 @@ const TEXTOS_ES = {
   "inicio.academiaEtiqueta": "Academia de Estrategia · La Biblioteca Imperial",
   "inicio.academiaTitulo": "El conocimiento afina el cálculo.",
   "inicio.academiaDesc":
-    "Descubre los fundamentos del ajedrez 6×6, perfecciona tu estrategia y aprende a anticiparte a tu adversario mediante demostraciones y ejercicios interactivos.",
+    "Ocho tratados para descubrir los fundamentos del ajedrez 6×6, perfeccionar tu estrategia y aprender a anticiparte a tu adversario mediante demostraciones y ejercicios interactivos.",
   "inicio.academiaAccion": "Entrar en la Academia",
   "inicio.vitrinaTitulo": "La Vitrina de Honores",
   "inicio.vitrinaSubtitulo": "Cada victoria escribe una página de tu historia.",
@@ -319,7 +319,7 @@ const TEXTOS_ES = {
   "desbloqueo.continuar": "Continuar",
 
   "academia.titulo": "Academia de Estrategia",
-  "academia.subtitulo": "Cuatro tratados de estrategia con demostraciones y ejercicios interactivos",
+  "academia.subtitulo": "Ocho tratados de estrategia con demostraciones y ejercicios interactivos",
   "academia.indice": "Índice de lecciones",
   "academia.abrir": "Abrir la lección {numero}: {titulo}",
   "academia.abrirLeccion": "Abrir lección",

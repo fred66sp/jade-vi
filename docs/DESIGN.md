@@ -557,9 +557,10 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   cálculo.», descripción y botón «Entrar en la Academia». La escena
   `--jv-escena-biblioteca` del tema actúa como fondo ambiental bajo una
   veladura de jade; a la derecha se exponen como volúmenes sobre estante de
-  madera las cuatro portadas y títulos reales de la Academia, con acceso
-  directo a cada lección mediante la propiedad `leccionInicial` de
-  `Academia.vue`.
+  madera las ocho portadas de la Academia en dos filas de cuatro columnas,
+  sin leyenda de número ni título debajo de cada imagen (el nombre accesible del
+  botón sigue siendo «Abrir la lección {número}: {título}»), con acceso directo
+  a cada lección mediante la propiedad `leccionInicial` de `Academia.vue`.
 - **«La Vitrina de Honores»**: vitrina compartida en jade oscuro con marco
   doble dorado, esquinas ornamentales y ocho condecoraciones reales; el título
   y el contador ganan protagonismo, la textura de jade se contiene para no
@@ -615,8 +616,13 @@ El arte servido y optimizado que consume la interfaz está en
   cinco de `NIVELES_IA` (`aprendiz`, `erudito`, `general`, `emperador`,
   `emperatriz`).
 - `academia-tablero-y-piezas.webp`, `academia-desarrollo-y-centro.webp`,
-  `academia-jaque-y-jaque-mate.webp` y `academia-promocion-y-finales.webp`:
-  portadas de los cuatro tratados de Academia.
+  `academia-jaque-y-jaque-mate.webp`, `academia-promocion-y-finales.webp`,
+  `academia-ataque-doble.webp`, `academia-clavadas-y-enfiladas.webp`,
+  `academia-estructura-de-peones.webp` y
+  `academia-defensa-y-contraataque.webp`: portadas de los ocho tratados de
+  Academia.
+- `capitulares/{e,u,c,a,l,p,d}.webp`: capitulares ilustradas de Academia
+  (256 × 256 WebP con alfa).
 - `condecoraciones/<logro>.webp` y `<logro>-bloqueada.webp`: las dieciséis
   ilustraciones de los ocho logros del dominio.
 - `ornamentos/separador.webp`, `cartela.webp`, `dragon.webp` y `borla.webp`;
@@ -628,15 +634,16 @@ El arte servido y optimizado que consume la interfaz está en
 - Icono propio en `public/favicon.svg`.
 
 Las hojas fuente originales se conservan fuera del directorio servido en
-`docs/art-originals/` (`sky-original.png`, `source/*` y los originales de la
-portada v3), y los paquetes entregados por el PO permanecen en `docs/`. El
-origen, las dimensiones, el peso real, las decisiones de descarte y las
-solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
+`docs/art-originals/` (`sky-original.png`, `source/*`, los originales de la
+portada v3, `academia-ampliacion/*` y `capitulares/`), y los paquetes
+entregados por el PO permanecen en `docs/`. El origen, las dimensiones, el peso
+real, las decisiones de descarte y las solicitudes pendientes están en
+[`art-inventory.md`](art-inventory.md).
 
 ### 5.7 PWA e interfaz
 
 - `index.html`, `public/manifest.webmanifest` y `public/sw.js` con identidad
-  Jade VI, caché `jade-vi-v14`, precarga de las fuentes locales Niramit y KoHo,
+  Jade VI, caché `jade-vi-v15`, precarga de las fuentes locales Niramit y KoHo,
   el emblema, la escena de portada día/noche, los cinco paisajes, las ocho
   escenas, los tres accesos ilustrados, las dos mitades del pie, las doce
   piezas, los diez retratos originales, los diez retratos medallón
@@ -653,7 +660,9 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   sustituye esos ocho WebP en las mismas rutas (sin medallón circular) y eleva
   la caché a `jade-vi-v13` para invalidar su caché local; `jv-58` añade los seis
   WebP nuevos de `menu/` al precache (los cuatro reutilizados ya estaban en
-  `FIJOS`) y eleva la caché a `jade-vi-v14`.
+  `FIJOS`) y eleva la caché a `jade-vi-v14`; `jv-61` añade las cuatro portadas
+  y las cuatro capitulares nuevas de Academia al precache y eleva la caché a
+  `jade-vi-v15`.
 - Service worker cache-first, sin CDN ni descargas externas en ejecución.
 - La sesión real de Chromium headless de `jv-9` verificó el service worker y la
   recarga offline sobre la caché anterior; la primera entrega artística amplía
@@ -662,7 +671,7 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   [`verificacion.md`](verificacion.md). La instalación y otros flujos offline en
   navegadores quedan pendientes.
 
-### 5.8 Academia editorial: Biblioteca Imperial (`jv-21`, refinada en `jv-56`)
+### 5.8 Academia editorial: Biblioteca Imperial (`jv-21`, refinada en `jv-56` y ampliada en `jv-61`)
 
 - **Escenario propio**: la vista usa `--jv-escena-biblioteca` (día y noche)
   anclada al borde inferior de la barra de navegación, con la clase compartida
@@ -672,27 +681,34 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   altura del contenido; `.academia-escena` conserva únicamente su `background`
   `center top / cover no-repeat`. El índice usa la cabecera interior común
   `CabeceraSeccion.vue` descrita en 5.2 («Academia de Estrategia», icono
-  `portada/botones/academia.webp`) con la descripción «Cuatro tratados de
+  `portada/botones/academia.webp`) con la descripción «Ocho tratados de
   estrategia con demostraciones y ejercicios interactivos»
   (`academia.subtitulo`). Ya no existen ni la franja `.introduccion` ni la
   bandeja `.indice-cabecera`: el índice se etiqueta por accesibilidad mediante
   `section.indice[aria-label]` (`Índice de lecciones`).
-- **Índice de lecciones**: los cuatro tratados conservan sus portadas
+- **Índice de lecciones**: los ocho tratados conservan sus portadas
   ilustradas originales (`academia-<id>.webp`) como protagonistas y se
-  presentan en rejilla `.catalogo` de 4 columnas en escritorio, 2 hasta
-  1024 px y 1 hasta 640 px, con estiramiento igual de altura. Cada `<li>`
-  contiene `<article class="libro panel">` con el estilo base `.panel`: la
-  portada a ancho completo y `height: auto` (proporción natural, sin
+  presentan en rejilla `.catalogo` de 4 columnas en escritorio (dos filas de
+  4), 2 hasta 1024 px y 1 hasta 640 px, con estiramiento igual de altura. Cada
+  `<li>` contiene `<article class="libro panel">` con el estilo base `.panel`:
+  la portada a ancho completo y `height: auto` (proporción natural, sin
   paspartú, degradado ni doble marco exterior, solo esquina redondeada y
   sombra suave, cargada de inmediato sin `loading="lazy"` ni `decoding="async"`
-  para que las capturas de página completa pinten las cuatro sin depender de
+  para que las capturas de página completa pinten las ocho sin depender de
   rasterización fuera de pantalla), número romano `.libro-numero`, título
   `<h2 class="libro-titulo">` (Niramit/KoHo display, `line-height: 1.3`, color
   `--jv-gold`) y `.libro-resumen`, sin chips de `conceptos`. La acción es un
   `<button type="button" class="boton primario libro-accion">Abrir lección</button>`
-  real al pie de cada tarjeta (`margin-top: auto`, alineado en las cuatro),
+  real al pie de cada tarjeta (`margin-top: auto`, alineado en las ocho),
   con `aria-label` que empieza por el texto visible («Abrir lección {número}:
-  {título}»).
+  {título}»). Las portadas nuevas de `jv-61` son
+  `academia-ataque-doble.webp`, `academia-clavadas-y-enfiladas.webp`,
+  `academia-estructura-de-peones.webp` y
+  `academia-defensa-y-contraataque.webp` (480 × 584 WebP, byte a byte del
+  paquete entregado). En Inicio, `leccionesAcademia` expone los ocho tratados:
+  la rejilla `.inicio-tratados` de cuatro columnas los reparte en dos filas de
+  cuatro, cada botón muestra solo la portada y conserva su `aria-label`
+  («Abrir la lección {número}: {título}»).
 - **Cabecera interior de lección** (`header.leccion-cabecera.panel`): misma
   receta visual de jade que `CabeceraSeccion.vue` (degradado
   `--jv-jade-panel-1/2/3`, textura `--jv-textura-jade`, borde dorado y título
@@ -718,12 +734,13 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
   dos columnas y capitulares revisados y aprobados visualmente por el PO en
   `jv-56`.
 - **Capitulares ilustradas**: mapa local `CAPITULARES` en `Academia.vue` con
-  `/art/jade-vi/capitulares/{e,u,c}.webp` (256 × 256 WebP con alfa, placa
-  visible normalizada de 232 px de ancho y margen lateral transparente de
-  12 px; proceso con CLI `vips` documentado en [`art-inventory.md`](art-inventory.md)
-  2.6.1 y originales intactos en `docs/art-originals/capitulares/`). El método
-  `capitularDe` selecciona por la primera letra en minúscula del primer párrafo
-  de `explicacion` (`E` en las lecciones I y II, `U` en la III, `C` en la IV);
+  `/art/jade-vi/capitulares/{e,u,c,a,l,p,d}.webp` (256 × 256 WebP con alfa,
+  placa visible normalizada de 232 px de ancho y margen lateral transparente
+  de 12 px; proceso con CLI `vips` documentado en [`art-inventory.md`](art-inventory.md)
+  2.6.1 y 2.6.2, y originales intactos en `docs/art-originals/capitulares/`).
+  El método `capitularDe` selecciona por la primera letra en minúscula del
+  primer párrafo de `explicacion` (`E` en las lecciones I y II, `U` en la III,
+  `C` en la IV, `A` en la V, `L` en la VI, `P` en la VII y `D` en la VIII);
   si la inicial no tiene recurso, el párrafo se pinta como texto normal sin
   imagen. La imagen flota a la izquierda (`width: 5.25rem` = 84 px, `height:
   auto`, unas tres líneas) y el resto del párrafo fluye a su derecha y bajo ella.
@@ -968,8 +985,8 @@ solicitudes pendientes están en [`art-inventory.md`](art-inventory.md).
    personalidades humanas y los cinco adversarios, selección visible y acciones
    que abren Configuración reutilizando el estado existente.
 7. **«Biblioteca Imperial»**: bloque editorial con la escena de la biblioteca
-   por tema, las cuatro portadas y títulos reales de la Academia y acceso
-   directo a cada lección.
+   por tema, las ocho portadas de la Academia en dos filas de cuatro columnas,
+   sin leyenda bajo cada imagen, y acceso directo a cada lección.
 8. **«La Vitrina de Honores»**: vitrina compartida en jade oscuro con marco
    dorado, ocho condecoraciones reales, titular y contador reforzados y botón
    «Consultar mi progreso».

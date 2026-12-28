@@ -1919,8 +1919,6 @@ export default defineComponent({
                         decoding="async"
                       >
                     </span>
-                    <span class="inicio-tratado-numero etiqueta">{{ leccion.numero }}</span>
-                    <span class="inicio-tratado-titulo">{{ leccion.titulo }}</span>
                   </button>
                 </li>
               </ul>
@@ -3858,21 +3856,6 @@ p {
   outline: 2px solid var(--jv-gold-bright);
   outline-offset: 4px;
 }
-.inicio-tratado-numero {
-  margin-top: 0.15rem;
-  color: var(--jv-jade-panel-gold);
-  font-family: var(--jv-font-mono);
-  font-size: 0.68rem;
-}
-.inicio-tratado-titulo {
-  color: var(--jv-jade-panel-gold);
-  font-family: var(--jv-font-display);
-  font-size: clamp(0.72rem, 0.84vw, 0.84rem);
-  font-weight: 700;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
 .separador-ornamental {
   display: flex;
   justify-content: center;

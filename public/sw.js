@@ -7,7 +7,7 @@
  * cache-first. Las búsquedas ignoran `Vary` para que el offline no quede en
  * blanco. Sin backend ni servicios externos.
  */
-const CACHE = "jade-vi-v14";
+const CACHE = "jade-vi-v15";
 // Base pública desde la URL del propio SW ("/" en Netlify, "/jade-vi/" en GitHub Pages).
 const BASE = new URL("./", self.location.href).pathname;
 const enBase = (ruta) => `${BASE}${ruta.replace(/^\/+/, "")}`;
@@ -105,9 +105,17 @@ const FIJOS = [
   "/art/jade-vi/academia-desarrollo-y-centro.webp",
   "/art/jade-vi/academia-jaque-y-jaque-mate.webp",
   "/art/jade-vi/academia-promocion-y-finales.webp",
+  "/art/jade-vi/academia-ataque-doble.webp",
+  "/art/jade-vi/academia-clavadas-y-enfiladas.webp",
+  "/art/jade-vi/academia-estructura-de-peones.webp",
+  "/art/jade-vi/academia-defensa-y-contraataque.webp",
   "/art/jade-vi/capitulares/e.webp",
   "/art/jade-vi/capitulares/u.webp",
   "/art/jade-vi/capitulares/c.webp",
+  "/art/jade-vi/capitulares/a.webp",
+  "/art/jade-vi/capitulares/l.webp",
+  "/art/jade-vi/capitulares/p.webp",
+  "/art/jade-vi/capitulares/d.webp",
   "/art/jade-vi/texturas/pergamino.webp",
   "/art/jade-vi/texturas/jade.webp",
   "/art/jade-vi/texturas/madera.webp",

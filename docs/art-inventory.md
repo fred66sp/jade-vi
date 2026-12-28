@@ -50,8 +50,18 @@ con SHA-256 idéntico en `docs/art-originals/menu/` sin servirse, y reutiliza po
 ruta —sin copiar ni duplicar ficheros— cuatro iconos ya servidos
 (`portada/botones/jugar.webp`, `portada/botones/academia.webp`,
 `portada/honors-medallion.webp` y `portada/botones/configurar.webp`) para Jugar,
-Academia, Progreso y Configuración. El arte se sirve en local, sin recursos
-externos en ejecución. Al añadir o modificar recursos gráficos se actualizan siempre
+Academia, Progreso y Configuración. La ampliación de la Academia (`jv-61`)
+incorpora cuatro portadas WebP nuevas (`academia-ataque-doble.webp`,
+`academia-clavadas-y-enfiladas.webp`, `academia-estructura-de-peones.webp` y
+`academia-defensa-y-contraataque.webp`) servidas byte a byte desde
+`docs/jade-vi-academia-ampliacion-assets.zip`, con sus cuatro PNG originales de
+1136 × 1384 px conservados con SHA-256 idéntico en
+`docs/art-originals/academia-ampliacion/`, y cuatro capitulares WebP con alfa
+(`capitulares/a.webp`, `capitulares/l.webp`, `capitulares/p.webp` y
+`capitulares/d.webp`) servidas también byte a byte desde el mismo paquete, con
+la hoja original `capitulares-a-l-p-d.png` de 1254 × 1254 px RGBA conservada
+con SHA-256 idéntico en `docs/art-originals/capitulares/`. El arte se sirve en
+local, sin recursos externos en ejecución. Al añadir o modificar recursos gráficos se actualizan siempre
 este inventario y el catálogo PDF local, siguiendo `.explanations/art-catalog/AGENTS.md`.
 
 Las dimensiones se verificaron sobre los ficheros servidos y, en los SVG, en
@@ -63,7 +73,10 @@ El duelo o de los medallones de portada, y en `jv-56` con la CLI `vips`
 (libvips 8.18.0), sin reampliación artificial; en `jv-57` los ocho WebP
 sustituidos se sirven directamente como los entrega `jade-vi-iconos-v2.zip`,
 sin reescalado ni recodificación local; en `jv-58` los seis WebP de `menu/`
-también se sirven byte a byte tal como vienen en `jade-vi-menu-iconos.zip`; las
+también se sirven byte a byte tal como vienen en `jade-vi-menu-iconos.zip`; en
+`jv-61` las cuatro portadas y las cuatro capitulares nuevas de Academia se
+sirven igualmente byte a byte tal como vienen en
+`jade-vi-academia-ampliacion-assets.zip`; las
 excepciones de normalización se indican en cada sección. La verificación de carga en render real de `jv-23` confirmó que el arte
 servido carga sin errores y sin peticiones externas; el refinamiento v3
 (`jv-26`) se registra en la sección 22 de [`verificacion.md`](verificacion.md),
@@ -96,7 +109,12 @@ quedó registrada el 2026-12-26 y las de `jv-57` y `jv-58` el 2026-12-27 (esta
   en las mismas rutas). Las capitulares ilustradas de Academia de `jv-56`
   (`capitulares/e.webp`, `capitulares/u.webp` y `capitulares/c.webp`) también
   están disponibles e integradas en el primer párrafo didáctico de las
-  lecciones. Los seis iconos de navegación de `jv-58` (`menu/inicio.webp`,
+  lecciones; las cuatro capitulares nuevas de `jv-61` (`capitulares/a.webp`,
+  `capitulares/l.webp`, `capitulares/p.webp` y `capitulares/d.webp`) se integran
+  igual en las lecciones V–VIII, y las cuatro portadas nuevas
+  (`academia-ataque-doble.webp`, `academia-clavadas-y-enfiladas.webp`,
+  `academia-estructura-de-peones.webp` y
+  `academia-defensa-y-contraataque.webp`) en el índice de Academia. Los seis iconos de navegación de `jv-58` (`menu/inicio.webp`,
   `menu/sonido-activo.webp`, `menu/sonido-silenciado.webp`,
   `menu/tema-claro.webp`, `menu/tema-oscuro.webp` y `menu/tema-automatico.webp`)
   también están disponibles e integrados en la barra de navegación principal, que
@@ -275,6 +293,9 @@ del dominio está en `src/interfaz/arte.ts` y `src/interfaz/arte.test.ts`.
 
 Se conservan las cuatro portadas existentes por su mayor resolución y
 coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4).
+La ampliación `jv-61` añade cuatro portadas nuevas servidas byte a byte desde
+`docs/jade-vi-academia-ampliacion-assets.zip`, con sus PNG originales de
+1136 × 1384 px conservados en `docs/art-originals/academia-ampliacion/`.
 
 | Fichero | Origen | Tratado | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
 |---|---|---|---:|---|---:|---:|---|
@@ -282,6 +303,10 @@ coherencia con la colección; `jade-vi-tratados-v2.zip` se descartó (sección 4
 | `academia-desarrollo-y-centro.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Planes y estrategia | 480 × 584 | WebP sin alfa | 67 026 | 65,5 | Disponible e integrado |
 | `academia-jaque-y-jaque-mate.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Táctica esencial | 480 × 584 | WebP sin alfa | 68 560 | 67,0 | Disponible e integrado |
 | `academia-promocion-y-finales.webp` | `docs/art-originals/source/academia-medallas-sheet.png` | Finales en 6×6 | 480 × 589 | WebP sin alfa | 66 234 | 64,7 | Disponible e integrado |
+| `academia-ataque-doble.webp` | `docs/jade-vi-academia-ampliacion-assets.zip` → `originales/academia-ataque-doble.png` (1136 × 1384) | El ataque doble | 480 × 584 | WebP sin alfa | 126 274 | 123,3 | Disponible e integrado |
+| `academia-clavadas-y-enfiladas.webp` | `docs/jade-vi-academia-ampliacion-assets.zip` → `originales/academia-clavadas-y-enfiladas.png` (1136 × 1384) | Clavadas y enfiladas | 480 × 584 | WebP sin alfa | 129 294 | 126,3 | Disponible e integrado |
+| `academia-estructura-de-peones.webp` | `docs/jade-vi-academia-ampliacion-assets.zip` → `originales/academia-estructura-de-peones.png` (1136 × 1384) | Estructura de peones | 480 × 584 | WebP sin alfa | 133 274 | 130,2 | Disponible e integrado |
+| `academia-defensa-y-contraataque.webp` | `docs/jade-vi-academia-ampliacion-assets.zip` → `originales/academia-defensa-y-contraataque.png` (1136 × 1384) | Defensa y contraataque | 480 × 584 | WebP sin alfa | 142 110 | 138,8 | Disponible e integrado |
 
 #### 2.6.1 Capitulares ilustradas de Academia (`jv-56`)
 
@@ -340,6 +365,33 @@ oscuro) y en el DOM y las pruebas de la Lección IV, sin captura individual
 guardada. La carga fuera de pantalla de las portadas del índice se corrigió en
 la misma revisión retirando `loading="lazy"` y `decoding="async"` y volviendo a
 renderizar la captura completa a 390 px con las cuatro portadas pintadas.
+
+#### 2.6.2 Capitulares ilustradas de Academia: ampliación (`jv-61`)
+
+Cuatro placas cuadradas de jade con marco dorado y letra oro (`A`, `L`, `P` y
+`D`) servidas byte a byte desde `docs/jade-vi-academia-ampliacion-assets.zip`
+como WebP de 256 × 256 px con alfa. Proceden de la hoja original
+`originales/capitulares-a-l-p-d.png` (1254 × 1254 px, PNG RGBA), conservada
+intacta con SHA-256 idéntico en
+`docs/art-originals/capitulares/capitulares-a-l-p-d.png`. Las placas visibles
+conservan un ancho normalizado de 232 px y márgenes transparentes medidos sobre
+el WebP servido; las alturas varían entre 228 y 230 px para no deformar las
+proporciones originales.
+
+| Fichero | Origen | Uso | Dimensiones | Formato | Peso (bytes) | Peso (KiB) | Estado |
+|---|---|---|---:|---|---:|---:|---|
+| `capitulares/a.webp` | `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (hoja `1254 × 1254` RGBA de `jade-vi-academia-ampliacion-assets.zip`) | Capitular de párrafos con inicial «A»: lección V («Atacar dos objetivos…»). Placa visible 232 × 228; márgenes L 12, T 14, R 12, B 14 px | 256 × 256 | WebP con alfa | 23 320 | 22,8 | Disponible e integrado |
+| `capitulares/l.webp` | `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (hoja `1254 × 1254` RGBA de `jade-vi-academia-ampliacion-assets.zip`) | Capitular de párrafos con inicial «L»: lección VI («La clavada limita…»). Placa visible 232 × 229; márgenes L 12, T 13, R 12, B 14 px | 256 × 256 | WebP con alfa | 22 316 | 21,8 | Disponible e integrado |
+| `capitulares/p.webp` | `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (hoja `1254 × 1254` RGBA de `jade-vi-academia-ampliacion-assets.zip`) | Capitular de párrafos con inicial «P»: lección VII («Proteger y coordinar…»). Placa visible 232 × 230; márgenes L 12, T 13, R 12, B 13 px | 256 × 256 | WebP con alfa | 22 906 | 22,4 | Disponible e integrado |
+| `capitulares/d.webp` | `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (hoja `1254 × 1254` RGBA de `jade-vi-academia-ampliacion-assets.zip`) | Capitular de párrafos con inicial «D»: lección VIII («Defender una posición…»). Placa visible 232 × 229; márgenes L 12, T 13, R 12, B 14 px | 256 × 256 | WebP con alfa | 22 610 | 22,1 | Disponible e integrado |
+
+Integración y accesibilidad: `src/interfaz/Academia.vue` amplía el mapa
+`CAPITULARES` con `a`, `l`, `p` y `d` y elige la imagen por la primera letra
+del primer párrafo de `explicacion` en minúscula; las lecciones V–VIII
+comienzan por «Atacar…», «La clavada…», «Proteger…» y «Defender…». Se mantiene
+el mismo tratamiento accesible que en 2.6.1: párrafo original completo en
+`<span class="sr-only">`, `<img>` con `alt=""`, texto visible sin la primera
+letra y ambos con `aria-hidden="true"`.
 
 ### 2.7 Emblema, pie y ornamentos
 
@@ -602,7 +654,10 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
   (1774 × 887, 3 199 936 bytes), más los originales de la portada v3
   `docs/art-originals/portada-v3-dia-original.png` y
   `docs/art-originals/portada-v3-noche-original.png` (1983 × 793, 3 250 013
-  y 2 898 273 bytes; ver «Original individual en `docs/`»).
+  y 2 898 273 bytes; ver «Original individual en `docs/`»), y los originales de
+  la ampliación de Academia `docs/art-originals/academia-ampliacion/academia-*.png`
+  y `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (ver sección 2.6,
+  2.6.2 y la tabla de originales individuales).
 - La tabla documenta los doce ZIP de las primeras entregas (ya retirados del
   directorio local tras su procesado), los paquetes recientes conservados
   localmente en `docs/` sin versionar y los PNG originales individuales. El
@@ -624,6 +679,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `jade-vi-duelo-texturas.zip` | 780 506 | Texturas de jade/marfil, paneles, barras, botones, bandejas y marco de referencia; `duelo/*.webp` seleccionados y `duelo/esquina-imperial.svg` propio; ver secciones 2.10 y 4 | Conservado; procesado parcialmente |
 | `jade-vi-iconos-v2.zip` (en `docs/`, no versionado) | 1 450 206 | Ocho WebP finales sin medallón circular servidos byte a byte en `portada/` (4) y `portada/botones/` (4), y ocho PNG originales de 400 × 400 px conservados en `docs/art-originals/portada-medallones/` y `docs/art-originals/portada-iconos-botones/`; ver secciones 2.11 y 2.12 | Procesado e integrado en `jv-57` |
 | `jade-vi-menu-iconos.zip` (en `docs/`, no versionado) | 1 105 468 | Seis WebP finales de 128 × 128 servidos byte a byte en `menu/`, seis PNG originales de 400 × 400 px conservados en `docs/art-originals/menu/` y `LEEME.txt` con las rutas a reutilizar; ver sección 2.13 | Procesado e integrado en `jv-58` |
+| `jade-vi-academia-ampliacion-assets.zip` (en `docs/`, no versionado) | 14 453 232 | Cuatro WebP finales de portada y cuatro de capitulares servidos byte a byte, cuatro PNG originales de portada de 1136 × 1384 px conservados en `docs/art-originals/academia-ampliacion/` y hoja `capitulares-a-l-p-d.png` de 1254 × 1254 px RGBA conservada en `docs/art-originals/capitulares/`; ver secciones 2.6, 2.6.2 y 3 | Procesado e integrado en `jv-61` |
 
 | Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
 |---|---:|---|---:|---|---|
@@ -654,6 +710,11 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `art-originals/menu/tema-claro.png` | 400 × 400 | PNG RGBA | 173 281 | Original `originales/tema-claro.png` de `jade-vi-menu-iconos.zip` (SHA-256 `7ff5e820…` idéntico al del ZIP); origen de `menu/tema-claro.webp` | Conservado; no se sirve |
 | `art-originals/menu/tema-oscuro.png` | 400 × 400 | PNG RGBA | 181 531 | Original `originales/tema-oscuro.png` de `jade-vi-menu-iconos.zip` (SHA-256 `4f2bdaa1…` idéntico al del ZIP); origen de `menu/tema-oscuro.webp` | Conservado; no se sirve |
 | `art-originals/menu/tema-automatico.png` | 400 × 400 | PNG RGBA | 177 099 | Original `originales/tema-automatico.png` de `jade-vi-menu-iconos.zip` (SHA-256 `8f307e83…` idéntico al del ZIP); origen de `menu/tema-automatico.webp` | Conservado; no se sirve |
+| `art-originals/academia-ampliacion/academia-ataque-doble.png` | 1136 × 1384 | PNG RGB | 2 852 248 | Original `originales/academia-ataque-doble.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `d465788e…` idéntico al del ZIP); origen de `academia-ataque-doble.webp` | Conservado; no se sirve |
+| `art-originals/academia-ampliacion/academia-clavadas-y-enfiladas.png` | 1136 × 1384 | PNG RGB | 2 839 433 | Original `originales/academia-clavadas-y-enfiladas.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `f7ecb941…` idéntico al del ZIP); origen de `academia-clavadas-y-enfiladas.webp` | Conservado; no se sirve |
+| `art-originals/academia-ampliacion/academia-estructura-de-peones.png` | 1136 × 1384 | PNG RGB | 2 931 289 | Original `originales/academia-estructura-de-peones.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `67b642ab…` idéntico al del ZIP); origen de `academia-estructura-de-peones.webp` | Conservado; no se sirve |
+| `art-originals/academia-ampliacion/academia-defensa-y-contraataque.png` | 1136 × 1384 | PNG RGB | 3 109 731 | Original `originales/academia-defensa-y-contraataque.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `4478a801…` idéntico al del ZIP); origen de `academia-defensa-y-contraataque.webp` | Conservado; no se sirve |
+| `art-originals/capitulares/capitulares-a-l-p-d.png` | 1254 × 1254 | PNG RGBA | 2 330 630 | Hoja original `originales/capitulares-a-l-p-d.png` de `jade-vi-academia-ampliacion-assets.zip` (SHA-256 `70e22604…` idéntico al del ZIP); origen de `capitulares/{a,l,p,d}.webp` | Conservado; no se sirve |
 
 Comprobación de duplicados: los seis PNG individuales de escenas son
 byte a byte idénticos a los PNG de sus ZIP (mismo SHA-256); el PNG de piezas
@@ -736,8 +797,12 @@ interfaz.
   390, 640, 760, 761, 768, 800, 840, 900, 960, 961, 980, 1024 y 1440 px en claro y
   oscuro sin desbordamiento horizontal, sin solapes, con las siete imágenes de la
   barra cargadas y sin errores de consola (`verificacion.md`, sección 36), con
-  aceptación visual del PO el 2026-12-27. La aceptación visual
-  corresponde al PO.
+  aceptación visual del PO el 2026-12-27. La ampliación de la Academia
+  (`jv-61`) se verificó con la puerta técnica y las pruebas del motor
+  registradas en `verificacion.md`, sección 39; el PO la revisó en su navegador
+  sobre el servidor local y dio su visto bueno el 2026-12-28 tras pedir que
+  Inicio mostrara las ocho portadas en dos filas de cuatro columnas sin leyenda
+  bajo cada imagen.
 - El paquete `docs/jade-vi-assets-web.zip` es el prototipo vectorial de la
   entrega anterior; sus SVG provisionales ya no se sirven.
 - El inventario cubre todo el arte servido por la interfaz; no se referencia

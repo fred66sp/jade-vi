@@ -107,17 +107,17 @@ function jugadaIncorrecta(leccion: Leccion): Movimiento {
 }
 
 describe("Academia de Estrategia", () => {
-  it("presenta el índice con cuatro libros, portadas, botones reales y sin paneles redundantes", () => {
+  it("presenta el índice con ocho libros, portadas, botones reales y sin paneles redundantes", () => {
     const app = montar();
     expect(app.get("h1").text()).toBe(t("academia.titulo"));
     expect(app.get(".cabecera-seccion-descripcion").text()).toBe(
-      "Cuatro tratados de estrategia con demostraciones y ejercicios interactivos",
+      "Ocho tratados de estrategia con demostraciones y ejercicios interactivos",
     );
     expect(app.get(".cabecera-seccion-medallon").attributes("src")).toBe(
       "/art/jade-vi/portada/botones/academia.webp",
     );
     const libros = app.findAll(".libro");
-    expect(libros).toHaveLength(4);
+    expect(libros).toHaveLength(8);
     expect(app.findAll(".libro-portada img").map((img) => img.attributes("src"))).toEqual(
       LECCIONES.map((leccion) => `/art/jade-vi/academia-${leccion.id}.webp`),
     );
@@ -211,7 +211,7 @@ describe("Academia de Estrategia", () => {
     expect(app.get("h1").text()).toBe(leccion.titulo);
 
     await app.get(".volver").trigger("click");
-    expect(app.findAll(".libro")).toHaveLength(4);
+    expect(app.findAll(".libro")).toHaveLength(8);
     expect(app.get("h1").text()).toBe(t("academia.titulo"));
   });
 
@@ -221,6 +221,10 @@ describe("Academia de Estrategia", () => {
       "/art/jade-vi/capitulares/e.webp",
       "/art/jade-vi/capitulares/u.webp",
       "/art/jade-vi/capitulares/c.webp",
+      "/art/jade-vi/capitulares/a.webp",
+      "/art/jade-vi/capitulares/l.webp",
+      "/art/jade-vi/capitulares/p.webp",
+      "/art/jade-vi/capitulares/d.webp",
     ];
     for (const [indice, leccion] of LECCIONES.entries()) {
       const app = montar();

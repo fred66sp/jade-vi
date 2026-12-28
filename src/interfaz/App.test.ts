@@ -369,29 +369,30 @@ describe("portada de Jade VI", () => {
     expect(expuesta(app).vista).toBe("configuracion");
   });
 
-  it("presenta la Biblioteca Imperial con los cuatro tratados y abre cada lección directamente", async () => {
+  it("presenta la Biblioteca Imperial con las ocho portadas sin leyenda y abre cada lección directamente", async () => {
     sembrarPreferencias();
     const app = montar();
     const seccion = app.get(".inicio-biblioteca");
     expect(seccion.get(".etiqueta").text()).toBe("Academia de Estrategia · La Biblioteca Imperial");
     expect(seccion.get("h2").text()).toBe("El conocimiento afina el cálculo.");
-    expect(seccion.get(".inicio-biblioteca-desc").text()).toContain(
-      "Descubre los fundamentos del ajedrez 6×6",
-    );
-    expect(seccion.findAll(".inicio-tratado")).toHaveLength(4);
+    expect(seccion.get(".inicio-biblioteca-desc").text()).toContain("Ocho tratados");
+    const tratados = seccion.findAll(".inicio-tratado");
+    expect(tratados).toHaveLength(8);
     expect(seccion.findAll(".inicio-tratado img").map((img) => img.attributes("src"))).toEqual([
       "/art/jade-vi/academia-tablero-y-piezas.webp",
       "/art/jade-vi/academia-desarrollo-y-centro.webp",
       "/art/jade-vi/academia-jaque-y-jaque-mate.webp",
       "/art/jade-vi/academia-promocion-y-finales.webp",
+      "/art/jade-vi/academia-ataque-doble.webp",
+      "/art/jade-vi/academia-clavadas-y-enfiladas.webp",
+      "/art/jade-vi/academia-estructura-de-peones.webp",
+      "/art/jade-vi/academia-defensa-y-contraataque.webp",
     ]);
-    expect(seccion.findAll(".inicio-tratado-titulo").map((item) => item.text())).toEqual([
-      "El tablero y las piezas",
-      "Desarrollo y centro",
-      "Jaque y jaque mate",
-      "Promoción y finales",
-    ]);
-    await enIndice(seccion.findAll(".inicio-tratado"), 2).trigger("click");
+    expect(seccion.find(".inicio-tratado-numero").exists()).toBe(false);
+    expect(seccion.find(".inicio-tratado-titulo").exists()).toBe(false);
+    expect(tratados.map((boton) => boton.text().trim())).toEqual(Array(8).fill(""));
+    expect(tratados[2]?.attributes("aria-label")).toBe("Abrir la lección III: Jaque y jaque mate");
+    await enIndice(tratados, 2).trigger("click");
     expect(expuesta(app).vista).toBe("academia");
     expect(app.get("#titulo-leccion").text()).toBe("Jaque y jaque mate");
     await irA(app, "Inicio");
@@ -1116,11 +1117,11 @@ describe("recuperación tras recargar", () => {
 });
 
 describe("integraciones de Academia y Progreso", () => {
-  it("la Academia muestra las cuatro lecciones y «Jugar una partida» abre la configuración", async () => {
+  it("la Academia muestra las ocho lecciones y «Jugar una partida» abre la configuración", async () => {
     sembrarPreferencias();
     const app = montar();
     await irA(app, "Academia");
-    expect(app.findAll(".libro")).toHaveLength(4);
+    expect(app.findAll(".libro")).toHaveLength(8);
     await app.findAll(".libro-accion")[0]?.trigger("click");
     expect(app.get("#titulo-leccion").text()).toBe("El tablero y las piezas");
     const practicar = app.findAll(".practicar .boton").find((b) => b.text().includes("Jugar una partida"));

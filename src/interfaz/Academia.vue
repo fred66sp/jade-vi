@@ -27,6 +27,10 @@ const CAPITULARES: Readonly<Record<string, string>> = {
   e: rutaPublica("/art/jade-vi/capitulares/e.webp"),
   u: rutaPublica("/art/jade-vi/capitulares/u.webp"),
   c: rutaPublica("/art/jade-vi/capitulares/c.webp"),
+  a: rutaPublica("/art/jade-vi/capitulares/a.webp"),
+  l: rutaPublica("/art/jade-vi/capitulares/l.webp"),
+  p: rutaPublica("/art/jade-vi/capitulares/p.webp"),
+  d: rutaPublica("/art/jade-vi/capitulares/d.webp"),
 };
 
 export default defineComponent({

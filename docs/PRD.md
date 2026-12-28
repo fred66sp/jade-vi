@@ -64,7 +64,7 @@ experiencia local, predecible y privada.
 - Cuatro modos de juego: clásica, rápida, mejor de tres y entrenamiento.
 - IA local de cinco niveles con comportamiento diferenciado y observable,
   ejecutada en Web Worker, sin LLM ni servicios externos.
-- Academia con cuatro lecciones tácticas guiadas y ejercicios interactivos.
+- Academia con ocho lecciones tácticas guiadas y ejercicios interactivos.
 - Progresión derivada solo de partidas reales: historial, estadísticas y ocho
   logros objetivos.
 - Privacidad por diseño: sin cuentas, sin red, sin cookies, sin telemetría y
@@ -87,7 +87,7 @@ experiencia local, predecible y privada.
 - IA local de cinco niveles con garantías de legalidad, promoción autorizada,
   presupuesto de tiempo y nodos, cancelación y determinismo con azar inyectado.
 - Personajes y rivales con arte local; la personalidad es solo estética.
-- Academia con cuatro lecciones tácticas y ejercicios interactivos sin progreso
+- Academia con ocho lecciones tácticas y ejercicios interactivos sin progreso
   académico persistido.
 - Historial de partidas terminadas, estadísticas globales y por variante,
   logros objetivos y vitrina de condecoraciones.
@@ -425,15 +425,18 @@ PO quedan pendientes. La dirección visual y los criterios de interfaz están en
 
 ### 7.8 Academia
 
-Cuatro lecciones tácticas de ajedrez 6×6 con demostración guiada y ejercicio
+Ocho lecciones tácticas de ajedrez 6×6 con demostración guiada y ejercicio
 interactivo. Los contenidos y la lógica de validación de `jv-8` cubren el
 tablero y las piezas, el desarrollo y el centro, el jaque y el jaque mate, y la
 promoción y los finales, con posiciones y soluciones validadas contra el motor;
-la presentación visual está implementada en `src/interfaz/Academia.vue` (`jv-9`)
+la ampliación `jv-61` añade el ataque doble, las clavadas y enfiladas, la
+estructura de peones y la defensa y el contraataque, también verificados con el
+motor; la presentación visual está implementada en `src/interfaz/Academia.vue` (`jv-9`)
 y refinada en `jv-56` (índice simplificado, cabecera interior compacta, lectura
 en dos columnas con capitulares ilustradas E, U y C, taller en jade y dorado y
 mensajes semánticos diferenciados, además de corrección de imprecisiones de los
-textos didácticos verificada con el motor). El estado de demostración y ejercicio
+textos didácticos verificada con el motor), y ampliada en `jv-61` a ocho
+tratados con capitulares A, L, P y D. El estado de demostración y ejercicio
 vive solo en memoria local, sin persistir progreso académico. Se ejecutó una
 sesión compacta en Chromium headless en claro y oscuro y de 1440 a 320 px
 ([`verificacion.md`](verificacion.md), sección 34), y el PO revisó y aceptó
@@ -472,8 +475,9 @@ La portada (`jv-19`, refinada en `jv-26` y `jv-27`) presenta esta estructura:
    personalidades humanas y los cinco adversarios, selección visible y acciones
    que abren Configuración reutilizando el estado existente.
 7. «Biblioteca Imperial»: bloque editorial con la escena de biblioteca del tema,
-   las cuatro portadas y títulos reales de la Academia y acceso directo a cada
-   lección, además del botón «Entrar en la Academia».
+   las ocho portadas de la Academia en dos filas de cuatro columnas, sin leyenda
+   bajo cada imagen, y acceso directo a cada lección, además del botón «Entrar
+   en la Academia».
 8. La Vitrina de Honores en jade oscuro con marco dorado, ocho condecoraciones
    reales, titular y contador reforzados, y botón «Consultar mi progreso».
 9. Pie ilustrado con dos recursos independientes, fundido sobre las
@@ -518,7 +522,7 @@ la columna de estado, sin referencias a capas retiradas.
 | RF-09 | Ayudas de dominio: sugerencia determinista, aviso de jaque/amenaza o captura inmediata y contabilización. | Implementado en `jv-8` en dominio (sugerencia, aviso y contadores); integración en la interfaz en `jv-9` (sugerencia por el gestor de la IA, aviso y contadores); la sesión real de Chromium headless cubrió la sugerencia por worker; queda por completar la verificación en navegador | Sección 5 de este PRD, [`dominio.md`](domain.md), [`ia.md`](ia.md) |
 | RF-10 | IA local de cinco niveles en Web Worker con garantías de legalidad, promoción, presupuesto, cancelación y determinismo. | Implementado en `jv-7` (núcleo en `src/ia/`, worker y gestor en `src/interfaz/`; pruebas en Node); worker y gestor integrados en `App.vue` en `jv-9` con fuente `Worker` real y respaldo asíncrono sin `Worker`; jugada y sugerencia verificadas con Worker real en Chromium headless; quedan por verificar otros flujos, navegadores y la aceptación del PO | [`ia.md`](ia.md), [`verificacion.md`](verificacion.md), [`rules-and-variants.md`](rules-and-variants.md), CA-20 |
 | RF-11 | Cinco personalidades y cinco rivales con arte local; personalidad solo estética. | Implementado en `jv-9`: personalidades y rivales en la interfaz con arte recortado en `public/art/jade-vi/`; personalidad solo estética; recorte realizado en `jv-5`; quedan por completar la verificación visual y la aceptación del PO | [`DESIGN.md`](DESIGN.md), [`art-inventory.md`](art-inventory.md) |
-| RF-12 | Academia de cuatro lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual en `src/interfaz/Academia.vue` (`jv-9`, refinada en `jv-56` con corrección didáctica y capitulares); verificación en sesión compacta de Chromium headless y revisión visual del PO registradas en la sección 34 de `verificacion.md` | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
+| RF-12 | Academia de ocho lecciones con demostración y ejercicio sin progreso persistido. | Implementado en `jv-8` (contenidos y lógica validados por el motor, sin persistencia); presentación visual en `src/interfaz/Academia.vue` (`jv-9`, refinada en `jv-56` con corrección didáctica y capitulares); ampliada a ocho lecciones en `jv-61`; verificación en sesión compacta de Chromium headless y revisión visual del PO registradas en la sección 34 de `verificacion.md` | [`DESIGN.md`](DESIGN.md), [`dominio.md`](domain.md), sección 7.8 |
 | RF-13 | Historial de partidas terminadas, estadísticas globales y por variante, filtros y paginación. | Implementado en `jv-8` (historial idempotente, estadísticas globales y por variante/nivel/modo, filtros y paginación); visualización en `VistaProgreso.vue` en `jv-9`; queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |
 | RF-14 | Ocho logros objetivos evaluados desde historial real, persistidos una vez y con variante cuando corresponda. | Implementado en `jv-8` (ocho logros existentes sin ampliar, persistidos y con estado conseguido/no conseguido); vitrina y detalle en `jv-9` (`VitrinaLogros.vue`, `MedallaLogro.vue`); queda por completar la verificación visual en navegador | Sección 7.2, [`dominio.md`](domain.md) |
 | RF-15 | Persistencia local versionada con claves `jade-vi.`, validación por forma y descarte aislado. | Implementado en `jv-8`; sin migración de claves `connect4.*` | [`rules-and-variants.md`](rules-and-variants.md), [`dominio.md`](domain.md), CA-19 |
@@ -557,7 +561,7 @@ la columna de estado, sin referencias a capas retiradas.
 | AC-04 | Los cuatro modos de juego, las ayudas y el deshacer de entrenamiento se comportan según la sección 5. | Lógica de dominio con pruebas en `jv-8` e integración en la interfaz en `jv-9` (`App.vue`, `PreparacionPartida.vue`); pruebas unitarias en verde; la sesión real de Chromium headless cubrió una partida y una sugerencia; queda por completar la verificación en navegador. |
 | AC-05 | La IA de cinco niveles cumple legalidad, promoción autorizada, respeto de terminales y variante, presupuestos, cancelación con descarte y determinismo con semilla. | Implementado en `jv-7` en Node con CA-20 satisfecho; worker y gestor integrados en `App.vue` en `jv-9`; la sesión real de Chromium headless verificó jugada y sugerencia con Worker real; quedan por verificar otros flujos, navegadores y la aceptación del PO. Pruebas de IA y registro en [`verificacion.md`](verificacion.md). |
 | AC-06 | La persistencia versionada conserva o reconstruye de forma determinista el estado reglamentario, usa claves `jade-vi.` y descarta registros corruptos o incompatibles de forma aislada. | Implementado en `jv-8`; pruebas de ida y vuelta, reconstrucción y datos inválidos (CA-19) en verde; consumo desde la interfaz en `jv-9`; la sesión real de Chromium headless recuperó la partida tras recargar; queda por verificar la persistencia real persistente y los registros corruptos en navegador. |
-| AC-07 | La Academia imparte cuatro lecciones con demostración y ejercicio, sin persistir progreso académico. | Contenidos y lógica con pruebas en `jv-8`; presentación y estado en memoria en `src/interfaz/Academia.vue` en `jv-9`; queda por completar la verificación visual en navegador. |
+| AC-07 | La Academia imparte ocho lecciones con demostración y ejercicio, sin persistir progreso académico. | Contenidos y lógica con pruebas en `jv-8` y ampliación a ocho lecciones en `jv-61`; presentación y estado en memoria en `src/interfaz/Academia.vue` en `jv-9`; queda por completar la verificación visual en navegador. |
 | AC-08 | El historial, las estadísticas globales y por variante y los ocho logros se derivan solo de partidas reales y no inventan ceros ni datos. | Implementado y probado en `jv-8`; visualización en `VistaProgreso.vue` y `VitrinaLogros.vue` en `jv-9`; queda por completar la verificación visual en navegador. |
 | AC-09 | La interfaz cumple los objetivos de accesibilidad de la sección 7.4 y la dirección visual de [`DESIGN.md`](DESIGN.md). | Implementado en `jv-9` (tablero por teclado, diálogos modales, `aria-live`, foco visible y `prefers-reduced-motion`); contraste calculado sobre tokens y medido sobre el render final en `jv-23` en [`verificacion.md`](verificacion.md); las sesiones reales de Chromium headless verificaron teclado básico del tablero, responsive en 1440/1024/768/390/320 px, movimiento reducido y ausencia de desbordamiento; quedan por verificar el lector de pantalla, el táctil real, otros navegadores y la aceptación visual del PO. |
 | AC-10 | La PWA funciona offline cache-first con recursos locales y sin peticiones externas en ejecución. | Implementado en `jv-9` con manifest, service worker `jade-vi-v1` y recursos locales; pruebas unitarias en verde; la sesión real de Chromium headless verificó service worker activo, 22 peticiones locales sin externas y recarga offline con título, h1 y 36 botones desde caché; quedan por verificar otros flujos y navegadores. |

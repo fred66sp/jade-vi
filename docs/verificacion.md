@@ -2998,3 +2998,66 @@ la publicación en destino.
   con movimiento reducido. La medición automatizada de estilos calculados, consola y overflow en
   1440, 1024, 768, 390 y 320 px **no fue ejecutada por el agente**; la evidencia objetiva de esta
   entrega se limita a la puerta técnica y las pruebas citadas, más la revisión del PO.
+
+## 39. Ampliación de la Academia de Estrategia (`jv-61`)
+
+### Alcance entregado (2026-12-28)
+
+- Cuatro lecciones nuevas en `src/academia/contenidos.ts` (`ataque-doble`,
+  `clavadas-y-enfiladas`, `estructura-de-peones` y `defensa-y-contraataque`,
+  numeradas V–VIII) con explicación, principio, demostración de tres pasos,
+  ejercicio y conclusión; `LECCIONES` queda con las ocho lecciones en orden
+  I–VIII. Las posiciones y soluciones se validan contra el motor sin duplicar
+  reglas.
+- Recursos servidos byte a byte desde `docs/jade-vi-academia-ampliacion-assets.zip`
+  en `public/art/jade-vi/`: cuatro portadas WebP de 480 × 584 px y cuatro
+  capitulares WebP con alfa de 256 × 256 px (`capitulares/{a,l,p,d}.webp`).
+  Los cuatro PNG originales de portada (1136 × 1384 RGB) se conservan con
+  SHA-256 idéntico en `docs/art-originals/academia-ampliacion/` y la hoja
+  original de capitulares (1254 × 1254 RGBA) en
+  `docs/art-originals/capitulares/capitulares-a-l-p-d.png`, fuera de `public/`.
+- Interfaz: `CAPITULARES` de `Academia.vue` amplía las claves `a`, `l`, `p` y
+  `d`; `academia.subtitulo` e `inicio.academiaDesc` pasan a «Ocho tratados…»;
+  `leccionesAcademia` de `App.vue` expone los ocho tratados y la rejilla de
+  Inicio los presenta en dos filas de cuatro columnas mostrando solo las
+  portadas, sin leyenda de número ni título, conservando el `aria-label` del
+  botón; `public/sw.js` precarga los ocho recursos nuevos y eleva `CACHE` a
+  `jade-vi-v15`.
+- Documentación actualizada: `docs/PRD.md`, `docs/DESIGN.md` (§5.4, §5.6,
+  §5.7, §5.8 y §7.9) y `docs/art-inventory.md` (§1, §2.6, §2.6.2, §3 y §5).
+- Pruebas actualizadas y ampliadas: `src/academia/academia.test.ts` (ocho
+  lecciones y pruebas específicas V–VIII), `src/interfaz/Academia.test.ts`
+  (8 libros, 8 portadas, subtítulo y capitulares e/e/u/c/a/l/p/d),
+  `src/interfaz/App.test.ts` (selección de Inicio y 8 libros en Academia) y
+  `src/pwa.test.ts` (`jade-vi-v15`, cuatro portadas y cuatro capitulares).
+
+### Puerta técnica (ejecutada en esta entrega)
+
+- `npm test`: 28 archivos y **390 pruebas** en verde.
+- `npm run typecheck`: código 0 (`vue-tsc --noEmit`).
+- `npx biome lint .`: 0 errores y 34 avisos preexistentes de CSS
+  (`noDescendingSpecificity` en `src/interfaz/tema.css` y `src/interfaz/App.vue`,
+  sin cambios en esas reglas) más el aviso informativo preexistente de `$schema`
+  2.6.10 frente a CLI 2.6.11.
+- `npx biome format .`: conforme, sin cambios pendientes.
+- `npm run build`: código 0 (`vue-tsc --noEmit && vite build`).
+- Integridad de recursos: `cmp` byte a byte de los ocho WebP copiados contra el
+  ZIP extraído (8/8 idénticos) y `sha256sum` de los cinco originales igual al
+  del ZIP.
+- Sin cambios en `src/motor/`, `src/ia/`, `src/dominio/`,
+  `src/persistencia/`, `src/progresion/`, `package.json`,
+  `package-lock.json` ni `biome.json`.
+
+### Verificación visual y aceptación
+
+- El agente no ejecutó sesión de navegador ni capturas: el PO revisó la
+  aplicación en su navegador sobre el servidor local y dio su visto bueno el
+  2026-12-28. Tras su revisión pidió mostrar en Inicio las ocho portadas en dos
+  filas de cuatro columnas y sin leyenda bajo cada imagen; el ajuste se
+  implementó (rejilla `.inicio-tratados` de 4 columnas, botones solo con la
+  portada y su `aria-label` accesible), con la prueba de `App.test.ts`
+  actualizada, y el PO confirmó: «ahora sí está bien, tienes mi visto bueno».
+- Queda sin medición automatizada por el agente el render en claro y oscuro y
+  los breakpoints de tableta y móvil; las pruebas en jsdom cubren la estructura
+  DOM, las imágenes referenciadas, las capitulares por letra inicial y la
+  navegación.

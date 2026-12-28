@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 import {
   aplicarMovimiento,
   casillaDeIndice,
+  casillasAtacadas,
   type EstadoPartida,
+  estaEnJaque,
   indiceDeCasilla,
   type Movimiento,
   movimientosLegales,
@@ -55,10 +57,20 @@ function etiqueta(movimiento: Movimiento): string {
 const ILEGAL: Movimiento = { desde: 0, hasta: 0, promocion: null };
 
 describe("Academia: lecciones y contenidos", () => {
-  it("hay cuatro lecciones con ids únicos y cubren las tres variantes", () => {
-    expect(LECCIONES).toHaveLength(4);
+  it("hay ocho lecciones con ids y números únicos y cubren las tres variantes", () => {
+    expect(LECCIONES).toHaveLength(8);
     const ids = LECCIONES.map((leccion) => leccion.id);
-    expect(new Set(ids).size).toBe(4);
+    expect(new Set(ids).size).toBe(8);
+    expect(LECCIONES.map((leccion) => leccion.numero)).toEqual([
+      "I",
+      "II",
+      "III",
+      "IV",
+      "V",
+      "VI",
+      "VII",
+      "VIII",
+    ]);
     const variantes = new Set<VarianteId>(LECCIONES.map((leccion) => leccion.demostracion.variante));
     expect([...variantes].sort()).toEqual(["caballeria", "imperial", "los-alamos"]);
     for (const leccion of LECCIONES) {
@@ -309,5 +321,159 @@ describe("Academia: lecciones y contenidos", () => {
       );
       expect(recaptura, etiqueta(salto)).toBe(etiqueta(salto) !== "c4-b6");
     }
+  });
+
+  it("en la Lección V la horquilla b2-c4 da jaque y ataca la torre de d6, y el ejercicio solo admite c3-e4", () => {
+    const leccion = leccionPorId("ataque-doble");
+    const ejercicio = estadoDeLeccion("ataque-doble");
+    expect(solucionesValidas(ejercicio, leccion.ejercicio.paso.criterio).map(etiqueta)).toEqual(["c3-e4"]);
+
+    const inicial = estadoDemostracion(leccion.demostracion);
+    expect(inicial).not.toBeNull();
+    if (inicial === null) return;
+    const paso1 = aplicarMovimiento(inicial, movimientoDe("b2", "c4"));
+    expect(paso1.ok).toBe(true);
+    if (!paso1.ok) return;
+    expect(estaEnJaque(paso1.estado)).toBe(true);
+    const d6 = indiceDeCasilla("d6");
+    expect(d6).not.toBeNull();
+    if (d6 === null) return;
+    expect(casillasAtacadas(paso1.estado.tablero, "blancas")).toContain(d6);
+    expect(paso1.estado.tablero[d6]).toEqual({ tipo: "R", bando: "negras" });
+
+    const paso2 = aplicarMovimiento(paso1.estado, movimientoDe("e5", "f5"));
+    expect(paso2.ok).toBe(true);
+    if (!paso2.ok) return;
+    const paso3 = aplicarMovimiento(paso2.estado, movimientoDe("c4", "d6"));
+    expect(paso3.ok).toBe(true);
+    if (!paso3.ok) return;
+    expect(paso3.estado.tablero[d6]).toEqual({ tipo: "N", bando: "blancas" });
+  });
+
+  it("en la Lección VI la clavada inmoviliza al caballo de c3 y a3-a5 gana la torre enfilada", () => {
+    const leccion = leccionPorId("clavadas-y-enfiladas");
+    const ejercicio = estadoDeLeccion("clavadas-y-enfiladas");
+    expect(solucionesValidas(ejercicio, leccion.ejercicio.paso.criterio).map(etiqueta)).toEqual(["a3-a5"]);
+    const a3a5 = aplicarMovimiento(ejercicio, movimientoDe("a3", "a5"));
+    expect(a3a5.ok).toBe(true);
+    if (!a3a5.ok) return;
+    expect(estaEnJaque(a3a5.estado)).toBe(true);
+    const respuestas = movimientosLegales(a3a5.estado);
+    expect(respuestas.length).toBeGreaterThan(0);
+    const e5 = indiceDeCasilla("e5");
+    expect(e5).not.toBeNull();
+    for (const respuesta of respuestas) expect(respuesta.desde).toBe(e5);
+    const respuestaRey = aplicarMovimiento(a3a5.estado, movimientoDe("e5", "d6"));
+    expect(respuestaRey.ok).toBe(true);
+    if (!respuestaRey.ok) return;
+    const f5 = indiceDeCasilla("f5");
+    expect(f5).not.toBeNull();
+    if (f5 === null) return;
+    expect(respuestaRey.estado.tablero[f5]).toEqual({ tipo: "R", bando: "negras" });
+    expect(movimientosLegales(respuestaRey.estado).map(etiqueta)).toContain("a5-f5");
+
+    const inicial = estadoDemostracion(leccion.demostracion);
+    expect(inicial).not.toBeNull();
+    if (inicial === null) return;
+    const paso1 = aplicarMovimiento(inicial, movimientoDe("c1", "b2"));
+    expect(paso1.ok).toBe(true);
+    if (!paso1.ok) return;
+    const legales = movimientosLegales(paso1.estado);
+    expect(legales.length).toBeGreaterThan(0);
+    for (const movimiento of legales) expect(movimiento.desde).toBe(e5);
+  });
+
+  it("en la Lección VII c3-d4 crea un peón pasado y las dos capturas del ejercicio lo logran", () => {
+    function esPeonPasado(estado: EstadoPartida, indice: number): boolean {
+      const pieza = estado.tablero[indice];
+      if (!pieza || pieza.tipo !== "P") return false;
+      const fila = Math.floor(indice / 6);
+      const columna = indice % 6;
+      const bandoRival = pieza.bando === "blancas" ? "negras" : "blancas";
+      for (let casilla = 0; casilla < 36; casilla += 1) {
+        const otra = estado.tablero[casilla];
+        if (!otra || otra.tipo !== "P" || otra.bando !== bandoRival) continue;
+        const otraFila = Math.floor(casilla / 6);
+        const otraColumna = casilla % 6;
+        const delante = bandoRival === "negras" ? otraFila > fila : otraFila < fila;
+        if (delante && Math.abs(otraColumna - columna) <= 1) return false;
+      }
+      return true;
+    }
+
+    const leccion = leccionPorId("estructura-de-peones");
+    const inicial = estadoDemostracion(leccion.demostracion);
+    expect(inicial).not.toBeNull();
+    if (inicial === null) return;
+    const paso1 = aplicarMovimiento(inicial, movimientoDe("c3", "d4"));
+    expect(paso1.ok).toBe(true);
+    if (!paso1.ok) return;
+    const d4 = indiceDeCasilla("d4");
+    expect(d4).not.toBeNull();
+    if (d4 === null) return;
+    expect(paso1.estado.tablero[d4]).toEqual({ tipo: "P", bando: "blancas" });
+    expect(esPeonPasado(paso1.estado, d4)).toBe(true);
+
+    const ejercicio = estadoDeLeccion("estructura-de-peones");
+    expect(solucionesValidas(ejercicio, leccion.ejercicio.paso.criterio).map(etiqueta)).toEqual([
+      "d4-c5",
+      "d4-e5",
+    ]);
+    for (const captura of [
+      { desde: "d4", hasta: "c5" },
+      { desde: "d4", hasta: "e5" },
+    ]) {
+      const resultado = aplicarMovimiento(ejercicio, movimientoDe(captura.desde, captura.hasta));
+      expect(resultado.ok, `${captura.desde}-${captura.hasta}`).toBe(true);
+      if (!resultado.ok) continue;
+      const destino = indiceDeCasilla(captura.hasta);
+      expect(destino).not.toBeNull();
+      if (destino === null) continue;
+      expect(resultado.estado.tablero[destino]).toEqual({ tipo: "P", bando: "blancas" });
+      expect(esPeonPasado(resultado.estado, destino), captura.hasta).toBe(true);
+    }
+  });
+
+  it("en la Lección VIII se responde al jaque con d3-c2 y la captura da jaque y elimina al caballo", () => {
+    const leccion = leccionPorId("defensa-y-contraataque");
+    const ejercicio = estadoDeLeccion("defensa-y-contraataque");
+    expect(estaEnJaque(ejercicio)).toBe(true);
+    expect(solucionesValidas(ejercicio, leccion.ejercicio.paso.criterio).map(etiqueta)).toEqual(["d3-c2"]);
+    const a1b1 = movimientoDe("a1", "b1");
+    expect(movimientosLegales(ejercicio).map(etiqueta)).toContain("a1-b1");
+    expect(esSolucionValida(ejercicio, leccion.ejercicio.paso.criterio, a1b1)).toBe(false);
+    expect(esJugadaCorrecta(leccion.ejercicio, a1b1)).toBe(false);
+
+    const respuesta = aplicarMovimiento(ejercicio, movimientoDe("d3", "c2"));
+    expect(respuesta.ok).toBe(true);
+    if (!respuesta.ok) return;
+    expect(estaEnJaque(respuesta.estado)).toBe(true);
+    const c2 = indiceDeCasilla("c2");
+    expect(c2).not.toBeNull();
+    if (c2 === null) return;
+    expect(respuesta.estado.tablero[c2]).toEqual({ tipo: "Q", bando: "blancas" });
+
+    const inicial = estadoDemostracion(leccion.demostracion);
+    expect(inicial).not.toBeNull();
+    if (inicial === null) return;
+    const paso1 = aplicarMovimiento(inicial, movimientoDe("d2", "c3"));
+    expect(paso1.ok).toBe(true);
+    if (!paso1.ok) return;
+    expect(estaEnJaque(paso1.estado)).toBe(true);
+    const b4 = indiceDeCasilla("b4");
+    expect(b4).not.toBeNull();
+    if (b4 === null) return;
+    expect(casillasAtacadas(paso1.estado.tablero, "blancas")).toContain(b4);
+    let estado = paso1.estado;
+    for (const jugadaDemo of [
+      { desde: "f6", hasta: "e6" },
+      { desde: "c3", hasta: "b4" },
+    ]) {
+      const resultado = aplicarMovimiento(estado, movimientoDe(jugadaDemo.desde, jugadaDemo.hasta));
+      expect(resultado.ok, `${jugadaDemo.desde}-${jugadaDemo.hasta}`).toBe(true);
+      if (!resultado.ok) return;
+      estado = resultado.estado;
+    }
+    expect(estado.tablero[b4]).toEqual({ tipo: "Q", bando: "blancas" });
   });
 });
