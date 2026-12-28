@@ -658,10 +658,8 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
   la ampliación de Academia `docs/art-originals/academia-ampliacion/academia-*.png`
   y `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (ver sección 2.6,
   2.6.2 y la tabla de originales individuales).
-- La tabla documenta los doce ZIP de las primeras entregas (ya retirados del
-  directorio local tras su procesado), los paquetes recientes conservados
-  localmente en `docs/` sin versionar y los PNG originales individuales. El
-  destino de cada paquete es el siguiente:
+- La tabla documenta los paquetes entregados como fuentes históricas y los
+  PNG originales individuales. El destino de cada paquete es el siguiente:
 
 | Original en `docs/` | Peso (bytes) | Contenido y destino | Estado |
 |---|---:|---|---|
@@ -680,7 +678,7 @@ Las hojas fuente y los paquetes entregados por el PO no se sirven desde
 | `jade-vi-iconos-v2.zip` (en `docs/`, no versionado) | 1 450 206 | Ocho WebP finales sin medallón circular servidos byte a byte en `portada/` (4) y `portada/botones/` (4), y ocho PNG originales de 400 × 400 px conservados en `docs/art-originals/portada-medallones/` y `docs/art-originals/portada-iconos-botones/`; ver secciones 2.11 y 2.12 | Procesado e integrado en `jv-57` |
 | `jade-vi-menu-iconos.zip` (en `docs/`, no versionado) | 1 105 468 | Seis WebP finales de 128 × 128 servidos byte a byte en `menu/`, seis PNG originales de 400 × 400 px conservados en `docs/art-originals/menu/` y `LEEME.txt` con las rutas a reutilizar; ver sección 2.13 | Procesado e integrado en `jv-58` |
 | `jade-vi-academia-ampliacion-assets.zip` (en `docs/`, no versionado) | 14 453 232 | Cuatro WebP finales de portada y cuatro de capitulares servidos byte a byte, cuatro PNG originales de portada de 1136 × 1384 px conservados en `docs/art-originals/academia-ampliacion/` y hoja `capitulares-a-l-p-d.png` de 1254 × 1254 px RGBA conservada en `docs/art-originals/capitulares/`; ver secciones 2.6, 2.6.2 y 3 | Procesado e integrado en `jv-61` |
-| `jade-vi-escenas-dia-noche.zip` (en `docs/`, no versionado) | 3 606 875 | Cuatro parejas de escenas WebP; las diurnas sustituyen a las anteriores sin recodificar y las nocturnas coinciden con las ya servidas | Integrado en `jv-62` |
+| `jade-vi-escenas-dia-noche.zip` (fuente histórica) | 3 606 875 | Cuatro parejas de escenas WebP; las diurnas sustituyen a las anteriores sin recodificar y las nocturnas coinciden con las ya servidas | Integrado en `jv-62` |
 
 | Original individual en `docs/` | Dimensiones | Formato | Peso (bytes) | Comprobación | Estado |
 |---|---:|---|---:|---|---|
