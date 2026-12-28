@@ -552,6 +552,16 @@ describe("presupuestos, cancelación, determinismo e inmutabilidad", () => {
     comprobarJugadaLegal(estado, primera.movimiento);
   });
 
+  it("usa azar determinista y reloj constante cuando no se inyectan", () => {
+    const estado = crearEstadoInicial("imperial");
+    const opciones = { presupuestoNodos: 100, presupuestoMs: Number.POSITIVE_INFINITY };
+    const primera = buscarMovimiento(estado, "principiante", opciones);
+    const segunda = buscarMovimiento(estado, "principiante", opciones);
+    expect(segunda).toEqual(primera);
+    expect(primera.tiempoMs).toBe(0);
+    comprobarJugadaLegal(estado, primera.movimiento);
+  });
+
   it("no muta el estado recibido en ningún nivel", () => {
     const estado = medioJuego("imperial", 1, 20);
     for (const nivel of NIVELES_IA) {

@@ -71,7 +71,7 @@ otro.
 | G2 | Elige una promoción autorizada por la variante y juega el jaque mate inmediato cuando corresponde. | La promoción se toma de las jugadas legales del motor; si existe un jaque mate inmediato, la decisión táctica previa lo devuelve salvo error explícito configurado en el nivel. |
 | G3 | Respeta el presupuesto de nodos y de tiempo. | La búsqueda comprueba nodos y cancelación en cada nodo y el reloj cada 512 nodos; al agotarse antes de completar la primera iteración devuelve una jugada legal de respaldo, salvo cancelación o estado terminal. |
 | G4 | Cancela pronto y descarta respuestas obsoletas. | La cancelación se comprueba en cada nodo; el gestor termina la fuente y descarta respuestas tardías por identificador y por identidad de fuente; la cancelación devuelve `movimiento: null` y motivo `cancelada`. |
-| G5 | Es determinista con el azar inyectado. | La aleatoriedad entra por una fuente inyectable (`azar` o `azarConSemilla`, mulberry32); el worker inyecta siempre `azarConSemilla(semilla)` y, sin inyección, el núcleo usa `Math.random` por defecto. Con semilla y presupuesto de nodos sin límite temporal la búsqueda es reproducible; el desempate entre jugadas de igual valor es determinista. |
+| G5 | Es determinista con el azar inyectado. | La aleatoriedad entra por una fuente inyectable (`azar` o `azarConSemilla`, mulberry32); el worker inyecta siempre `azarConSemilla(semilla)` y, sin inyección, el núcleo usa un azar determinista (`azarConSemilla(0)` nuevo por búsqueda). Con semilla y presupuesto de nodos sin límite temporal la búsqueda es reproducible; el desempate entre jugadas de igual valor es determinista. |
 
 Con límite temporal real, los nodos y la profundidad completada pueden variar
 según la máquina y la carga.
@@ -100,8 +100,10 @@ La implementación de `src/ia/` sigue este diseño:
   `cancelada`.
 - **Presupuestos configurables**: perfiles de `niveles.ts` y sobrescrituras de
   nodos y tiempo en `OpcionesBusqueda`. El reloj y el azar son inyectables
-  (`ahora`, `azar`); por defecto se usan `Date.now` y `Math.random`, y el worker
-  inyecta `azarConSemilla(semilla)`.
+  (`ahora`, `azar`); por defecto el azar es determinista (`azarConSemilla(0)` nuevo
+  por búsqueda) y el reloj es constante a 0, de modo que `presupuestoMs` solo actúa
+  con un reloj inyectado. El worker y el respaldo de la interfaz inyectan
+  `azarConSemilla(semilla)` y `Date.now`.
 
 ### 4.1 Evaluación
 

@@ -176,6 +176,7 @@ function crearFuenteNavegador(): FuenteIa | null {
           if (estado === null) throw new Error("Estado inválido");
           const resultado = buscarMovimiento(estado, peticion.nivel, {
             azar: azarConSemilla(peticion.semilla),
+            ahora: Date.now,
             ...(peticion.presupuestoNodos !== undefined
               ? { presupuestoNodos: peticion.presupuestoNodos }
               : {}),

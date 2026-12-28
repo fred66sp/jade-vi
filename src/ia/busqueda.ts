@@ -31,6 +31,7 @@ import {
   type Pieza,
   type Terminacion,
 } from "../motor/index.ts";
+import { azarConSemilla } from "./azar.ts";
 import { evaluar, VALOR_PIEZA } from "./evaluacion.ts";
 import { type NivelIa, type PerfilNivel, perfilDe } from "./niveles.ts";
 
@@ -41,9 +42,9 @@ export interface SenalCancelacion {
 
 export interface OpcionesBusqueda {
   readonly senal?: SenalCancelacion;
-  /** Fuente de azar inyectable (pruebas); por defecto `Math.random`. */
+  /** Fuente de azar inyectable; por defecto `azarConSemilla(0)`, nuevo por búsqueda. */
   readonly azar?: () => number;
-  /** Reloj inyectable (pruebas); por defecto `Date.now`. */
+  /** Reloj inyectable; por defecto constante a 0, sin límite temporal efectivo. */
   readonly ahora?: () => number;
   /** Sobrescribe el presupuesto de nodos del perfil. */
   readonly presupuestoNodos?: number;
@@ -308,8 +309,8 @@ export function buscarMovimiento(
   if (legales.length === 0) return resultadoVacio("sin_jugadas");
   if (opciones.senal?.cancelado === true) return resultadoVacio("cancelada");
 
-  const azar = opciones.azar ?? Math.random;
-  const ahora = opciones.ahora ?? Date.now;
+  const azar = opciones.azar ?? azarConSemilla(0);
+  const ahora = opciones.ahora ?? (() => 0);
   const inicio = ahora();
   const ctx: Contexto = {
     nodos: 0,

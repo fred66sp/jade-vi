@@ -44,6 +44,7 @@ function ejecutarBusqueda(
 ): ResultadoBusqueda {
   const opciones: OpcionesBusqueda = {
     azar: azarConSemilla(semilla),
+    ahora: Date.now,
     ...(presupuestoNodos !== undefined ? { presupuestoNodos } : {}),
     ...(presupuestoMs !== undefined ? { presupuestoMs } : {}),
   };
