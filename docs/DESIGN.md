@@ -539,9 +539,11 @@ mientras que la aceptación visual del PO queda pendiente.
   notación existente, marcas de bando, última jugada resaltada y desplazamiento
   interno; en escritorio estira su altura para igualar la columna de acciones
   (≈331–333 px). La vitrina de condecoraciones mantiene las ocho condecoraciones
-  reales con el mismo bloque «La Vitrina de Honores» y subtítulo de la portada,
-  heredando el estilo propio de `VitrinaLogros` (textura de jade, doble filete y
-  esquinas), sin la línea del contador ni el botón de portada, ampliada al
+  reales del personaje de la partida (`jv-88`) con el mismo bloque «La Vitrina
+  de Honores» y el subtítulo por personaje de la portada («Cada victoria de
+  {personaje} escribe una página de tu historia.»), heredando el estilo propio
+  de `VitrinaLogros` (textura de jade, doble filete y esquinas), sin la línea
+  del botón de portada, ampliada al
   74 % del conjunto visual de tres columnas (930 px a 1440, 74 % de 1259 px) y
   precedida por un separador ornamental `separador.webp` (separador-duelo),
   centrada bajo el conjunto, con 52 px hasta el separador, 24 px entre este y la
@@ -649,8 +651,12 @@ La portada (`jv-26`, refinada en `jv-27`) mantiene este orden:
   botón sigue siendo «Abrir la lección {número}: {título}»), con acceso directo
   a cada lección mediante la propiedad `leccionInicial` de `Academia.vue`.
 - **«La Vitrina de Honores»**: vitrina compartida en jade oscuro con marco
-  doble dorado, esquinas ornamentales y ocho condecoraciones reales; el título
-  y el contador ganan protagonismo, la textura de jade se contiene para no
+  doble dorado, esquinas ornamentales y ocho condecoraciones reales del
+  personaje activo (`jv-88`); el título y el contador ganan protagonismo, con
+  subtítulo «Cada victoria de {personaje} escribe una página de tu historia.»
+  (`inicio.vitrinaSubtituloPersonaje`) y, en el pie, el contador con el nombre
+  del personaje (`inicio.vitrinaContador`: «{personaje}: {n} de {total}
+  condecoraciones conseguidas.»). La textura de jade se contiene para no
   competir con las medallas y el botón «Consultar mi progreso» comparte el
   diseño claro del hero con el icono ilustrado
   `portada/honors-medallion.webp` de 24 px, sin la base `.boton`. Los
@@ -967,11 +973,18 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   `VitrinaLogros.vue` para no duplicar las ocho condecoraciones; el bloque
   conserva las ocho tarjetas `MedallaLogro` en rejilla de cuatro, dos o una
   columna, con la cabecera «Vitrina de honores» (`progreso.logros`), un contador
-  dinámico `n / total` y texto accesible `n de total desbloqueadas.`. Las
-  conseguidas usan borde y fondo dorados con estado en texto, y las bloqueadas
-  usan borde discontinuo, fondo apagado y candado, sin depender solo del color.
-  `VitrinaLogros.vue` no cambia y sigue en la portada y en El duelo; la portada
-  le pasa su título propio «La Vitrina de Honores».
+  dinámico `n / total` y texto accesible con el personaje seleccionado
+  (`progreso.logrosDescPersonaje`: «{personaje}: {n} de {total}
+  desbloqueadas.»). Desde `jv-88` incluye un selector de los cinco personajes
+  (`fieldset.logros-personajes` con `aria-label` de `progreso.logrosPersonaje`,
+  botones `.boton.filtro` con `aria-pressed` y estado activo jade), que reevalúa
+  las ocho condecoraciones sobre el historial de ese personaje. Las conseguidas
+  usan borde y fondo dorados con estado en texto, y las bloqueadas usan borde
+  discontinuo, fondo apagado y candado, sin depender solo del color.
+  `VitrinaLogros.vue` no cambia y sigue en la portada y en El duelo, donde
+  muestra las condecoraciones del personaje activo o de la partida con el
+  subtítulo por personaje; la portada le pasa su título propio «La Vitrina de
+  Honores».
 - **Historial**: tabla con cabecera diferenciada, filas alternas, chips de
   resultado con texto y los tokens semánticos, filtros y paginación con el
   mismo diseño y ornamentos de laca, diferenciados por color: el filtro activo

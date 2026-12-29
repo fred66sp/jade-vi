@@ -4,7 +4,7 @@
  * historial real. No guarda estado de dominio ni inventa cifras.
  */
 import { defineComponent, type PropType } from "vue";
-import type { ModoJuego } from "../dominio/index.ts";
+import { type ModoJuego, PERSONAJES_HUMANOS, type PersonajeHumano } from "../dominio/index.ts";
 import type { NivelIa } from "../ia/index.ts";
 import { VARIANTES } from "../motor/index.ts";
 import {
@@ -12,7 +12,8 @@ import {
   type Estadisticas,
   estadoLogros,
   type FiltroHistorial,
-  type Logro,
+  historialDePersonaje,
+  type LogrosPorPersonaje,
   type PaginaHistorial,
   paginarHistorial,
   type RegistroPartida,
@@ -48,7 +49,11 @@ export default defineComponent({
       required: true,
     },
     logros: {
-      type: Array as PropType<readonly Logro[]>,
+      type: Object as PropType<LogrosPorPersonaje>,
+      required: true,
+    },
+    personaje: {
+      type: String as PropType<PersonajeHumano>,
       required: true,
     },
     hoy: {
@@ -64,9 +69,19 @@ export default defineComponent({
       medallonProgreso: MEDALLON_CABECERA.progreso,
       filtroHistorial: "todas" as FiltroHistorial,
       paginaHistorialActual: 1,
+      personajeLogros: null as PersonajeHumano | null,
     };
   },
   computed: {
+    personajeSeleccionado(): PersonajeHumano {
+      return this.personajeLogros ?? this.personaje;
+    },
+    personajes(): readonly { id: PersonajeHumano; nombre: string }[] {
+      return PERSONAJES_HUMANOS.map((id) => ({
+        id,
+        nombre: t(`personaje.${id}` as ClaveTexto),
+      }));
+    },
     diaHoy(): string {
       return this.hoy ? this.hoy : fechaHoyIso();
     },
@@ -133,13 +148,16 @@ export default defineComponent({
       }));
     },
     logrosVista(): readonly LogroVitrina[] {
-      return estadoLogros(this.historial, this.logros).map((estado) => ({
-        id: estado.id,
-        nombre: t(`logro.${estado.id}` as ClaveTexto),
-        descripcion: t(`logro.${estado.id}.desc` as ClaveTexto),
-        desbloqueado: estado.conseguido,
-        progresoTexto: t("progreso.progresoLogro", { valor: estado.valor, meta: estado.meta }),
-      }));
+      const personaje = this.personajeSeleccionado;
+      return estadoLogros(historialDePersonaje(this.historial, personaje), this.logros[personaje] ?? []).map(
+        (estado) => ({
+          id: estado.id,
+          nombre: t(`logro.${estado.id}` as ClaveTexto),
+          descripcion: t(`logro.${estado.id}.desc` as ClaveTexto),
+          desbloqueado: estado.conseguido,
+          progresoTexto: t("progreso.progresoLogro", { valor: estado.valor, meta: estado.meta }),
+        }),
+      );
     },
     logrosDesbloqueados(): number {
       return this.logrosVista.filter((logro) => logro.desbloqueado).length;
@@ -170,6 +188,9 @@ export default defineComponent({
     cambiarFiltro(filtro: FiltroHistorial): void {
       this.filtroHistorial = filtro;
       this.paginaHistorialActual = 1;
+    },
+    elegirPersonaje(personaje: PersonajeHumano): void {
+      this.personajeLogros = personaje;
     },
     irAPagina(pagina: number): void {
       this.paginaHistorialActual = Math.min(Math.max(1, pagina), this.paginaHistorial.totalPaginas);
@@ -300,9 +321,28 @@ export default defineComponent({
               {{ logrosDesbloqueados }} / {{ logrosVista.length }}
             </span>
             <span class="sr-only">
-              {{ texto("progreso.logrosDesc", { n: logrosDesbloqueados, total: logrosVista.length }) }}
+              {{
+                texto("progreso.logrosDescPersonaje", {
+                  personaje: texto(`personaje.${personajeSeleccionado}` as ClaveTexto),
+                  n: logrosDesbloqueados,
+                  total: logrosVista.length,
+                })
+              }}
             </span>
           </header>
+          <fieldset class="filtros logros-personajes" :aria-label="texto('progreso.logrosPersonaje')">
+            <button
+              v-for="opcion in personajes"
+              :key="opcion.id"
+              class="boton filtro"
+              :class="{ activo: personajeSeleccionado === opcion.id }"
+              type="button"
+              :aria-pressed="personajeSeleccionado === opcion.id ? 'true' : 'false'"
+              @click="elegirPersonaje(opcion.id)"
+            >
+              {{ opcion.nombre }}
+            </button>
+          </fieldset>
           <ul class="medallas-detalle">
             <li v-for="logro in logrosVista" :key="logro.id">
               <MedallaLogro
@@ -591,6 +631,9 @@ export default defineComponent({
   padding: 0;
   border: 0;
   min-inline-size: 0;
+}
+.logros-personajes {
+  margin: 10px 0 4px;
 }
 .filtro.activo,
 .filtro.activo:hover:not(:disabled) {

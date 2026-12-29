@@ -44,7 +44,14 @@ describe("diccionario", () => {
     expect(TEXTOS["pie.lema"]).toBe("El Palacio de la Estrategia");
     expect(TEXTOS["pie.info"]).toContain("este navegador");
     expect(TEXTOS["nivel.experto"]).toBe("Experto");
-    expect(t("inicio.vitrinaContador", { n: 0, total: 8 })).toBe("0 de 8 condecoraciones conseguidas.");
+    expect(t("inicio.vitrinaContador", { personaje: "El Estratega", n: 0, total: 8 })).toBe(
+      "El Estratega: 0 de 8 condecoraciones conseguidas.",
+    );
+    expect(t("inicio.vitrinaSubtituloPersonaje", { personaje: "La Ingeniera" })).toContain("La Ingeniera");
+    expect(t("progreso.logrosDescPersonaje", { personaje: "La Ingeniera", n: 1, total: 8 })).toBe(
+      "La Ingeniera: 1 de 8 desbloqueadas.",
+    );
+    expect(t("desbloqueo.personaje", { personaje: "El Capitán" })).toBe("Condecoración de El Capitán");
     expect(t("retrato.rival", { rival: "Experto" })).toBe("Retrato de Experto");
     expect(t("retrato.personaje", { personaje: "El Capitán" })).toBe("Retrato de El Capitán");
     const todo = Object.values(TEXTOS).join("\n");

@@ -57,7 +57,8 @@ const TEXTOS_ES = {
   "inicio.academiaAccion": "Entrar en la Academia",
   "inicio.vitrinaTitulo": "La Vitrina de Honores",
   "inicio.vitrinaSubtitulo": "Cada victoria escribe una página de tu historia.",
-  "inicio.vitrinaContador": "{n} de {total} condecoraciones conseguidas.",
+  "inicio.vitrinaSubtituloPersonaje": "Cada victoria de {personaje} escribe una página de tu historia.",
+  "inicio.vitrinaContador": "{personaje}: {n} de {total} condecoraciones conseguidas.",
   "inicio.vitrinaAccion": "Consultar mi progreso",
   "inicio.caminosTitulo": "Elige tu camino",
   "inicio.caminosDesc": "Tres puertas al palacio: la partida, el estudio y la memoria de tus victorias.",
@@ -337,6 +338,8 @@ const TEXTOS_ES = {
   "progreso.lineaDescripcionFechas": "{etiqueta}: {n} puntos. {sentido}. De {inicio} a {fin}.",
   "progreso.logros": "Vitrina de honores",
   "progreso.logrosDesc": "{n} de {total} desbloqueadas.",
+  "progreso.logrosDescPersonaje": "{personaje}: {n} de {total} desbloqueadas.",
+  "progreso.logrosPersonaje": "Elegir personaje para las condecoraciones",
   "progreso.historial": "Historial reciente",
   "progreso.filtro": "Filtrar por resultado",
   "progreso.filtro.todas": "Todas",
@@ -369,6 +372,7 @@ const TEXTOS_ES = {
   "progreso.resultado.tablas": "Tablas",
 
   "desbloqueo.etiqueta": "Nueva condecoración",
+  "desbloqueo.personaje": "Condecoración de {personaje}",
   "desbloqueo.distincion": "Distinción honorífica",
   "desbloqueo.continuar": "Continuar",
 

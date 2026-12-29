@@ -3,7 +3,13 @@
 import { readFileSync } from "node:fs";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
-import { IDS_LOGROS, type Logro, type RegistroPartida } from "../progresion/index.ts";
+import { PERSONAJES_HUMANOS, type PersonajeHumano } from "../dominio/index.ts";
+import {
+  IDS_LOGROS,
+  LOGROS_POR_PERSONAJE_VACIO,
+  type LogrosPorPersonaje,
+  type RegistroPartida,
+} from "../progresion/index.ts";
 import { imagenCondecoracion } from "./arte.ts";
 import { formatearFecha } from "./formato.ts";
 import ProgresoLinea from "./ProgresoLinea.vue";
@@ -13,10 +19,17 @@ let wrapper: VueWrapper | null = null;
 
 function montar(props: {
   historial: readonly RegistroPartida[];
-  logros: readonly Logro[];
+  logros?: LogrosPorPersonaje;
+  personaje?: PersonajeHumano;
   hoy?: string;
 }): VueWrapper {
-  wrapper = mount(VistaProgreso, { props });
+  wrapper = mount(VistaProgreso, {
+    props: {
+      logros: LOGROS_POR_PERSONAJE_VACIO,
+      personaje: "estratega",
+      ...props,
+    },
+  });
   return wrapper;
 }
 
@@ -24,6 +37,7 @@ function registro(id: number, fecha: string, extra: Partial<RegistroPartida> = {
   return {
     fecha: `${fecha}T12:00:00.000Z`,
     partidaId: `p-${id}`,
+    personaje: "estratega",
     variante: "imperial",
     modo: "clasica",
     nivel: "normal",
@@ -114,7 +128,7 @@ afterEach(() => {
 
 describe("VistaProgreso sin partidas", () => {
   it("muestra el estado vacío honesto sin cifras ni gráficos y emite jugar", async () => {
-    const app = montar({ historial: [], logros: [], hoy: "2026-12-10" });
+    const app = montar({ historial: [], logros: LOGROS_POR_PERSONAJE_VACIO, hoy: "2026-12-10" });
     expect(app.get(".vista-progreso-escena").classes()).toContain("escena-ambiental");
     expect(app.get("h1").text()).toBe("Tu progreso");
     expect(app.text()).toContain("Aún no hay partidas registradas");
@@ -132,7 +146,7 @@ describe("VistaProgreso sin partidas", () => {
 
 describe("VistaProgreso con historial real", () => {
   it("deriva KPIs, rachas, porcentaje, duración media y partidas con ayudas", () => {
-    const app = montar({ historial: HISTORIAL, logros: [], hoy: "2026-12-10" });
+    const app = montar({ historial: HISTORIAL, logros: LOGROS_POR_PERSONAJE_VACIO, hoy: "2026-12-10" });
     expect(kpi(app, "Partidas")).toBe("10");
     expect(kpi(app, "Victorias")).toBe("6");
     expect(kpi(app, "% victorias")).toBe("60 %");
@@ -143,7 +157,7 @@ describe("VistaProgreso con historial real", () => {
   });
 
   it("alimenta donut, evolución y actividad con los datos del historial", () => {
-    const app = montar({ historial: HISTORIAL, logros: [], hoy: "2026-12-10" });
+    const app = montar({ historial: HISTORIAL, logros: LOGROS_POR_PERSONAJE_VACIO, hoy: "2026-12-10" });
     expect(app.get(".donut-total").text()).toBe("10");
     expect(app.get(".donut-porcentaje").text()).toBe("60%");
     expect(app.findAll(".donut-arco")).toHaveLength(3);
@@ -181,16 +195,16 @@ describe("VistaProgreso con historial real", () => {
   });
 
   it("usa la fecha UTC de hoy cuando no se pasa hoy", () => {
-    const app = montar({ historial: [], logros: [] });
+    const app = montar({ historial: [], logros: LOGROS_POR_PERSONAJE_VACIO });
     expect(app.find(".actividad").exists()).toBe(false);
     wrapper?.unmount();
-    const conHistorial = montar({ historial: HISTORIAL, logros: [] });
+    const conHistorial = montar({ historial: HISTORIAL, logros: LOGROS_POR_PERSONAJE_VACIO });
     const hoyUtc = new Date().toISOString().slice(0, 10);
     expect(conHistorial.get(".actividad svg").findAll("title").at(-1)?.text()).toContain(hoyUtc);
   });
 
   it("muestra barras solo con los grupos reales por variante, nivel y modo", () => {
-    const app = montar({ historial: HISTORIAL, logros: [], hoy: "2026-12-10" });
+    const app = montar({ historial: HISTORIAL, logros: LOGROS_POR_PERSONAJE_VACIO, hoy: "2026-12-10" });
     const variante = textoBloque(app, "Por variante");
     expect(variante).toContain("Imperial");
     expect(variante).toContain("4/8 · 50 %");
@@ -219,7 +233,7 @@ describe("VistaProgreso con historial real", () => {
   });
 
   it("pinta las ocho condecoraciones detalladas sin duplicar la fila de medallones", () => {
-    const app = montar({ historial: HISTORIAL, logros: [], hoy: "2026-12-10" });
+    const app = montar({ historial: HISTORIAL, logros: LOGROS_POR_PERSONAJE_VACIO, hoy: "2026-12-10" });
     expect(app.find(".vitrina").exists()).toBe(false);
     expect(app.findAll(".vitrina-logro")).toHaveLength(0);
     const medallas = app.findAll(".medallas-detalle .medalla");
@@ -251,8 +265,43 @@ describe("VistaProgreso con historial real", () => {
     expect(imagenes[3]).toContain("-bloqueada.webp");
   });
 
+  it("permite consultar las condecoraciones de cada personaje de forma independiente", async () => {
+    const historial = [
+      ...HISTORIAL,
+      registro(11, "2026-12-11", { personaje: "ingeniera", resultado: "victoria", ayudas: 0 }),
+    ];
+    const app = montar({ historial, personaje: "estratega", hoy: "2026-12-10" });
+    expect(app.get(".logros-cabecera .logros-contador").text()).toBe("7 / 8");
+    const selector = app.findAll(".logros-personajes .filtro");
+    expect(selector).toHaveLength(PERSONAJES_HUMANOS.length);
+    expect(selector.map((boton) => boton.text())).toEqual([
+      "El Estratega",
+      "La Ingeniera",
+      "El Profesor",
+      "La Aristócrata",
+      "El Capitán",
+    ]);
+    expect(selector.map((boton) => boton.attributes("aria-pressed"))).toEqual([
+      "true",
+      "false",
+      "false",
+      "false",
+      "false",
+    ]);
+    expect(app.get(".logros-personajes").attributes("aria-label")).toBe(
+      "Elegir personaje para las condecoraciones",
+    );
+    await selector[1]?.trigger("click");
+    expect(app.get(".logros-cabecera .logros-contador").text()).toBe("2 / 8");
+    expect(app.findAll(".medallas-detalle .medalla.desbloqueada")).toHaveLength(2);
+    expect(app.get(".logros-cabecera .sr-only").text().trim()).toBe("La Ingeniera: 2 de 8 desbloqueadas.");
+    expect(
+      app.findAll(".logros-personajes .filtro").map((boton) => boton.attributes("aria-pressed")),
+    ).toEqual(["false", "true", "false", "false", "false"]);
+  });
+
   it("pinta el historial más reciente primero, con columnas, filtros y paginación de 8", async () => {
-    const app = montar({ historial: HISTORIAL, logros: [], hoy: "2026-12-10" });
+    const app = montar({ historial: HISTORIAL, logros: LOGROS_POR_PERSONAJE_VACIO, hoy: "2026-12-10" });
     const cabeceras = app.findAll(".tabla-historial thead th").map((th) => th.text());
     expect(cabeceras).toEqual(["Fecha", "Variante", "Modo", "Nivel", "Resultado", "Duración", "Movimientos"]);
     const filas = app.findAll(".tabla-historial tbody tr");
@@ -266,7 +315,7 @@ describe("VistaProgreso con historial real", () => {
     expect(filas[0]?.text()).toContain("1:00");
     expect(filas[0]?.text()).toContain("20");
 
-    const filtros = app.findAll(".filtro");
+    const filtros = app.findAll(".historial-controles .filtro");
     expect(filtros.map((boton) => boton.text())).toEqual(["Todas", "Victorias", "Derrotas", "Tablas"]);
     expect(filtros[0]?.attributes("aria-pressed")).toBe("true");
     expect(filtros[1]?.attributes("aria-pressed")).toBe("false");
@@ -295,16 +344,16 @@ describe("VistaProgreso con historial real", () => {
     expect(indicador.text()).toBe("Página 1 de 1");
     expect(app.findAll(".tabla-historial tbody tr")).toHaveLength(1);
     expect(app.get(".tabla-historial tbody").text()).toContain("Tablas");
-    expect(app.findAll(".filtro")[3]?.attributes("aria-pressed")).toBe("true");
-    expect(app.findAll(".filtro")[0]?.attributes("aria-pressed")).toBe("false");
+    expect(app.findAll(".historial-controles .filtro")[3]?.attributes("aria-pressed")).toBe("true");
+    expect(app.findAll(".historial-controles .filtro")[0]?.attributes("aria-pressed")).toBe("false");
   });
 
   it("filtra por victorias y derrotas y muestra el aviso cuando no hay coincidencias", async () => {
     const soloVictoria = [registro(1, "2026-12-01", { resultado: "victoria" })];
-    const app = montar({ historial: soloVictoria, logros: [], hoy: "2026-12-10" });
-    await app.findAll(".filtro")[1]?.trigger("click");
+    const app = montar({ historial: soloVictoria, logros: LOGROS_POR_PERSONAJE_VACIO, hoy: "2026-12-10" });
+    await app.findAll(".historial-controles .filtro")[1]?.trigger("click");
     expect(app.findAll(".tabla-historial tbody tr")).toHaveLength(1);
-    await app.findAll(".filtro")[2]?.trigger("click");
+    await app.findAll(".historial-controles .filtro")[2]?.trigger("click");
     expect(app.find(".tabla-historial").exists()).toBe(false);
     expect(app.get(".filtro-vacio").text()).toBe("No hay partidas con este resultado.");
     expect(app.get(".pagina").text()).toBe("Página 1 de 1");

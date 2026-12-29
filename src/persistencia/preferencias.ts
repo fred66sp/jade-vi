@@ -9,6 +9,7 @@ import {
   esModoJuego,
   esPersonajeHumano,
   type ModoJuego,
+  PERSONAJE_PREDETERMINADO,
   type PersonajeHumano,
 } from "../dominio/index.ts";
 import { esNivelIa, type NivelIa } from "../ia/index.ts";
@@ -39,7 +40,7 @@ export const PREFERENCIAS_POR_DEFECTO: Preferencias = {
   variante: "imperial",
   color: "blancas",
   ayudas: true,
-  personaje: "estratega",
+  personaje: PERSONAJE_PREDETERMINADO,
 };
 
 function esApariencia(valor: unknown): valor is Apariencia {

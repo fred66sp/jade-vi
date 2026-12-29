@@ -31,15 +31,18 @@ export {
   guardarHistorial,
   unirHistorial,
 } from "./historial.ts";
-export type { EstadoLogro, Logro } from "./logros.ts";
+export type { EstadoLogro, Logro, LogrosPorPersonaje } from "./logros.ts";
 export {
   cargarLogros,
   cumpleLogro,
   esLogros,
+  esLogrosPorPersonaje,
   estadoLogros,
   guardarLogros,
+  historialDePersonaje,
   IDS_LOGROS,
   LOGROS,
+  LOGROS_POR_PERSONAJE_VACIO,
   logrosCumplidos,
   nuevosLogros,
   valorLogro,

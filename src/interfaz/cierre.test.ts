@@ -9,6 +9,7 @@ import {
   crearSerie,
   type ModoJuego,
   type Partida,
+  type PersonajeHumano,
   registrarResultado,
   type Serie,
 } from "../dominio/index.ts";
@@ -25,13 +26,18 @@ import {
   crearRegistro,
   guardarHistorial,
   guardarLogros,
-  type Logro,
+  LOGROS_POR_PERSONAJE_VACIO,
+  type LogrosPorPersonaje,
 } from "../progresion/index.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, rondaDePartidaId } from "./cierre.ts";
 
 let secuencia = 0;
 
-function partidaTerminadaOpciones(modo: ModoJuego = "clasica", ronda: number | null = null): Partida {
+function partidaTerminadaOpciones(
+  modo: ModoJuego = "clasica",
+  ronda: number | null = null,
+  personaje: PersonajeHumano = "estratega",
+): Partida {
   secuencia += 1;
   const id = idPartidaConRonda(`jv-test-${secuencia}`, ronda);
   const inicial = crearPartida({
@@ -40,7 +46,7 @@ function partidaTerminadaOpciones(modo: ModoJuego = "clasica", ronda: number | n
     nivel: "normal",
     variante: "imperial",
     color: "blancas",
-    personaje: "estratega",
+    personaje,
   });
   const abandonada = abandonarPartida(inicial, "negras");
   if (!abandonada) throw new Error("fixture inválida");
@@ -91,12 +97,15 @@ describe("cierre de partida", () => {
     const guardado = cargarHistorial(almacen);
     expect(guardado.ok && guardado.valor).toHaveLength(1);
     const logros = cargarLogros(almacen);
-    expect(logros.ok && logros.valor).toEqual(["primera_victoria", "victoria_sin_ayudas"]);
+    expect(logros.ok && logros.valor).toEqual({
+      ...LOGROS_POR_PERSONAJE_VACIO,
+      estratega: ["primera_victoria", "victoria_sin_ayudas"],
+    });
 
     const repetido = cerrar(almacen, partida);
     expect(repetido.registro?.partidaId).toBe(partida.id);
     expect(repetido.historial).toHaveLength(1);
-    expect(repetido.logros).toHaveLength(2);
+    expect(repetido.logros.estratega).toHaveLength(2);
     expect(repetido.desbloqueados).toEqual([]);
     const guardado2 = cargarHistorial(almacen);
     expect(guardado2.ok && guardado2.valor).toHaveLength(1);
@@ -212,7 +221,10 @@ describe("cierre de partida", () => {
     expect(segundo.logrosGuardados).toBe(true);
     expect(segundo.instantaneaConservada).toBe(false);
     const logros = cargarLogros(base);
-    expect(logros.ok && logros.valor).toEqual(["primera_victoria", "victoria_sin_ayudas"]);
+    expect(logros.ok && logros.valor).toEqual({
+      ...LOGROS_POR_PERSONAJE_VACIO,
+      estratega: ["primera_victoria", "victoria_sin_ayudas"],
+    });
     const historial = cargarHistorial(base);
     expect(historial.ok && historial.valor).toHaveLength(1);
   });
@@ -242,9 +254,38 @@ describe("cierre de partida", () => {
     expect(idPartidaConRonda("jv-abc", null)).toBe("jv-abc");
   });
 
-  it("conserva logros previos del almacén y no los pisa con una lista en memoria vieja", () => {
+  it("persiste solo los logros del personaje que juega y mantiene independientes los de otro", () => {
     const almacen = crearAlmacenMemoria();
-    const previos: readonly Logro[] = ["racha_tres"];
+    const deIngeniera = partidaTerminadaOpciones("clasica", null, "ingeniera");
+    const primero = cerrar(almacen, deIngeniera);
+    expect(primero.desbloqueados).toEqual(["primera_victoria", "victoria_sin_ayudas"]);
+    expect(primero.logros.ingeniera).toEqual(["primera_victoria", "victoria_sin_ayudas"]);
+    expect(primero.logros.estratega).toEqual([]);
+    expect(cargarLogros(almacen)).toEqual({ ok: true, valor: primero.logros });
+
+    const repetido = cerrar(almacen, deIngeniera);
+    expect(repetido.desbloqueados).toEqual([]);
+    expect(repetido.logros).toEqual(primero.logros);
+
+    const deEstratega = partidaTerminadaOpciones("clasica", null, "estratega");
+    const segundo = cerrar(almacen, deEstratega);
+    expect(segundo.desbloqueados).toEqual(["primera_victoria", "victoria_sin_ayudas"]);
+    expect(segundo.logros.estratega).toEqual(["primera_victoria", "victoria_sin_ayudas"]);
+    expect(segundo.logros.ingeniera).toEqual(["primera_victoria", "victoria_sin_ayudas"]);
+    expect(cargarLogros(almacen)).toEqual({ ok: true, valor: segundo.logros });
+
+    const repetidoEstratega = cerrar(almacen, deEstratega);
+    expect(repetidoEstratega.desbloqueados).toEqual([]);
+    expect(repetidoEstratega.logros).toEqual(segundo.logros);
+  });
+
+  it("conserva logros previos del almacén y no los pisa con un mapa en memoria viejo", () => {
+    const almacen = crearAlmacenMemoria();
+    const previos: LogrosPorPersonaje = {
+      ...LOGROS_POR_PERSONAJE_VACIO,
+      estratega: ["racha_tres"],
+      ingeniera: ["primera_victoria"],
+    };
     expect(guardarLogros(almacen, previos)).toBe(true);
     const partida = partidaTerminadaOpciones("clasica");
     const resultado = cerrarPartidaEnAlmacen(almacen, {
@@ -252,14 +293,18 @@ describe("cierre de partida", () => {
       serie: null,
       fecha: "2026-12-24T10:00:00.000Z",
       duracionMs: 1_000,
-      logrosActuales: [],
+      logrosActuales: {
+        ...LOGROS_POR_PERSONAJE_VACIO,
+        profesor: ["victoria_experto"],
+      },
     });
-    expect(resultado.logros).toEqual(["racha_tres", "primera_victoria", "victoria_sin_ayudas"]);
+    expect(resultado.logros).toEqual({
+      ...LOGROS_POR_PERSONAJE_VACIO,
+      estratega: ["racha_tres", "primera_victoria", "victoria_sin_ayudas"],
+      ingeniera: ["primera_victoria"],
+      profesor: ["victoria_experto"],
+    });
     const guardados = cargarLogros(almacen);
-    expect(guardados.ok && guardados.valor).toEqual([
-      "racha_tres",
-      "primera_victoria",
-      "victoria_sin_ayudas",
-    ]);
+    expect(guardados.ok && guardados.valor).toEqual(resultado.logros);
   });
 });

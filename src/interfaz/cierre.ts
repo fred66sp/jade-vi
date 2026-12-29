@@ -9,6 +9,8 @@
  */
 import {
   type Partida,
+  PERSONAJES_HUMANOS,
+  type PersonajeHumano,
   type Resultado,
   type ResultadoSerie,
   registrarResultado,
@@ -30,7 +32,10 @@ import {
   crearRegistro,
   guardarHistorial,
   guardarLogros,
+  historialDePersonaje,
+  LOGROS_POR_PERSONAJE_VACIO,
   type Logro,
+  type LogrosPorPersonaje,
   nuevosLogros,
   type RegistroPartida,
   unirHistorial,
@@ -43,14 +48,14 @@ export interface EntradaCierre {
   readonly duracionMs: number;
   /** Copia en memoria por si el almacén no conserva entradas previas. */
   readonly historialActual?: readonly RegistroPartida[];
-  readonly logrosActuales?: readonly Logro[];
+  readonly logrosActuales?: LogrosPorPersonaje;
 }
 
 export interface ResultadoCierre {
   readonly terminada: boolean;
   readonly registro: RegistroPartida | null;
   readonly historial: readonly RegistroPartida[];
-  readonly logros: readonly Logro[];
+  readonly logros: LogrosPorPersonaje;
   readonly desbloqueados: readonly Logro[];
   readonly serie: Serie | null;
   readonly serieFinal: ResultadoSerie | null;
@@ -82,6 +87,24 @@ function logrosUnicos(base: readonly Logro[], actuales: readonly Logro[]): reado
     union.push(logro);
   }
   return union;
+}
+
+function unirLogrosPorPersonaje(base: LogrosPorPersonaje, actuales: LogrosPorPersonaje): LogrosPorPersonaje {
+  const resultado: Record<PersonajeHumano, readonly Logro[]> = { ...base };
+  for (const personaje of PERSONAJES_HUMANOS) {
+    resultado[personaje] = logrosUnicos(base[personaje], actuales[personaje]);
+  }
+  return resultado;
+}
+
+function logrosConPersonaje(
+  logros: LogrosPorPersonaje,
+  personaje: PersonajeHumano,
+  nuevos: readonly Logro[],
+): LogrosPorPersonaje {
+  const resultado: Record<PersonajeHumano, readonly Logro[]> = { ...logros };
+  resultado[personaje] = logrosUnicos(logros[personaje], nuevos);
+  return resultado;
 }
 
 function serieTrasCierre(
@@ -117,7 +140,7 @@ export function cerrarPartidaEnAlmacen(almacen: Almacen, entrada: EntradaCierre)
       terminada: false,
       registro: null,
       historial: leido.ok ? leido.valor : (entrada.historialActual ?? []),
-      logros: logros.ok ? logros.valor : (entrada.logrosActuales ?? []),
+      logros: logros.ok ? logros.valor : (entrada.logrosActuales ?? LOGROS_POR_PERSONAJE_VACIO),
       desbloqueados: [],
       serie: entrada.serie,
       serieFinal: null,
@@ -147,7 +170,9 @@ export function cerrarPartidaEnAlmacen(almacen: Almacen, entrada: EntradaCierre)
       terminada: false,
       registro: null,
       historial: historialPrevio,
-      logros: leidoLogrosVacio.ok ? leidoLogrosVacio.valor : (entrada.logrosActuales ?? []),
+      logros: leidoLogrosVacio.ok
+        ? leidoLogrosVacio.valor
+        : (entrada.logrosActuales ?? LOGROS_POR_PERSONAJE_VACIO),
       desbloqueados: [],
       serie,
       serieFinal,
@@ -161,9 +186,14 @@ export function cerrarPartidaEnAlmacen(almacen: Almacen, entrada: EntradaCierre)
   const historialGuardado = guardarHistorial(almacen, historial);
 
   const leidoLogros = cargarLogros(almacen);
-  const logrosBase = logrosUnicos(leidoLogros.ok ? leidoLogros.valor : [], entrada.logrosActuales ?? []);
-  const desbloqueados = nuevosLogros(historial, logrosBase);
-  const logros = logrosUnicos(logrosBase, desbloqueados);
+  const logrosBase = unirLogrosPorPersonaje(
+    leidoLogros.ok ? leidoLogros.valor : LOGROS_POR_PERSONAJE_VACIO,
+    entrada.logrosActuales ?? LOGROS_POR_PERSONAJE_VACIO,
+  );
+  const personaje = entrada.partida.personaje;
+  const desbloqueados = nuevosLogros(historialDePersonaje(historial, personaje), logrosBase[personaje]);
+  const logros =
+    desbloqueados.length === 0 ? logrosBase : logrosConPersonaje(logrosBase, personaje, desbloqueados);
   const logrosGuardados = desbloqueados.length === 0 ? true : guardarLogros(almacen, logros);
 
   const serieSigue = serie !== null && !serieTerminada(serie);

@@ -381,7 +381,9 @@ describe("portada de Jade VI", () => {
     const vitrina = app.get(".inicio-honores .vitrina");
     expect(vitrina.findAll(".vitrina-logro")).toHaveLength(8);
     expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(8);
-    expect(app.get(".inicio-honores-contador").text()).toBe("0 de 8 condecoraciones conseguidas.");
+    expect(app.get(".inicio-honores-contador").text()).toBe(
+      "El Estratega: 0 de 8 condecoraciones conseguidas.",
+    );
   });
 
   it("mantiene separadores decorativos, escena de portada y hojas del hero accesibles", async () => {
@@ -891,7 +893,7 @@ describe("partida contra la máquina", () => {
     expect(app.findAll(".juego-acciones .boton .icono")).toHaveLength(0);
     expect(app.get(".arena .vitrina-titulo").text()).toBe("La Vitrina de Honores");
     expect(app.get(".arena .vitrina-subtitulo").text()).toBe(
-      "Cada victoria escribe una página de tu historia.",
+      "Cada victoria de El Estratega escribe una página de tu historia.",
     );
     expect(app.find(".arena .vitrina-pie").exists()).toBe(false);
     expect(app.get(".arena .vitrina").text()).not.toContain("condecoraciones conseguidas");
@@ -1133,6 +1135,7 @@ describe("diálogos y cierre de partida", () => {
     const desbloqueo = app.get(".dialogo.desbloqueo");
     expect(desbloqueo.attributes("aria-modal")).toBe("true");
     expect(desbloqueo.text()).toContain("Primera victoria");
+    expect(desbloqueo.text()).toContain("Condecoración de El Estratega");
     expect(desbloqueo.get("img.desbloqueo-medalla").attributes("src")).toBe(
       "/art/jade-vi/condecoraciones/primera_victoria.webp",
     );
@@ -1148,8 +1151,11 @@ describe("diálogos y cierre de partida", () => {
     await vi.advanceTimersByTimeAsync(DURACION_CELEBRACION_MS);
     await app.vm.$nextTick();
     expect(app.find(".celebracion-victoria").exists()).toBe(false);
-    expect(window.localStorage.getItem("jade-vi.logros")).toContain("primera_victoria");
-    expect(window.localStorage.getItem("jade-vi.logros")).toContain("victoria_sin_ayudas");
+    const logrosGuardados = leerRegistro("jade-vi.logros")?.datos;
+    expect(logrosGuardados).toMatchObject({
+      estratega: ["primera_victoria", "victoria_sin_ayudas"],
+      ingeniera: [],
+    });
   });
 
   it("restaura el foco al disparador original si el resultado se abre sobre una ficha", async () => {
@@ -1427,11 +1433,52 @@ describe("integraciones de Academia y Progreso", () => {
     expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
   });
 
+  it("muestra las condecoraciones del personaje activo y las del personaje de la partida", async () => {
+    sembrarPreferencias({ personaje: "ingeniera", nivel: "normal", color: "blancas" });
+    const base = {
+      fecha: "2026-12-24T10:00:00.000Z",
+      variante: "imperial",
+      modo: "clasica",
+      nivel: "normal",
+      resultado: "victoria",
+      duracionMs: 60_000,
+      movimientos: 12,
+      ayudas: 0,
+      serie: null,
+    };
+    window.localStorage.setItem(
+      "jade-vi.historial",
+      JSON.stringify({
+        version: 1,
+        datos: [
+          { ...base, partidaId: "jv-estratega-1", personaje: "estratega" },
+          { ...base, partidaId: "jv-ingeniera-1", personaje: "ingeniera" },
+        ],
+      }),
+    );
+    const app = montar();
+    const vitrina = app.get(".inicio-honores .vitrina");
+    expect(vitrina.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
+    expect(app.get(".inicio-honores-contador").text()).toBe(
+      "La Ingeniera: 2 de 8 condecoraciones conseguidas.",
+    );
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    expect(app.get(".arena .vitrina-subtitulo").text()).toBe(
+      "Cada victoria de La Ingeniera escribe una página de tu historia.",
+    );
+    await irA(app, "Progreso");
+    expect(app.get(".logros-cabecera .logros-contador").text()).toBe("2 / 8");
+    await app.findAll(".logros-personajes .filtro")[0]?.trigger("click");
+    expect(app.get(".logros-cabecera .logros-contador").text()).toBe("2 / 8");
+    expect(app.get(".logros-cabecera .sr-only").text().trim()).toBe("El Estratega: 2 de 8 desbloqueadas.");
+  });
+
   it("Progreso deriva datos reales del historial guardado", async () => {
     sembrarPreferencias();
     const registro = {
       fecha: "2026-12-24T10:00:00.000Z",
       partidaId: "jv-seed-1",
+      personaje: "estratega",
       variante: "imperial",
       modo: "clasica",
       nivel: "normal",

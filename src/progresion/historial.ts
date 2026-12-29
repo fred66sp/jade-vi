@@ -7,10 +7,13 @@
 import {
   ayudasUsadas,
   esModoJuego,
+  esPersonajeHumano,
   esResultado,
   esResultadoSerie,
   type ModoJuego,
   type Partida,
+  PERSONAJE_PREDETERMINADO,
+  type PersonajeHumano,
   type Resultado,
   type ResultadoSerie,
   resultadoPartida,
@@ -35,6 +38,7 @@ export interface RegistroPartida {
   readonly variante: VarianteId;
   readonly modo: ModoJuego;
   readonly nivel: NivelIa;
+  readonly personaje: PersonajeHumano;
   readonly resultado: Resultado;
   readonly duracionMs: number;
   readonly movimientos: number;
@@ -50,9 +54,10 @@ export interface DatosRegistro {
   readonly serie: ResultadoSerie | null;
 }
 
-export function esRegistroPartida(valor: unknown): valor is RegistroPartida {
+type RegistroPartidaLegado = Omit<RegistroPartida, "personaje">;
+
+function esCamposRegistro(valor: Record<string, unknown>): boolean {
   return (
-    esObjeto(valor) &&
     esFechaValida(valor.fecha) &&
     typeof valor.partidaId === "string" &&
     valor.partidaId.length > 0 &&
@@ -67,8 +72,23 @@ export function esRegistroPartida(valor: unknown): valor is RegistroPartida {
   );
 }
 
+export function esRegistroPartida(valor: unknown): valor is RegistroPartida {
+  return esObjeto(valor) && esCamposRegistro(valor) && esPersonajeHumano(valor.personaje);
+}
+
+function esRegistroSinPersonaje(valor: unknown): valor is RegistroPartidaLegado {
+  return esObjeto(valor) && esCamposRegistro(valor) && valor.personaje === undefined;
+}
+
 export function esHistorial(valor: unknown): valor is readonly RegistroPartida[] {
   return Array.isArray(valor) && valor.every(esRegistroPartida);
+}
+
+function esHistorialCargable(valor: unknown): valor is readonly (RegistroPartida | RegistroPartidaLegado)[] {
+  return (
+    Array.isArray(valor) &&
+    valor.every((elemento) => esRegistroPartida(elemento) || esRegistroSinPersonaje(elemento))
+  );
 }
 
 /** Deriva la entrada del historial de una partida terminada; `null` si sigue en juego. */
@@ -82,6 +102,7 @@ export function crearRegistro(datos: DatosRegistro): RegistroPartida | null {
     variante: datos.partida.estado.variante,
     modo: datos.partida.modo,
     nivel: datos.partida.nivel,
+    personaje: datos.partida.personaje,
     resultado,
     duracionMs: duracion,
     movimientos: datos.partida.estado.historial.length,
@@ -91,7 +112,14 @@ export function crearRegistro(datos: DatosRegistro): RegistroPartida | null {
 }
 
 export function cargarHistorial(almacen: Almacen): ResultadoRegistro<readonly RegistroPartida[]> {
-  return cargarRegistro(almacen, CLAVES.historial, esHistorial);
+  const leido = cargarRegistro(almacen, CLAVES.historial, esHistorialCargable);
+  if (!leido.ok) return leido;
+  return {
+    ok: true,
+    valor: leido.valor.map((registro) =>
+      esRegistroPartida(registro) ? registro : { ...registro, personaje: PERSONAJE_PREDETERMINADO },
+    ),
+  };
 }
 
 /**

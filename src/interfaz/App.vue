@@ -60,7 +60,10 @@ import {
   cargarHistorial,
   cargarLogros,
   estadoLogros,
+  historialDePersonaje,
+  LOGROS_POR_PERSONAJE_VACIO,
   type Logro,
+  type LogrosPorPersonaje,
   type RegistroPartida,
 } from "../progresion/index.ts";
 import Academia from "./Academia.vue";
@@ -265,7 +268,7 @@ export default defineComponent({
       partidaCerradaId: null as string | null,
       serie: null as Serie | null,
       historial: [] as readonly RegistroPartida[],
-      logros: [] as readonly Logro[],
+      logros: LOGROS_POR_PERSONAJE_VACIO as LogrosPorPersonaje,
       instantaneaPendiente: null as Instantanea | null,
       almacenLleno: false,
       anuncio: "",
@@ -575,28 +578,35 @@ export default defineComponent({
         esUltima: indice === historial.length - 1,
       }));
     },
+    personajeVitrina(): PersonajeHumano {
+      return this.vista === "juego" && this.partida ? this.partida.personaje : this.personaje;
+    },
     logrosVista(): LogroVitrina[] {
-      return estadoLogros(this.historial, this.logros).map((estado) => ({
-        id: estado.id,
-        nombre: this.texto(`logro.${estado.id}` as ClaveTexto),
-        descripcion: this.texto(`logro.${estado.id}.desc` as ClaveTexto),
-        desbloqueado: estado.conseguido,
-        progresoTexto: this.texto("progreso.progresoLogro", {
-          valor: estado.valor,
-          meta: estado.meta,
+      const personaje = this.personajeVitrina;
+      return estadoLogros(historialDePersonaje(this.historial, personaje), this.logros[personaje] ?? []).map(
+        (estado) => ({
+          id: estado.id,
+          nombre: this.texto(`logro.${estado.id}` as ClaveTexto),
+          descripcion: this.texto(`logro.${estado.id}.desc` as ClaveTexto),
+          desbloqueado: estado.conseguido,
+          progresoTexto: this.texto("progreso.progresoLogro", {
+            valor: estado.valor,
+            meta: estado.meta,
+          }),
         }),
-      }));
+      );
     },
     logrosDesbloqueados(): number {
       return this.logrosVista.filter((logro) => logro.desbloqueado).length;
     },
-    logroActualVista(): { nombre: string; descripcion: string; imagen: string } | null {
+    logroActualVista(): { nombre: string; descripcion: string; imagen: string; personaje: string } | null {
       const id = this.logroActual;
       if (!id) return null;
       return {
         nombre: this.texto(`logro.${id}` as ClaveTexto),
         descripcion: this.texto(`logro.${id}.desc` as ClaveTexto),
         imagen: imagenCondecoracion(id, true),
+        personaje: this.nombrePersonaje(this.partida?.personaje ?? this.personaje),
       };
     },
     partidaReanudable(): Partida | null {
@@ -1948,13 +1958,19 @@ export default defineComponent({
             :logros="logrosVista"
             :desbloqueados="logrosDesbloqueados"
             :titulo="texto('inicio.vitrinaTitulo')"
-            :subtitulo="texto('inicio.vitrinaSubtitulo')"
+            :subtitulo="texto('inicio.vitrinaSubtituloPersonaje', { personaje: nombrePersonaje(personaje) })"
             :resaltados="logrosResaltados"
           >
             <template #pie>
               <div class="inicio-honores-pie">
                 <p class="inicio-honores-contador">
-                  {{ texto("inicio.vitrinaContador", { n: logrosDesbloqueados, total: logrosVista.length }) }}
+                  {{
+                    texto("inicio.vitrinaContador", {
+                      personaje: nombrePersonaje(personaje),
+                      n: logrosDesbloqueados,
+                      total: logrosVista.length,
+                    })
+                  }}
                 </p>
                 <button class="hero-boton hero-boton-marfil inicio-honores-accion" type="button" @click="cambiarVista('progreso')">
                   <img
@@ -2011,6 +2027,7 @@ export default defineComponent({
         v-else-if="vista === 'progreso'"
         :historial="historial"
         :logros="logros"
+        :personaje="personaje"
         :hoy="hoy"
         @jugar="irAPreparar"
       />
@@ -2238,7 +2255,7 @@ export default defineComponent({
               :logros="logrosVista"
               :desbloqueados="logrosDesbloqueados"
               :titulo="texto('inicio.vitrinaTitulo')"
-              :subtitulo="texto('inicio.vitrinaSubtitulo')"
+              :subtitulo="texto('inicio.vitrinaSubtituloPersonaje', { personaje: nombreHumano })"
               :resaltados="logrosResaltados"
             />
 
@@ -2302,6 +2319,9 @@ export default defineComponent({
     >
       <p class="etiqueta">{{ texto("desbloqueo.etiqueta") }}</p>
       <h2 id="titulo-desbloqueo">{{ logroActualVista.nombre }}</h2>
+      <p class="etiqueta desbloqueo-personaje">
+        {{ texto("desbloqueo.personaje", { personaje: logroActualVista.personaje }) }}
+      </p>
       <img
         class="desbloqueo-medalla"
         :src="logroActualVista.imagen"

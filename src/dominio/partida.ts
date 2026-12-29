@@ -37,6 +37,8 @@ export type ColorHumano = Bando;
 export const PERSONAJES_HUMANOS = ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"] as const;
 export type PersonajeHumano = (typeof PERSONAJES_HUMANOS)[number];
 
+export const PERSONAJE_PREDETERMINADO: PersonajeHumano = "estratega";
+
 export const RESULTADOS = ["victoria", "derrota", "tablas"] as const;
 export type Resultado = (typeof RESULTADOS)[number];
 

@@ -3542,3 +3542,47 @@ correcciones en las hijas de `jv-80`:
 - Puerta final: `npm test` 445/445, `npm run typecheck` 0, `npm run lint` 0
   y `npm run build` 0. No se ejecutó verificación independiente ni prueba en
   dispositivo táctil real.
+
+## 47. Condecoraciones por personaje (`jv-88`)
+
+### Alcance entregado (2026-12-29)
+
+- Dominio, progresión y persistencia: `PERSONAJE_PREDETERMINADO` (`estratega`);
+  `RegistroPartida.personaje` en el historial; `cargarHistorial` normaliza en
+  lectura los registros antiguos sin personaje a El Estratega; `LogrosPorPersonaje`
+  (ocho logros por cada uno de los cinco personajes humanos) con
+  `historialDePersonaje`, `LOGROS_POR_PERSONAJE_VACIO` y `esLogrosPorPersonaje`;
+  `jade-vi.logros` guarda el mapa y `cargarLogros` acepta la lista global antigua
+  atribuyéndola a `estratega`; `VERSION_ESQUEMA` y `CLAVES` no cambian.
+- Cierre idempotente: `cerrarPartidaEnAlmacen` evalúa los logros sobre el historial
+  filtrado por el personaje de la partida, actualiza solo su lista, fusiona con lo
+  guardado y conserva la idempotencia y la conservación de la instantánea ante
+  fallos.
+- Interfaz: Inicio y Duelo muestran la vitrina del personaje activo (en Duelo, el
+  de la partida) con subtítulo y contador con nombre; Progreso incorpora un
+  selector de los cinco personajes en el bloque de condecoraciones; el diálogo de
+  nueva condecoración indica el personaje.
+- Pruebas nuevas en `src/progresion/progresion.test.ts`,
+  `src/interfaz/cierre.test.ts`, `src/interfaz/VistaProgreso.test.ts`,
+  `src/interfaz/App.test.ts` y `src/interfaz/textos.test.ts` sobre aislamiento por
+  personaje, desbloqueo independiente de la misma condecoración, normalización de
+  datos antiguos, cierre por personaje y presentación en las vistas.
+
+### Puerta técnica (ejecutada por el orquestador desde la raíz)
+
+- `npm test`: 35 archivos y 450 pruebas en verde.
+- `npm run typecheck`: salida 0.
+- `npm run lint`: 0 errores y 0 avisos (119 ficheros).
+- `npm run build`: salida 0 (119 módulos transformados).
+- Verificación independiente delegada: sin defectos que incumplan los criterios.
+  El riesgo de acoplamiento de `src/interfaz/cierre.ts` al catálogo se atendió
+  derivando los cinco personajes de `PERSONAJES_HUMANOS`, y se repitió la puerta
+  completa con los resultados anteriores.
+
+### Límites
+
+- No se ejecutó verificación visual en navegador ni en dispositivo táctil real; la
+  cobertura de interfaz descansa en pruebas de montaje con jsdom. La aceptación
+  visual del PO queda pendiente.
+- Un registro con `personaje` inválido sigue haciendo que el historial se descarte
+  como corrupto, política preexistente de validación estricta del proyecto.

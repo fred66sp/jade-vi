@@ -40,7 +40,9 @@ y `Academia.vue`; el cierre idempotente de partida vive en
 - `COLORES` (`blancas`, `negras`, `aleatorio`) y `ColorElegido`; `ColorHumano`
   es `Bando` (`blancas` o `negras`).
 - `PERSONAJES_HUMANOS` (`estratega`, `ingeniera`, `profesor`, `aristocrata`,
-  `capitan`) y `PersonajeHumano`. La personalidad es solo estética.
+  `capitan`), `PersonajeHumano` y `PERSONAJE_PREDETERMINADO` (`estratega`). La
+  personalidad no altera reglas, dificultad ni variantes, pero cada personaje
+  acumula sus propias condecoraciones (`jv-88`).
 - `RESULTADOS` (`victoria`, `derrota`, `tablas`) y `Resultado`.
 - `AyudasPartida` con contadores `sugerencias`, `avisos` y `deshaceres`.
 - `Partida`: `id` (identidad única de la instancia, cadena no vacía, aportada
@@ -119,7 +121,7 @@ como ronda jugada y no suman victoria.
 - `preferencias.ts`: `Preferencias` con `apariencia`, `sonido`, `nivel`, `modo`,
   `variante`, `color` (`ColorElegido`), `ayudas` y `personaje`;
   `PREFERENCIAS_POR_DEFECTO` usa `imperial`, `blancas`, `normal`, `clasica`,
-  ayudas activas y personaje `estratega`; `esPreferencias`,
+  ayudas activas y `PERSONAJE_PREDETERMINADO` (`estratega`); `esPreferencias`,
   `cargarPreferencias` y `guardarPreferencias`. La variante y el color
   desconocidos se rechazan; no se aceptan registros heredados incompletos.
   `guardarPreferencias` valida antes de escribir y devuelve `false` si el dato
@@ -158,17 +160,28 @@ como ronda jugada y no suman victoria.
     el almacén falla, la instantánea terminal se conserva para reintentar el
     cierre al recargar. Repetir el cierre sobre la misma partida no duplica
     historial, logros ni avance de serie.
+  - Desde `jv-88`, el cierre evalúa los logros sobre el historial filtrado por el
+    personaje de la partida y desbloquea solo los nuevos de ese personaje,
+    conservando la fusión con los logros guardados; `ResultadoCierre.logros` es
+    el mapa `LogrosPorPersonaje`.
 - Los datos de partidas terminadas, estadísticas y logros se guardan en
   `jade-vi.historial` y `jade-vi.logros` mediante los módulos de progresión.
+  `jade-vi.logros` guarda un mapa `LogrosPorPersonaje` (una lista por
+  personaje). `VERSION_ESQUEMA` y `CLAVES` no cambian con `jv-88`; el historial
+  y los logros antiguos válidos se conservan y, al leerlos, los registros sin
+  `personaje` se normalizan a `PERSONAJE_PREDETERMINADO` y la lista global
+  antigua de logros se atribuye a `estratega`.
 
 ## 4. Progresión (`src/progresion/`)
 
 - `historial.ts`: `RegistroPartida` con `fecha`, `partidaId` (identidad de la
-  partida), `variante`, `modo`, `nivel`, `resultado`, `duracionMs`,
+  partida), `variante`, `modo`, `nivel`, `personaje`, `resultado`, `duracionMs`,
   `movimientos`, `ayudas` y `serie`; `crearRegistro(datos)` devuelve `null` si
   la partida sigue en curso y si no deriva la entrada desde el estado real,
-  incluidas las partidas abandonadas. `esRegistroPartida` y `esHistorial`
-  validan forma estricta.
+  incluidas las partidas abandonadas; toma `personaje` de `Partida.personaje`.
+  `esRegistroPartida` y `esHistorial` validan forma estricta. `cargarHistorial`
+  acepta registros antiguos sin `personaje` y los normaliza en lectura a
+  `PERSONAJE_PREDETERMINADO` (`estratega`).
 - Idempotencia: `unirHistorial(guardado, actual)` conserva el orden y no
   duplica entradas con el mismo `partidaId`; `agregarRegistro(historial,
   registro)` añade solo si no existe esa partida. Una partida recuperada que se
@@ -189,7 +202,14 @@ como ronda jugada y no suman victoria.
   `serie_ganada`), sin ampliarlo ni añadir reglas nuevas. Se evalúan solo
   desde el historial real; `nuevosLogros` desbloquea una vez y `estadoLogros`
   devuelve los ocho con `meta`, `valor` y `conseguido` para la interfaz.
-  `cargarLogros` / `guardarLogros` los conservan en `jade-vi.logros`.
+  Desde `jv-88`, cada uno de los cinco personajes humanos tiene sus propios
+  ocho logros: `LogrosPorPersonaje` es el mapa por personaje,
+  `LOGROS_POR_PERSONAJE_VACIO` su valor vacío, `esLogrosPorPersonaje` valida el
+  mapa y `historialDePersonaje(historial, personaje)` filtra el historial por
+  personaje, de modo que la racha y las diez partidas cuentan solo las partidas
+  de ese personaje. `cargarLogros` acepta el mapa o la lista global antigua
+  (que atribuye a `estratega`), `guardarLogros` guarda el mapa en
+  `jade-vi.logros` y valida la forma antes de escribir.
 
 ## 5. Academia (`src/academia/`)
 
@@ -245,8 +265,13 @@ anteriores: crear partidas con variante, color y personaje; aplicar movimientos
 del humano y de la IA pasando siempre por el dominio; gestionar turnos, ayuda,
 abandono y deshacer de entrenamiento; guardar y recuperar instantánea compacta;
 cerrar partidas de forma idempotente en `src/interfaz/cierre.ts`; mostrar
-estadísticas globales y por variante, estado de los ocho logros y las ocho
-lecciones de Academia. La persistencia del navegador se concentra en
+estadísticas globales y por variante, estado de los ocho logros por personaje y
+las ocho lecciones de Academia. Desde `jv-88`, Inicio y Duelo muestran la vitrina del
+personaje activo (en Duelo, el de la partida) con subtítulo y contador con el
+nombre del personaje; Progreso incluye un selector de los cinco personajes
+(botones `.boton.filtro` en `fieldset.logros-personajes`) y su contador y texto
+accesible con el personaje; el diálogo de nueva condecoración muestra
+`Condecoración de {personaje}`. La persistencia del navegador se concentra en
 `src/interfaz/almacen-local.ts`. La sesión real puntual en Chromium headless
 registrada en [`verificacion.md`](verificacion.md) comprobó partida con Worker
 real, sugerencia, recarga con recuperación de la partida y cierre en navegador;

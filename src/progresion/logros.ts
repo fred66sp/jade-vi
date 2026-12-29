@@ -2,8 +2,9 @@
  * Catálogo de logros: criterios objetivos evaluados solo desde el historial
  * real. Cada logro se desbloquea una vez y persiste; sin puntos ni experiencia.
  */
+import { PERSONAJES_HUMANOS, type PersonajeHumano } from "../dominio/index.ts";
 import type { Almacen, ResultadoRegistro } from "../persistencia/index.ts";
-import { CLAVES, cargarRegistro, guardarRegistro } from "../persistencia/index.ts";
+import { CLAVES, cargarRegistro, esObjeto, guardarRegistro } from "../persistencia/index.ts";
 import { rachas as rachasDe } from "./estadisticas.ts";
 import type { RegistroPartida } from "./historial.ts";
 
@@ -25,6 +26,16 @@ export const LOGROS = [
 ] as const satisfies readonly DefinicionLogro[];
 
 export type Logro = (typeof LOGROS)[number]["id"];
+
+export type LogrosPorPersonaje = Readonly<Record<PersonajeHumano, readonly Logro[]>>;
+
+export const LOGROS_POR_PERSONAJE_VACIO: LogrosPorPersonaje = {
+  estratega: [],
+  ingeniera: [],
+  profesor: [],
+  aristocrata: [],
+  capitan: [],
+};
 
 export interface EstadoLogro {
   readonly id: Logro;
@@ -112,11 +123,35 @@ export function esLogros(valor: unknown): valor is readonly Logro[] {
   );
 }
 
-export function cargarLogros(almacen: Almacen): ResultadoRegistro<readonly Logro[]> {
-  return cargarRegistro(almacen, CLAVES.logros, esLogros);
+export function esLogrosPorPersonaje(valor: unknown): valor is LogrosPorPersonaje {
+  return (
+    esObjeto(valor) &&
+    Object.keys(valor).length === PERSONAJES_HUMANOS.length &&
+    PERSONAJES_HUMANOS.every((personaje) => esLogros(valor[personaje]))
+  );
 }
 
-export function guardarLogros(almacen: Almacen, logros: readonly Logro[]): boolean {
-  if (!esLogros(logros)) return false;
+/** Historial de un personaje conservando el orden original. */
+export function historialDePersonaje(
+  historial: readonly RegistroPartida[],
+  personaje: PersonajeHumano,
+): readonly RegistroPartida[] {
+  return historial.filter((registro) => registro.personaje === personaje);
+}
+
+function esLogrosCargables(valor: unknown): valor is LogrosPorPersonaje | readonly Logro[] {
+  return esLogrosPorPersonaje(valor) || esLogros(valor);
+}
+
+export function cargarLogros(almacen: Almacen): ResultadoRegistro<LogrosPorPersonaje> {
+  const leido = cargarRegistro(almacen, CLAVES.logros, esLogrosCargables);
+  if (!leido.ok) return leido;
+  const valor = leido.valor;
+  if (esLogrosPorPersonaje(valor)) return { ok: true, valor };
+  return { ok: true, valor: { ...LOGROS_POR_PERSONAJE_VACIO, estratega: valor } };
+}
+
+export function guardarLogros(almacen: Almacen, logros: LogrosPorPersonaje): boolean {
+  if (!esLogrosPorPersonaje(logros)) return false;
   return guardarRegistro(almacen, CLAVES.logros, logros);
 }
