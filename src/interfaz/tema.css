@@ -234,6 +234,114 @@
   --jv-pie-fondo-1: #10231f;
   --jv-pie-fondo-2: #0c1a17;
   --jv-pie-fondo-3: #0a1210;
+
+  /* Colores fijos de los paneles cinabrio, el hero, los diálogos y los resultados: mismo valor en ambos temas. */
+  --jv-cinnabar-panel-1: #742821;
+  --jv-cinnabar-panel-2: #521814;
+  --jv-cinnabar-panel-3: #320c0a;
+  --jv-cinnabar-panel-3-duelo: #2a0907;
+  --jv-cinnabar-panel-text: #fbf0dd;
+  --jv-cinnabar-panel-text-soft: #f0d9be;
+  --jv-cinnabar-panel-gold: #f3d89a;
+  --jv-cinnabar-panel-borde: #5a1a12;
+  --jv-hero-fondo: #0d241f;
+  --jv-hero-fondo-2: #102e28;
+  --jv-hero-texto: #f5f0e2;
+  --jv-hero-descripcion: #efe6d3;
+  --jv-hero-titulo: #fbf5e8;
+  --jv-hero-boton-texto: #f6eedb;
+  --jv-hero-jade-texto: #f6edd8;
+  --jv-hero-jade-texto-hover: #f8f0de;
+  --jv-hero-marfil-borde-sombra: #5a3f14;
+  --jv-hero-laca-borde-oscuro: #6d5426;
+  --jv-hero-marfil-1: #f1e4c9;
+  --jv-hero-marfil-2: #dfc28c;
+  --jv-hero-marfil-3: #b99157;
+  --jv-hero-marfil-hover-1: #f7ecd7;
+  --jv-hero-marfil-hover-2: #e8ce9b;
+  --jv-hero-marfil-hover-3: #c39c61;
+  --jv-oro-claro: #f0d48e;
+  --jv-oro-brillo: #f7dfa6;
+  --jv-oro-panel: #f3d89a;
+  --jv-oro-borde-oscuro: #6b4f1e;
+  --jv-oro-borde-tenue: #6a4a20;
+  --jv-oro-marfil-borde: #5e4214;
+  --jv-oro-profundo: #8c6b30;
+  --jv-marfil-borde: #4c3612;
+  --jv-marfil-texto: #2a1b08;
+  --jv-marfil-texto-hover: #211506;
+  --jv-marfil-claro: #fbf5e8;
+  --jv-texto-calido: #f2e6cf;
+  --jv-jade-vivo-1: #25755f;
+  --jv-jade-vivo-2: #1b6251;
+  --jv-jade-vivo-3: #0f3b31;
+  --jv-jade-vivo-hover-1: #287560;
+  --jv-jade-vivo-hover-2: #1e6a58;
+  --jv-jade-vivo-hover-3: #12453a;
+  --jv-jade-paginacion-1: #28685a;
+  --jv-jade-paginacion-2: #17473d;
+  --jv-jade-paginacion-hover-1: #2d7565;
+  --jv-jade-paginacion-hover-2: #1b5246;
+  --jv-distintivo-1: #f7e6b9;
+  --jv-distintivo-2: #b98a3a;
+  --jv-distintivo-texto: #23170a;
+  --jv-camino-fondo: #0b1f1b;
+  --jv-metal-1: #1d1815;
+  --jv-metal-2: #120f0d;
+  --jv-mascara: #000;
+  --jv-boton-oscuro-texto: #ecd5a1;
+  --jv-boton-cinabrio-texto: #ffe4b0;
+  --jv-cartela-derrota-oro: #f0b29f;
+  --jv-cartela-tablas-texto: #f2e8d5;
+  --jv-titulo-oro-3: #e7c47d;
+  --jv-turno-adversario-acento: #e08a75;
+  --jv-aviso-jaque-borde: #e07a63;
+  --jv-aviso-jaque-texto: #ffd6cc;
+  --jv-resultado-victoria-borde: #e6c47d;
+  --jv-resultado-victoria-1: #1b3a32;
+  --jv-resultado-victoria-2: #0c1f1c;
+  --jv-resultado-victoria-3: #0b1110;
+  --jv-resultado-derrota-borde: #c96a58;
+  --jv-resultado-derrota-1: #3a1815;
+  --jv-resultado-derrota-2: #1d0d0b;
+  --jv-resultado-derrota-3: #120908;
+  --jv-resultado-tablas-borde: #cbb27a;
+  --jv-resultado-tablas-1: #20332d;
+  --jv-resultado-tablas-2: #142320;
+  --jv-resultado-tablas-3: #0c1614;
+  --jv-resultado-victoria-titulo-1: #fff5df;
+  --jv-resultado-titulo-2: #f4dda9;
+  --jv-resultado-derrota-titulo-1: #fff0e8;
+  --jv-resultado-derrota-titulo-2: #f1b29f;
+  --jv-resultado-derrota-titulo-3: #d87e68;
+  --jv-resultado-tablas-titulo-1: #f7edd8;
+  --jv-resultado-tablas-titulo-3: #d6b26a;
+  --jv-pie-lema: #ece2cb;
+  --jv-pie-descripcion: #dde9e4;
+  /* Canales RGB para sombras, velos y degradados con alfa (rgb(var(--jv-rgb-*) / alfa)). */
+  --jv-rgb-negro: 0 0 0;
+  --jv-rgb-blanco: 255 255 255;
+  --jv-rgb-oro: 240 212 142;
+  --jv-rgb-oro-luz: 255 244 208;
+  --jv-rgb-oro-crema: 255 244 214;
+  --jv-rgb-oro-palido: 255 246 218;
+  --jv-rgb-brillo: 255 240 210;
+  --jv-rgb-miel: 103 70 24;
+  --jv-rgb-jade: 127 199 182;
+  --jv-rgb-cinabrio: 224 122 99;
+  --jv-rgb-laca: 7 22 19;
+  --jv-rgb-laca-jade: 11 32 27;
+  --jv-rgb-laca-verde: 12 31 28;
+  --jv-rgb-laca-profundo: 13 38 32;
+  --jv-rgb-verde-noche: 3 20 16;
+  --jv-rgb-verde-sombra: 3 14 11;
+  --jv-rgb-verde-oscuro: 4 18 14;
+  --jv-rgb-verde-pino: 8 20 17;
+  --jv-rgb-verde-bosque: 8 26 22;
+  --jv-rgb-nogal: 24 5 3;
+  --jv-rgb-cafe: 10 2 1;
+  --jv-rgb-tinta: 15 8 5;
+  --jv-rgb-marron: 20 10 6;
   --jv-fondo-pagina:
     radial-gradient(1200px 620px at 50% -10%, rgba(127, 199, 182, 0.12), transparent 68%),
     linear-gradient(180deg, var(--jv-bg-2), var(--jv-bg) 42%, var(--jv-bg));
@@ -533,6 +641,12 @@ body {
     color var(--jv-dur-tema) ease;
 }
 
+@supports (min-height: 100dvh) {
+  body {
+    min-height: 100dvh;
+  }
+}
+
 h1,
 h2,
 h3 {
@@ -625,6 +739,16 @@ button {
 img,
 svg {
   max-width: 100%;
+}
+
+img.jv-recurso-roto {
+  /* biome-ignore lint/complexity/noImportantStyles: el recurso roto debe ocultarse aunque una regla de componente fije otra opacidad */
+  opacity: 0 !important;
+}
+
+svg image.jv-recurso-roto {
+  /* biome-ignore lint/complexity/noImportantStyles: el recurso roto debe ocultarse aunque una regla de componente lo muestre */
+  display: none !important;
 }
 
 a {
@@ -1117,10 +1241,6 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --jv-dur-micro: 0.01ms;
-    --jv-dur-entrada: 0.01ms;
-    --jv-dur-progreso: 0.01ms;
-    --jv-dur-panel: 0.01ms;
     --jv-dur-pieza: 0.01ms;
     --jv-dur-celebracion: 0.01ms;
     --jv-dur-tema: 0.01ms;
@@ -1133,9 +1253,7 @@ a {
     animation-duration: 0.01ms !important;
     /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular la animación aunque otra regla la declare */
     animation-iteration-count: 1 !important;
-    /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular la animación aunque otra regla la declare */
-    transition-duration: 0.01ms !important;
-    /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular la animación aunque otra regla la declare */
+    /* biome-ignore lint/complexity/noImportantStyles: con movimiento reducido debe anular el desplazamiento suave aunque otra regla lo declare */
     scroll-behavior: auto !important;
   }
 

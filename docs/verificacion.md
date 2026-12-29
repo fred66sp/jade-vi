@@ -3497,3 +3497,48 @@ respaldados por la revisión del PO, no por una captura automática del agente.
   de cada logro se limita a su meta del catálogo.
 - Puerta: `npm test` 433/433; `npm run typecheck` salida 0; `npm run build`
   salida 0; `npm run lint` 0 errores y 0 avisos.
+
+## 46. Ajustes de la auditoría técnica de la interfaz (`jv-80`)
+
+Auditoría técnica previa (impeccable, 14/20: 0 P0, 1 P1, 4 P2, 4 P3) y
+correcciones en las hijas de `jv-80`:
+
+- `jv-81`: los literales hex/rgba de `src/interfaz/App.vue`,
+  `PreparacionPartida.vue`, `FichaPersonaje.vue`, `VistaProgreso.vue`,
+  `PanelJugador.vue` y `BandejaCapturas.vue` pasan a 82 tokens fijos y 23
+  canales RGB de `src/interfaz/tema.css` (`:root`); valores computados
+  verificados en navegador sin cambio (hero `rgb(13,36,31)`, texto
+  `rgb(245,240,226)`, etiqueta `rgb(240,212,142)`, panel adversario
+  `rgb(251,240,221)`). `tema.test.ts` cubre los tokens nuevos y
+  `VistaProgreso.test.ts` las variables de filtros y paginación.
+- `jv-82`: `prefers-reduced-motion` colapsa solo el movimiento
+  (`--jv-dur-pieza`, `--jv-dur-celebracion`, `--jv-dur-tema`, animaciones y
+  desplazamiento suave) y conserva transiciones de estado; comprobado en
+  Chromium headless con reducción activa: `transitionDuration` del botón
+  0,14 s, `--jv-dur-pieza` 0,01 ms, `--jv-dur-panel` 340 ms y contenido
+  revelado visible.
+- `jv-83`: `.hero-boton:focus-visible` usa `--jv-jade-panel-gold` (contraste
+  medido sobre el hero claro 2,5-5,0 frente a 1,0-3,5 de `--jv-focus`); el
+  `theme-color` oscuro de `index.html` y los colores del manifiesto pasan a
+  `#101816`; precache del service worker a `jade-vi-v17`. Comprobado en
+  navegador en tema claro: outline `rgb(253,243,220)` de 3 px y anillo de
+  5 px; `pwa.test.ts` actualizado.
+- `jv-84`: decisión del PO de conservar el borde lateral de 3 px como patrón
+  de callouts; documentado en `docs/DESIGN.md`.
+- `jv-86`: `min-height: 100dvh` con respaldo `100vh` mediante `@supports` en
+  `tema.css` (`body`) y `App.vue` (`.app`); Biome rechaza la propiedad
+  duplicada en el mismo bloque.
+- `jv-85`: en 360×640 sin desbordamiento horizontal en inicio, duelo,
+  Academia, Progreso y Configuración; ningún objetivo táctil por debajo de
+  44 px en inicio; selección de peón a2 y movimiento a a3; ficha con
+  `role="dialog"`, `aria-modal="true"` y cierre con Escape. Emulación de
+  Chromium headless, sin dispositivo táctil real.
+- `jv-87`: con las rutas de `/art/jade-vi` bloqueadas la aplicación monta y
+  conserva contraste en portada, duelo, Academia y Progreso. `recursos.ts`
+  marca las imágenes que fallan y oculta su glifo (`img.jv-recurso-roto`,
+  `svg image.jv-recurso-roto`); el tablero muestra letras de respaldo
+  (`R N B Q K P`) en las 24 piezas y oculta los 16 patrones de casilla sin
+  glifos rotos.
+- Puerta final: `npm test` 445/445, `npm run typecheck` 0, `npm run lint` 0
+  y `npm run build` 0. No se ejecutó verificación independiente ni prueba en
+  dispositivo táctil real.

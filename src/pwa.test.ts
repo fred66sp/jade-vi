@@ -141,8 +141,8 @@ describe("manifiesto de la aplicación", () => {
     expect(manifest.start_url).toBe("./");
     expect(manifest.scope).toBe("./");
     expect(manifest.display).toBe("standalone");
-    expect(manifest.background_color).toBe("#141110");
-    expect(manifest.theme_color).toBe("#141110");
+    expect(manifest.background_color).toBe("#101816");
+    expect(manifest.theme_color).toBe("#101816");
     expect(manifest.icons).toEqual([
       { src: "./favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ]);
@@ -297,14 +297,14 @@ describe("service worker", () => {
   });
 
   it("invalida el precache anterior al activar la versión nueva", async () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v16"');
-    const entorno = ejecutarServiceWorker({}, { clavesCache: ["jade-vi-v15", "jade-vi-v16", "otra-cache"] });
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v17"');
+    const entorno = ejecutarServiceWorker({}, { clavesCache: ["jade-vi-v16", "jade-vi-v17", "otra-cache"] });
     await esperarEvento(entorno, "activate", {}, "waitUntil");
-    expect(entorno.cachesEliminadas).toEqual(["jade-vi-v15"]);
+    expect(entorno.cachesEliminadas).toEqual(["jade-vi-v16"]);
   });
 
   it("precarga el marcador y los recursos v7 de Jade VI sin arte obsoleto", () => {
-    expect(serviceWorker).toContain('const CACHE = "jade-vi-v16"');
+    expect(serviceWorker).toContain('const CACHE = "jade-vi-v17"');
     for (const familia of ["niramit", "koho"]) {
       for (const peso of [400, 500, 600, 700]) {
         expect(serviceWorker).toContain(`"/fonts/${familia}-${peso}.woff2"`);

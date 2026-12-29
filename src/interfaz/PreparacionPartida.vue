@@ -588,7 +588,7 @@ export default defineComponent({
   background-blend-mode: soft-light, normal, soft-light, normal, normal;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 32%, transparent),
-    inset 0 0 22px rgba(0, 0, 0, 0.26),
+    inset 0 0 22px rgb(var(--jv-rgb-negro) / 0.26),
     var(--jv-shadow-soft);
   color: var(--panel-texto);
 }
@@ -604,12 +604,12 @@ export default defineComponent({
 }
 
 .seccion.adversarios {
-  --panel-1: #742821;
-  --panel-2: #521814;
-  --panel-3: #320c0a;
-  --panel-texto: #fbf0dd;
-  --panel-texto-suave: #f0d9be;
-  --panel-oro: #f3d89a;
+  --panel-1: var(--jv-cinnabar-panel-1);
+  --panel-2: var(--jv-cinnabar-panel-2);
+  --panel-3: var(--jv-cinnabar-panel-3);
+  --panel-texto: var(--jv-cinnabar-panel-text);
+  --panel-texto-suave: var(--jv-cinnabar-panel-text-soft);
+  --panel-oro: var(--jv-oro-panel);
   --panel-textura: var(--jv-textura-cinabrio);
 }
 
@@ -826,9 +826,9 @@ export default defineComponent({
   height: 20px;
   border: 1px solid var(--panel-oro);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 25%, #f7e6b9, #b98a3a 70%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-  color: #23170a;
+  background: radial-gradient(circle at 35% 25%, var(--jv-distintivo-1), var(--jv-distintivo-2) 70%);
+  box-shadow: 0 2px 6px rgb(var(--jv-rgb-negro) / 0.5);
+  color: var(--jv-distintivo-texto);
   font-size: 0.56rem;
   line-height: 1;
   text-shadow: none;
@@ -863,7 +863,7 @@ export default defineComponent({
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--panel-oro) 20%, transparent), transparent 55%),
     color-mix(in srgb, var(--panel-3) 60%, transparent);
-  box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 8px 16px -12px rgb(var(--jv-rgb-negro) / 0.85);
 }
 
 .retrato-opcion {
@@ -964,7 +964,7 @@ export default defineComponent({
   border: 1px solid color-mix(in srgb, var(--panel-oro) 52%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--panel-3) 78%, var(--jv-lacquer));
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 2px 4px rgb(var(--jv-rgb-negro) / 0.45);
   transition:
     background-color var(--jv-dur-micro) ease,
     border-color var(--jv-dur-micro) ease;
@@ -977,8 +977,8 @@ export default defineComponent({
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 25%, #f7e6b9, #b98a3a 72%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  background: radial-gradient(circle at 35% 25%, var(--jv-distintivo-1), var(--jv-distintivo-2) 72%);
+  box-shadow: 0 2px 4px rgb(var(--jv-rgb-negro) / 0.55);
   transition: transform var(--jv-dur-micro) var(--jv-curva);
 }
 
@@ -1050,7 +1050,7 @@ export default defineComponent({
   background: color-mix(in srgb, var(--panel-1) 72%, var(--jv-lacquer));
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 48%, transparent),
-    0 4px 10px -8px rgba(0, 0, 0, 0.8);
+    0 4px 10px -8px rgb(var(--jv-rgb-negro) / 0.8);
   color: var(--panel-oro);
 }
 
@@ -1072,7 +1072,7 @@ export default defineComponent({
   border-color: color-mix(in srgb, var(--panel-oro) 66%, transparent);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 38%, transparent),
-    inset 0 0 26px rgba(0, 0, 0, 0.3),
+    inset 0 0 26px rgb(var(--jv-rgb-negro) / 0.3),
     var(--jv-shadow);
 }
 
@@ -1103,18 +1103,18 @@ export default defineComponent({
   background-blend-mode: soft-light, normal;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 28%, transparent),
-    inset 0 0 18px rgba(0, 0, 0, 0.26),
+    inset 0 0 18px rgb(var(--jv-rgb-negro) / 0.26),
     var(--jv-shadow-soft);
   text-align: center;
 }
 
 .previa-rival {
-  --panel-1: #742821;
-  --panel-2: #521814;
-  --panel-3: #320c0a;
-  --panel-texto: #fbf0dd;
-  --panel-texto-suave: #f0d9be;
-  --panel-oro: #f3d89a;
+  --panel-1: var(--jv-cinnabar-panel-1);
+  --panel-2: var(--jv-cinnabar-panel-2);
+  --panel-3: var(--jv-cinnabar-panel-3);
+  --panel-texto: var(--jv-cinnabar-panel-text);
+  --panel-texto-suave: var(--jv-cinnabar-panel-text-soft);
+  --panel-oro: var(--jv-oro-panel);
 }
 
 .previa-retrato-boton {
@@ -1143,7 +1143,7 @@ export default defineComponent({
   background: var(--jv-surface-3);
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--panel-3) 60%, transparent),
-    0 8px 16px -10px rgba(0, 0, 0, 0.7);
+    0 8px 16px -10px rgb(var(--jv-rgb-negro) / 0.7);
 }
 
 .previa-texto {
@@ -1198,7 +1198,7 @@ export default defineComponent({
   background-blend-mode: soft-light, normal, soft-light, normal;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 22%, transparent),
-    inset 0 0 22px rgba(0, 0, 0, 0.3),
+    inset 0 0 22px rgb(var(--jv-rgb-negro) / 0.3),
     var(--jv-shadow-soft);
 }
 
@@ -1287,7 +1287,7 @@ export default defineComponent({
   background: color-mix(in srgb, var(--panel-1) 72%, var(--jv-lacquer));
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 52%, transparent),
-    0 10px 18px -12px rgba(0, 0, 0, 0.85);
+    0 10px 18px -12px rgb(var(--jv-rgb-negro) / 0.85);
 }
 
 @media (min-width: 981px) and (min-height: 860px) {

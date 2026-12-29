@@ -156,6 +156,15 @@ fichero. El alias `--jv-textura-panel` resuelve `--jv-textura-jade` en oscuro y
 
 ### 2.3 Reglas de color
 
+- Los colores fijos que no cambian con el tema (paleta del hero, paneles
+  cinabrio, dorados cálidos, resultados de duelo, piezas fijas de los
+  componentes) viven como tokens en `:root` de `tema.css` (`--jv-cinnabar-*`,
+  `--jv-hero-*`, `--jv-oro-*`, `--jv-resultado-*`, etc.). Las sombras, velos y
+  degradados con alfa usan canales RGB del mismo bloque (`--jv-rgb-*`) en
+  `rgb(var(--jv-rgb-*) / alfa)`; así el render conserva el valor exacto en
+  ambos temas.
+
+
 - Los estados semánticos de victoria, derrota, tablas y jaque se acompañan
   siempre de texto o símbolo además del color. `--jv-victory` (jade),
   `--jv-defeat` (cinabrio) y `--jv-draw` (oro) son la fuente única de los
@@ -869,6 +878,12 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   `--jv-boton-laca-*` (laca y oro en oscuro; marfil dorado y marrón cálido en
   claro). Las pestañas `.fase` y los pasos `.segmento` mantienen su lenguaje
   propio.
+- **Callouts con borde lateral**: los bloques didácticos y de ayuda
+  (`.principio`, `.demo-cierre`, `.mensaje`, `.pista` en Academia y
+  `.mensaje-ayuda` en el duelo) comparten un patrón único de borde izquierdo de
+  3 px con el color semántico del estado y fondo de superficie; **se conserva**
+  como patrón del sistema (decisión del PO en `jv-84`), sin tratamiento visual
+  nuevo.
 - **Estados y mensajes diferenciados**: etiqueta textual siempre presente y
   barra/borde de 3 px sobre fondo sólido `var(--jv-surface)` y cuerpo en
   `--jv-text` (contraste AA verificado): acierto con `--jv-victory` (jade) y
@@ -1202,8 +1217,11 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   explícita de `<Transition>` es 0 y los overrides de `tema.css` y `App.vue` anulan animaciones y
   transformaciones de entrada, hover y pulsación; sin JavaScript o sin `IntersectionObserver` todo
   el contenido permanece visible desde el primer momento.
-- Todo el movimiento se anula con `prefers-reduced-motion`; sin animación, los
-  cambios de estado siguen siendo visibles y comprensibles. Nada decorativo
+- Con `prefers-reduced-motion` se anula el movimiento: las animaciones
+  decorativas y de celebración, el desplazamiento de piezas, la escena de tema
+  y la transición de vista aparecen de inmediato, mientras las transiciones
+  breves de color, opacidad y contorno se conservan para que los cambios de
+  estado sigan siendo visibles y comprensibles. Nada decorativo
   compite con el tablero. La cobertura técnica de esta capa de movimiento se
   verifica con las pruebas unitarias y la puerta del proyecto; la revisión
   renderizada en navegador fue realizada por el PO el 2026-12-28 con resultado
@@ -1291,7 +1309,12 @@ real, las decisiones de descarte y las solicitudes pendientes están en
 
 ## 8. Accesibilidad visual
 
-- Foco visible y orden de tabulación coherente en todos los controles.
+- Foco visible y orden de tabulación coherente en todos los controles. El
+  anillo global usa `--jv-focus`; sobre fondos oscuros (hero, paneles de jade y
+  diálogos de resultado) el foco usa `--jv-jade-panel-gold` o el token de oro
+  del panel que lo contiene, para mantener el contraste AA en ambos temas.
+- El `theme-color` oscuro de `index.html` y los colores del manifiesto usan
+  `#101816`, valor de `--jv-bg` oscuro.
 - Objetivo de contraste WCAG 2.2 AA para texto, iconos, bordes de foco y
   estados en ambos temas.
 - No depender solo del color: piezas con forma/símbolo y texto; casillas

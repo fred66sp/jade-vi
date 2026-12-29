@@ -278,7 +278,7 @@ export default defineComponent({
       color-mix(in srgb, var(--jv-surface) 92%, var(--jv-lacquer))
     );
   background-blend-mode: soft-light, normal;
-  box-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.92);
+  box-shadow: 0 28px 70px -28px rgb(var(--jv-rgb-negro) / 0.92);
   color: var(--jv-text);
 }
 
@@ -358,7 +358,7 @@ export default defineComponent({
   background: color-mix(in srgb, var(--jv-lacquer) 82%, transparent);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 26%, transparent),
-    0 6px 16px -8px rgba(0, 0, 0, 0.85);
+    0 6px 16px -8px rgb(var(--jv-rgb-negro) / 0.85);
   transform: var(--ficha-control-transform);
   transition:
     border-color var(--jv-dur-micro) ease,
@@ -391,7 +391,7 @@ export default defineComponent({
   border-color: var(--jv-gold-bright);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 38%, transparent),
-    0 8px 18px -8px rgba(0, 0, 0, 0.9);
+    0 8px 18px -8px rgb(var(--jv-rgb-negro) / 0.9);
   transform: var(--ficha-control-transform) scale(1.06);
 }
 
@@ -426,7 +426,7 @@ export default defineComponent({
       color-mix(in srgb, var(--jv-gold-bright) 20%, transparent),
       transparent 62%
     ),
-    linear-gradient(180deg, rgba(4, 18, 14, 0.06), rgba(3, 14, 11, 0.34)),
+    linear-gradient(180deg, rgb(var(--jv-rgb-verde-oscuro) / 0.06), rgb(var(--jv-rgb-verde-sombra) / 0.34)),
     var(--jv-textura-panel-jade) center / 176px auto repeat,
     linear-gradient(165deg, var(--jv-jade-panel-1), var(--jv-jade-panel-2) 52%, var(--jv-jade-panel-3));
   background-blend-mode: normal, normal, soft-light, normal;
@@ -434,10 +434,19 @@ export default defineComponent({
 
 .ficha-dialogo-rival .ficha-ilustracion {
   background:
-    radial-gradient(ellipse at 50% 20%, color-mix(in srgb, #f3d89a 22%, transparent), transparent 62%),
-    linear-gradient(180deg, rgba(24, 5, 3, 0.08), rgba(10, 2, 1, 0.42)),
+    radial-gradient(
+      ellipse at 50% 20%,
+      color-mix(in srgb, var(--jv-oro-panel) 22%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(180deg, rgb(var(--jv-rgb-nogal) / 0.08), rgb(var(--jv-rgb-cafe) / 0.42)),
     var(--jv-textura-panel-cinabrio) center / 184px auto repeat,
-    linear-gradient(165deg, #742821, #521814 56%, #2a0907);
+    linear-gradient(
+      165deg,
+      var(--jv-cinnabar-panel-1),
+      var(--jv-cinnabar-panel-2) 56%,
+      var(--jv-cinnabar-panel-3-duelo)
+    );
   background-blend-mode: normal, normal, soft-light, normal;
 }
 
@@ -573,13 +582,13 @@ export default defineComponent({
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: #f0d48e;
+  color: var(--jv-oro-claro);
   font-family: var(--jv-font);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 2px rgb(var(--jv-rgb-negro) / 0.55);
   transition:
     filter var(--jv-dur-micro) var(--jv-curva),
     transform var(--jv-dur-micro) var(--jv-curva);

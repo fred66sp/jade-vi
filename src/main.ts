@@ -1,7 +1,9 @@
 import { createApp } from "vue";
 import App from "./interfaz/App.vue";
+import { marcarRecursosRoturas } from "./interfaz/recursos.ts";
 import "./interfaz/tema.css";
 
+marcarRecursosRoturas();
 createApp(App).mount("#app");
 
 // El service worker precarga el shell para uso offline. En desarrollo se omite

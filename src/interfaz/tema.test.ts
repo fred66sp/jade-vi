@@ -177,6 +177,20 @@ describe("tema", () => {
     expect(css).not.toContain("/fonts/inconsolata-var.woff2");
 
     const oscuro = declaraciones(bloque(":root {"));
+    expect(oscuro.get("--jv-cinnabar-panel-1")).toBe("#742821");
+    expect(oscuro.get("--jv-cinnabar-panel-2")).toBe("#521814");
+    expect(oscuro.get("--jv-cinnabar-panel-3")).toBe("#320c0a");
+    expect(oscuro.get("--jv-cinnabar-panel-3-duelo")).toBe("#2a0907");
+    expect(oscuro.get("--jv-cinnabar-panel-text")).toBe("#fbf0dd");
+    expect(oscuro.get("--jv-cinnabar-panel-text-soft")).toBe("#f0d9be");
+    expect(oscuro.get("--jv-cinnabar-panel-gold")).toBe("#f3d89a");
+    expect(oscuro.get("--jv-hero-fondo")).toBe("#0d241f");
+    expect(oscuro.get("--jv-hero-texto")).toBe("#f5f0e2");
+    expect(oscuro.get("--jv-oro-claro")).toBe("#f0d48e");
+    expect(oscuro.get("--jv-oro-brillo")).toBe("#f7dfa6");
+    expect(oscuro.get("--jv-oro-panel")).toBe("#f3d89a");
+    expect(oscuro.get("--jv-rgb-negro")).toBe("0 0 0");
+    expect(oscuro.get("--jv-rgb-oro")).toBe("240 212 142");
     expect(oscuro.get("--jv-font")).toContain('"Niramit"');
     expect(oscuro.get("--jv-font-title")).toContain('"KoHo"');
     expect(oscuro.get("--jv-font-display")).toContain('"Takashi Japan"');
@@ -319,11 +333,15 @@ describe("tema", () => {
     expect(css).toContain("--jv-piece-black:");
   });
 
-  it("con movimiento reducido las duraciones colapsan", () => {
+  it("con movimiento reducido colapsan las duraciones de movimiento y se conserva el feedback de estado", () => {
     const reducido = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-    for (const token of ["--jv-dur-micro", "--jv-dur-pieza", "--jv-dur-panel", "--jv-dur-celebracion"]) {
+    for (const token of ["--jv-dur-pieza", "--jv-dur-celebracion"]) {
       expect(reducido).toContain(`${token}: 0.01ms`);
     }
+    for (const token of ["--jv-dur-micro", "--jv-dur-panel"]) {
+      expect(reducido).not.toContain(`${token}: 0.01ms`);
+    }
+    expect(reducido).not.toContain("transition-duration: 0.01ms");
   });
 
   it("la transición de tema colapsa con movimiento reducido", () => {

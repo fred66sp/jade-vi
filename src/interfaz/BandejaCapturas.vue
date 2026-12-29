@@ -64,15 +64,15 @@ export default defineComponent({
   gap: 0.28rem;
   height: 92px;
   padding: 0.52rem 0.72rem 0.56rem;
-  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 58%, #4c3612);
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 58%, var(--jv-marfil-borde));
   border-radius: var(--jv-radius-l);
   background:
-    linear-gradient(180deg, rgba(4, 18, 14, 0.06), rgba(3, 14, 11, 0.34)),
+    linear-gradient(180deg, rgb(var(--jv-rgb-verde-oscuro) / 0.06), rgb(var(--jv-rgb-verde-sombra) / 0.34)),
     var(--panel-textura) center / 140px auto repeat;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 30%, transparent),
     inset 0 0 0 3px color-mix(in srgb, var(--panel-3) 52%, transparent),
-    inset 0 0 18px rgba(0, 0, 0, 0.28),
+    inset 0 0 18px rgb(var(--jv-rgb-negro) / 0.28),
     var(--jv-shadow-soft);
   color: var(--panel-texto);
 }
@@ -101,14 +101,14 @@ export default defineComponent({
   z-index: 1;
 }
 .bandeja-adversario {
-  --panel-1: #742821;
-  --panel-2: #521814;
-  --panel-3: #2a0907;
-  --panel-texto: #fbf0dd;
-  --panel-texto-suave: #f0d9be;
-  --panel-oro: #f3d89a;
+  --panel-1: var(--jv-cinnabar-panel-1);
+  --panel-2: var(--jv-cinnabar-panel-2);
+  --panel-3: var(--jv-cinnabar-panel-3-duelo);
+  --panel-texto: var(--jv-cinnabar-panel-text);
+  --panel-texto-suave: var(--jv-cinnabar-panel-text-soft);
+  --panel-oro: var(--jv-oro-panel);
   --panel-textura: var(--jv-textura-panel-cinabrio);
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 54%, #5a1a12);
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 54%, var(--jv-cinnabar-panel-borde));
 }
 .bandeja-capturas .bandeja-titulo {
   margin: 0;
@@ -119,7 +119,7 @@ export default defineComponent({
   letter-spacing: 0.12em;
   line-height: 1.25;
   text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 2px rgb(var(--jv-rgb-negro) / 0.5);
 }
 .bandeja-vacio {
   display: grid;
@@ -161,7 +161,7 @@ export default defineComponent({
   height: 36px;
   max-width: none;
   object-fit: contain;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 2px 2px rgb(var(--jv-rgb-negro) / 0.5));
 }
 .captura-contador {
   margin-left: 0.1rem;
@@ -170,7 +170,7 @@ export default defineComponent({
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 2px rgb(var(--jv-rgb-negro) / 0.6);
 }
 @media (max-width: 1120px) {
   .bandeja-capturas {

@@ -647,6 +647,7 @@ export default defineComponent({
           >
             <title>{{ pieza.etiqueta }}</title>
             <g class="pieza-forma">
+              <text class="pieza-respaldo" x="0" y="16" aria-hidden="true">{{ pieza.pieza.tipo }}</text>
               <image
                 class="pieza-imagen"
                 :href="imagenPieza(pieza.pieza.bando, pieza.pieza.tipo)"
@@ -875,6 +876,23 @@ export default defineComponent({
   filter: drop-shadow(0 2.4px 1.8px rgba(0, 0, 0, 0.52));
 }
 .pieza-imagen {
+  display: block;
+}
+.pieza-respaldo {
+  display: none;
+  fill: var(--jv-piece-white);
+  stroke: var(--jv-piece-white-stroke);
+  stroke-width: 1.5;
+  font-family: var(--jv-font-title);
+  font-size: 54px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.pieza-negras .pieza-respaldo {
+  fill: var(--jv-piece-black);
+  stroke: var(--jv-piece-black-stroke);
+}
+.pieza-sin-imagen .pieza-respaldo {
   display: block;
 }
 .pieza-animada .pieza-forma {

@@ -7,7 +7,7 @@
  * cache-first. Las búsquedas ignoran `Vary` para que el offline no quede en
  * blanco. Sin backend ni servicios externos.
  */
-const CACHE = "jade-vi-v16";
+const CACHE = "jade-vi-v17";
 // Base pública desde la URL del propio SW ("/" en Netlify, "/jade-vi/" en GitHub Pages).
 const BASE = new URL("./", self.location.href).pathname;
 const enBase = (ruta) => `${BASE}${ruta.replace(/^\/+/, "")}`;

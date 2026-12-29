@@ -76,17 +76,17 @@ export default defineComponent({
   gap: 0.24rem;
   min-width: 0;
   padding: 0.78rem 0.8rem 0.74rem;
-  border: 1.5px solid color-mix(in srgb, var(--jv-gold-bright) 82%, #5e4214);
+  border: 1.5px solid color-mix(in srgb, var(--jv-gold-bright) 82%, var(--jv-oro-marfil-borde));
   border-radius: var(--jv-radius-l);
   background:
-    linear-gradient(180deg, rgba(4, 18, 14, 0.08), rgba(3, 14, 11, 0.38)),
+    linear-gradient(180deg, rgb(var(--jv-rgb-verde-oscuro) / 0.08), rgb(var(--jv-rgb-verde-sombra) / 0.38)),
     var(--panel-textura) center / 148px auto repeat;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 42%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 54%, transparent),
     inset 0 0 0 5px color-mix(in srgb, var(--panel-3) 55%, transparent),
     inset 0 0 0 6.5px color-mix(in srgb, var(--jv-gold) 46%, transparent),
-    inset 0 0 28px rgba(0, 0, 0, 0.36),
+    inset 0 0 28px rgb(var(--jv-rgb-negro) / 0.36),
     var(--jv-shadow-soft);
   color: var(--panel-texto);
   text-align: center;
@@ -101,7 +101,7 @@ export default defineComponent({
   background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
   pointer-events: none;
   opacity: 0.96;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 1px 2px rgb(var(--jv-rgb-negro) / 0.5));
 }
 .panel-jugador.panel::before {
   top: 4px;
@@ -113,17 +113,17 @@ export default defineComponent({
   transform: rotate(180deg);
 }
 .panel-jugador.rival.panel {
-  --panel-1: #742821;
-  --panel-2: #521814;
-  --panel-3: #2a0907;
-  --panel-texto: #fbf0dd;
-  --panel-texto-suave: #f0d9be;
-  --panel-oro: #f3d89a;
+  --panel-1: var(--jv-cinnabar-panel-1);
+  --panel-2: var(--jv-cinnabar-panel-2);
+  --panel-3: var(--jv-cinnabar-panel-3-duelo);
+  --panel-texto: var(--jv-cinnabar-panel-text);
+  --panel-texto-suave: var(--jv-cinnabar-panel-text-soft);
+  --panel-oro: var(--jv-oro-panel);
   --panel-textura: var(--jv-textura-panel-cinabrio);
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, #5a1a12);
+  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, var(--jv-cinnabar-panel-borde));
 }
 .panel-jugador :focus-visible {
-  outline-color: #f7dfa6;
+  outline-color: var(--jv-oro-brillo);
 }
 .jugador-rol {
   margin: 0;
@@ -133,7 +133,7 @@ export default defineComponent({
   font-weight: 700;
   letter-spacing: 0.17em;
   line-height: 1.3;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 3px rgb(var(--jv-rgb-negro) / 0.5);
 }
 .retrato-marco {
   display: grid;
@@ -163,7 +163,7 @@ export default defineComponent({
   font-weight: 700;
   line-height: 1.55;
   letter-spacing: 0.01em;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 2px 6px rgb(var(--jv-rgb-negro) / 0.45);
   -webkit-text-fill-color: currentColor;
 }
 .jugador-meta {
@@ -223,7 +223,7 @@ export default defineComponent({
   height: clamp(48px, 4.2vw, 60px);
   max-width: none;
   object-fit: contain;
-  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 4px 5px rgb(var(--jv-rgb-negro) / 0.55));
 }
 .panel-jugador.panel > * {
   position: relative;

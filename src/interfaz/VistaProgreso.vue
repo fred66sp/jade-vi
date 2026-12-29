@@ -594,31 +594,36 @@ export default defineComponent({
 }
 .filtro.activo,
 .filtro.activo:hover:not(:disabled) {
-  border-color: color-mix(in srgb, #f0d48e 84%, #6b4f1e);
+  border-color: color-mix(in srgb, var(--jv-oro-claro) 84%, var(--jv-oro-borde-oscuro));
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 42%),
-    radial-gradient(120% 100% at 50% 0%, #25755f 0%, #1b6251 46%, #0f3b31 100%);
+    linear-gradient(180deg, rgb(var(--jv-rgb-blanco) / 0.22), transparent 42%),
+    radial-gradient(
+      120% 100% at 50% 0%,
+      var(--jv-jade-vivo-1) 0%,
+      var(--jv-jade-vivo-2) 46%,
+      var(--jv-jade-vivo-3) 100%
+    );
   box-shadow:
-    inset 0 -8px 14px rgba(3, 20, 16, 0.4),
-    0 8px 16px -12px rgba(0, 0, 0, 0.7),
-    0 0 0 2px rgba(240, 212, 142, 0.16);
-  color: #f0d48e;
+    inset 0 -8px 14px rgb(var(--jv-rgb-verde-noche) / 0.4),
+    0 8px 16px -12px rgb(var(--jv-rgb-negro) / 0.7),
+    0 0 0 2px rgb(var(--jv-rgb-oro) / 0.16);
+  color: var(--jv-oro-claro);
 }
 .paginacion .boton {
-  border-color: color-mix(in srgb, #f0d48e 62%, #6b4f1e);
+  border-color: color-mix(in srgb, var(--jv-oro-claro) 62%, var(--jv-oro-borde-oscuro));
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 48%),
-    linear-gradient(180deg, #28685a, #17473d);
+    linear-gradient(180deg, rgb(var(--jv-rgb-blanco) / 0.16), transparent 48%),
+    linear-gradient(180deg, var(--jv-jade-paginacion-1), var(--jv-jade-paginacion-2));
   box-shadow:
-    inset 0 -8px 12px rgba(3, 20, 16, 0.28),
-    0 8px 16px -12px rgba(0, 0, 0, 0.65);
-  color: #f0d48e;
+    inset 0 -8px 12px rgb(var(--jv-rgb-verde-noche) / 0.28),
+    0 8px 16px -12px rgb(var(--jv-rgb-negro) / 0.65);
+  color: var(--jv-oro-claro);
 }
 .paginacion .boton:hover:not(:disabled) {
-  border-color: #f7dfa6;
+  border-color: var(--jv-oro-brillo);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 48%),
-    linear-gradient(180deg, #2d7565, #1b5246);
+    linear-gradient(180deg, rgb(var(--jv-rgb-blanco) / 0.2), transparent 48%),
+    linear-gradient(180deg, var(--jv-jade-paginacion-hover-1), var(--jv-jade-paginacion-hover-2));
 }
 .paginacion {
   display: flex;
