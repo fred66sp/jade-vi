@@ -30,9 +30,9 @@ ejecutable. No se incluyen firma digital ni actualizaciones automáticas.
 
 ## Qué comparte con la web
 
-Wails **v3.0.0-beta.26** es la versión probada en el piloto local de
-CONNECT IV. Su API ofrece recursos embebidos, estado inicial maximizado y
-una ruta explícita para el perfil WebView2; no se necesita cambiar de versión.
+Wails **v3.2.0** es la versión fijada en `desktop/go.mod`. Su API ofrece
+recursos embebidos, estado inicial maximizado y una ruta explícita para el
+perfil WebView2.
 `go:embed` incluye el build Vue completo y Wails lo sirve a WebView2 desde
 `http://wails.localhost`, sin un servidor TCP independiente, Vite ni `file://`.
 
@@ -52,6 +52,18 @@ desde los navegadores. Si se produce un error de Wails, consulta
 
 ## Evidencia de esta compilación
 
+- **Wails v3.2.0 en WSL.** Con Wails v3.2.0 fijado en `desktop/go.mod`,
+  `bash desktop/build.sh` generó `desktop/bin/Jade-VI.exe` y validó icono,
+  manifiesto y `desktop/dist`; pasaron `GOOS=windows GOARCH=amd64
+  CGO_ENABLED=0 go vet .` (sin salida), `go test profile.go profile_test.go
+  sizing.go sizing_test.go` (`ok`), `go mod verify` (`all modules verified`)
+  y la puerta web: `npm test` (450 de 450), `npm run typecheck`,
+  `npm run lint`, `npm run build` y
+  `npx --no-install vite build --base=/jade-vi/`. El ejecutable de Windows no
+  se ha ejecutado desde Linux. Los recorridos en Windows, promoción, muestra de
+  rendimiento y aceptación del PO de abajo corresponden al binario compilado con
+  Wails v3.0.0-beta.26; la lista de aceptación en Windows 11 con WebView2 queda
+  pendiente de repetirse con v3.2.0.
 - **WSL.** Con Node.js 26.13.1, npm 11.20.0 y Go 1.27.3 pasaron `npm test`,
   `npm run typecheck`, `npm run lint`, `npm run build`,
   `npx --no-install vite build --base=/jade-vi/` y `npm run build:desktop`.
@@ -61,8 +73,8 @@ desde los navegadores. Si se produce un error de Wails, consulta
   `go vet` para Windows, el formato Go y las pruebas de perfil y tamaño
   inicial también pasaron; el binario de pruebas Go se ejecutó en Windows.
 - **Binario.** `bash desktop/build.sh` generó un PE32+ AMD64 de subsistema
-  Windows GUI, con el icono y el manifiesto integrados. Tamaño observado:
-  **26,26 MiB** (27.532.800 B).
+  Windows GUI, con el icono y el manifiesto integrados. Tamaño observado con
+  Wails v3.2.0: **26,73 MiB** (28.033.024 B).
 - **Windows real.** UI Automation ejecutó ese `.exe` en Windows 11 Pro
   (build 26300) con WebView2 159.0.4402.78, sin archivos junto al ejecutable y
   con un `%LOCALAPPDATA%` aislado y vacío. Comprobó título, arranque
