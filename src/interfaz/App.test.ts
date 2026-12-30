@@ -1249,6 +1249,63 @@ describe("diálogos y cierre de partida", () => {
   });
 });
 
+describe("aspecto de aplicación", () => {
+  it("suprime el menú contextual en toda la aplicación", () => {
+    const entrada = readFileSync("src/main.ts", "utf8");
+    expect(entrada).toContain('window.addEventListener("contextmenu", (evento) => evento.preventDefault());');
+    const escritorio = readFileSync("desktop/main.go", "utf8");
+    expect(escritorio).toContain("DefaultContextMenuDisabled: true");
+  });
+
+  it("impide seleccionar texto salvo en campos editables y usa el estilo normal en los botones de diálogo", () => {
+    const tema = readFileSync("src/interfaz/tema.css", "utf8");
+    const inicioCuerpo = tema.indexOf("\nbody {");
+    const cuerpo = tema.slice(inicioCuerpo, tema.indexOf("}", inicioCuerpo));
+    expect(cuerpo).toContain("-webkit-user-select: none");
+    expect(cuerpo).toContain("user-select: none");
+    expect(tema).toContain(
+      'input,\ntextarea,\n[contenteditable]:not([contenteditable="false"]) {\n  -webkit-user-select: text;\n  user-select: text;',
+    );
+    for (const selector of [
+      ".dialogo .boton {",
+      ".dialogo .boton::before {",
+      ".dialogo .boton::after {",
+      ".dialogo .boton:hover:not(:disabled) {",
+      ".dialogo .boton:active:not(:disabled) {",
+    ]) {
+      expect(tema).toContain(selector);
+    }
+    const inicioBotones = tema.indexOf(".academia .boton,");
+    const bloqueBotones = tema.slice(inicioBotones, tema.indexOf("}", inicioBotones));
+    expect(bloqueBotones).toContain(".dialogo .boton");
+    expect(bloqueBotones).toContain("border-image: none");
+    expect(bloqueBotones).toContain("color: var(--jv-boton-laca-texto)");
+  });
+
+  it("centra todos los diálogos en el viewport, incluido el resultado y la promoción", () => {
+    const app = readFileSync("src/interfaz/App.vue", "utf8");
+    const inicioDialogo = app.indexOf("\n.dialogo {");
+    const bloqueDialogo = app.slice(inicioDialogo, app.indexOf("}", inicioDialogo));
+    expect(bloqueDialogo).toContain("position: fixed");
+    expect(bloqueDialogo).toContain("top: 50%");
+    expect(bloqueDialogo).toContain("left: 50%");
+    expect(bloqueDialogo).toContain("transform: translate(-50%, -50%)");
+    expect(app).toContain(
+      ".dialogo .boton {\n  /* Niramit apoya los glifos bajos en la caja de línea: el relleno inferior extra los sube al centro visible. */\n  padding: 0.5rem 1.4rem 0.7rem;\n}",
+    );
+    const inicioResultado = app.indexOf("\n.dialogo.resultado {");
+    const bloqueResultado = app.slice(inicioResultado, app.indexOf("}", inicioResultado));
+    expect(bloqueResultado).not.toContain("top: auto");
+    expect(bloqueResultado).not.toContain("bottom:");
+    expect(bloqueResultado).not.toContain("translateX(-50%)");
+    const tablero = readFileSync("src/interfaz/TableroAjedrez.vue", "utf8");
+    const inicioPromocion = tablero.indexOf("\n.overlay-promocion {");
+    const bloquePromocion = tablero.slice(inicioPromocion, tablero.indexOf("}", inicioPromocion));
+    expect(bloquePromocion).toContain("position: fixed");
+    expect(bloquePromocion).toContain("place-items: center");
+  });
+});
+
 describe("recuperación tras recargar", () => {
   it("recupera la partida en curso y continúa desde el tablero", async () => {
     sembrarPreferencias({ nivel: "principiante", color: "blancas" });

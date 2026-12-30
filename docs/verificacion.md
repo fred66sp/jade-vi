@@ -3586,3 +3586,64 @@ correcciones en las hijas de `jv-80`:
   visual del PO queda pendiente.
 - Un registro con `personaje` inválido sigue haciendo que el historial se descarte
   como corrupto, política preexistente de validación estricta del proyecto.
+
+## 48. Aspecto de aplicación: selección, diálogos centrados, botones y scroll de Academia (`jv-95`)
+
+### Alcance entregado (2026-12-30)
+
+- `src/interfaz/tema.css`: `body` usa `-webkit-user-select: none` y
+  `user-select: none`; `input`, `textarea` y los elementos editables recuperan
+  `user-select: text`. La receta normal de botones de laca
+  (`.academia .boton`, `.vista-progreso .boton`, `.vista-configuracion .boton`)
+  incorpora `.dialogo .boton` en su base, `::before`, `::after`, hover y active,
+  de modo que los botones de los diálogos tienen borde, filete interior y punto.
+- `src/main.ts`: `window.addEventListener("contextmenu", (evento) =>
+  evento.preventDefault())` suprime el menú contextual del botón derecho.
+- `desktop/main.go`: `DefaultContextMenuDisabled: true` en las opciones de la
+  ventana Wails desactiva el menú contextual nativo de WebView2.
+- `src/interfaz/App.vue`: `.dialogo.resultado` deja de anclarse abajo (`top:
+  auto`, `bottom`, `transform: translateX(-50%)`) y hereda el centrado vertical y
+  horizontal de `.dialogo`; se retiran las recetas locales de color de sus
+  botones primario y secundario para que usen el estilo normal. `.dialogo .boton`
+  fija `padding: 0.5rem 1.4rem 0.7rem` para compensar la métrica de Niramit y
+  centrar ópticamente el texto.
+- `src/interfaz/TableroAjedrez.vue`: `.overlay-promocion` pasa de `position:
+  absolute` a `position: fixed` con `z-index: 60`, de modo que el diálogo de
+  promoción se centra en el viewport y no en el tablero.
+- `src/interfaz/Academia.vue`: `abrirLeccion` fija `scrollTop = 0` en
+  `document.scrollingElement ?? document.documentElement`, aplicable al abrir
+  cualquier lección y al navegar a la anterior o siguiente.
+- Pruebas añadidas en `src/interfaz/App.test.ts` (supresión del menú
+  contextual, `user-select`, recetas de botones, centrado del resultado y de la
+  promoción) y `src/interfaz/Academia.test.ts` (scroll al inicio al abrir y al
+  navegar entre lecciones).
+- `docs/DESIGN.md`: actualizadas las secciones de botones y diálogos, portada de
+  partida, Academia y accesibilidad visual.
+- `npm run build` y `bash desktop/build.sh`: regenerados `dist/`,
+  `desktop/dist/` y `desktop/bin/Jade-VI.exe`.
+
+### Puerta técnica (ejecutada por el orquestador desde la raíz)
+
+- `git diff --check`: salida 0, sin espacios en blanco erróneos.
+- `npm test`: 35 archivos y 454 pruebas en verde.
+- `npm run typecheck`: salida 0.
+- `npm run lint`: salida 0, 121 ficheros, sin errores ni avisos.
+- `npm run build`: salida 0, 119 módulos transformados.
+- `bash desktop/build.sh`: salida 0; validación de `desktop/dist` correcta (153
+  ficheros, 4 assets, 148 públicos); recursos nativos validados; generado
+  `desktop/bin/Jade-VI.exe` de 28.033.024 bytes.
+- `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet .` en `desktop/`: salida 0.
+- `go test profile.go profile_test.go sizing.go sizing_test.go` en `desktop/`:
+  `ok command-line-arguments 0.003s`.
+
+### Límites
+
+- No se ejecutó verificación visual en navegador ni en Windows; no se abrió una
+  sesión automática de Playwright. La comprobación visual en la aplicación y la
+  aceptación en el ejecutable desktop quedan pendientes del PO.
+- El diálogo de promoción queda centrado en el viewport, pero al vivir dentro de
+  `.vista-juego` (`isolation: isolate`) su velo puede quedar por debajo de la
+  cabecera, que conserva su propio z-index; no afecta al centrado del diálogo.
+- Los botones de la ficha narrativa (`FichaPersonaje.vue`) y del diálogo de
+  promoción no forman parte de la familia `.dialogo .boton` y conservan su
+  receta propia.

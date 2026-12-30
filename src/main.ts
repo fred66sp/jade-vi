@@ -4,6 +4,7 @@ import { marcarRecursosRoturas } from "./interfaz/recursos.ts";
 import "./interfaz/tema.css";
 
 marcarRecursosRoturas();
+window.addEventListener("contextmenu", (evento) => evento.preventDefault());
 createApp(App).mount("#app");
 
 // El service worker precarga el shell para uso offline. En desarrollo se omite

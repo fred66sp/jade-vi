@@ -98,7 +98,8 @@ func run() int {
 			StartState:       application.WindowStateMaximised,
 			Screen:           primary,
 			Hidden:           false,
-			BackgroundColour: application.NewRGB(0x10, 0x18, 0x16),
+			BackgroundColour:           application.NewRGB(0x10, 0x18, 0x16),
+			DefaultContextMenuDisabled: true,
 			Windows: application.WindowsWindow{
 				Theme:       application.SystemDefault,
 				DisableMenu: true,

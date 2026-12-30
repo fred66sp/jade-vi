@@ -132,6 +132,8 @@ export default defineComponent({
       this.fase = "demostracion";
       this.iniciarDemo();
       this.iniciarEjercicio();
+      const raiz = document.scrollingElement ?? document.documentElement;
+      raiz.scrollTop = 0;
     },
     volverAlIndice(): void {
       this.leccionActiva = null;

@@ -958,13 +958,12 @@ export default defineComponent({
   border: 0;
 }
 .overlay-promocion {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 60;
   display: grid;
   place-items: center;
   padding: 1rem;
-  border-radius: var(--jv-radius-l);
   background: var(--jv-overlay);
 }
 .dialogo-promocion {

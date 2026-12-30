@@ -130,6 +130,18 @@ describe("Academia de Estrategia", () => {
     expect(tarjeta.slice(0, 800)).toContain("var(--jv-ficha-contenido-2)");
   });
 
+  it("vuelve arriba al abrir una lección y al navegar a otra", async () => {
+    const app = montar();
+    document.documentElement.scrollTop = 300;
+    await abrir(app);
+    expect(document.documentElement.scrollTop).toBe(0);
+    const siguiente = app.findAll(".navegacion button")[1];
+    document.documentElement.scrollTop = 300;
+    await siguiente?.trigger("click");
+    expect(document.documentElement.scrollTop).toBe(0);
+    expect(app.get("h1").text()).toBe(LECCIONES[1]?.titulo);
+  });
+
   it("presenta el índice con ocho libros, portadas, botones reales y sin paneles redundantes", () => {
     const app = montar();
     expect(app.get("h1").text()).toBe(t("academia.titulo"));

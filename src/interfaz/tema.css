@@ -636,6 +636,8 @@ body {
   font-size: 1rem;
   line-height: 1.58;
   overflow-x: hidden;
+  -webkit-user-select: none;
+  user-select: none;
   transition:
     background-color var(--jv-dur-tema) ease,
     color var(--jv-dur-tema) ease;
@@ -730,6 +732,13 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]) {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 button {
@@ -971,7 +980,8 @@ a {
 
 .academia .boton,
 .vista-progreso .boton,
-.vista-configuracion .boton {
+.vista-configuracion .boton,
+.dialogo .boton {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -995,7 +1005,8 @@ a {
 
 .academia .boton::before,
 .vista-progreso .boton::before,
-.vista-configuracion .boton::before {
+.vista-configuracion .boton::before,
+.dialogo .boton::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -1006,7 +1017,8 @@ a {
 
 .academia .boton::after,
 .vista-progreso .boton::after,
-.vista-configuracion .boton::after {
+.vista-configuracion .boton::after,
+.dialogo .boton::after {
   content: "";
   position: absolute;
   top: 7px;
@@ -1031,7 +1043,8 @@ a {
 
 .academia .boton:hover:not(:disabled),
 .vista-progreso .boton:hover:not(:disabled),
-.vista-configuracion .boton:hover:not(:disabled) {
+.vista-configuracion .boton:hover:not(:disabled),
+.dialogo .boton:hover:not(:disabled) {
   border-color: var(--jv-boton-laca-borde-hover);
   background: var(--jv-boton-laca-fondo-hover);
   box-shadow: var(--jv-boton-laca-sombra-hover);
@@ -1040,7 +1053,8 @@ a {
 
 .academia .boton:active:not(:disabled),
 .vista-progreso .boton:active:not(:disabled),
-.vista-configuracion .boton:active:not(:disabled) {
+.vista-configuracion .boton:active:not(:disabled),
+.dialogo .boton:active:not(:disabled) {
   box-shadow: var(--jv-boton-laca-sombra-activo);
   transform: translateY(1px);
 }

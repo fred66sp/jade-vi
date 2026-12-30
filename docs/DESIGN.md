@@ -325,7 +325,19 @@ mientras que la aceptación visual del PO queda pendiente.
   en oscuro y marrón oscuro sobre fondo marfil dorado en claro) y separan la acción
   de los datos con 0.75 rem.
 - Diálogos accesibles de resultado, confirmación, desbloqueo de logro y
-  promoción, con gestión de foco y cierre por teclado.
+  promoción, con gestión de foco y cierre por teclado. Todos se centran
+  vertical y horizontalmente en el viewport: confirmación, desbloqueo y
+  resultado comparten `.dialogo` (`position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%)`), la promoción usa `.overlay-promocion`
+  fijo y las fichas `.ficha-capa` en rejilla centrada.
+  Los botones de los diálogos `.dialogo` usan el acabado normal de laca con
+  borde, filete interior y punto; `.dialogo .boton.primario` conserva el jade
+  intenso. El relleno `0.5rem 1.4rem 0.7rem` compensa la métrica de Niramit
+  para centrar ópticamente el texto.
+- Aspecto de aplicación: `body` usa `user-select: none` (los campos editables
+  recuperan `user-select: text`) y se suprime el menú contextual del botón
+  derecho con `contextmenu.preventDefault()`; en Wails se fija
+  `DefaultContextMenuDisabled: true`.
 - **Cabecera interior común** (`CabeceraSeccion.vue`, `jv-42`): componente
   `header.cabecera-seccion.panel` con props `idTitulo`, `titulo`, `descripcion`
   (opcional) y `medallon`; icono temático a la izquierda, `<h1>` con Takashi
@@ -557,8 +569,7 @@ mientras que la aceptación visual del PO queda pendiente.
   Configuración, que conservan su imagen y encuadre propios. El
   final de partida usa una cartela imperial con titular Takashi Japan,
   ornamentos, cromática por resultado, motivo real y acciones existentes,
-  situada abajo con velo atenuado para no ocultar innecesariamente la posición
-  final. En tableta (hasta 1120 px) el tablero conserva hasta 690 px, los
+  centrada en el viewport con velo atenuado. En tableta (hasta 1120 px) el tablero conserva hasta 690 px, los
   paneles pasan a rejilla horizontal con medallón de 72 px de caja cuadrada y
   el rey a la derecha, la Crónica y las acciones quedan igualadas y la vitrina
   se ajusta a
@@ -823,6 +834,8 @@ real, las decisiones de descarte y las solicitudes pendientes están en
   la rejilla `.inicio-tratados` de cuatro columnas los reparte en dos filas de
   cuatro, cada botón muestra solo la portada y conserva su `aria-label`
   («Abrir la lección {número}: {título}»).
+- **Apertura de lección**: al pulsar cualquier lección del índice, o al navegar
+  a la anterior o siguiente, la página vuelve al comienzo (`scrollTop = 0`).
 - **Cabecera interior de lección** (`header.leccion-cabecera.panel`): misma
   receta visual de jade que `CabeceraSeccion.vue` (degradado
   `--jv-jade-panel-1/2/3`, textura `--jv-textura-jade`, borde dorado y título

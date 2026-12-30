@@ -4038,6 +4038,10 @@ p {
   font-weight: 700;
   letter-spacing: 0.12em;
 }
+.dialogo .boton {
+  /* Niramit apoya los glifos bajos en la caja de línea: el relleno inferior extra los sube al centro visible. */
+  padding: 0.5rem 1.4rem 0.7rem;
+}
 .juego-acciones .boton {
   --boton-textura: var(--jv-boton-jade);
   --boton-color: var(--jv-oro-claro);
@@ -4655,8 +4659,6 @@ p {
   background: color-mix(in srgb, var(--jv-overlay) 58%, transparent);
 }
 .dialogo.resultado {
-  top: auto;
-  bottom: clamp(1rem, 4vh, 2.25rem);
   width: min(92vw, 520px);
   max-height: min(72vh, 540px);
   gap: 0.45rem;
@@ -4678,7 +4680,6 @@ p {
     inset 0 0 26px rgb(var(--jv-rgb-negro) / 0.38),
     0 24px 60px -28px rgb(var(--jv-rgb-negro) / 0.95);
   color: var(--jv-hero-texto);
-  transform: translateX(-50%);
   transition: border-color var(--jv-dur-micro) var(--jv-curva);
 }
 .dialogo.resultado.resultado-derrota {
@@ -4766,22 +4767,6 @@ p {
 }
 .dialogo.resultado .dialogo-acciones {
   margin-top: 0.25rem;
-}
-.dialogo.resultado .dialogo-acciones .boton.secundario {
-  border-color: color-mix(in srgb, var(--jv-oro-claro) 52%, transparent);
-  background: rgb(var(--jv-rgb-laca) / 0.5);
-  color: var(--jv-oro-claro);
-}
-.dialogo.resultado .dialogo-acciones .boton.secundario:hover:not(:disabled) {
-  border-color: var(--jv-oro-brillo);
-  background: rgb(var(--jv-rgb-laca) / 0.72);
-  color: var(--jv-oro-brillo);
-}
-.dialogo.resultado .dialogo-acciones .boton.primario {
-  border-color: color-mix(in srgb, var(--jv-gold-bright) 76%, var(--jv-oro-borde-oscuro));
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--jv-rgb-oro-luz) / 0.28),
-    0 8px 16px -10px rgb(var(--jv-rgb-negro) / 0.7);
 }
 .dialogo.resultado :focus-visible {
   outline-color: var(--jv-oro-brillo);
