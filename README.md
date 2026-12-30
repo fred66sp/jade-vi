@@ -48,7 +48,15 @@ En segundo plano, con registro y pid en `.run/`:
 # ambos aceptan status y stop
 ```
 
-Requiere Node 22 o superior (probado con Node 26).
+Se ha verificado con Node.js 26. El lockfile también admite Node.js 22.22.2 o
+posterior de la rama 22 y Node.js 24.15.0 o posterior de la rama 24.
+
+### Edición portable para Windows 11
+
+Desde WSL, `bash desktop/build.sh` genera `desktop/bin/Jade-VI.exe` para
+Windows 11 AMD64. Solo se distribuye el ejecutable; el equipo de destino necesita
+WebView2 Runtime instalado. Consulta la [guía de escritorio](docs/desktop.md)
+para los requisitos de compilación, el perfil de datos y la evidencia de pruebas.
 
 ## Qué hay dentro
 
@@ -62,6 +70,7 @@ Requiere Node 22 o superior (probado con Node 26).
 | `src/progresion/` | Progresión implementada en `jv-8`: historial idempotente por partida, estadísticas globales y por variante/nivel/modo, y ocho logros con estado |
 | `src/academia/` | Academia implementada en `jv-8` y ampliada a ocho lecciones en `jv-61`: ocho lecciones 6×6 con demostración y ejercicio validados contra el motor, con diferencias de variante |
 | `public/art/jade-vi/` | Arte servido de Jade VI recortado y optimizado a WebP/SVG: cabecera, cartela, pie, personajes, rivales, portadas de Academia, medallas y ornamentos; hojas fuente intactas; inventario en [`docs/art-inventory.md`](docs/art-inventory.md) |
+| `desktop/` | Adaptador Go/Wails para Windows, recursos nativos y compilación del ejecutable portable |
 | `docs/` | Producto, diseño, reglamento de variantes, plan de evaluación, estudio de posición muerta, motor, IA, dominio, accesibilidad, verificación e inventario de arte |
 
 ## Documentación
@@ -86,7 +95,8 @@ externos o LLM. Las preferencias, el historial, los logros y la partida en
 curso se guardan en el navegador bajo claves propias con prefijo `jade-vi.`
 implementadas en `jv-8` y consumidas por la interfaz de `jv-9`. No hay
 migración de datos de versiones anteriores de la aplicación. Borrar los datos
-del sitio equivale a empezar de cero.
+del sitio equivale a empezar de cero en ese navegador. La edición portable usa
+las mismas claves en su perfil WebView2, separado de los navegadores.
 
 ## Despliegue
 

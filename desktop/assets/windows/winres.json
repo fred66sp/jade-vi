@@ -1,0 +1,12 @@
+{
+  "RT_GROUP_ICON": {
+    "#3": {
+      "0000": "jade-vi.ico"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": "wails.exe.manifest"
+    }
+  }
+}

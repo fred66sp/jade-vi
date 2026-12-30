@@ -19,6 +19,9 @@ Desktop.ini
 dist/
 coverage/
 .vite/
+/desktop/bin/
+/desktop/*.syso
+/desktop/assets/windows/jade-vi.ico
 
 # --- Estado local de herramientas de IA ----------------------------------------
 .atl/
