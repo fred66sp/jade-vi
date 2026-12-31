@@ -29,7 +29,9 @@ coverage/
 .codegraph/
 .explanations/
 .impeccable/
-.pi/
+.opencode/*
+!.opencode/commands/
+.pi/subagents.json
 .skills/
 .playwright-cli
 
