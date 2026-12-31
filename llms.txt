@@ -1,0 +1,27 @@
+# jade-vi
+
+> Jade VI — Ajedrez 6×6 para navegador, local y sin registro, inspirado en los palacios de la China imperial. Tres variantes seleccionables, IA local en web worker, persistencia versionada, PWA offline y Academia de lecciones. Cada fuente canónica vive en su fichero; este fichero solo enlaza y no duplica descripciones.
+
+## Documentación
+
+- [README del proyecto](README.md)
+- [PRD — requisitos, alcance y criterios de aceptación](docs/PRD.md)
+- [DESIGN — sistema visual y criterios de interfaz](docs/DESIGN.md)
+- [Reglamento común, variantes y criterios de aceptación](docs/rules-and-variants.md)
+- [Plan de evaluación experimental de variantes](docs/variant-evaluation-plan.md)
+- [Estudio de posición muerta](docs/dead-position-study.md)
+- [Contrato del motor](docs/motor.md)
+- [Contrato de la IA rival](docs/ia.md)
+- [Contrato de dominio, persistencia, progresión y Academia](docs/domain.md)
+- [Guía de escritorio](docs/desktop.md)
+- [Accesibilidad](docs/accesibilidad.md)
+- [Verificación](docs/verificacion.md)
+- [Inventario del arte servido](docs/art-inventory.md)
+- [Decisiones de arquitectura](docs/decisions/README.md)
+- [Política Git y contribución](CONTRIBUTING.md)
+- [Mapa del repositorio para agentes](AGENTS.md)
+
+## Tablero y memoria
+
+- [`.tasks-ai/AGENTS.md`](.tasks-ai/AGENTS.md) — trabajo del repositorio: crear, mover, bloquear y cerrar tareas
+- [`.tasks-ai/CONTRATO_ETIQUETAS.md`](.tasks-ai/CONTRATO_ETIQUETAS.md) — tipos y catálogo de etiquetas
