@@ -1,0 +1,346 @@
+.preparacion-opciones {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.variantes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.55rem;
+}
+
+.variante {
+  gap: 0.35rem;
+  padding: 0.6rem 0.6rem 0.55rem;
+  text-align: left;
+}
+
+.tarjeta-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.4rem;
+  min-height: 1.7rem;
+}
+
+.variante-fila {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  padding: 0.25rem 0.3rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 32%, transparent);
+  border-radius: var(--jv-radius-s);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--jv-board-light) 16%, transparent),
+    color-mix(in srgb, var(--panel-3) 62%, transparent)
+  );
+}
+
+.variante-pieza {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 256 / 360;
+  object-fit: contain;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: auto;
+}
+
+.rejilla-selectores {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  gap: 0.7rem;
+  align-items: start;
+  min-width: 0;
+}
+
+.colores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.45rem;
+}
+
+.modos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.45rem;
+}
+
+.tarjeta-desc,
+.opcion-desc,
+.nota {
+  color: var(--panel-texto-suave);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  margin: 0.5rem 0 0;
+}
+
+.color-contenido {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.color-contenido .nota {
+  margin: 0;
+}
+
+.color-tarjeta {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.25rem 0.45rem;
+  text-align: center;
+}
+
+.color-piezas {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 3.15rem;
+}
+
+.color-pieza {
+  display: block;
+  height: 3rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.color-pieza.dual {
+  height: 2.2rem;
+  margin-inline: -0.2rem;
+}
+
+.modo-tarjeta {
+  gap: 0.25rem;
+  padding: 0.5rem 0.55rem 0.5rem;
+  text-align: left;
+}
+
+.modo-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.modo-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 42%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--panel-3) 55%, transparent);
+  color: var(--panel-oro);
+}
+
+.modo-icono .icono {
+  width: 18px;
+  height: 18px;
+}
+
+.modo-cabecera .tarjeta-nombre {
+  flex: 1;
+  min-width: 0;
+}
+
+.seleccion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-color: var(--panel-oro);
+  color: var(--panel-oro);
+}
+
+.seleccion > span {
+  font-size: 0.55rem;
+}
+
+.ajustes-rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.interruptor {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+}
+
+.interruptor-texto {
+  display: grid;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.opcion-nombre {
+  color: var(--panel-oro);
+  font-family: var(--jv-font);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.interruptor-control {
+  display: grid;
+  justify-items: center;
+  flex: none;
+  gap: 0.16rem;
+}
+
+.interruptor-pista {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 52%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-3) 78%, var(--jv-lacquer));
+  box-shadow: inset 0 2px 4px rgb(var(--jv-rgb-negro) / 0.45);
+  transition:
+    background-color var(--jv-dur-micro) ease,
+    border-color var(--jv-dur-micro) ease;
+}
+
+.interruptor-bola {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, var(--jv-distintivo-1), var(--jv-distintivo-2) 72%);
+  box-shadow: 0 2px 4px rgb(var(--jv-rgb-negro) / 0.55);
+  transition: transform var(--jv-dur-micro) var(--jv-curva);
+}
+
+.interruptor input:checked ~ .interruptor-control .interruptor-pista {
+  border-color: var(--panel-oro);
+  background: color-mix(in srgb, var(--jv-accent-jade) 52%, var(--panel-3));
+}
+
+.interruptor input:checked ~ .interruptor-control .interruptor-bola {
+  transform: translateX(20px);
+}
+
+.ajuste-apariencia {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.45rem 0.55rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 30%, transparent);
+  border-radius: var(--jv-radius-m);
+  background: color-mix(in srgb, var(--panel-3) 46%, transparent);
+}
+
+.ajuste-apariencia > legend {
+  padding: 0 0.35rem;
+}
+
+.segmentado {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.22rem;
+  padding: 0.2rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-3) 70%, transparent);
+}
+
+.segmento {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0.25rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--panel-texto-suave);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    border-color var(--jv-dur-micro) ease,
+    background-color var(--jv-dur-micro) ease,
+    color var(--jv-dur-micro) ease;
+}
+
+.segmento:hover:not(.seleccionada) {
+  border-color: color-mix(in srgb, var(--panel-oro) 44%, transparent);
+  color: var(--panel-texto);
+}
+
+.segmento.seleccionada {
+  border-color: var(--panel-oro);
+  background: color-mix(in srgb, var(--panel-1) 72%, var(--jv-lacquer));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 48%, transparent),
+    0 4px 10px -8px rgb(var(--jv-rgb-negro) / 0.8);
+  color: var(--panel-oro);
+}
+
+.control {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.seccion .segmento:hover {
+  border-color: color-mix(in srgb, var(--panel-oro) 72%, transparent);
+}
+
+@media (max-width: 1060px) {
+  .rejilla-selectores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .variantes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ajustes-rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 460px) {
+  .modos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

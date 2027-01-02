@@ -1,0 +1,157 @@
+.seccion {
+  margin: 0;
+  padding: 0.85rem 0.85rem 0.9rem;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 54%, transparent);
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--panel-1) 50%, transparent),
+      color-mix(in srgb, var(--panel-3) 58%, transparent)
+    ),
+    var(--panel-textura) center / 190px repeat,
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--jv-gold-bright) 16%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(165deg, var(--panel-1) 0%, var(--panel-2) 52%, var(--panel-3) 100%);
+  background-blend-mode: soft-light, normal, soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 32%, transparent),
+    inset 0 0 22px rgb(var(--jv-rgb-negro) / 0.26),
+    var(--jv-shadow-soft);
+  color: var(--panel-texto);
+}
+
+.seccion > legend {
+  padding: 0.14rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 46%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-3) 90%, var(--jv-lacquer));
+  color: var(--panel-oro);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+.seccion .etiqueta,
+.resumen .etiqueta {
+  color: var(--panel-oro);
+}
+
+.rejilla {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.tarjeta,
+.opcion,
+.interruptor {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--panel-oro) 30%, transparent);
+  border-radius: var(--jv-radius-m);
+  background: color-mix(in srgb, var(--panel-3) 46%, transparent);
+  color: var(--panel-texto);
+  cursor: pointer;
+  transition:
+    border-color var(--jv-dur-micro) var(--jv-curva),
+    background-color var(--jv-dur-micro) var(--jv-curva),
+    box-shadow var(--jv-dur-micro) var(--jv-curva),
+    transform var(--jv-dur-micro) var(--jv-curva);
+}
+
+.tarjeta {
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.tarjeta-nombre {
+  background-image: none;
+  color: var(--panel-oro);
+  font-family: var(--jv-font);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  -webkit-text-fill-color: currentColor;
+}
+
+.distintivo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--panel-oro);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, var(--jv-distintivo-1), var(--jv-distintivo-2) 70%);
+  box-shadow: 0 2px 6px rgb(var(--jv-rgb-negro) / 0.5);
+  color: var(--jv-distintivo-texto);
+  font-size: 0.56rem;
+  line-height: 1;
+  text-shadow: none;
+}
+
+.retrato-marco .distintivo,
+.color-tarjeta .distintivo {
+  position: absolute;
+  top: 0.28rem;
+  right: 0.28rem;
+}
+
+.variante .chip,
+.resumen .chip {
+  padding: 0.08rem 0.4rem;
+  border-color: color-mix(in srgb, var(--panel-oro) 42%, transparent);
+  background: color-mix(in srgb, var(--panel-3) 55%, transparent);
+  color: var(--panel-texto);
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.seccion .tarjeta:hover,
+.seccion .opcion:hover,
+.seccion .interruptor:hover {
+  border-color: color-mix(in srgb, var(--panel-oro) 72%, transparent);
+}
+
+.tarjeta:hover:not(.seleccionada),
+.interruptor:hover:not(.seleccionada) {
+  background: color-mix(in srgb, var(--panel-2) 58%, transparent);
+  transform: translateY(-1px);
+}
+
+.tarjeta:active:not(.seleccionada),
+.interruptor:active:not(.seleccionada) {
+  transform: translateY(0);
+}
+
+.seccion .tarjeta:focus-within,
+.seccion .opcion:focus-within,
+.seccion .interruptor:focus-within,
+.seccion .segmento:focus-within {
+  outline: 3px solid var(--panel-oro);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.tarjeta.seleccionada,
+.opcion.seleccionada,
+.interruptor.seleccionada {
+  border-color: var(--panel-oro);
+  background: color-mix(in srgb, var(--panel-1) 72%, var(--jv-lacquer));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--panel-oro) 52%, transparent),
+    0 10px 18px -12px rgb(var(--jv-rgb-negro) / 0.85);
+}
+
+@media (max-width: 640px) {
+  .seccion {
+    padding: 0.75rem 0.7rem 0.8rem;
+  }
+}

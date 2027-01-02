@@ -268,7 +268,7 @@ describe("guardas estáticas de movimiento", () => {
   const vistaJuego = readFileSync("src/interfaz/juego/VistaJuego.vue", "utf8");
   const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
   const progreso = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
-  const preparacion = readFileSync("src/interfaz/preparacion/PreparacionPartida.vue", "utf8");
+  const previa = readFileSync("src/interfaz/preparacion/PreviaPartida.vue", "utf8");
   const paquete = JSON.parse(readFileSync("package.json", "utf8")) as {
     dependencies?: Record<string, string>;
   };
@@ -426,8 +426,8 @@ describe("guardas estáticas de movimiento", () => {
     expect(catalogo).toContain("v-revelar.grupo");
   });
 
-  it("PreparacionPartida.vue no revela el resumen y package.json solo depende de vue", () => {
-    const resumen = preparacion.match(/<fieldset\b[^>]*class="[^"]*\bresumen\b[^"]*"[^>]*>/)?.[0] ?? "";
+  it("PreviaPartida.vue no revela el resumen y package.json solo depende de vue", () => {
+    const resumen = previa.match(/<fieldset\b[^>]*class="[^"]*\bresumen\b[^"]*"[^>]*>/)?.[0] ?? "";
     expect(resumen).not.toBe("");
     expect(resumen).not.toContain("v-revelar");
     expect(Object.keys(paquete.dependencies ?? {})).toEqual(["vue"]);

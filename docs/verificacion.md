@@ -24,7 +24,8 @@ Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
   `VistaInicio.vue`, `VistaConfiguracion.vue`, `PieJade.vue`, `VistaJuego.vue`,
   `CronicaJuego.vue`, `AccionesJuego.vue`, `DialogoConfirmacion.vue`,
   `DialogoDesbloqueo.vue`, `DialogoResultado.vue`, `TableroAjedrez.vue`,
-  `PreparacionPartida.vue`, `Academia.vue`, `VistaProgreso.vue`, `cierre.ts`,
+  `PreparacionPartida.vue`, `PreferenciasPartida.vue`, `ElencoPartida.vue`,
+  `PreviaPartida.vue`, `Academia.vue`, `VistaProgreso.vue`, `cierre.ts`,
   `formato.ts`, `textos.ts`, `tema.css`,
   `sonido.ts`, `almacen-local.ts`, `ia-gestor.ts` e `ia.worker.ts`, entre
   otros componentes y pruebas), junto con la PWA (`index.html`,

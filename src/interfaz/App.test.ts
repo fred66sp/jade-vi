@@ -1435,6 +1435,45 @@ describe("aspecto de aplicación", () => {
       "../estilos/configuracion.css",
     ]);
 
+    const preparacion = readFileSync("src/interfaz/preparacion/PreparacionPartida.vue", "utf8");
+    const { descriptor: descriptorPreparacion } = parseSfc(preparacion);
+    expect(descriptorPreparacion.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorPreparacion.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/preparacion-base.css",
+    ]);
+
+    const preferencias = readFileSync("src/interfaz/preparacion/PreferenciasPartida.vue", "utf8");
+    const { descriptor: descriptorPreferencias } = parseSfc(preferencias);
+    expect(descriptorPreferencias.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorPreferencias.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/preparacion-comun.css",
+      "../estilos/preparacion-preferencias.css",
+    ]);
+
+    const elenco = readFileSync("src/interfaz/preparacion/ElencoPartida.vue", "utf8");
+    const { descriptor: descriptorElenco } = parseSfc(elenco);
+    expect(descriptorElenco.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorElenco.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/preparacion-comun.css",
+      "../estilos/preparacion-elenco.css",
+    ]);
+
+    const previa = readFileSync("src/interfaz/preparacion/PreviaPartida.vue", "utf8");
+    const { descriptor: descriptorPrevia } = parseSfc(previa);
+    expect(descriptorPrevia.styles.map((estilo) => estilo.scoped)).toEqual([true, true, true]);
+    expect(descriptorPrevia.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/preparacion-comun.css",
+      "../estilos/preparacion-previa.css",
+      null,
+    ]);
+    expect(descriptorPrevia.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content)).toEqual([
+      expect.stringContaining(".previa-tablero :deep(.tablero)"),
+    ]);
+    const preparacionComun = readFileSync("src/interfaz/estilos/preparacion-comun.css", "utf8");
+    for (const selector of [".seccion {", ".rejilla {", ".tarjeta,", ".distintivo {"]) {
+      expect(preparacionComun).toContain(selector);
+    }
+
     const pie = readFileSync("src/interfaz/app/PieJade.vue", "utf8");
     const { descriptor: descriptorPie } = parseSfc(pie);
     expect(descriptorPie.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);

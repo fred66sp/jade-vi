@@ -1,0 +1,28 @@
+.preparacion {
+  --panel-1: var(--jv-jade-panel-1);
+  --panel-2: var(--jv-jade-panel-2);
+  --panel-3: var(--jv-jade-panel-3);
+  --panel-texto: var(--jv-jade-panel-text);
+  --panel-texto-suave: var(--jv-jade-panel-text-soft);
+  --panel-oro: var(--jv-jade-panel-gold);
+  --panel-textura: var(--jv-textura-jade);
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.72fr);
+  align-items: start;
+  gap: 0.9rem;
+  padding-block: 0.15rem 0.5rem;
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .preparacion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .preparacion {
+    gap: 0.75rem;
+    padding-block: 0.1rem 1rem;
+  }
+}
