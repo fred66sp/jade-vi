@@ -3,10 +3,9 @@
  * Elenco de personajes y adversarios disponibles para la partida.
  */
 import { defineComponent, type PropType } from "vue";
-import type { PersonajeHumano } from "../../dominio/index.ts";
 import type { NivelIa } from "../../ia/index.ts";
 import type { Preferencias } from "../../persistencia/index.ts";
-import type { FichaReferencia } from "../fichas.ts";
+import { esFichaReferencia, type FichaReferencia } from "../fichas.ts";
 import { vRevelar } from "../revelar.ts";
 import { type ClaveTexto, t } from "../textos.ts";
 import { nivelesVista, type PersonajeVista, personajesVista, type RetratoVista } from "./datos.ts";
@@ -18,8 +17,7 @@ export default defineComponent({
     preferencias: { type: Object as PropType<Preferencias>, required: true },
   },
   emits: {
-    "abrir-ficha": (ficha: FichaReferencia): boolean =>
-      (ficha.tipo === "personaje" || ficha.tipo === "rival") && typeof ficha.id === "string",
+    "abrir-ficha": (ficha: FichaReferencia): boolean => esFichaReferencia(ficha),
   },
   computed: {
     personajes(): readonly PersonajeVista[] {
@@ -31,12 +29,6 @@ export default defineComponent({
   },
   methods: {
     t,
-    abrirFichaPersonaje(personaje: PersonajeHumano): void {
-      this.$emit("abrir-ficha", { tipo: "personaje", id: personaje });
-    },
-    abrirFichaRival(nivel: NivelIa): void {
-      this.$emit("abrir-ficha", { tipo: "rival", id: nivel });
-    },
   },
 });
 </script>
@@ -54,7 +46,7 @@ export default defineComponent({
         type="button"
         :aria-pressed="preferencias.personaje === personaje.id"
         aria-haspopup="dialog"
-        @click="abrirFichaPersonaje(personaje.id)"
+        @click="$emit('abrir-ficha', { tipo: 'personaje', id: personaje.id })"
       >
         <span class="retrato-marco">
           <img
@@ -88,7 +80,7 @@ export default defineComponent({
         type="button"
         :aria-pressed="preferencias.nivel === nivel.id"
         aria-haspopup="dialog"
-        @click="abrirFichaRival(nivel.id)"
+        @click="$emit('abrir-ficha', { tipo: 'rival', id: nivel.id })"
       >
         <span class="retrato-marco">
           <img

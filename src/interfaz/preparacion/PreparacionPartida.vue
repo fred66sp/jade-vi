@@ -5,7 +5,7 @@
  */
 import { defineComponent, type PropType } from "vue";
 import type { Preferencias } from "../../persistencia/index.ts";
-import type { FichaReferencia } from "../fichas.ts";
+import { esFichaReferencia, type FichaReferencia } from "../fichas.ts";
 import ElencoPartida from "./ElencoPartida.vue";
 import PreferenciasPartida from "./PreferenciasPartida.vue";
 import PreviaPartida from "./PreviaPartida.vue";
@@ -20,8 +20,7 @@ export default defineComponent({
     cambiar: (cambio: Partial<Preferencias>): boolean =>
       typeof cambio === "object" && cambio !== null && Object.keys(cambio).length > 0,
     empezar: (): boolean => true,
-    "abrir-ficha": (ficha: FichaReferencia): boolean =>
-      (ficha.tipo === "personaje" || ficha.tipo === "rival") && typeof ficha.id === "string",
+    "abrir-ficha": (ficha: FichaReferencia): boolean => esFichaReferencia(ficha),
   },
 });
 </script>

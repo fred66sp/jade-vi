@@ -3,12 +3,11 @@
  * Previa del duelo: personajes elegidos, tablero y resumen de la partida.
  */
 import { defineComponent, type PropType } from "vue";
-import type { PersonajeHumano } from "../../dominio/index.ts";
 import type { NivelIa } from "../../ia/index.ts";
 import type { Bando } from "../../motor/index.ts";
 import type { Preferencias } from "../../persistencia/index.ts";
 import { RITMO_CONFIGURACION, type RitmoDemo } from "../demo-tablero.ts";
-import type { FichaReferencia } from "../fichas.ts";
+import { esFichaReferencia, type FichaReferencia } from "../fichas.ts";
 import TableroDemo from "../juego/TableroDemo.vue";
 import { type ClaveTexto, t } from "../textos.ts";
 import {
@@ -30,8 +29,7 @@ export default defineComponent({
   },
   emits: {
     empezar: (): boolean => true,
-    "abrir-ficha": (ficha: FichaReferencia): boolean =>
-      (ficha.tipo === "personaje" || ficha.tipo === "rival") && typeof ficha.id === "string",
+    "abrir-ficha": (ficha: FichaReferencia): boolean => esFichaReferencia(ficha),
   },
   computed: {
     personajes(): readonly PersonajeVista[] {
@@ -81,12 +79,6 @@ export default defineComponent({
     empezar(): void {
       this.$emit("empezar");
     },
-    abrirFichaPersonaje(personaje: PersonajeHumano): void {
-      this.$emit("abrir-ficha", { tipo: "personaje", id: personaje });
-    },
-    abrirFichaRival(nivel: NivelIa): void {
-      this.$emit("abrir-ficha", { tipo: "rival", id: nivel });
-    },
   },
 });
 </script>
@@ -102,7 +94,7 @@ export default defineComponent({
           type="button"
           :aria-label="t('ficha.abrir', { personaje: personajeElegido.nombre })"
           aria-haspopup="dialog"
-          @click="abrirFichaPersonaje(personajeElegido.id)"
+          @click="$emit('abrir-ficha', { tipo: 'personaje', id: personajeElegido.id })"
         >
           <img
             class="previa-retrato"
@@ -125,7 +117,7 @@ export default defineComponent({
           type="button"
           :aria-label="t('ficha.abrir', { personaje: rivalElegido.nombre })"
           aria-haspopup="dialog"
-          @click="abrirFichaRival(rivalElegido.id)"
+          @click="$emit('abrir-ficha', { tipo: 'rival', id: rivalElegido.id })"
         >
           <img
             class="previa-retrato"

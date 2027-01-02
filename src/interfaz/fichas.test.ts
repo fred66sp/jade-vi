@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { PERSONAJES_HUMANOS, type PersonajeHumano } from "../dominio/index.ts";
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
-import { type FichaReferencia, fichasVecinas } from "./fichas.ts";
+import { esFichaReferencia, type FichaReferencia, fichasVecinas } from "./fichas.ts";
 
 function recorrer(ficha: FichaReferencia, paso: "anterior" | "siguiente"): FichaReferencia[] {
   const vistas: FichaReferencia[] = [ficha];
@@ -76,6 +76,29 @@ describe("fichasVecinas", () => {
       const { anterior, siguiente } = fichasVecinas({ tipo: "rival", id });
       expect(anterior.tipo).toBe("rival");
       expect(siguiente.tipo).toBe("rival");
+    }
+  });
+});
+
+describe("esFichaReferencia", () => {
+  it("acepta personajes y rivales reales y rechaza el resto", () => {
+    for (const id of PERSONAJES_HUMANOS) {
+      expect(esFichaReferencia({ tipo: "personaje", id })).toBe(true);
+      expect(esFichaReferencia({ tipo: "rival", id })).toBe(false);
+    }
+    for (const id of NIVELES_IA) {
+      expect(esFichaReferencia({ tipo: "rival", id })).toBe(true);
+      expect(esFichaReferencia({ tipo: "personaje", id })).toBe(false);
+    }
+    for (const valor of [
+      null,
+      undefined,
+      "personaje",
+      {},
+      { tipo: "personaje" },
+      { tipo: "otro", id: "x" },
+    ]) {
+      expect(esFichaReferencia(valor)).toBe(false);
     }
   });
 });

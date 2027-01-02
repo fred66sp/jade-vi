@@ -1,12 +1,20 @@
 /** Fichas narrativas de las cinco personalidades y los cinco adversarios reales. */
-import { PERSONAJES_HUMANOS, type PersonajeHumano } from "../dominio/index.ts";
-import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
+import { esPersonajeHumano, PERSONAJES_HUMANOS, type PersonajeHumano } from "../dominio/index.ts";
+import { esNivelIa, NIVELES_IA, type NivelIa } from "../ia/index.ts";
 import { ILUSTRACION_FICHA_PERSONAJE, ILUSTRACION_FICHA_RIVAL } from "./arte.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 
 export type FichaReferencia =
   | { readonly tipo: "personaje"; readonly id: PersonajeHumano }
   | { readonly tipo: "rival"; readonly id: NivelIa };
+
+export function esFichaReferencia(valor: unknown): valor is FichaReferencia {
+  if (typeof valor !== "object" || valor === null) return false;
+  const ficha = valor as { readonly tipo?: unknown; readonly id?: unknown };
+  if (ficha.tipo === "personaje") return esPersonajeHumano(ficha.id);
+  if (ficha.tipo === "rival") return esNivelIa(ficha.id);
+  return false;
+}
 
 export interface FichaContenido {
   readonly id: PersonajeHumano | NivelIa;
