@@ -1474,6 +1474,51 @@ describe("aspecto de aplicación", () => {
       expect(preparacionComun).toContain(selector);
     }
 
+    const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
+    const { descriptor: descriptorAcademia } = parseSfc(academia);
+    expect(descriptorAcademia.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorAcademia.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/academia-comun.css",
+      "../estilos/academia-base.css",
+    ]);
+
+    const indiceAcademia = readFileSync("src/interfaz/academia/IndiceAcademia.vue", "utf8");
+    const { descriptor: descriptorIndiceAcademia } = parseSfc(indiceAcademia);
+    expect(descriptorIndiceAcademia.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorIndiceAcademia.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/academia-comun.css",
+      "../estilos/academia-indice.css",
+    ]);
+
+    const lecturaLeccion = readFileSync("src/interfaz/academia/LecturaLeccion.vue", "utf8");
+    const { descriptor: descriptorLecturaLeccion } = parseSfc(lecturaLeccion);
+    expect(descriptorLecturaLeccion.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorLecturaLeccion.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/academia-comun.css",
+      "../estilos/academia-lectura.css",
+    ]);
+
+    const tallerLeccion = readFileSync("src/interfaz/academia/TallerLeccion.vue", "utf8");
+    const { descriptor: descriptorTallerLeccion } = parseSfc(tallerLeccion);
+    expect(descriptorTallerLeccion.styles.map((estilo) => estilo.scoped)).toEqual([true, true, true]);
+    expect(descriptorTallerLeccion.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/academia-comun.css",
+      "../estilos/academia-taller.css",
+      null,
+    ]);
+    expect(
+      descriptorTallerLeccion.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content),
+    ).toEqual([expect.stringContaining(".tablero-zona :deep(.tablero)")]);
+    const academiaComun = readFileSync("src/interfaz/estilos/academia-comun.css", "utf8");
+    for (const selector of [
+      ":where(.academia *, .academia *::before, .academia *::after) {",
+      "h1,",
+      "h2 {",
+      "p {",
+    ]) {
+      expect(academiaComun).toContain(selector);
+    }
+
     const pie = readFileSync("src/interfaz/app/PieJade.vue", "utf8");
     const { descriptor: descriptorPie } = parseSfc(pie);
     expect(descriptorPie.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);

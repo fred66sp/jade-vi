@@ -267,6 +267,9 @@ describe("guardas estáticas de movimiento", () => {
   const vistaInicio = readFileSync("src/interfaz/inicio/VistaInicio.vue", "utf8");
   const vistaJuego = readFileSync("src/interfaz/juego/VistaJuego.vue", "utf8");
   const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
+  const indiceAcademia = readFileSync("src/interfaz/academia/IndiceAcademia.vue", "utf8");
+  const lecturaLeccion = readFileSync("src/interfaz/academia/LecturaLeccion.vue", "utf8");
+  const tallerLeccion = readFileSync("src/interfaz/academia/TallerLeccion.vue", "utf8");
   const progreso = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
   const previa = readFileSync("src/interfaz/preparacion/PreviaPartida.vue", "utf8");
   const paquete = JSON.parse(readFileSync("package.json", "utf8")) as {
@@ -318,7 +321,9 @@ describe("guardas estáticas de movimiento", () => {
         (vistaInicio.match(/movimiento-vista/g) ?? []).length +
         (vistaConfiguracion.match(/movimiento-vista/g) ?? []).length,
     ).toBe(7);
-    expect(academia.match(/movimiento-vista/g) ?? []).toHaveLength(1);
+    expect(indiceAcademia.match(/movimiento-vista/g) ?? []).toHaveLength(1);
+    expect(lecturaLeccion.match(/movimiento-vista/g) ?? []).toHaveLength(0);
+    expect(tallerLeccion.match(/movimiento-vista/g) ?? []).toHaveLength(0);
     expect(progreso.match(/movimiento-vista/g) ?? []).toHaveLength(0);
   });
 
@@ -344,7 +349,7 @@ describe("guardas estáticas de movimiento", () => {
   });
 
   it("CabeceraSeccion de Configuración, Academia y Progreso aparece sin animación", () => {
-    for (const fuente of [vistaConfiguracion, academia, progreso]) {
+    for (const fuente of [vistaConfiguracion, indiceAcademia, progreso]) {
       for (const etiqueta of fuente.match(/<CabeceraSeccion\b[^>]*>/g) ?? []) {
         expect(etiqueta).not.toContain("v-revelar");
         expect(etiqueta).not.toContain("movimiento-vista");
@@ -356,9 +361,10 @@ describe("guardas estáticas de movimiento", () => {
     );
     expect(vistaConfiguracion).toMatch(/<PreparacionPartida\b[^>]*class="movimiento-vista"[^>]*>/);
     expect(academia).toMatch(
-      /<div class="contenedor academia-contenido">\s*<template v-if="!leccion">\s*<CabeceraSeccion\b/,
+      /<div class="contenedor academia-contenido">\s*<template v-if="!leccion">\s*<IndiceAcademia\b/,
     );
-    expect(academia).toMatch(
+    expect(indiceAcademia).toMatch(/<template>\s*<CabeceraSeccion\b/);
+    expect(indiceAcademia).toMatch(
       /<section class="indice movimiento-vista" :aria-label="texto\('academia\.indice'\)">/,
     );
     expect(progreso).toMatch(/<div class="contenedor vista-progreso-contenido">\s*<CabeceraSeccion\b/);
@@ -402,6 +408,9 @@ describe("guardas estáticas de movimiento", () => {
       "src/interfaz/inicio/VistaInicio.vue",
       "src/interfaz/juego/VistaJuego.vue",
       "src/interfaz/academia/Academia.vue",
+      "src/interfaz/academia/IndiceAcademia.vue",
+      "src/interfaz/academia/LecturaLeccion.vue",
+      "src/interfaz/academia/TallerLeccion.vue",
       "src/interfaz/progreso/VistaProgreso.vue",
     ]) {
       const fuente = readFileSync(ruta, "utf8");
@@ -418,11 +427,11 @@ describe("guardas estáticas de movimiento", () => {
     }
   });
 
-  it("Academia.vue escalona el catálogo y no revela el taller", () => {
-    const taller = academia.match(/<section\b[^>]*class="taller[^"]*"[^>]*>/)?.[0] ?? "";
+  it("IndiceAcademia.vue escalona el catálogo y TallerLeccion.vue no revela el taller", () => {
+    const taller = tallerLeccion.match(/<section\b[^>]*class="taller[^"]*"[^>]*>/)?.[0] ?? "";
     expect(taller).not.toBe("");
     expect(taller).not.toContain("v-revelar");
-    const catalogo = academia.match(/<ul\b[^>]*class="catalogo"[^>]*>/)?.[0] ?? "";
+    const catalogo = indiceAcademia.match(/<ul\b[^>]*class="catalogo"[^>]*>/)?.[0] ?? "";
     expect(catalogo).toContain("v-revelar.grupo");
   });
 

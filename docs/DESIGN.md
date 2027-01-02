@@ -287,7 +287,8 @@ tokens de `tema.css`, agrupados por áreas: `app/` (`App.vue`,
 `TableroAjedrez.vue`, `TableroDemo.vue`, `PanelJugador.vue` y
 `BandejaCapturas.vue`), `preparacion/`
 (`PreparacionPartida.vue`, `PreferenciasPartida.vue`, `ElencoPartida.vue` y
-`PreviaPartida.vue`), `academia/` (`Academia.vue`) y `progreso/`
+`PreviaPartida.vue`), `academia/` (`Academia.vue`, `IndiceAcademia.vue`,
+`LecturaLeccion.vue` y `TallerLeccion.vue`) y `progreso/`
 (`VistaProgreso.vue`, `DialogoDesbloqueo.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
 `ProgresoActividad.vue`, `ProgresoBarras.vue`, `ProgresoDonut.vue` y
 `ProgresoLinea.vue`). Las pruebas unitarias están en verde; las sesiones reales en
