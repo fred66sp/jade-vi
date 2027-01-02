@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { parse as parseSfc } from "vue/compiler-sfc";
 import { aplicarMovimientoHumano, crearPartida } from "../dominio/index.ts";
 import {
   aplicarMovimiento,
@@ -25,6 +26,13 @@ import App, {
   RETRATO_PERSONAJE,
   RETRATO_RIVAL,
 } from "./App.vue";
+
+function leerEstilosApp(): string {
+  const { descriptor } = parseSfc(readFileSync("src/interfaz/App.vue", "utf8"));
+  return descriptor.styles
+    .map((estilo) => (estilo.src ? readFileSync(`src/interfaz/${estilo.src}`, "utf8") : estilo.content))
+    .join("\n");
+}
 
 interface AppExpuesta {
   vista: string;
@@ -321,15 +329,15 @@ describe("portada de Jade VI", () => {
     const botonesHero = app.findAll(".hero-acciones .hero-boton");
     expect(botonesHero).toHaveLength(3);
     for (const boton of botonesHero) expect(boton.classes()).not.toContain("boton");
-    const fuente = readFileSync("src/interfaz/App.vue", "utf8");
+    const nuevoCSS = leerEstilosApp();
     for (const tarjeta of [".identidad-indicador {", ".variante-vista {"]) {
-      const bloque = fuente.slice(fuente.indexOf(tarjeta));
+      const bloque = nuevoCSS.slice(nuevoCSS.indexOf(tarjeta));
       expect(bloque.slice(0, 700)).toContain("var(--jv-ficha-contenido-1)");
       expect(bloque.slice(0, 700)).toContain("var(--jv-ficha-contenido-2)");
     }
-    const inicioDuelo = fuente.indexOf(".juego-acciones .boton {");
-    const finDuelo = fuente.indexOf("\n.mesa-juego {", inicioDuelo);
-    const bloqueDuelo = fuente.slice(inicioDuelo, finDuelo);
+    const inicioDuelo = nuevoCSS.indexOf(".juego-acciones .boton {");
+    const finDuelo = nuevoCSS.indexOf("\n.mesa-juego {", inicioDuelo);
+    const bloqueDuelo = nuevoCSS.slice(inicioDuelo, finDuelo);
     expect(bloqueDuelo).toContain("--boton-textura: var(--jv-boton-jade)");
     expect(bloqueDuelo).toContain("border-image-source: var(--boton-textura)");
     expect(bloqueDuelo).toContain("border-image-slice: 20 fill");
@@ -352,12 +360,12 @@ describe("portada de Jade VI", () => {
     ]) {
       expect(bloqueDuelo).toContain(variante);
     }
-    const inicioHero = fuente.indexOf(".hero-boton {");
-    const finHero = fuente.indexOf("\n.hero-boton-icono {", inicioHero);
-    expect(fuente.slice(inicioHero, finHero)).toContain("min-height: 60px");
-    const finIcono = fuente.indexOf("\n.hero-boton-etiqueta {", finHero);
-    expect(fuente.slice(finHero, finIcono)).toContain("width: 36px");
-    const bloqueLaca = fuente.slice(fuente.indexOf(".variante-accion,"));
+    const inicioHero = nuevoCSS.indexOf(".hero-boton {");
+    const finHero = nuevoCSS.indexOf("\n.hero-boton-icono {", inicioHero);
+    expect(nuevoCSS.slice(inicioHero, finHero)).toContain("min-height: 60px");
+    const finIcono = nuevoCSS.indexOf("\n.hero-boton-etiqueta {", finHero);
+    expect(nuevoCSS.slice(finHero, finIcono)).toContain("width: 36px");
+    const bloqueLaca = nuevoCSS.slice(nuevoCSS.indexOf(".variante-accion,"));
     for (const propiedad of [
       "--hero-borde: var(--jv-boton-laca-borde)",
       "--hero-fondo: var(--jv-boton-laca-fondo)",
@@ -365,7 +373,7 @@ describe("portada de Jade VI", () => {
     ]) {
       expect(bloqueLaca.slice(0, 800)).toContain(propiedad);
     }
-    const bloquePanel = fuente.slice(fuente.lastIndexOf("\n.protagonistas-accion {"));
+    const bloquePanel = nuevoCSS.slice(nuevoCSS.lastIndexOf("\n.protagonistas-accion {"));
     expect(bloquePanel.slice(0, 420)).toContain("padding: 0.7rem 2rem");
   });
 
@@ -1314,6 +1322,26 @@ describe("diálogos y cierre de partida", () => {
 });
 
 describe("aspecto de aplicación", () => {
+  it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App", () => {
+    const app = readFileSync("src/interfaz/App.vue", "utf8");
+    const { descriptor } = parseSfc(app);
+    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(7).fill(true));
+    expect(descriptor.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "./estilos/app-base.css",
+      null,
+      "./estilos/app-home.css",
+      null,
+      "./estilos/app-game.css",
+      null,
+      "./estilos/app-dialogs-responsive.css",
+    ]);
+    expect(descriptor.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content)).toEqual([
+      expect.stringContaining(".variante-previa :deep(.tablero)"),
+      expect.stringContaining(".inicio-honores :deep(.vitrina)"),
+      expect.stringContaining(".mesa-tablero :deep(.tablero.tablero)"),
+    ]);
+  });
+
   it("suprime el menú contextual en toda la aplicación", () => {
     const entrada = readFileSync("src/main.ts", "utf8");
     expect(entrada).toContain('window.addEventListener("contextmenu", (evento) => evento.preventDefault());');
@@ -1347,18 +1375,18 @@ describe("aspecto de aplicación", () => {
   });
 
   it("centra todos los diálogos en el viewport, incluido el resultado y la promoción", () => {
-    const app = readFileSync("src/interfaz/App.vue", "utf8");
-    const inicioDialogo = app.indexOf("\n.dialogo {");
-    const bloqueDialogo = app.slice(inicioDialogo, app.indexOf("}", inicioDialogo));
+    const nuevoCSS = leerEstilosApp();
+    const inicioDialogo = nuevoCSS.indexOf("\n.dialogo {");
+    const bloqueDialogo = nuevoCSS.slice(inicioDialogo, nuevoCSS.indexOf("}", inicioDialogo));
     expect(bloqueDialogo).toContain("position: fixed");
     expect(bloqueDialogo).toContain("top: 50%");
     expect(bloqueDialogo).toContain("left: 50%");
     expect(bloqueDialogo).toContain("transform: translate(-50%, -50%)");
-    expect(app).toContain(
+    expect(nuevoCSS).toContain(
       ".dialogo .boton {\n  /* Niramit apoya los glifos bajos en la caja de línea: el relleno inferior extra los sube al centro visible. */\n  padding: 0.5rem 1.4rem 0.7rem;\n}",
     );
-    const inicioResultado = app.indexOf("\n.dialogo.resultado {");
-    const bloqueResultado = app.slice(inicioResultado, app.indexOf("}", inicioResultado));
+    const inicioResultado = nuevoCSS.indexOf("\n.dialogo.resultado {");
+    const bloqueResultado = nuevoCSS.slice(inicioResultado, nuevoCSS.indexOf("}", inicioResultado));
     expect(bloqueResultado).not.toContain("top: auto");
     expect(bloqueResultado).not.toContain("bottom:");
     expect(bloqueResultado).not.toContain("translateX(-50%)");
