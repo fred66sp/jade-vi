@@ -56,6 +56,19 @@ func run() int {
 	options := application.Options{
 		Name:        appName,
 		Description: windowTitle,
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: appInstanceID,
+			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+				focusExistingWindow(func() (focusableWindow, bool) {
+					app := application.Get()
+					if app == nil {
+						return nil, false
+					}
+					window, ok := app.Window.GetByName(mainWindowName)
+					return window, ok
+				})
+			},
+		},
 		Assets: application.AssetOptions{
 			Handler:        application.BundledAssetFileServer(assets),
 			DisableLogging: true,
@@ -89,15 +102,15 @@ func run() int {
 			width, height = initialWindowSize(primary.WorkArea.Width, primary.WorkArea.Height)
 		}
 		app.Window.NewWithOptions(application.WebviewWindowOptions{
-			Name:             "main",
-			Title:            windowTitle,
-			URL:              "/",
-			Width:            width,
-			Height:           height,
-			InitialPosition:  application.WindowCentered,
-			StartState:       application.WindowStateMaximised,
-			Screen:           primary,
-			Hidden:           false,
+			Name:                       mainWindowName,
+			Title:                      windowTitle,
+			URL:                        "/",
+			Width:                      width,
+			Height:                     height,
+			InitialPosition:            application.WindowCentered,
+			StartState:                 application.WindowStateMaximised,
+			Screen:                     primary,
+			Hidden:                     false,
 			BackgroundColour:           application.NewRGB(0x10, 0x18, 0x16),
 			DefaultContextMenuDisabled: true,
 			Windows: application.WindowsWindow{

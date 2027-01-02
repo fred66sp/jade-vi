@@ -172,6 +172,25 @@ como ronda jugada y no suman victoria.
   `personaje` se normalizan a `PERSONAJE_PREDETERMINADO` y la lista global
   antigua de logros se atribuye a `estratega`.
 
+### 3.1 Sincronización entre pestañas
+
+La interfaz escucha cambios `storage` de las claves propias mediante
+`src/interfaz/sincronizacion-pestanas.ts`. Recarga historial y logros y aplica
+preferencias sin volver a escribir el registro recibido. Las lecturas remotas
+no eliminan registros corruptos. No cambian las claves ni el esquema persistido.
+
+Un cambio externo de instantánea protege el guardado cuando hay jugadas o
+una serie abierta, localmente o en el guardado externo, o una instantánea
+incompatible. Fuera de esos casos no activa el bloqueo. Durante el conflicto,
+jugar, cerrar la partida o desmontar la interfaz no sobrescribe ni elimina la
+instantánea ajena. Confirmar una
+partida nueva permite sustituirla y recuperar el guardado; cancelar conserva
+la protección. Una instantánea de versión incompatible mantiene su protección.
+
+Los eventos no constituyen una transacción: dos escrituras casi simultáneas
+siguen sujetas a la última escritura de `localStorage`. La sincronización no
+conecta distintos navegadores ni el perfil de escritorio.
+
 ## 4. Progresión (`src/progresion/`)
 
 - `historial.ts`: `RegistroPartida` con `fecha`, `partidaId` (identidad de la

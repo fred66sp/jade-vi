@@ -47,6 +47,7 @@ import {
   type Almacen,
   type Apariencia,
   borrarInstantanea,
+  CLAVES,
   cargarInstantanea,
   cargarPreferencias,
   crearAlmacenMemoria,
@@ -120,6 +121,11 @@ import PanelJugador from "./PanelJugador.vue";
 import PreparacionPartida from "./PreparacionPartida.vue";
 import { duracionTransicionVista, prefiereMovimientoReducido, vRevelar } from "./revelar.ts";
 import SeparadorOrnamental from "./SeparadorOrnamental.vue";
+import {
+  almacenSoloLectura,
+  mismasPreferencias,
+  suscribirSincronizacionPestanas,
+} from "./sincronizacion-pestanas.ts";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroAjedrez from "./TableroAjedrez.vue";
 import TableroDemo from "./TableroDemo.vue";
@@ -155,6 +161,11 @@ const POSICION_CIELO: Readonly<Record<string, string>> = {
   [CIELOS_CABECERA[3]]: "center 52%",
   [CIELOS_CABECERA[4]]: "center 48%",
 };
+
+const AVISO_OTRA_PESTANA =
+  "Otra pestaña ha modificado la partida guardada; no se sobrescribirá ni se guardará esta.";
+const AVISO_PARTIDA_INCOMPATIBLE =
+  "La partida guardada usa una versión no admitida; no se sobrescribirá ni se guardará esta.";
 
 const CLAVES_ESTADO_RESULTADO: Readonly<Record<Resultado, ClaveTexto>> = {
   victoria: "juego.victoria",
@@ -295,6 +306,10 @@ export default defineComponent({
       secuenciaId: 0,
       reloj: null as number | null,
       almacen: null as Almacen | null,
+      almacenLectura: null as Almacen | null,
+      bloqueoGuardado: "ninguno" as "ninguno" | "incompatible" | "otra-pestana",
+      avisoGuardado: "",
+      detenerSincronizacionPestanas: null as (() => void) | null,
       gestor: null as GestorIa | null,
       reproductor: null as ReproductorSonido | null,
       cargandoEstado: true,
@@ -722,6 +737,7 @@ export default defineComponent({
   },
   created() {
     this.almacen = crearAlmacenLocal() ?? crearAlmacenMemoria();
+    this.almacenLectura = almacenSoloLectura(this.almacen);
     this.gestor = markRaw(crearGestorIa(crearFuenteNavegador));
     this.reproductor = markRaw(crearReproductorSonido({ activo: () => this.sonidoActivo }));
     this.ahoraMs = Date.now();
@@ -738,8 +754,16 @@ export default defineComponent({
     this.detenerTemaSistema = observarTemaSistema(() => {
       if (this.apariencia === "") this.aplicarApariencia();
     });
+    this.detenerSincronizacionPestanas = suscribirSincronizacionPestanas({
+      recargarHistorial: () => this.recargarHistorialRemoto(),
+      recargarLogros: () => this.recargarLogrosRemotos(),
+      bloquearInstantanea: () => this.bloquearPorInstantaneaRemota(),
+      recargarPreferencias: () => this.aplicarPreferenciasRemotas(),
+    });
   },
   beforeUnmount() {
+    this.detenerSincronizacionPestanas?.();
+    this.detenerSincronizacionPestanas = null;
     this.detenerTemaSistema?.();
     this.detenerTemaSistema = null;
     this.escenas?.disponer();
@@ -857,10 +881,14 @@ export default defineComponent({
       this.cambiarVista("academia", id);
     },
     seleccionarPersonaje(personaje: PersonajeHumano): void {
+      const anteriores = this.preferencias;
       this.personaje = personaje;
+      this.sincronizarPartidaSinEmpezar(anteriores, false);
     },
     seleccionarNivel(nivel: NivelIa): void {
+      const anteriores = this.preferencias;
       this.nivel = nivel;
+      this.sincronizarPartidaSinEmpezar(anteriores, false);
     },
     abrirFicha(ficha: FichaReferencia): void {
       if (!this.fichaModalAbierta) this.foco.recordarFicha();
@@ -935,6 +963,11 @@ export default defineComponent({
       this.iniciarReloj();
     },
     empezarPartida(): void {
+      if (this.bloqueoGuardado === "otra-pestana") {
+        if (this.vista !== "juego") this.vista = "juego";
+        this.confirmacion = "nueva";
+        return;
+      }
       this.cancelarIa();
       this.limpiarCelebracion();
       this.cancelarResplandor();
@@ -957,7 +990,8 @@ export default defineComponent({
       this.anunciarTurno();
       if (esTurnoMaquina(partida)) void this.jugarMaquina();
     },
-    cambiarPreferencias(cambios: Partial<Preferencias>): void {
+    cambiarPreferencias(cambios: Partial<Preferencias>, sincronizar = true): void {
+      const anteriores = this.preferencias;
       if (cambios.apariencia !== undefined) this.apariencia = cambios.apariencia;
       if (cambios.sonido !== undefined) this.sonidoActivo = cambios.sonido;
       if (cambios.nivel !== undefined) this.nivel = cambios.nivel;
@@ -966,6 +1000,7 @@ export default defineComponent({
       if (cambios.color !== undefined) this.color = cambios.color;
       if (cambios.ayudas !== undefined) this.ayudasActivas = cambios.ayudas;
       if (cambios.personaje !== undefined) this.personaje = cambios.personaje;
+      if (sincronizar) this.sincronizarPartidaSinEmpezar(anteriores, false);
     },
     moverHumano(movimiento: Movimiento): void {
       const partida = this.partida;
@@ -1129,7 +1164,7 @@ export default defineComponent({
       this.persistirPartida();
     },
     solicitarNuevaPartida(): void {
-      if (this.partida && !partidaTerminada(this.partida)) {
+      if ((this.partida && !partidaTerminada(this.partida)) || this.bloqueoGuardado === "otra-pestana") {
         this.confirmacion = "nueva";
         return;
       }
@@ -1144,6 +1179,10 @@ export default defineComponent({
     },
     confirmarNueva(): void {
       this.confirmacion = null;
+      if (this.bloqueoGuardado === "otra-pestana") {
+        this.bloqueoGuardado = "ninguno";
+        this.avisoGuardado = "";
+      }
       this.empezarPartida();
     },
     confirmarAbandono(): void {
@@ -1174,7 +1213,18 @@ export default defineComponent({
     ): ResultadoCierre | null {
       const almacen = this.almacen;
       if (!almacen) return null;
-      const cierre = cerrarPartidaEnAlmacen(almacen, {
+      const almacenCierre: Almacen =
+        this.bloqueoGuardado === "ninguno"
+          ? almacen
+          : {
+              obtener: (clave) => almacen.obtener(clave),
+              poner: (clave, valor) => (clave === CLAVES.instantanea ? true : almacen.poner(clave, valor)),
+              quitar: (clave) => {
+                if (clave !== CLAVES.instantanea) almacen.quitar(clave);
+              },
+              claves: () => almacen.claves(),
+            };
+      const cierre = cerrarPartidaEnAlmacen(almacenCierre, {
         partida,
         serie,
         fecha,
@@ -1362,13 +1412,16 @@ export default defineComponent({
       atraparFocoEnEvento(evento);
     },
     persistirPreferencias(): void {
-      if (!this.almacen) return;
-      if (!guardarPreferencias(this.almacen, this.preferencias)) this.almacenLleno = true;
+      const almacen = this.almacen;
+      if (!almacen) return;
+      const guardadas = cargarPreferencias(this.almacenLectura ?? almacen);
+      if (guardadas.ok && mismasPreferencias(guardadas.valor, this.preferencias)) return;
+      if (!guardarPreferencias(almacen, this.preferencias)) this.almacenLleno = true;
     },
     persistirPartida(): void {
       const almacen = this.almacen;
       const partida = this.partida;
-      if (!almacen || !partida) return;
+      if (!almacen || !partida || this.bloqueoGuardado !== "ninguno") return;
       const serieSigue = this.serie !== null && !serieTerminada(this.serie);
       if (partidaTerminada(partida) && !serieSigue) {
         borrarInstantanea(almacen);
@@ -1383,6 +1436,90 @@ export default defineComponent({
           : Math.max(0, Date.now() - this.inicioMs),
       });
       if (!ok) this.almacenLleno = true;
+    },
+    recargarHistorialRemoto(): void {
+      const almacen = this.almacenLectura;
+      if (!almacen) return;
+      const leido = cargarHistorial(almacen);
+      if (leido.ok) this.historial = leido.valor;
+      else if (leido.motivo === "ausente") this.historial = [];
+    },
+    recargarLogrosRemotos(): void {
+      const almacen = this.almacenLectura;
+      if (!almacen) return;
+      const leido = cargarLogros(almacen);
+      if (leido.ok) this.logros = leido.valor;
+      else if (leido.motivo === "ausente") this.logros = LOGROS_POR_PERSONAJE_VACIO;
+    },
+    bloquearPorInstantaneaRemota(): void {
+      if (this.bloqueoGuardado === "incompatible") return;
+      const almacen = this.almacenLectura;
+      if (!almacen) return;
+      const guardada = cargarInstantanea(almacen);
+      if (!guardada.ok && guardada.motivo === "incompatible") {
+        this.bloqueoGuardado = "incompatible";
+        this.avisoGuardado = AVISO_PARTIDA_INCOMPATIBLE;
+        return;
+      }
+      const localConJugadas = (this.partida?.estado.historial.length ?? 0) > 0;
+      const localConSerie = this.serie !== null && !serieTerminada(this.serie);
+      const guardadaConActividad =
+        guardada.ok &&
+        (guardada.valor.partida.estado.historial.length > 0 ||
+          (guardada.valor.serie !== null && !serieTerminada(guardada.valor.serie)));
+      if (!localConJugadas && !localConSerie && !guardadaConActividad) return;
+      this.bloqueoGuardado = "otra-pestana";
+      this.avisoGuardado = AVISO_OTRA_PESTANA;
+    },
+    aplicarPreferenciasRemotas(): void {
+      const almacen = this.almacenLectura;
+      if (!almacen) return;
+      const leido = cargarPreferencias(almacen);
+      if (!leido.ok) return;
+      const anteriores = this.preferencias;
+      const remotas = leido.valor;
+      this.cambiarPreferencias(remotas, false);
+      this.aplicarApariencia();
+      this.sincronizarPartidaSinEmpezar(anteriores, true);
+    },
+    sincronizarPartidaSinEmpezar(anteriores: Preferencias, remota: boolean): void {
+      const nuevas = this.preferencias;
+      const cambioJuego =
+        anteriores.variante !== nuevas.variante ||
+        anteriores.nivel !== nuevas.nivel ||
+        anteriores.modo !== nuevas.modo ||
+        anteriores.color !== nuevas.color ||
+        anteriores.ayudas !== nuevas.ayudas ||
+        anteriores.personaje !== nuevas.personaje;
+      if (!cambioJuego) return;
+      const partida = this.partida;
+      if (!partida || partida.estado.historial.length > 0 || partidaTerminada(partida)) return;
+      if (this.serie !== null && !serieTerminada(this.serie)) return;
+      this.cancelarIa();
+      this.serie = this.modo === "mejor_de_tres" ? crearSerie(this.variante, this.nivel) : null;
+      const ronda = this.serie ? this.serie.ronda + 1 : null;
+      const nueva = crearPartida({
+        id: this.nuevoIdPartida(ronda),
+        modo: this.modo,
+        nivel: this.nivel,
+        variante: this.variante,
+        color: this.color,
+        personaje: this.personaje,
+      });
+      this.partida = nueva;
+      this.partidaCerradaId = null;
+      this.inicioMs = Date.now();
+      this.ahoraMs = this.inicioMs;
+      this.duracionFinalMs = 0;
+      this.mensajeAyuda = "";
+      this.sugerencia = null;
+      this.errorMaquina = false;
+      this.anunciarTurno();
+      if (!remota) {
+        this.persistirPreferencias();
+        this.persistirPartida();
+      }
+      if (this.vista === "juego" && esTurnoMaquina(nueva)) void this.jugarMaquina();
     },
     reanudarPartida(): void {
       if (this.instantaneaPendiente) {
@@ -1442,6 +1579,10 @@ export default defineComponent({
       const logros = cargarLogros(almacen);
       if (logros.ok) this.logros = logros.valor;
       const instantanea = cargarInstantanea(almacen);
+      if (!instantanea.ok && instantanea.motivo === "incompatible") {
+        this.bloqueoGuardado = "incompatible";
+        this.avisoGuardado = AVISO_PARTIDA_INCOMPATIBLE;
+      }
       if (instantanea.ok) {
         const valor = instantanea.valor;
         if (partidaTerminada(valor.partida)) {
@@ -1557,6 +1698,9 @@ export default defineComponent({
 
     <p v-if="almacenLleno" class="aviso-almacen contenedor" role="status">
       {{ texto("general.noGuardado") }}
+    </p>
+    <p v-if="avisoGuardado" class="aviso-almacen contenedor" role="alert">
+      {{ avisoGuardado }}
     </p>
 
     <main

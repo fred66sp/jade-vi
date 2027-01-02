@@ -41,6 +41,12 @@ registro del service worker. `rutaPublica` sigue usando `BASE_URL`. Netlify
 conserva la base `/` y GitHub Pages `/jade-vi/`; ambos conservan el registro
 del service worker. El contenedor no aporta lógica de juego.
 
+El contenedor configura una instancia única con la API `SingleInstance` de
+Wails y el identificador propio `net.jadevi.jade-vi`. Un segundo lanzamiento
+dirige el foco a la ventana existente en lugar de abrir otra instancia.
+La compilación cruzada y las pruebas portables no sustituyen la comprobación
+de este comportamiento en Windows.
+
 ## Datos y portabilidad
 
 El perfil WebView2 está en `%LOCALAPPDATA%\JadeVI`. El juego usa las
@@ -112,6 +118,7 @@ perfil de una cuenta que pueda contener progreso real.
 |---|---|
 | Primer arranque sin red | Abre sin consola ni archivos adjuntos. Aparecen portada, arte, fuentes y estilos sin errores; la IA funciona desde el origen interno. |
 | Ventana y DPI | El título es `Jade VI — Ajedrez 6×6` y el icono es propio. Abre maximizada y permite restaurar, redimensionar, minimizar y cerrar. Repite con escala superior al 100 % y, si hay otro monitor, mueve la ventana entre ambos. |
+| Instancia única | Con el juego abierto, vuelve a ejecutar `Jade-VI.exe`: no aparece otra ventana ni otro juego independiente. Repite con la ventana minimizada y comprueba que la existente vuelve al frente sin perder la partida. |
 | Variantes y promoción | Las tres variantes muestran su disposición inicial y cumplen el [reglamento](rules-and-variants.md). `imperial` y `caballeria` ofrecen dama, torre, alfil y caballo; `los-alamos` excluye el alfil. |
 | Partida e IA | Completa una partida contra la IA. Comprueba que el rival responde mediante el worker en los cinco niveles. |
 | Academia y progreso | Completa un ejercicio y consulta historial, estadísticas y condecoraciones tras el cierre de una partida. |

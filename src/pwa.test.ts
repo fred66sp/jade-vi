@@ -8,14 +8,17 @@ import { describe, expect, it } from "vitest";
 
 interface RespuestaFalsa {
   readonly ok: boolean;
+  readonly headers: { get(nombre: string): string | null };
   clone(): RespuestaFalsa;
   text(): Promise<string>;
 }
 
-function respuesta(texto: string, ok = true): RespuestaFalsa {
+function respuesta(texto: string, ok = true, tipo = "text/html; charset=utf-8"): RespuestaFalsa {
+  const cabeceras: Record<string, string> = { "content-type": tipo };
   return {
     ok,
-    clone: () => respuesta(texto, ok),
+    headers: { get: (nombre: string) => cabeceras[nombre.toLowerCase()] ?? null },
+    clone: () => respuesta(texto, ok, tipo),
     text: async () => texto,
   };
 }
@@ -23,6 +26,7 @@ function respuesta(texto: string, ok = true): RespuestaFalsa {
 interface EntornoServicio {
   readonly manejadores: Map<string, (evento: Record<string, unknown>) => void>;
   readonly datos: Map<string, RespuestaFalsa>;
+  readonly tareas: Promise<unknown>[];
   readonly llamadas: { skipWaiting: number };
   readonly cachesEliminadas: string[];
 }
@@ -35,10 +39,17 @@ function ejecutarServiceWorker(
     baseUrl?: string;
     sinRed?: boolean;
     clavesCache?: readonly string[];
+    tipos?: Readonly<Record<string, string>>;
+    bloqueos?: Readonly<Record<string, Promise<unknown>>>;
+    alPedir?: (ruta: string) => void;
+    bloqueoAperturaCache?: Promise<unknown>;
+    alAbrirCache?: () => void;
+    rechazarAperturaCache?: boolean;
   } = {},
 ): EntornoServicio {
   const manejadores = new Map<string, (evento: Record<string, unknown>) => void>();
   const datos = opciones.datos ?? new Map<string, RespuestaFalsa>();
+  const tareas: Promise<unknown>[] = [];
   const fallar = new Set(opciones.fallar ?? []);
   const llamadas = { skipWaiting: 0 };
   const cachesEliminadas: string[] = [];
@@ -74,17 +85,32 @@ function ejecutarServiceWorker(
       href: new URL("sw.js", opciones.baseUrl ?? "https://jade-vi.test/").href,
     },
   };
+  const tipoDe = (ruta: string): string => {
+    if (opciones.tipos?.[ruta]) return opciones.tipos[ruta];
+    if (ruta === "/" || ruta.endsWith("/") || ruta.endsWith(".html")) return "text/html; charset=utf-8";
+    if (ruta.endsWith(".js")) return "text/javascript; charset=utf-8";
+    if (ruta.endsWith(".css")) return "text/css; charset=utf-8";
+    return "application/octet-stream";
+  };
   const fetchFalso = async (entrada: unknown): Promise<RespuestaFalsa> => {
     if (opciones.sinRed) throw new Error("Simulación sin red");
     const ruta = rutaDe(entrada);
+    opciones.alPedir?.(ruta);
+    const bloqueo = opciones.bloqueos?.[ruta];
+    if (bloqueo) await bloqueo;
     const texto = archivos[ruta];
     if (texto === undefined) return respuesta("", false);
-    return respuesta(texto);
+    return respuesta(texto, true, tipoDe(ruta));
   };
   runInNewContext(serviceWorker, {
     self,
     caches: {
-      open: async () => cache,
+      open: async () => {
+        opciones.alAbrirCache?.();
+        if (opciones.bloqueoAperturaCache) await opciones.bloqueoAperturaCache;
+        if (opciones.rechazarAperturaCache) throw new Error("Apertura de caché rechazada");
+        return cache;
+      },
       keys: async () => opciones.clavesCache ?? ["jade-vi-v8"],
       delete: async (clave: string) => {
         cachesEliminadas.push(clave);
@@ -95,7 +121,7 @@ function ejecutarServiceWorker(
     URL,
     Promise,
   });
-  return { manejadores, datos, llamadas, cachesEliminadas };
+  return { manejadores, datos, tareas, llamadas, cachesEliminadas };
 }
 
 async function esperarEvento(
@@ -107,13 +133,38 @@ async function esperarEvento(
   const manejador = entorno.manejadores.get(tipo);
   if (!manejador) throw new Error(`Falta el manejador ${tipo}`);
   return new Promise((resolver, rechazar) => {
+    const registrar = (promesa: Promise<unknown>) => {
+      const tarea = Promise.resolve(promesa);
+      entorno.tareas.push(tarea);
+      return tarea;
+    };
     manejador({
       ...evento,
-      [campo]: (promesa: Promise<unknown>) => {
-        Promise.resolve(promesa).then(resolver, rechazar);
+      waitUntil: (promesa: Promise<unknown>) => {
+        const tarea = registrar(promesa);
+        if (campo === "waitUntil") tarea.then(resolver, rechazar);
+      },
+      respondWith: (promesa: Promise<unknown>) => {
+        const tarea = registrar(promesa);
+        if (campo === "respondWith") tarea.then(resolver, rechazar);
       },
     });
   });
+}
+
+async function esperarTareas(entorno: EntornoServicio): Promise<void> {
+  let revisadas = 0;
+  while (revisadas < entorno.tareas.length) {
+    const pendientes = entorno.tareas.slice(revisadas);
+    revisadas = entorno.tareas.length;
+    await Promise.all(pendientes);
+  }
+}
+
+async function textoCache(datos: Map<string, RespuestaFalsa>, ruta: string): Promise<string> {
+  const valor = datos.get(ruta);
+  if (!valor) throw new Error(`Falta en caché: ${ruta}`);
+  return valor.text();
 }
 
 interface Manifest {
@@ -247,9 +298,187 @@ describe("service worker", () => {
       "respondWith",
     );
     expect((respuestaNavegacion as RespuestaFalsa).ok).toBe(true);
+    await esperarTareas(entorno);
     expect(entorno.datos.has("/assets/viejo.js")).toBe(false);
     expect(entorno.datos.has("/assets/viejo.css")).toBe(false);
     expect(entorno.datos.has("/art/jade-vi/emblema.webp")).toBe(true);
+  });
+
+  it("solo guarda como índice la raíz o index.html servidos como text/html", async () => {
+    const indicePrevio = '<script src="/assets/viejo.js"></script>';
+    const datos = new Map<string, RespuestaFalsa>([["/index.html", respuesta(indicePrevio)]]);
+    const htmlAjeno = '<script src="/assets/ajeno.js"></script>';
+    const entorno = ejecutarServiceWorker(
+      {
+        "/palacio": htmlAjeno,
+        "/": htmlAjeno,
+        "/index.html": '<script src="/assets/nuevo.js"></script>',
+        "/assets/nuevo.js": "console.log(1);",
+        "/assets/ajeno.js": "console.log(2);",
+      },
+      { datos, tipos: { "/": "application/json", "/palacio": "text/html; charset=utf-8" } },
+    );
+    await esperarEvento(
+      entorno,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://jade-vi.test/palacio" } },
+      "respondWith",
+    );
+    await esperarTareas(entorno);
+    expect(await textoCache(datos, "/index.html")).toBe(indicePrevio);
+
+    await esperarEvento(
+      entorno,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://jade-vi.test/" } },
+      "respondWith",
+    );
+    await esperarTareas(entorno);
+    expect(await textoCache(datos, "/index.html")).toBe(indicePrevio);
+
+    await esperarEvento(
+      entorno,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://jade-vi.test/index.html" } },
+      "respondWith",
+    );
+    await esperarTareas(entorno);
+    expect(await textoCache(datos, "/index.html")).toBe('<script src="/assets/nuevo.js"></script>');
+  });
+
+  it("devuelve la respuesta de navegación sin esperar a la caché de assets", async () => {
+    const datos = new Map<string, RespuestaFalsa>([
+      ["/index.html", respuesta('<script src="/assets/viejo.js"></script>')],
+    ]);
+    let liberar = () => {};
+    const bloqueo = new Promise<void>((resolver) => {
+      liberar = resolver;
+    });
+    let avisarInicio = () => {};
+    const fetchIniciado = new Promise<void>((resolver) => {
+      avisarInicio = resolver;
+    });
+    const entorno = ejecutarServiceWorker(
+      {
+        "/": '<script src="/assets/nuevo.js"></script>',
+        "/assets/nuevo.js": "console.log(1);",
+      },
+      {
+        datos,
+        bloqueos: { "/assets/nuevo.js": bloqueo },
+        alPedir: (ruta) => {
+          if (ruta === "/assets/nuevo.js") avisarInicio();
+        },
+      },
+    );
+    let resuelta = false;
+    const promesaRespuesta = esperarEvento(
+      entorno,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://jade-vi.test/" } },
+      "respondWith",
+    ).then((valor) => {
+      resuelta = true;
+      return valor;
+    });
+    try {
+      await fetchIniciado;
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+      expect(resuelta, "la navegación no debe esperar a la actualización de caché").toBe(true);
+    } finally {
+      liberar();
+      await promesaRespuesta;
+      await esperarTareas(entorno);
+    }
+  });
+
+  it("devuelve la navegación de red sin esperar a la apertura de la caché", async () => {
+    let liberar = () => {};
+    const bloqueo = new Promise<void>((resolver) => {
+      liberar = resolver;
+    });
+    let avisarApertura = () => {};
+    const aperturaIniciada = new Promise<void>((resolver) => {
+      avisarApertura = resolver;
+    });
+    const entorno = ejecutarServiceWorker(
+      {
+        "/": "<html>nuevo</html>",
+        "/index.html": "<html>nuevo</html>",
+      },
+      {
+        bloqueoAperturaCache: bloqueo,
+        alAbrirCache: () => avisarApertura(),
+      },
+    );
+    let resuelta = false;
+    const promesaRespuesta = esperarEvento(
+      entorno,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://jade-vi.test/" } },
+      "respondWith",
+    ).then((valor) => {
+      resuelta = true;
+      return valor;
+    });
+    try {
+      await aperturaIniciada;
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+      expect(resuelta, "la navegación no debe esperar a caches.open").toBe(true);
+    } finally {
+      liberar();
+      await promesaRespuesta;
+      await esperarTareas(entorno);
+    }
+  });
+
+  it("si la apertura de la caché falla, la navegación de red responde igual", async () => {
+    const html = "<html>nuevo</html>";
+    const entorno = ejecutarServiceWorker(
+      { "/": html, "/index.html": html },
+      { rechazarAperturaCache: true },
+    );
+    const respuestaNav = (await esperarEvento(
+      entorno,
+      "fetch",
+      { request: { method: "GET", mode: "navigate", url: "https://jade-vi.test/" } },
+      "respondWith",
+    )) as RespuestaFalsa;
+    expect(respuestaNav.ok).toBe(true);
+    expect(await respuestaNav.text()).toBe(html);
+    await esperarTareas(entorno);
+  });
+
+  it("al actualizar el índice cachea los assets nuevos, incluido el worker de IA, en ambas bases", async () => {
+    for (const { baseUrl, base } of [
+      { baseUrl: "https://jade-vi.test/", base: "/" },
+      { baseUrl: "https://fred66sp.github.io/jade-vi/", base: "/jade-vi/" },
+    ]) {
+      const datos = new Map<string, RespuestaFalsa>([
+        [`${base}index.html`, respuesta(`<script src="${base}assets/viejo.js"></script>`)],
+        [`${base}assets/viejo.js`, respuesta("old", true, "text/javascript; charset=utf-8")],
+      ]);
+      const htmlNuevo = `<script type="module" crossorigin src="${base}assets/index-NUEVO.js"></script>`;
+      const entorno = ejecutarServiceWorker(
+        {
+          [base]: htmlNuevo,
+          [`${base}index.html`]: htmlNuevo,
+          [`${base}assets/index-NUEVO.js`]: `function zj(){return new Worker(new URL("${base}assets/ia.worker-NUEVO.js",import.meta.url),{type:"module"})}`,
+          [`${base}assets/ia.worker-NUEVO.js`]: "self.onmessage = null;",
+        },
+        { datos, baseUrl },
+      );
+      await esperarEvento(
+        entorno,
+        "fetch",
+        { request: { method: "GET", mode: "navigate", url: baseUrl } },
+        "respondWith",
+      );
+      await esperarTareas(entorno);
+      expect(entorno.datos.has(`${base}assets/index-NUEVO.js`), `${base} index`).toBe(true);
+      expect(entorno.datos.has(`${base}assets/ia.worker-NUEVO.js`), `${base} worker`).toBe(true);
+      expect(entorno.datos.has(`${base}assets/viejo.js`), `${base} viejo`).toBe(false);
+    }
   });
 
   it("no depende de servicios externos", () => {
@@ -282,6 +511,7 @@ describe("service worker", () => {
       { request: { method: "GET", mode: "navigate", url: "https://fred66sp.github.io/jade-vi/" } },
       "respondWith",
     );
+    await esperarTareas(entorno);
     const sinRed = ejecutarServiceWorker(
       {},
       { baseUrl: "https://fred66sp.github.io/jade-vi/", datos: entorno.datos, sinRed: true },

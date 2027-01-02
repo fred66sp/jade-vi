@@ -3647,3 +3647,46 @@ correcciones en las hijas de `jv-80`:
 - Los botones de la ficha narrativa (`FichaPersonaje.vue`) y del diálogo de
   promoción no forman parte de la familia `.dialogo .boton` y conservan su
   receta propia.
+
+## 49. Guardado entre pestañas, actualización offline e instancia única
+
+### Cobertura automatizada de fiabilidad
+
+- `src/pwa.test.ts` contrasta la selección del índice por ruta y `text/html`,
+  la respuesta de navegación sin esperar al trabajo de caché ni a su apertura,
+  y la precarga de assets nuevos, incluido el worker de IA, en `/` y
+  `/jade-vi/`. Incluye apertura de caché lenta y rechazada.
+- `src/interfaz/App.test.ts` contrasta los cambios remotos de historial, logros
+  y preferencias sin eco, la protección de instantáneas ante jugadas, cierre
+  y desmontaje, la confirmación y cancelación de una partida nueva, las
+  partidas sin jugadas, las series abiertas y las respuestas de IA obsoletas.
+  Cuando una preferencia remota deja el turno a la máquina, la IA nueva
+  arranca sin reescribir preferencias; la prueba distingue la recepción del
+  ajuste de la persistencia de una jugada posterior.
+  La protección de versión incompatible cubre tanto el arranque como la
+  recepción de una instantánea con la aplicación ya abierta.
+  `src/interfaz/sincronizacion-pestanas.test.ts` cubre la suscripción, su baja
+  y las lecturas sin mutaciones.
+- Las regresiones de navegación, assets y sincronización fallan antes de sus
+  respectivos arreglos y pasan después. La puerta `npm test`,
+  `npm run typecheck`, `npm run lint` y `npm run build` tiene resultado correcto.
+- Un harness del SW sobre los builds reales de raíz y subruta comprueba con
+  `Request` y `Response` nativos de Node la precarga de los assets JS/CSS
+  emitidos, incluido el worker, y la retirada del asset anterior.
+- En `desktop/`, `go test single_instance.go single_instance_test.go
+  profile.go profile_test.go sizing.go sizing_test.go` tiene resultado correcto.
+  El contraste con Wails evita llamar a `Restore` al enfocar, porque
+  desmaximiza la ventana; una regresión observa ese fallo antes del arreglo.
+  La guarda textual de configuración no acredita el bloqueo nativo de Wails.
+  `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet .` y
+  `bash desktop/build.sh` tienen resultado correcto.
+
+### Aceptación de destino pendiente
+
+Las pruebas con `StorageEvent` en jsdom no sustituyen dos pestañas reales.
+El harness de caché no sustituye una actualización instalada y una recarga
+offline en navegador. La compilación Windows no acredita el segundo lanzamiento
+real ni el foco de la ventana existente; su recorrido está en
+[`desktop.md`](desktop.md). No hay comprobación visual nueva ni auditoría de
+accesibilidad en esta ronda. El límite de escrituras simultáneas se describe en
+[`domain.md`](domain.md#31-sincronización-entre-pestañas).

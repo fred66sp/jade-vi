@@ -8,13 +8,16 @@
 import { readFileSync } from "node:fs";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { aplicarMovimientoHumano } from "../dominio/index.ts";
+import { aplicarMovimientoHumano, crearPartida } from "../dominio/index.ts";
 import {
   aplicarMovimiento,
+  casillaDeIndice,
   crearEstadoInicial,
   indiceDeCasilla,
   movimientosLegales,
 } from "../motor/index.ts";
+import { CLAVES, crearAlmacenMemoria, guardarInstantanea } from "../persistencia/index.ts";
+import { LOGROS_POR_PERSONAJE_VACIO } from "../progresion/index.ts";
 import App, {
   CIELOS_CABECERA,
   DURACION_CELEBRACION_MS,
@@ -25,9 +28,20 @@ import App, {
 
 interface AppExpuesta {
   vista: string;
-  partida: { id: string; estado: { historial: readonly unknown[] } } | null;
+  partida: {
+    id: string;
+    estado: { historial: readonly unknown[] };
+    colorHumano?: string;
+  } | null;
   serie: { ronda: number } | null;
   apariencia: string;
+  variante: string;
+  color: string;
+  nivel: string;
+  personaje: string;
+  ayudasActivas: boolean;
+  historial: readonly unknown[];
+  logros: Record<string, readonly string[]>;
   aplicarApariencia(transicionar?: boolean): void;
   finalizarPartida(): void;
   empezarPartida(): void;
@@ -125,6 +139,55 @@ async function jugarCasilla(app: VueWrapper, desde: string, hasta: string): Prom
   await app.get(`.boton-casilla[data-casilla="${hasta}"]`).trigger("click");
 }
 
+function dispararStorage(clave: string | null): void {
+  window.dispatchEvent(new StorageEvent("storage", { key: clave }));
+}
+
+function instantaneaDePrueba(id: string, conJugada: boolean): string {
+  const base = crearPartida({
+    id,
+    modo: "clasica",
+    nivel: "principiante",
+    variante: "imperial",
+    color: "blancas",
+    personaje: "estratega",
+  });
+  let partida = base;
+  if (conJugada) {
+    const movimiento = movimientosLegales(base.estado)[0];
+    if (!movimiento) throw new Error("Falta movimiento legal");
+    const aplicada = aplicarMovimientoHumano(base, movimiento);
+    if (!aplicada) throw new Error("La jugada legal debe aplicarse");
+    partida = aplicada;
+  }
+  const memoria = crearAlmacenMemoria();
+  const guardada = guardarInstantanea(memoria, {
+    partida,
+    serie: null,
+    guardadaEn: "2026-12-24T10:00:00.000Z",
+    transcurridoMs: 1000,
+  });
+  if (!guardada) throw new Error("No se pudo preparar la instantánea");
+  const crudo = memoria.obtener(CLAVES.instantanea);
+  if (!crudo) throw new Error("Falta la instantánea preparada");
+  return crudo;
+}
+
+class WorkerDiferido {
+  static instancias: WorkerDiferido[] = [];
+  onmessage: ((evento: { data: unknown }) => void) | null = null;
+  onerror: ((error: unknown) => void) | null = null;
+  peticiones: { id: number }[] = [];
+  terminado = false;
+  postMessage(peticion: { id: number }): void {
+    this.peticiones.push(peticion);
+    WorkerDiferido.instancias.push(this);
+  }
+  terminate(): void {
+    this.terminado = true;
+  }
+}
+
 beforeEach(() => {
   fallarClave = null;
   Object.defineProperty(window, "localStorage", {
@@ -142,6 +205,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   vi.useRealTimers();
   vi.clearAllTimers();
+  vi.restoreAllMocks();
 });
 
 describe("portada de Jade VI", () => {
@@ -1608,5 +1672,390 @@ describe("lógica de partida y formato", () => {
     await app.vm.$nextTick();
     expect(app.find(".dialogo.desbloqueo").exists()).toBe(true);
     expect(DURACION_RESPLANDOR_MS).toBeGreaterThan(0);
+  });
+});
+
+describe("sincronización entre pestañas", () => {
+  it("sincroniza historial y logros remotos sin reescribirlos", async () => {
+    sembrarPreferencias();
+    const app = montar();
+    const registro = {
+      fecha: "2026-12-24T10:00:00.000Z",
+      partidaId: "jv-remota-1",
+      personaje: "estratega",
+      variante: "imperial",
+      modo: "clasica",
+      nivel: "normal",
+      resultado: "victoria",
+      duracionMs: 60_000,
+      movimientos: 12,
+      ayudas: 0,
+      serie: null,
+    };
+    const logros = {
+      ...LOGROS_POR_PERSONAJE_VACIO,
+      estratega: ["serie_ganada"],
+    };
+    const historialCrudo = JSON.stringify({ version: 1, datos: [registro] });
+    const logrosCrudo = JSON.stringify({ version: 1, datos: logros });
+    window.localStorage.setItem(CLAVES.historial, historialCrudo);
+    window.localStorage.setItem(CLAVES.logros, logrosCrudo);
+    const espia = vi.spyOn(window.localStorage, "setItem");
+    dispararStorage(CLAVES.historial);
+    dispararStorage(CLAVES.logros);
+    await asentar();
+    expect(espia).not.toHaveBeenCalled();
+    expect(expuesta(app).historial).toHaveLength(1);
+    expect(expuesta(app).logros.estratega).toEqual(["serie_ganada"]);
+    expect(window.localStorage.getItem(CLAVES.historial)).toBe(historialCrudo);
+    expect(window.localStorage.getItem(CLAVES.logros)).toBe(logrosCrudo);
+    await irA(app, "Progreso");
+    expect(app.findAll(".tabla-historial tbody tr")).toHaveLength(1);
+    expect(app.get(".logros-cabecera .logros-contador").text()).toBe("3 / 8");
+  });
+
+  it("no borra ni reescribe registros ajenos corruptos al sincronizar", async () => {
+    sembrarPreferencias();
+    const app = montar();
+    const historialRoto = "{roto";
+    window.localStorage.setItem(CLAVES.historial, historialRoto);
+    const espia = vi.spyOn(window.localStorage, "setItem");
+    dispararStorage(CLAVES.historial);
+    await asentar();
+    expect(espia).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(CLAVES.historial)).toBe(historialRoto);
+    expect(expuesta(app).historial).toEqual([]);
+  });
+
+  it("aplica preferencias remotas sin eco de watchers ni reescritura", async () => {
+    sembrarPreferencias({
+      apariencia: "",
+      sonido: false,
+      nivel: "principiante",
+      modo: "clasica",
+      variante: "imperial",
+      color: "blancas",
+      ayudas: true,
+      personaje: "estratega",
+    });
+    const app = montar();
+    const remotas = {
+      apariencia: "dark",
+      sonido: true,
+      nivel: "normal",
+      modo: "clasica",
+      variante: "caballeria",
+      color: "blancas",
+      ayudas: false,
+      personaje: "ingeniera",
+    };
+    const crudo = JSON.stringify({ version: 1, datos: remotas });
+    window.localStorage.setItem(CLAVES.preferencias, crudo);
+    const espia = vi.spyOn(window.localStorage, "setItem");
+    dispararStorage(CLAVES.preferencias);
+    await asentar();
+    expect(espia).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(CLAVES.preferencias)).toBe(crudo);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(app.get('.cabecera-acciones .boton-icono[aria-label="Sonido"]').attributes("aria-pressed")).toBe(
+      "true",
+    );
+    expect(expuesta(app).nivel).toBe("normal");
+    expect(expuesta(app).variante).toBe("caballeria");
+    expect(expuesta(app).color).toBe("blancas");
+    expect(expuesta(app).ayudasActivas).toBe(false);
+    expect(expuesta(app).personaje).toBe("ingeniera");
+  });
+
+  it("en una partida sin jugadas adopta las preferencias remotas y arranca la IA sin escribir ni bloquearse", async () => {
+    const original = (globalThis as { Worker?: unknown }).Worker;
+    WorkerDiferido.instancias = [];
+    (globalThis as { Worker?: unknown }).Worker = WorkerDiferido;
+    try {
+      sembrarPreferencias({ color: "blancas", nivel: "principiante", personaje: "estratega" });
+      const app = montar();
+      await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+      const idInicial = expuesta(app).partida?.id;
+      expect(idInicial).toBeTruthy();
+      const remotas = {
+        apariencia: "",
+        sonido: true,
+        nivel: "normal",
+        modo: "clasica",
+        variante: "imperial",
+        color: "negras",
+        ayudas: true,
+        personaje: "capitan",
+      };
+      const crudo = JSON.stringify({ version: 1, datos: remotas });
+      window.localStorage.setItem(CLAVES.preferencias, crudo);
+      const instantaneaAntes = window.localStorage.getItem(CLAVES.instantanea);
+      const espia = vi.spyOn(window.localStorage, "setItem");
+      dispararStorage(CLAVES.preferencias);
+      await asentar();
+      expect(espia).not.toHaveBeenCalled();
+      expect(window.localStorage.getItem(CLAVES.preferencias)).toBe(crudo);
+      expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(instantaneaAntes);
+      expect(expuesta(app).partida?.id).not.toBe(idInicial);
+      expect(expuesta(app).partida?.colorHumano).toBe("negras");
+      expect(expuesta(app).personaje).toBe("capitan");
+      expect(app.find(".aviso-almacen").exists()).toBe(false);
+
+      const trabajador = WorkerDiferido.instancias[0];
+      expect(trabajador).toBeDefined();
+      const peticion = trabajador?.peticiones[0];
+      expect(peticion).toBeDefined();
+      expect(trabajador?.terminado).toBe(false);
+      expect(app.get(".panel-jugador.rival .jugador-nombre").text()).toBe("El General");
+      const estadoInicial = crearEstadoInicial("imperial");
+      const movimientoIa = movimientosLegales(estadoInicial)[0];
+      if (!movimientoIa) throw new Error("Falta movimiento legal de la máquina");
+      espia.mockClear();
+      trabajador?.onmessage?.({
+        data: {
+          tipo: "resultado",
+          id: peticion?.id,
+          resultado: {
+            movimiento: movimientoIa,
+            nodos: 1,
+            profundidad: 1,
+            tiempoMs: 1,
+            motivoFin: "completada",
+            valor: 0,
+          },
+        },
+      });
+      await asentar();
+      expect(espia.mock.calls.map(([clave]) => clave)).toEqual([CLAVES.instantanea]);
+      expect(window.localStorage.getItem(CLAVES.preferencias)).toBe(crudo);
+      expect(expuesta(app).partida?.estado.historial).toHaveLength(1);
+      expect(app.get(".historial-lista").text()).toContain("-");
+    } finally {
+      if (original === undefined) delete (globalThis as { Worker?: unknown }).Worker;
+      else (globalThis as { Worker?: unknown }).Worker = original;
+    }
+  });
+
+  it("un cambio local de configuración en partida sin jugadas actualiza la instantánea", async () => {
+    sembrarPreferencias({ color: "blancas", nivel: "principiante", personaje: "estratega" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const idInicial = expuesta(app).partida?.id;
+    await irA(app, "Configuración");
+    await app.get('input[name="color"][value="negras"]').setValue(true);
+    await asentar();
+    expect(expuesta(app).partida?.id).not.toBe(idInicial);
+    expect(expuesta(app).partida?.colorHumano).toBe("negras");
+    const guardada = leerRegistro(CLAVES.instantanea)?.datos as {
+      partida: { id: string; colorHumano: string; historial: unknown[] };
+    };
+    expect(guardada.partida.id).toBe(expuesta(app).partida?.id);
+    expect(guardada.partida.colorHumano).toBe("negras");
+    expect(guardada.partida.historial).toHaveLength(0);
+  });
+
+  it("protege la instantánea externa, cancelar no sobrescribe y confirmar recupera el guardado", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    const externa = instantaneaDePrueba("jv-otra", true);
+    window.localStorage.setItem(CLAVES.instantanea, externa);
+    dispararStorage(CLAVES.instantanea);
+    await app.vm.$nextTick();
+    const aviso = app.find(".aviso-almacen");
+    expect(aviso.exists()).toBe(true);
+    expect(aviso.text()).toContain("Otra pestaña");
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(externa);
+    const estado = (expuesta(app).partida as unknown as { estado: Parameters<typeof movimientosLegales>[0] })
+      .estado;
+    const movimientoLocal = movimientosLegales(estado)[0];
+    if (!movimientoLocal) throw new Error("Falta movimiento legal local");
+    await jugarCasilla(
+      app,
+      casillaDeIndice(movimientoLocal.desde) ?? "",
+      casillaDeIndice(movimientoLocal.hasta) ?? "",
+    );
+    await asentar();
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(externa);
+
+    const abrirNueva = botonTexto(app, "Nueva partida");
+    await abrirNueva?.trigger("click");
+    expect(app.find(".dialogo.confirmacion").exists()).toBe(true);
+    const cancelar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((boton) => boton.text().includes("Seguir jugando"));
+    await cancelar?.trigger("click");
+    expect(app.find(".dialogo.confirmacion").exists()).toBe(false);
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(externa);
+    expect(app.find(".aviso-almacen").exists()).toBe(true);
+
+    await botonTexto(app, "Nueva partida")?.trigger("click");
+    const confirmar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((boton) => boton.text().includes("Sí, empezar"));
+    await confirmar?.trigger("click");
+    await asentar();
+    expect(app.find(".aviso-almacen").exists()).toBe(false);
+    const guardada = leerRegistro(CLAVES.instantanea)?.datos as { partida: { id: string } };
+    expect(guardada.partida.id).not.toBe("jv-otra");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    const trasJugada = leerRegistro(CLAVES.instantanea)?.datos as {
+      partida: { id: string; historial: unknown[] };
+    };
+    expect(trasJugada.partida.id).toBe(guardada.partida.id);
+    expect(trasJugada.partida.historial.length).toBeGreaterThan(0);
+  });
+
+  it("sin jugadas ni serie no bloquea, ni al eliminar la instantánea; con serie en curso sí protege", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas", modo: "clasica" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const externa = instantaneaDePrueba("jv-externa", false);
+    window.localStorage.setItem(CLAVES.instantanea, externa);
+    dispararStorage(CLAVES.instantanea);
+    await asentar();
+    expect(app.find(".aviso-almacen").exists()).toBe(false);
+    window.localStorage.removeItem(CLAVES.instantanea);
+    dispararStorage(CLAVES.instantanea);
+    await asentar();
+    expect(app.find(".aviso-almacen").exists()).toBe(false);
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    const local = leerRegistro(CLAVES.instantanea)?.datos as { partida: { id: string } };
+    expect(local.partida.id).not.toBe("jv-externa");
+    wrapper?.unmount();
+    wrapper = null;
+
+    sembrarPreferencias({ nivel: "principiante", color: "blancas", modo: "mejor_de_tres" });
+    window.localStorage.removeItem(CLAVES.instantanea);
+    const serie = montar();
+    await serie.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const externaSerie = instantaneaDePrueba("jv-externa-serie", false);
+    window.localStorage.setItem(CLAVES.instantanea, externaSerie);
+    dispararStorage(CLAVES.instantanea);
+    await serie.vm.$nextTick();
+    expect(serie.find(".aviso-almacen").text()).toContain("Otra pestaña");
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(externaSerie);
+    serie.unmount();
+    wrapper = null;
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(externaSerie);
+  });
+
+  it("el cierre de la partida y el desmontaje tras cambio externo conservan la instantánea ajena", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    const externa = instantaneaDePrueba("jv-otra", true);
+    window.localStorage.setItem(CLAVES.instantanea, externa);
+    dispararStorage(CLAVES.instantanea);
+    await app.vm.$nextTick();
+    const abandonar = botonTexto(app, "Abandonar partida");
+    await abandonar?.trigger("click");
+    const confirmar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((boton) => boton.text().includes("Sí, abandonar"));
+    await confirmar?.trigger("click");
+    await asentar();
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(externa);
+    expect(longitudHistorialGuardado()).toBe(1);
+    wrapper?.unmount();
+    wrapper = null;
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(externa);
+  });
+
+  it("conserva una instantánea incompatible recibida al confirmar una partida nueva", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const semilla = JSON.stringify({ version: 2, datos: { futura: true } });
+    window.localStorage.setItem(CLAVES.instantanea, semilla);
+    dispararStorage(CLAVES.instantanea);
+    await asentar();
+    await botonTexto(app, "Nueva partida")?.trigger("click");
+    const confirmar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((boton) => boton.text().includes("Sí, empezar"));
+    expect(confirmar).toBeDefined();
+    await confirmar?.trigger("click");
+    await asentar();
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(semilla);
+    expect(app.find(".aviso-almacen").text()).toContain("versión no admitida");
+  });
+
+  it("conserva una instantánea incompatible al iniciar y jugar una partida nueva", async () => {
+    const semilla = JSON.stringify({ version: 2, datos: { futura: true } });
+    window.localStorage.setItem(CLAVES.instantanea, semilla);
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    expect(app.find(".aviso-almacen").text()).toContain("versión no admitida");
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBe(semilla);
+    expect(app.find(".aviso-almacen").exists()).toBe(true);
+  });
+
+  it("una eliminación externa de la instantánea con jugadas bloquea y desmontar no la recrea", async () => {
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    await jugarCasilla(app, "e2", "e3");
+    await asentar();
+    window.localStorage.removeItem(CLAVES.instantanea);
+    dispararStorage(CLAVES.instantanea);
+    await app.vm.$nextTick();
+    expect(app.find(".aviso-almacen").text()).toContain("Otra pestaña");
+    wrapper?.unmount();
+    wrapper = null;
+    expect(window.localStorage.getItem(CLAVES.instantanea)).toBeNull();
+  });
+
+  it("la IA tardía de la partida sustituida no se aplica al adoptar preferencias remotas", async () => {
+    const original = (globalThis as { Worker?: unknown }).Worker;
+    WorkerDiferido.instancias = [];
+    (globalThis as { Worker?: unknown }).Worker = WorkerDiferido;
+    try {
+      sembrarPreferencias({ color: "negras", nivel: "principiante", personaje: "estratega" });
+      const app = montar();
+      await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+      const idInicial = expuesta(app).partida?.id;
+      const trabajadorViejo = WorkerDiferido.instancias[0];
+      expect(trabajadorViejo).toBeDefined();
+      expect(trabajadorViejo?.terminado).toBe(false);
+      const remotas = {
+        apariencia: "",
+        sonido: true,
+        nivel: "normal",
+        modo: "clasica",
+        variante: "imperial",
+        color: "blancas",
+        ayudas: true,
+        personaje: "estratega",
+      };
+      const crudo = JSON.stringify({ version: 1, datos: remotas });
+      window.localStorage.setItem(CLAVES.preferencias, crudo);
+      dispararStorage(CLAVES.preferencias);
+      await asentar();
+      expect(trabajadorViejo?.terminado).toBe(true);
+      expect(trabajadorViejo?.onmessage).toBeNull();
+      expect(expuesta(app).partida?.id).not.toBe(idInicial);
+      expect(expuesta(app).partida?.colorHumano).toBe("blancas");
+      expect(expuesta(app).nivel).toBe("normal");
+      expect(app.find(".error-ia").exists()).toBe(false);
+      expect(window.localStorage.getItem(CLAVES.preferencias)).toBe(crudo);
+      expect(expuesta(app).partida?.estado.historial).toHaveLength(0);
+    } finally {
+      if (original === undefined) delete (globalThis as { Worker?: unknown }).Worker;
+      else (globalThis as { Worker?: unknown }).Worker = original;
+    }
   });
 });
