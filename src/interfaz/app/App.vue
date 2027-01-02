@@ -5,7 +5,7 @@
  * partida, en el dominio; aquí solo se conecta todo.
  */
 import { defineComponent, markRaw } from "vue";
-import { LECCIONES } from "../academia/index.ts";
+import { LECCIONES } from "../../academia/index.ts";
 import {
   abandonarPartida,
   aplicarMovimientoHumano,
@@ -31,8 +31,8 @@ import {
   resultadoSerie,
   type Serie,
   serieTerminada,
-} from "../dominio/index.ts";
-import { NIVELES_IA, type NivelIa, type ResultadoBusqueda } from "../ia/index.ts";
+} from "../../dominio/index.ts";
+import { NIVELES_IA, type NivelIa, type ResultadoBusqueda } from "../../ia/index.ts";
 import {
   aplicarMovimiento,
   type Bando,
@@ -42,7 +42,7 @@ import {
   type Pieza,
   VARIANTES,
   type VarianteId,
-} from "../motor/index.ts";
+} from "../../motor/index.ts";
 import {
   type Almacen,
   type Apariencia,
@@ -56,7 +56,7 @@ import {
   type Instantanea,
   PREFERENCIAS_POR_DEFECTO,
   type Preferencias,
-} from "../persistencia/index.ts";
+} from "../../persistencia/index.ts";
 import {
   cargarHistorial,
   cargarLogros,
@@ -66,9 +66,9 @@ import {
   type Logro,
   type LogrosPorPersonaje,
   type RegistroPartida,
-} from "../progresion/index.ts";
-import Academia from "./Academia.vue";
-import { crearAlmacenLocal } from "./almacen-local.ts";
+} from "../../progresion/index.ts";
+import Academia from "../academia/Academia.vue";
+import { crearAlmacenLocal } from "../almacen-local.ts";
 import {
   anuncioAviso,
   anuncioErrorIa,
@@ -77,7 +77,7 @@ import {
   anuncioResultado,
   anuncioSugerencia,
   anuncioTurno,
-} from "./anuncios.ts";
+} from "../anuncios.ts";
 import {
   ICONOS_MENU,
   imagenCondecoracion,
@@ -88,11 +88,13 @@ import {
   RETRATO_PERSONAJE,
   RETRATO_RIVAL,
   rutaPublica,
-} from "./arte.ts";
-import BandejaCapturas from "./BandejaCapturas.vue";
-import CabeceraSeccion from "./CabeceraSeccion.vue";
-import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "./cierre.ts";
-import { atraparFocoEnEvento, ControlFoco, enfocarDialogo } from "./control-foco.ts";
+} from "../arte.ts";
+import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "../cierre.ts";
+import CabeceraSeccion from "../comun/CabeceraSeccion.vue";
+import FichaPersonaje from "../comun/FichaPersonaje.vue";
+import Icono from "../comun/Icono.vue";
+import SeparadorOrnamental from "../comun/SeparadorOrnamental.vue";
+import { atraparFocoEnEvento, ControlFoco, enfocarDialogo } from "../control-foco.ts";
 import {
   abrirFicha as abrirFichaEnEstado,
   type Confirmacion,
@@ -104,34 +106,32 @@ import {
   modalAbierto,
   prepararModal,
   terminarSalidaFicha,
-} from "./dialogos.ts";
+} from "../dialogos.ts";
 import {
   crearGestorEscenas,
   type GestorEscenas,
   observarTemaSistema,
   prefiereTemaClaro,
   temaEfectivo,
-} from "./escena-tema.ts";
-import FichaPersonaje from "./FichaPersonaje.vue";
-import type { FichaReferencia } from "./fichas.ts";
-import { fechaHoyIso, formatearDuracion, nombrePieza, notacionMovimiento } from "./formato.ts";
-import Icono from "./Icono.vue";
-import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
-import PanelJugador from "./PanelJugador.vue";
-import PreparacionPartida from "./PreparacionPartida.vue";
-import { duracionTransicionVista, prefiereMovimientoReducido, vRevelar } from "./revelar.ts";
-import SeparadorOrnamental from "./SeparadorOrnamental.vue";
+} from "../escena-tema.ts";
+import type { FichaReferencia } from "../fichas.ts";
+import { fechaHoyIso, formatearDuracion, nombrePieza, notacionMovimiento } from "../formato.ts";
+import { crearGestorIa, type FuenteIa, type GestorIa } from "../ia-gestor.ts";
+import BandejaCapturas from "../juego/BandejaCapturas.vue";
+import PanelJugador from "../juego/PanelJugador.vue";
+import TableroAjedrez from "../juego/TableroAjedrez.vue";
+import TableroDemo from "../juego/TableroDemo.vue";
+import PreparacionPartida from "../preparacion/PreparacionPartida.vue";
+import VistaProgreso from "../progreso/VistaProgreso.vue";
+import VitrinaLogros, { type LogroVitrina } from "../progreso/VitrinaLogros.vue";
+import { duracionTransicionVista, prefiereMovimientoReducido, vRevelar } from "../revelar.ts";
 import {
   almacenSoloLectura,
   mismasPreferencias,
   suscribirSincronizacionPestanas,
-} from "./sincronizacion-pestanas.ts";
-import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
-import TableroAjedrez from "./TableroAjedrez.vue";
-import TableroDemo from "./TableroDemo.vue";
-import { type ClaveTexto, t } from "./textos.ts";
-import VistaProgreso from "./VistaProgreso.vue";
-import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
+} from "../sincronizacion-pestanas.ts";
+import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "../sonido.ts";
+import { type ClaveTexto, t } from "../textos.ts";
 
 export { RETRATO_PERSONAJE, RETRATO_RIVAL };
 
@@ -209,7 +209,7 @@ const VISTA_CONFIRMACION: Readonly<
 function crearFuenteNavegador(): FuenteIa | null {
   if (typeof Worker !== "undefined") {
     try {
-      return new Worker(new URL("./ia.worker.ts", import.meta.url), {
+      return new Worker(new URL("../ia.worker.ts", import.meta.url), {
         type: "module",
       }) as unknown as FuenteIa;
     } catch {
@@ -222,7 +222,7 @@ function crearFuenteNavegador(): FuenteIa | null {
     postMessage: (peticion) => {
       queueMicrotask(async () => {
         try {
-          const { ejecutarBusquedaIa, leerPeticionIa } = await import("./ia-ejecucion.ts");
+          const { ejecutarBusquedaIa, leerPeticionIa } = await import("../ia-ejecucion.ts");
           const resultado = ejecutarBusquedaIa(leerPeticionIa(peticion, peticion.id));
           fuente.onmessage?.({ data: { tipo: "resultado", id: peticion.id, resultado } });
         } catch (error) {
@@ -2576,7 +2576,7 @@ export default defineComponent({
   </div>
 </template>
 
-<style scoped src="./estilos/app-base.css"></style>
+<style scoped src="../estilos/app-base.css"></style>
 
 <style scoped>
 .variante-previa :deep(.tablero) {
@@ -2586,7 +2586,7 @@ export default defineComponent({
 }
 </style>
 
-<style scoped src="./estilos/app-home.css"></style>
+<style scoped src="../estilos/app-home.css"></style>
 
 <style scoped>
 .inicio-honores :deep(.vitrina) {
@@ -2601,7 +2601,7 @@ export default defineComponent({
 }
 </style>
 
-<style scoped src="./estilos/app-game.css"></style>
+<style scoped src="../estilos/app-game.css"></style>
 
 <style scoped>
 .mesa-tablero :deep(.tablero.tablero) {
@@ -2611,4 +2611,4 @@ export default defineComponent({
 }
 </style>
 
-<style scoped src="./estilos/app-dialogs-responsive.css"></style>
+<style scoped src="../estilos/app-dialogs-responsive.css"></style>

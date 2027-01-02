@@ -273,7 +273,7 @@ conecta distintos navegadores ni el perfil de escritorio.
   contra el motor en `src/academia/academia.test.ts`, que también comprueba la
   terminología «columnas»/«filas», el centro `c3, d3, c4 y d4`, las tres
   respuestas al jaque y coherencias tácticas concretas de los textos (`jv-56`);
-  la presentación visual está implementada en `src/interfaz/Academia.vue`
+  la presentación visual está implementada en `src/interfaz/academia/Academia.vue`
   (`jv-9`, refinada en `jv-56` con capitulares ilustradas en
   `public/art/jade-vi/capitulares/`).
 

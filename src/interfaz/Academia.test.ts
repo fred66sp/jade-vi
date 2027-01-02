@@ -22,8 +22,8 @@ import {
   type Movimiento,
   movimientosLegales,
 } from "../motor/index.ts";
-import Academia from "./Academia.vue";
-import TableroAjedrez from "./TableroAjedrez.vue";
+import Academia from "./academia/Academia.vue";
+import TableroAjedrez from "./juego/TableroAjedrez.vue";
 import { t } from "./textos.ts";
 
 let wrapper: VueWrapper | null = null;
@@ -124,7 +124,7 @@ describe("Academia de Estrategia", () => {
     expect(primario).toContain("radial-gradient(120% 100% at 50% 0%, #25755f");
     expect(primario).toContain("color: #f0d48e");
     expect(primario.slice(0, 1000)).toContain("border-image: none");
-    const academia = readFileSync("src/interfaz/Academia.vue", "utf8");
+    const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
     const tarjeta = academia.slice(academia.indexOf(".libro {"));
     expect(tarjeta.slice(0, 800)).toContain("var(--jv-ficha-contenido-1)");
     expect(tarjeta.slice(0, 800)).toContain("var(--jv-ficha-contenido-2)");

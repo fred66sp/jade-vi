@@ -12,8 +12,8 @@ import {
 } from "../progresion/index.ts";
 import { imagenCondecoracion } from "./arte.ts";
 import { formatearFecha } from "./formato.ts";
-import ProgresoLinea from "./ProgresoLinea.vue";
-import VistaProgreso from "./VistaProgreso.vue";
+import ProgresoLinea from "./progreso/ProgresoLinea.vue";
+import VistaProgreso from "./progreso/VistaProgreso.vue";
 
 let wrapper: VueWrapper | null = null;
 
@@ -361,7 +361,7 @@ describe("VistaProgreso con historial real", () => {
 });
 
 describe("VistaProgreso límites técnicos", () => {
-  const fuente = readFileSync("src/interfaz/VistaProgreso.vue", "utf8");
+  const fuente = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
 
   it("no depende de capas heredadas, Connect IV ni tokens ajenos", () => {
     expect(fuente).not.toMatch(/heredado/);

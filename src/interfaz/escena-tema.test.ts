@@ -330,7 +330,7 @@ describe("carga y tema del sistema", () => {
 describe("estilos y alcance de la transición", () => {
   it("hereda el encuadre idéntico, funde solo opacidad 600 ms y no anima el documento entero", () => {
     const css = readFileSync("src/interfaz/tema.css", "utf8");
-    const app = readFileSync("src/interfaz/App.vue", "utf8");
+    const app = readFileSync("src/interfaz/app/App.vue", "utf8");
     const inicio = css.indexOf(".escena-tema-capa {");
     expect(inicio).toBeGreaterThan(-1);
     const bloque = css.slice(inicio, css.indexOf("}", inicio) + 1);

@@ -1,8 +1,8 @@
 <script lang="ts">
 /** Evolución cronológica: niveles de resultado, puntos reales y sentido antiguo → reciente. */
 import { defineComponent, type PropType } from "vue";
-import type { Resultado } from "../dominio/index.ts";
-import { t } from "./textos.ts";
+import type { Resultado } from "../../dominio/index.ts";
+import { t } from "../textos.ts";
 
 let siguienteId = 0;
 

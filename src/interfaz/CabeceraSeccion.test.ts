@@ -2,7 +2,7 @@
 /** Cabecera interior común: medallón decorativo, título con id y descripción opcional. */
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import CabeceraSeccion from "./CabeceraSeccion.vue";
+import CabeceraSeccion from "./comun/CabeceraSeccion.vue";
 
 describe("CabeceraSeccion", () => {
   it("muestra el título con su id, la descripción y el medallón decorativo", () => {

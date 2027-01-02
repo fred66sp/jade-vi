@@ -1,7 +1,7 @@
 <script lang="ts">
 /** Donut de resultados: marco de latón, esmalte por resultado y cifras centrales. */
 import { defineComponent } from "vue";
-import { t } from "./textos.ts";
+import { t } from "../textos.ts";
 
 const RADIO = 42;
 const PERIMETRO = 2 * Math.PI * RADIO;

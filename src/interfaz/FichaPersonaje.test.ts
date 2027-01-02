@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { PERSONAJES_HUMANOS } from "../dominio/index.ts";
 import { NIVELES_IA } from "../ia/index.ts";
 import { ILUSTRACION_FICHA_PERSONAJE, ILUSTRACION_FICHA_RIVAL } from "./arte.ts";
-import FichaPersonaje from "./FichaPersonaje.vue";
+import FichaPersonaje from "./comun/FichaPersonaje.vue";
 import { contenidoFicha, type FichaReferencia } from "./fichas.ts";
 import { type TEXTOS, t } from "./textos.ts";
 
@@ -282,7 +282,7 @@ describe("FichaPersonaje", () => {
     await app.setProps({ ficha: { tipo: "personaje", id: "ingeniera" } });
     expect(app.get(".ficha-cuerpo").classes()).toContain("ficha-cuerpo-navegada");
     expect(app.get(".ficha-nombre").text()).toBe(texto("personaje.ingeniera"));
-    const fuente = readFileSync("src/interfaz/FichaPersonaje.vue", "utf8");
+    const fuente = readFileSync("src/interfaz/comun/FichaPersonaje.vue", "utf8");
     expect(fuente).toContain(".ficha-cuerpo-navegada .ficha-imagen");
     expect(fuente).toContain(".ficha-cuerpo-navegada .ficha-narrativa");
     expect(fuente).toContain("var(--jv-dur-entrada)");
@@ -299,7 +299,7 @@ describe("FichaPersonaje", () => {
   });
 
   it("declara ilustración completa sin filtros, responsive y movimiento reducido", () => {
-    const fuente = readFileSync("src/interfaz/FichaPersonaje.vue", "utf8");
+    const fuente = readFileSync("src/interfaz/comun/FichaPersonaje.vue", "utf8");
     expect(fuente).toContain("object-fit: contain");
     expect(fuente).toContain("max-height: min(86dvh, 760px)");
     expect(fuente).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
@@ -316,11 +316,11 @@ describe("FichaPersonaje", () => {
     expect(servido.slice(0, 4)).toBe("RIFF");
     expect(servido.slice(8, 12)).toBe("WEBP");
 
-    const fuente = readFileSync("src/interfaz/FichaPersonaje.vue", "utf8");
+    const fuente = readFileSync("src/interfaz/comun/FichaPersonaje.vue", "utf8");
     expect(fuente).toContain("/art/jade-vi/cerrar.webp");
     expect(fuente).toContain("/art/jade-vi/duelo/esquina-imperial.svg");
     expect(fuente).toContain("SeparadorOrnamental");
-    const separador = readFileSync("src/interfaz/SeparadorOrnamental.vue", "utf8");
+    const separador = readFileSync("src/interfaz/comun/SeparadorOrnamental.vue", "utf8");
     expect(separador).toContain("/art/jade-vi/ornamentos/separador.webp");
     expect(fuente).toContain("var(--jv-textura-panel-jade)");
     expect(fuente).toContain("var(--jv-textura-panel-cinabrio)");

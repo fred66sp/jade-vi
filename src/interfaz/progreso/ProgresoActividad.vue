@@ -1,7 +1,7 @@
 <script lang="ts">
 /** Actividad diaria: tira de casillas esmaltadas; intensidad, altura y marca de nivel. */
 import { defineComponent, type PropType } from "vue";
-import { t } from "./textos.ts";
+import { t } from "../textos.ts";
 
 export interface DiaActividad {
   readonly dia: string;

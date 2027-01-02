@@ -278,10 +278,14 @@ fichero. El alias `--jv-textura-panel` resuelve `--jv-textura-jade` en oscuro y
 ## 5. Componentes
 
 Los componentes están implementados en `src/interfaz/` (`jv-9`) y consumen los
-tokens de `tema.css`: `App.vue`, `TableroAjedrez.vue`, `PreparacionPartida.vue`,
-`Academia.vue`, `VistaProgreso.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
-`Icono.vue`, `ProgresoActividad.vue`, `ProgresoBarras.vue`, `ProgresoDonut.vue`
-y `ProgresoLinea.vue`. Las pruebas unitarias están en verde; las sesiones reales en
+tokens de `tema.css`, agrupados por áreas: `app/` (`App.vue`), `comun/`
+(`CabeceraSeccion.vue`, `FichaPersonaje.vue`, `Icono.vue`, `IconoCandado.vue` y
+`SeparadorOrnamental.vue`), `juego/` (`TableroAjedrez.vue`, `TableroDemo.vue`,
+`PanelJugador.vue` y `BandejaCapturas.vue`), `preparacion/`
+(`PreparacionPartida.vue`), `academia/` (`Academia.vue`) y `progreso/`
+(`VistaProgreso.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
+`ProgresoActividad.vue`, `ProgresoBarras.vue`, `ProgresoDonut.vue` y
+`ProgresoLinea.vue`). Las pruebas unitarias están en verde; las sesiones reales en
 Chromium headless están registradas en [`verificacion.md`](verificacion.md),
 mientras que la aceptación visual del PO queda pendiente.
 

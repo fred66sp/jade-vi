@@ -20,8 +20,8 @@ import {
   RITMOS_DEMO,
   type RitmoDemo,
 } from "./demo-tablero.ts";
-import TableroAjedrez from "./TableroAjedrez.vue";
-import TableroDemo from "./TableroDemo.vue";
+import TableroAjedrez from "./juego/TableroAjedrez.vue";
+import TableroDemo from "./juego/TableroDemo.vue";
 
 interface ObservadorFalso {
   readonly callback: IntersectionObserverCallback;

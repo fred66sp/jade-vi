@@ -367,7 +367,7 @@ no deformar las proporciones originales).
 | `capitulares/u.webp` | `docs/art-originals/capitulares/capitular-u.png` (original entregado `Inicial U en jade imperial y oro-1.png`) | Capitular de párrafos con inicial «U»: lección III («Un jaque…»). Placa visible 232 × 231; márgenes L 12, T 12, R 12, B 13 px | 256 × 256 | WebP con alfa | 23 186 | 22,6 | Disponible e integrado |
 | `capitulares/c.webp` | `docs/art-originals/capitulares/capitular-c.png` (original entregado `Inicial C dorada sobre jade esmeralda-3.png`) | Capitular de párrafos con inicial «C»: lección IV («Cuando un peón…»). Placa visible 232 × 230; márgenes L 12, T 13, R 12, B 13 px | 256 × 256 | WebP con alfa | 21 950 | 21,4 | Disponible e integrado |
 
-Integración y accesibilidad: `src/interfaz/Academia.vue` elige la imagen por la
+Integración y accesibilidad: `src/interfaz/academia/Academia.vue` elige la imagen por la
 primera letra del primer párrafo de `explicacion` en minúscula (`e`, `u`, `c`);
 si un párrafo comenzara por otra letra no pinta imagen y muestra el párrafo
 normal, sin inventar capitulares. La imagen flota a la izquierda con 84 px CSS
@@ -408,7 +408,7 @@ proporciones originales.
 | `capitulares/p.webp` | `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (hoja `1254 × 1254` RGBA de `jade-vi-academia-ampliacion-assets.zip`) | Capitular de párrafos con inicial «P»: lección VII («Proteger y coordinar…»). Placa visible 232 × 230; márgenes L 12, T 13, R 12, B 13 px | 256 × 256 | WebP con alfa | 22 906 | 22,4 | Disponible e integrado |
 | `capitulares/d.webp` | `docs/art-originals/capitulares/capitulares-a-l-p-d.png` (hoja `1254 × 1254` RGBA de `jade-vi-academia-ampliacion-assets.zip`) | Capitular de párrafos con inicial «D»: lección VIII («Defender una posición…»). Placa visible 232 × 229; márgenes L 12, T 13, R 12, B 14 px | 256 × 256 | WebP con alfa | 22 610 | 22,1 | Disponible e integrado |
 
-Integración y accesibilidad: `src/interfaz/Academia.vue` amplía el mapa
+Integración y accesibilidad: `src/interfaz/academia/Academia.vue` amplía el mapa
 `CAPITULARES` con `a`, `l`, `p` y `d` y elige la imagen por la primera letra
 del primer párrafo de `explicacion` en minúscula; las lecciones V–VIII
 comienzan por «Atacar…», «La clavada…», «Proteger…» y «Defender…». Se mantiene

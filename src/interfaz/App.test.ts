@@ -25,12 +25,12 @@ import App, {
   DURACION_RESPLANDOR_MS,
   RETRATO_PERSONAJE,
   RETRATO_RIVAL,
-} from "./App.vue";
+} from "./app/App.vue";
 
 function leerEstilosApp(): string {
-  const { descriptor } = parseSfc(readFileSync("src/interfaz/App.vue", "utf8"));
+  const { descriptor } = parseSfc(readFileSync("src/interfaz/app/App.vue", "utf8"));
   return descriptor.styles
-    .map((estilo) => (estilo.src ? readFileSync(`src/interfaz/${estilo.src}`, "utf8") : estilo.content))
+    .map((estilo) => (estilo.src ? readFileSync(`src/interfaz/app/${estilo.src}`, "utf8") : estilo.content))
     .join("\n");
 }
 
@@ -1323,17 +1323,17 @@ describe("diálogos y cierre de partida", () => {
 
 describe("aspecto de aplicación", () => {
   it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App", () => {
-    const app = readFileSync("src/interfaz/App.vue", "utf8");
+    const app = readFileSync("src/interfaz/app/App.vue", "utf8");
     const { descriptor } = parseSfc(app);
     expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(7).fill(true));
     expect(descriptor.styles.map((estilo) => estilo.src ?? null)).toEqual([
-      "./estilos/app-base.css",
+      "../estilos/app-base.css",
       null,
-      "./estilos/app-home.css",
+      "../estilos/app-home.css",
       null,
-      "./estilos/app-game.css",
+      "../estilos/app-game.css",
       null,
-      "./estilos/app-dialogs-responsive.css",
+      "../estilos/app-dialogs-responsive.css",
     ]);
     expect(descriptor.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content)).toEqual([
       expect.stringContaining(".variante-previa :deep(.tablero)"),
@@ -1390,7 +1390,7 @@ describe("aspecto de aplicación", () => {
     expect(bloqueResultado).not.toContain("top: auto");
     expect(bloqueResultado).not.toContain("bottom:");
     expect(bloqueResultado).not.toContain("translateX(-50%)");
-    const tablero = readFileSync("src/interfaz/TableroAjedrez.vue", "utf8");
+    const tablero = readFileSync("src/interfaz/juego/TableroAjedrez.vue", "utf8");
     const inicioPromocion = tablero.indexOf("\n.overlay-promocion {");
     const bloquePromocion = tablero.slice(inicioPromocion, tablero.indexOf("}", inicioPromocion));
     expect(bloquePromocion).toContain("position: fixed");

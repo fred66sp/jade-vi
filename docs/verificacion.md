@@ -18,9 +18,11 @@ Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
 - El dominio, la persistencia, la progresión y la Academia están implementados
   en `jv-8` en `src/dominio/`, `src/persistencia/`, `src/progresion/` y
   `src/academia/`, con su contrato en [`domain.md`](domain.md).
-- La interfaz de Jade VI está implementada en `jv-9` en `src/interfaz/`
-  (`App.vue`, `TableroAjedrez.vue`, `PreparacionPartida.vue`, `Academia.vue`,
-  `VistaProgreso.vue`, `cierre.ts`, `formato.ts`, `textos.ts`, `tema.css`,
+- La interfaz de Jade VI está implementada en `jv-9` en `src/interfaz/`,
+  con los componentes agrupados por áreas (`app/`, `comun/`, `juego/`,
+  `preparacion/`, `academia/` y `progreso/`): `App.vue`, `TableroAjedrez.vue`,
+  `PreparacionPartida.vue`, `Academia.vue`, `VistaProgreso.vue`, `cierre.ts`,
+  `formato.ts`, `textos.ts`, `tema.css`,
   `sonido.ts`, `almacen-local.ts`, `ia-gestor.ts` e `ia.worker.ts`, entre
   otros componentes y pruebas), junto con la PWA (`index.html`,
   `public/manifest.webmanifest`, `public/sw.js` y `public/favicon.svg`) y el

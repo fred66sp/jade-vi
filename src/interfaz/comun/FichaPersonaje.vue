@@ -1,17 +1,17 @@
 <script lang="ts">
 /** Diálogo único de la ficha narrativa de una personalidad o un adversario. */
 import { defineComponent, markRaw, type PropType } from "vue";
-import { rutaPublica } from "./arte.ts";
+import { rutaPublica } from "../arte.ts";
+import SeparadorOrnamental from "../comun/SeparadorOrnamental.vue";
 import {
   contenidoFicha,
   type FichaContenido,
   type FichaReferencia,
   type FichasVecinas,
   fichasVecinas,
-} from "./fichas.ts";
-import { atraparFoco } from "./foco.ts";
-import SeparadorOrnamental from "./SeparadorOrnamental.vue";
-import { t } from "./textos.ts";
+} from "../fichas.ts";
+import { atraparFoco } from "../foco.ts";
+import { t } from "../textos.ts";
 
 let siguienteId = 0;
 

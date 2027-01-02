@@ -1,5 +1,5 @@
 import { createApp } from "vue";
-import App from "./interfaz/App.vue";
+import App from "./interfaz/app/App.vue";
 import { marcarRecursosRoturas } from "./interfaz/recursos.ts";
 import "./interfaz/tema.css";
 

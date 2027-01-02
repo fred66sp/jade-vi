@@ -4,7 +4,7 @@
  * interfaz, y solo el adaptador de la interfaz toca el almacenamiento del
  * navegador.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { parse as parseSfc } from "vue/compiler-sfc";
@@ -363,7 +363,10 @@ describe("arquitectura", () => {
       ),
     ).not.toEqual([]);
     expect(
-      validarInterfaz("./interfaz/Malo.vue", '<script setup lang="ts">import App from "./App.vue";</script>'),
+      validarInterfaz(
+        "./interfaz/Malo.vue",
+        '<script setup lang="ts">import App from "../app/App.vue";</script>',
+      ),
     ).not.toEqual([]);
     expect(
       validarInterfaz(
@@ -389,5 +392,19 @@ describe("arquitectura", () => {
         "./interfaz/B.vue": '<script setup lang="ts">const b = 1;</script>',
       }),
     ).toBeNull();
+  });
+
+  it("el glob de la interfaz cubre recursivamente todos los módulos y las seis áreas", () => {
+    const recorrido = readdirSync("src/interfaz", { recursive: true, encoding: "utf8" })
+      .map((ruta) => `./interfaz/${ruta.replaceAll("\\", "/")}`)
+      .filter((ruta) => (ruta.endsWith(".ts") || ruta.endsWith(".vue")) && !ruta.endsWith(".test.ts"))
+      .sort();
+    expect(Object.keys(interfaz).sort()).toEqual(recorrido);
+    for (const area of ["app", "comun", "juego", "preparacion", "academia", "progreso"]) {
+      expect(
+        Object.keys(interfaz).some((ruta) => ruta.startsWith(`./interfaz/${area}/`)),
+        area,
+      ).toBe(true);
+    }
   });
 });

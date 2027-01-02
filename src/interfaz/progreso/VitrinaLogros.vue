@@ -1,10 +1,10 @@
 <script lang="ts">
 /** Vitrina compacta de condecoraciones, con el mismo estado que Progreso. */
 import { defineComponent, type PropType } from "vue";
-import type { Logro } from "../progresion/index.ts";
-import { imagenCondecoracion } from "./arte.ts";
-import IconoCandado from "./IconoCandado.vue";
-import { t } from "./textos.ts";
+import type { Logro } from "../../progresion/index.ts";
+import { imagenCondecoracion } from "../arte.ts";
+import IconoCandado from "../comun/IconoCandado.vue";
+import { t } from "../textos.ts";
 
 export interface LogroVitrina {
   id: Logro;

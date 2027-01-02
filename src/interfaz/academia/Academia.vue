@@ -12,13 +12,13 @@ import {
   LECCIONES,
   type Leccion,
   solucionesValidas,
-} from "../academia/index.ts";
-import { aplicarMovimiento, type EstadoPartida, type Movimiento, VARIANTES } from "../motor/index.ts";
-import { MEDALLON_CABECERA, rutaPublica } from "./arte.ts";
-import CabeceraSeccion from "./CabeceraSeccion.vue";
-import { vRevelar } from "./revelar.ts";
-import TableroAjedrez from "./TableroAjedrez.vue";
-import { type ClaveTexto, t } from "./textos.ts";
+} from "../../academia/index.ts";
+import { aplicarMovimiento, type EstadoPartida, type Movimiento, VARIANTES } from "../../motor/index.ts";
+import { MEDALLON_CABECERA, rutaPublica } from "../arte.ts";
+import CabeceraSeccion from "../comun/CabeceraSeccion.vue";
+import TableroAjedrez from "../juego/TableroAjedrez.vue";
+import { vRevelar } from "../revelar.ts";
+import { type ClaveTexto, t } from "../textos.ts";
 
 type Fase = "demostracion" | "practica";
 type TipoMensaje = "info" | "acierto" | "error";

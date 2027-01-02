@@ -15,11 +15,11 @@ import {
   type PiezaPromocion,
   type TipoPieza,
   varianteDe,
-} from "../motor/index.ts";
-import { imagenPieza, rutaPublica } from "./arte.ts";
-import { atraparFoco } from "./foco.ts";
-import { nombreCasilla } from "./formato.ts";
-import { type ClaveTexto, t } from "./textos.ts";
+} from "../../motor/index.ts";
+import { imagenPieza, rutaPublica } from "../arte.ts";
+import { atraparFoco } from "../foco.ts";
+import { nombreCasilla } from "../formato.ts";
+import { type ClaveTexto, t } from "../textos.ts";
 
 const ARCHIVOS = "abcdef" as const;
 const CELDA = 90;

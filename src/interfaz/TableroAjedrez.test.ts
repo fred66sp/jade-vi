@@ -12,7 +12,7 @@ import {
   type EstadoPartida,
   type Movimiento,
 } from "../motor/index.ts";
-import TableroAjedrez from "./TableroAjedrez.vue";
+import TableroAjedrez from "./juego/TableroAjedrez.vue";
 
 function montar(props: Record<string, unknown> = {}) {
   return mount(TableroAjedrez, {
@@ -400,7 +400,7 @@ describe("TableroAjedrez", () => {
     });
     expect(sinAnimacion.findAll("g.pieza.pieza-animada")).toHaveLength(0);
 
-    const fuente = readFileSync("src/interfaz/TableroAjedrez.vue", "utf8");
+    const fuente = readFileSync("src/interfaz/juego/TableroAjedrez.vue", "utf8");
     expect(fuente).toContain("@media (prefers-reduced-motion: reduce)");
     expect(fuente).toContain("animation: none");
     expect(fuente).toContain("translate(var(--pieza-dx, 0px), var(--pieza-dy, 0px))");

@@ -4,10 +4,10 @@
  * jugadas legales. Solo anima cuando es visible y nunca con movimiento reducido.
  */
 import { defineComponent, type PropType } from "vue";
-import type { Bando, EstadoPartida, Movimiento, VarianteId } from "../motor/index.ts";
-import { crearDemostracion, type Demostracion, RITMOS_DEMO, type RitmoDemo } from "./demo-tablero.ts";
-import { prefiereMovimientoReducido } from "./revelar.ts";
-import TableroAjedrez from "./TableroAjedrez.vue";
+import type { Bando, EstadoPartida, Movimiento, VarianteId } from "../../motor/index.ts";
+import { crearDemostracion, type Demostracion, RITMOS_DEMO, type RitmoDemo } from "../demo-tablero.ts";
+import TableroAjedrez from "../juego/TableroAjedrez.vue";
+import { prefiereMovimientoReducido } from "../revelar.ts";
 
 export default defineComponent({
   name: "TableroDemo",

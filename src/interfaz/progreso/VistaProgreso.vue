@@ -4,9 +4,9 @@
  * historial real. No guarda estado de dominio ni inventa cifras.
  */
 import { defineComponent, type PropType } from "vue";
-import { type ModoJuego, PERSONAJES_HUMANOS, type PersonajeHumano } from "../dominio/index.ts";
-import type { NivelIa } from "../ia/index.ts";
-import { VARIANTES } from "../motor/index.ts";
+import { type ModoJuego, PERSONAJES_HUMANOS, type PersonajeHumano } from "../../dominio/index.ts";
+import type { NivelIa } from "../../ia/index.ts";
+import { VARIANTES } from "../../motor/index.ts";
 import {
   calcularEstadisticas,
   type Estadisticas,
@@ -17,19 +17,19 @@ import {
   type PaginaHistorial,
   paginarHistorial,
   type RegistroPartida,
-} from "../progresion/index.ts";
-import { MEDALLON_CABECERA } from "./arte.ts";
-import CabeceraSeccion from "./CabeceraSeccion.vue";
-import { fechaHoyIso, formatearDuracion, formatearFecha } from "./formato.ts";
-import Icono from "./Icono.vue";
-import MedallaLogro from "./MedallaLogro.vue";
-import ProgresoActividad from "./ProgresoActividad.vue";
-import ProgresoBarras, { type ItemBarra } from "./ProgresoBarras.vue";
-import ProgresoDonut from "./ProgresoDonut.vue";
-import ProgresoLinea from "./ProgresoLinea.vue";
-import { vRevelar } from "./revelar.ts";
-import { type ClaveTexto, t } from "./textos.ts";
-import type { LogroVitrina } from "./VitrinaLogros.vue";
+} from "../../progresion/index.ts";
+import { MEDALLON_CABECERA } from "../arte.ts";
+import CabeceraSeccion from "../comun/CabeceraSeccion.vue";
+import Icono from "../comun/Icono.vue";
+import { fechaHoyIso, formatearDuracion, formatearFecha } from "../formato.ts";
+import MedallaLogro from "../progreso/MedallaLogro.vue";
+import ProgresoActividad from "../progreso/ProgresoActividad.vue";
+import ProgresoBarras, { type ItemBarra } from "../progreso/ProgresoBarras.vue";
+import ProgresoDonut from "../progreso/ProgresoDonut.vue";
+import ProgresoLinea from "../progreso/ProgresoLinea.vue";
+import type { LogroVitrina } from "../progreso/VitrinaLogros.vue";
+import { vRevelar } from "../revelar.ts";
+import { type ClaveTexto, t } from "../textos.ts";
 
 export default defineComponent({
   name: "VistaProgreso",

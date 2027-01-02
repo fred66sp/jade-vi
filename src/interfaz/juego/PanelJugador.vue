@@ -1,8 +1,8 @@
 <script lang="ts">
 /** Panel de jugador del duelo: retrato, nombre, ayuda o nivel y rey del bando. */
 import { defineComponent, type PropType } from "vue";
-import type { Bando } from "../motor/index.ts";
-import { t } from "./textos.ts";
+import type { Bando } from "../../motor/index.ts";
+import { t } from "../textos.ts";
 
 export default defineComponent({
   name: "PanelJugador",

@@ -11,8 +11,8 @@ import { NIVELES_IA } from "../ia/index.ts";
 import { crearEstadoInicial, type TipoPieza, VARIANTES } from "../motor/index.ts";
 import { PREFERENCIAS_POR_DEFECTO, type Preferencias } from "../persistencia/index.ts";
 import { imagenPieza } from "./arte.ts";
-import PreparacionPartida from "./PreparacionPartida.vue";
-import TableroAjedrez from "./TableroAjedrez.vue";
+import TableroAjedrez from "./juego/TableroAjedrez.vue";
+import PreparacionPartida from "./preparacion/PreparacionPartida.vue";
 import { type TEXTOS, t } from "./textos.ts";
 
 let wrapper: VueWrapper | null = null;

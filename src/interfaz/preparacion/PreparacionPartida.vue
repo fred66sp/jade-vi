@@ -11,17 +11,17 @@ import {
   type ModoJuego,
   PERSONAJES_HUMANOS,
   type PersonajeHumano,
-} from "../dominio/index.ts";
-import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
-import { type Bando, type TipoPieza, VARIANTES, type VarianteId } from "../motor/index.ts";
-import type { Apariencia, Preferencias } from "../persistencia/index.ts";
-import { imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
-import { RITMO_CONFIGURACION, type RitmoDemo } from "./demo-tablero.ts";
-import type { FichaReferencia } from "./fichas.ts";
-import Icono, { type NombreIcono } from "./Icono.vue";
-import { vRevelar } from "./revelar.ts";
-import TableroDemo from "./TableroDemo.vue";
-import { type ClaveTexto, t } from "./textos.ts";
+} from "../../dominio/index.ts";
+import { NIVELES_IA, type NivelIa } from "../../ia/index.ts";
+import { type Bando, type TipoPieza, VARIANTES, type VarianteId } from "../../motor/index.ts";
+import type { Apariencia, Preferencias } from "../../persistencia/index.ts";
+import { imagenPieza, RETRATO_PERSONAJE, RETRATO_RIVAL } from "../arte.ts";
+import Icono, { type NombreIcono } from "../comun/Icono.vue";
+import { RITMO_CONFIGURACION, type RitmoDemo } from "../demo-tablero.ts";
+import type { FichaReferencia } from "../fichas.ts";
+import TableroDemo from "../juego/TableroDemo.vue";
+import { vRevelar } from "../revelar.ts";
+import { type ClaveTexto, t } from "../textos.ts";
 
 interface VarianteVista {
   readonly id: VarianteId;

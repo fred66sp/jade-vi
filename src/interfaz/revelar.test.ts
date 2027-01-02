@@ -262,10 +262,10 @@ const CLASES_FONDO: readonly string[] = [
 
 describe("guardas estáticas de movimiento", () => {
   const tema = readFileSync("src/interfaz/tema.css", "utf8");
-  const app = readFileSync("src/interfaz/App.vue", "utf8");
-  const academia = readFileSync("src/interfaz/Academia.vue", "utf8");
-  const progreso = readFileSync("src/interfaz/VistaProgreso.vue", "utf8");
-  const preparacion = readFileSync("src/interfaz/PreparacionPartida.vue", "utf8");
+  const app = readFileSync("src/interfaz/app/App.vue", "utf8");
+  const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
+  const progreso = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
+  const preparacion = readFileSync("src/interfaz/preparacion/PreparacionPartida.vue", "utf8");
   const paquete = JSON.parse(readFileSync("package.json", "utf8")) as {
     dependencies?: Record<string, string>;
   };
@@ -386,9 +386,9 @@ describe("guardas estáticas de movimiento", () => {
 
   it("ninguna etiqueta revelada o animada contiene fondos ni combina ambas clases", () => {
     for (const ruta of [
-      "src/interfaz/App.vue",
-      "src/interfaz/Academia.vue",
-      "src/interfaz/VistaProgreso.vue",
+      "src/interfaz/app/App.vue",
+      "src/interfaz/academia/Academia.vue",
+      "src/interfaz/progreso/VistaProgreso.vue",
     ]) {
       const fuente = readFileSync(ruta, "utf8");
       for (const { texto, clases } of extraerEtiquetasApertura(fuente)) {

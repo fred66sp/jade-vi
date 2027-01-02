@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { imagenCondecoracion } from "./arte.ts";
-import Icono, { type NombreIcono } from "./Icono.vue";
-import MedallaLogro from "./MedallaLogro.vue";
-import ProgresoActividad from "./ProgresoActividad.vue";
-import ProgresoBarras from "./ProgresoBarras.vue";
-import ProgresoDonut from "./ProgresoDonut.vue";
-import ProgresoLinea from "./ProgresoLinea.vue";
-import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
+import Icono, { type NombreIcono } from "./comun/Icono.vue";
+import MedallaLogro from "./progreso/MedallaLogro.vue";
+import ProgresoActividad from "./progreso/ProgresoActividad.vue";
+import ProgresoBarras from "./progreso/ProgresoBarras.vue";
+import ProgresoDonut from "./progreso/ProgresoDonut.vue";
+import ProgresoLinea from "./progreso/ProgresoLinea.vue";
+import VitrinaLogros, { type LogroVitrina } from "./progreso/VitrinaLogros.vue";
 
 describe("Icono", () => {
   const nombres: NombreIcono[] = [
@@ -220,7 +220,7 @@ describe("ProgresoActividad", () => {
 });
 
 describe("MedallaLogro", () => {
-  const estilos = readFileSync("src/interfaz/MedallaLogro.vue", "utf8");
+  const estilos = readFileSync("src/interfaz/progreso/MedallaLogro.vue", "utf8");
 
   it("muestra la ilustración a color y el estado desbloqueado en texto, sin candado ni filtro", () => {
     const wrapper = mount(MedallaLogro, {
@@ -422,7 +422,7 @@ describe("VitrinaLogros", () => {
   });
 
   it("declara las tres rejillas por container query, clamp fluido y movimiento reducido", () => {
-    const componente = readFileSync("src/interfaz/VitrinaLogros.vue", "utf8");
+    const componente = readFileSync("src/interfaz/progreso/VitrinaLogros.vue", "utf8");
     expect(componente).toContain("container-type: inline-size");
     expect(componente).toContain("@container vitrina (width < 350px)");
     expect(componente).toContain("@container vitrina (width >= 500px)");
