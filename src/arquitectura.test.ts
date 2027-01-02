@@ -5,7 +5,9 @@
  * navegador.
  */
 import { readFileSync } from "node:fs";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { parse as parseSfc } from "vue/compiler-sfc";
 
 function sinPruebas(modulos: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(modulos).filter(([ruta]) => !ruta.endsWith(".test.ts")));
@@ -26,7 +28,7 @@ const capasConPruebas = import.meta.glob(
 const capas = sinPruebas(capasConPruebas);
 
 const interfaz = sinPruebas(
-  import.meta.glob(["./interfaz/*.ts", "./interfaz/*.vue"], {
+  import.meta.glob(["./interfaz/**/*.ts", "./interfaz/**/*.vue"], {
     query: "?raw",
     import: "default",
     eager: true,
@@ -51,10 +53,132 @@ const cuatroCapasNuevas = Object.fromEntries(
   ),
 );
 
-function rutasImportadas(fuente: string): string[] {
-  return [...fuente.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)].map(
-    (coincidencia) => coincidencia[1] ?? "",
+function importsDeTypeScript(codigo: string, nombre = "modulo.ts"): string[] {
+  const fuente = ts.createSourceFile(nombre, codigo, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+  const rutas: string[] = [];
+  const registrar = (nodo: ts.Expression | undefined): void => {
+    if (nodo && (ts.isStringLiteral(nodo) || ts.isNoSubstitutionTemplateLiteral(nodo))) rutas.push(nodo.text);
+  };
+  const visitar = (nodo: ts.Node): void => {
+    if (ts.isImportDeclaration(nodo) || ts.isExportDeclaration(nodo)) {
+      registrar(nodo.moduleSpecifier);
+    } else if (ts.isCallExpression(nodo) && nodo.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      registrar(nodo.arguments[0]);
+    } else if (ts.isImportEqualsDeclaration(nodo) && ts.isExternalModuleReference(nodo.moduleReference)) {
+      registrar(nodo.moduleReference.expression);
+    }
+    ts.forEachChild(nodo, visitar);
+  };
+  ts.forEachChild(fuente, visitar);
+  return rutas;
+}
+
+function fuentesDeModulo(ruta: string, fuente: string): string[] {
+  if (!ruta.endsWith(".vue")) return [fuente];
+  const { descriptor } = parseSfc(fuente, { filename: ruta });
+  return [descriptor.script?.content, descriptor.scriptSetup?.content].filter(
+    (codigo): codigo is string => typeof codigo === "string",
   );
+}
+
+function importsDeModulo(ruta: string, fuente: string): string[] {
+  return fuentesDeModulo(ruta, fuente).flatMap((codigo) => importsDeTypeScript(codigo, ruta));
+}
+
+function rutasImportadas(fuente: string): string[] {
+  return importsDeTypeScript(fuente);
+}
+
+function resolverRelativa(desde: string, especificador: string): string | null {
+  if (!especificador.startsWith(".")) return null;
+  const partes = desde.split("/").slice(0, -1);
+  for (const parte of especificador.split("/")) {
+    if (parte === "" || parte === ".") continue;
+    if (parte === "..") partes.pop();
+    else partes.push(parte);
+  }
+  return partes.join("/");
+}
+
+const matrizCapas: Record<string, readonly string[]> = {
+  motor: ["motor"],
+  ia: ["ia", "motor"],
+  dominio: ["dominio", "ia", "motor"],
+  persistencia: ["persistencia", "dominio", "ia", "motor"],
+  progresion: ["progresion", "dominio", "ia", "motor", "persistencia"],
+  academia: ["academia", "motor"],
+};
+
+function validarModuloPuro(ruta: string, fuente: string): string[] {
+  const capa = ruta.split("/")[1] ?? "";
+  const permitidas = matrizCapas[capa] ?? [];
+  const errores: string[] = [];
+  for (const importada of importsDeModulo(ruta, fuente)) {
+    const resuelta = resolverRelativa(ruta, importada);
+    if (resuelta === null) {
+      errores.push(`${ruta}: import externo no permitido ${importada}`);
+      continue;
+    }
+    const destino = resuelta.split("/")[1] ?? "";
+    if (!permitidas.includes(destino)) {
+      errores.push(`${ruta}: import de capa no permitida ${importada}`);
+    } else if (destino !== capa && resuelta !== `./${destino}/index.ts`) {
+      errores.push(`${ruta}: import no público ${importada} (usa ./${destino}/index.ts)`);
+    }
+  }
+  return errores;
+}
+
+function validarInterfaz(ruta: string, fuente: string): string[] {
+  const errores: string[] = [];
+  for (const importada of importsDeModulo(ruta, fuente)) {
+    const resuelta = resolverRelativa(ruta, importada);
+    if (resuelta === null) {
+      if (importada !== "vue") errores.push(`${ruta}: import externo no permitido ${importada}`);
+      continue;
+    }
+    const esApp = resuelta.endsWith("/App.vue") && ruta !== resuelta;
+    const esCapaPublica = /^\.\/(?:motor|ia|dominio|persistencia|progresion|academia)\/index\.ts$/.test(
+      resuelta,
+    );
+    if (esApp) {
+      errores.push(`${ruta}: componente o módulo importa App.vue`);
+    } else if (!resuelta.startsWith("./interfaz/") && !esCapaPublica) {
+      errores.push(`${ruta}: import no permitido ${importada}`);
+    }
+  }
+  return errores;
+}
+
+function cicloUi(modulos: Record<string, string>): string[] | null {
+  const grafo = new Map<string, string[]>();
+  for (const [ruta, fuente] of Object.entries(modulos)) {
+    const destinos = importsDeModulo(ruta, fuente)
+      .map((importada) => resolverRelativa(ruta, importada))
+      .filter((destino): destino is string => destino !== null && destino in modulos);
+    grafo.set(ruta, destinos);
+  }
+  const estado = new Map<string, "visitando" | "hecho">();
+  const pila: string[] = [];
+  const visitar = (nodo: string): string[] | null => {
+    const actual = estado.get(nodo);
+    if (actual === "visitando") return [...pila.slice(pila.indexOf(nodo)), nodo];
+    if (actual === "hecho") return null;
+    estado.set(nodo, "visitando");
+    pila.push(nodo);
+    for (const destino of grafo.get(nodo) ?? []) {
+      const ciclo = visitar(destino);
+      if (ciclo) return ciclo;
+    }
+    pila.pop();
+    estado.set(nodo, "hecho");
+    return null;
+  };
+  for (const nodo of grafo.keys()) {
+    const ciclo = visitar(nodo);
+    if (ciclo) return ciclo;
+  }
+  return null;
 }
 
 describe("arquitectura", () => {
@@ -199,5 +323,71 @@ describe("arquitectura", () => {
     for (const ruta of rutasRetiradas) {
       expect(() => readFileSync(ruta, "utf8"), ruta).toThrow();
     }
+  });
+
+  it("cada capa pura respeta la matriz de dependencias y los imports públicos", () => {
+    for (const [ruta, fuente] of Object.entries(capas)) {
+      expect(validarModuloPuro(ruta, fuente), ruta).toEqual([]);
+    }
+  });
+
+  it("la interfaz solo importa capas públicas, vue y módulos propios, y no importa App", () => {
+    for (const [ruta, fuente] of Object.entries(interfaz)) {
+      expect(validarInterfaz(ruta, fuente), ruta).toEqual([]);
+    }
+  });
+
+  it("la interfaz no tiene ciclos de importación", () => {
+    expect(cicloUi(interfaz)).toBeNull();
+  });
+
+  it("las guardas rechazan casos negativos de matriz, imports públicos, App y ciclos", () => {
+    expect(validarModuloPuro("./motor/malo.ts", 'import { VARIANTES } from "../ia/index.ts";')).not.toEqual(
+      [],
+    );
+    expect(
+      validarModuloPuro("./dominio/malo.ts", 'import type { Preferencias } from "../persistencia/index.ts";'),
+    ).not.toEqual([]);
+    expect(
+      validarModuloPuro("./persistencia/malo.ts", 'import { crearEstadoInicial } from "../motor/reglas.ts";'),
+    ).not.toEqual([]);
+    expect(validarModuloPuro("./ia/malo.ts", 'import { VARIANTES } from "./index.ts";')).toEqual([]);
+    expect(
+      validarModuloPuro("./dominio/malo.ts", 'const modulo = import("../academia/index.ts");'),
+    ).not.toEqual([]);
+    expect(validarModuloPuro("./motor/malo.ts", 'import { describe } from "vitest";')).not.toEqual([]);
+    expect(
+      validarInterfaz(
+        "./interfaz/Malo.vue",
+        '<script setup lang="ts">import { VARIANTES } from "../motor/reglas.ts";</script>',
+      ),
+    ).not.toEqual([]);
+    expect(
+      validarInterfaz("./interfaz/Malo.vue", '<script setup lang="ts">import App from "./App.vue";</script>'),
+    ).not.toEqual([]);
+    expect(
+      validarInterfaz(
+        "./interfaz/comun/Malo.vue",
+        '<script setup lang="ts">import App from "../app/App.vue";</script>',
+      ),
+    ).not.toEqual([]);
+    expect(
+      validarInterfaz(
+        "./interfaz/App.vue",
+        '<script setup lang="ts">import { VARIANTES } from "../motor/index.ts";</script>',
+      ),
+    ).toEqual([]);
+    expect(
+      cicloUi({
+        "./interfaz/A.vue": '<script setup lang="ts">import B from "./B.vue";</script>',
+        "./interfaz/B.vue": '<script setup lang="ts">import A from "./A.vue";</script>',
+      }),
+    ).not.toBeNull();
+    expect(
+      cicloUi({
+        "./interfaz/A.vue": '<script setup lang="ts">import B from "./B.vue";</script>',
+        "./interfaz/B.vue": '<script setup lang="ts">const b = 1;</script>',
+      }),
+    ).toBeNull();
   });
 });
