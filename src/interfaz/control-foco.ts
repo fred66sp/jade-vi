@@ -42,16 +42,28 @@ export class ControlFoco {
   }
 }
 
+function enfocarReferencia(ref: unknown): void {
+  if (ref instanceof HTMLElement) {
+    ref.focus();
+    return;
+  }
+  if (!ref || typeof ref !== "object") return;
+  const candidata = ref as { enfocar?: unknown; $el?: unknown };
+  if (typeof candidata.enfocar === "function") {
+    (candidata.enfocar as () => void)();
+    return;
+  }
+  if (candidata.$el instanceof HTMLElement) candidata.$el.focus();
+}
+
 export function enfocarDialogo(tipo: Modal, refs: Readonly<Record<string, unknown>>): void {
   if (tipo === "confirmacion") {
-    const destino = refs.cancelarConfirmacion;
-    if (destino instanceof HTMLElement) destino.focus();
+    enfocarReferencia(refs.dialogoConfirmacion ?? refs.cancelarConfirmacion);
     return;
   }
   const nombre =
     tipo === "resultado" ? "dialogoResultado" : tipo === "logro" ? "dialogoLogro" : "dialogoConfirmacion";
-  const destino = refs[nombre];
-  if (destino instanceof HTMLElement) destino.focus();
+  enfocarReferencia(refs[nombre]);
 }
 
 export function atraparFocoEnEvento(evento: KeyboardEvent): void {

@@ -281,12 +281,13 @@ Los componentes están implementados en `src/interfaz/` (`jv-9`) y consumen los
 tokens de `tema.css`, agrupados por áreas: `app/` (`App.vue`,
 `VistaConfiguracion.vue` y `PieJade.vue`), `inicio/` (`VistaInicio.vue`),
 `comun/` (`CabeceraSeccion.vue`, `FichaPersonaje.vue`, `Icono.vue`,
-`IconoCandado.vue`, `SeparadorOrnamental.vue` y `etiquetas.ts`), `juego/`
-(`VistaJuego.vue`, `CronicaJuego.vue`, `AccionesJuego.vue`,
+`IconoCandado.vue`, `SeparadorOrnamental.vue`, `DialogoConfirmacion.vue` y
+`etiquetas.ts`), `juego/` (`VistaJuego.vue`, `CronicaJuego.vue`,
+`AccionesJuego.vue`, `DialogoResultado.vue`,
 `TableroAjedrez.vue`, `TableroDemo.vue`, `PanelJugador.vue` y
 `BandejaCapturas.vue`), `preparacion/`
 (`PreparacionPartida.vue`), `academia/` (`Academia.vue`) y `progreso/`
-(`VistaProgreso.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
+(`VistaProgreso.vue`, `DialogoDesbloqueo.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
 `ProgresoActividad.vue`, `ProgresoBarras.vue`, `ProgresoDonut.vue` y
 `ProgresoLinea.vue`). Las pruebas unitarias están en verde; las sesiones reales en
 Chromium headless están registradas en [`verificacion.md`](verificacion.md),

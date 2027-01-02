@@ -69,10 +69,10 @@ import {
 } from "../anuncios.ts";
 import { ICONOS_MENU, imagenCondecoracion, RETRATO_PERSONAJE, RETRATO_RIVAL, rutaPublica } from "../arte.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "../cierre.ts";
+import DialogoConfirmacion from "../comun/DialogoConfirmacion.vue";
 import { nombrePersonaje } from "../comun/etiquetas.ts";
 import FichaPersonaje from "../comun/FichaPersonaje.vue";
-import SeparadorOrnamental from "../comun/SeparadorOrnamental.vue";
-import { atraparFocoEnEvento, ControlFoco, enfocarDialogo } from "../control-foco.ts";
+import { ControlFoco, enfocarDialogo } from "../control-foco.ts";
 import {
   abrirFicha as abrirFichaEnEstado,
   type Confirmacion,
@@ -96,7 +96,9 @@ import type { FichaReferencia } from "../fichas.ts";
 import { fechaHoyIso, notacionMovimiento } from "../formato.ts";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "../ia-gestor.ts";
 import VistaInicio from "../inicio/VistaInicio.vue";
+import DialogoResultado from "../juego/DialogoResultado.vue";
 import VistaJuego from "../juego/VistaJuego.vue";
+import DialogoDesbloqueo from "../progreso/DialogoDesbloqueo.vue";
 import VistaProgreso from "../progreso/VistaProgreso.vue";
 import type { LogroVitrina } from "../progreso/VitrinaLogros.vue";
 import { duracionTransicionVista, prefiereMovimientoReducido } from "../revelar.ts";
@@ -209,9 +211,11 @@ export default defineComponent({
   name: "AppJadeVi",
   components: {
     Academia,
+    DialogoConfirmacion,
+    DialogoDesbloqueo,
+    DialogoResultado,
     FichaPersonaje,
     PieJade,
-    SeparadorOrnamental,
     VistaConfiguracion,
     VistaInicio,
     VistaJuego,
@@ -468,8 +472,7 @@ export default defineComponent({
       flush: "post",
       handler(logro: Logro | null) {
         if (!logro) return;
-        const destino = this.$refs.dialogoLogro;
-        if (destino instanceof HTMLElement) destino.focus();
+        enfocarDialogo("logro", this.$refs);
       },
     },
     apariencia() {
@@ -1108,9 +1111,6 @@ export default defineComponent({
       this.solicitudMaquina += 1;
       this.solicitudSugerencia += 1;
     },
-    alPulsarDialogo(evento: KeyboardEvent): void {
-      atraparFocoEnEvento(evento);
-    },
     persistirPreferencias(): void {
       const almacen = this.almacen;
       if (!almacen) return;
@@ -1497,100 +1497,40 @@ export default defineComponent({
     <!-- Diálogos modales -->
     <div v-if="modal" class="velo" :class="{ 'velo-resultado': modal === 'resultado' }" aria-hidden="true" />
 
-    <section
+    <DialogoConfirmacion
       v-if="modal === 'confirmacion'"
-      class="dialogo confirmacion panel"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-confirmacion"
       ref="dialogoConfirmacion"
-      tabindex="-1"
-      @keydown.esc="cancelarConfirmacion"
-      @keydown="alPulsarDialogo"
-    >
-      <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
-      <h2 id="titulo-confirmacion">
-        {{ texto(confirmacionVista.titulo) }}
-      </h2>
-      <div class="dialogo-acciones">
-        <button
-          class="boton secundario"
-          type="button"
-          ref="cancelarConfirmacion"
-          @click="cancelarConfirmacion"
-        >
-          {{ texto(confirmacionVista.no) }}
-        </button>
-        <button class="boton" :class="confirmacionVista.clase" type="button" @click="confirmarModal">
-          {{ texto(confirmacionVista.si) }}
-        </button>
-      </div>
-    </section>
+      :titulo="texto(confirmacionVista.titulo)"
+      :texto-no="texto(confirmacionVista.no)"
+      :texto-si="texto(confirmacionVista.si)"
+      :clase-si="confirmacionVista.clase"
+      @cancelar="cancelarConfirmacion"
+      @confirmar="confirmarModal"
+    />
 
-    <section
+    <DialogoDesbloqueo
       v-if="modal === 'logro' && logroActualVista"
-      class="dialogo desbloqueo panel"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-desbloqueo"
       ref="dialogoLogro"
-      tabindex="-1"
-      @keydown.esc="cerrarLogro"
-      @keydown="alPulsarDialogo"
-    >
-      <p class="etiqueta">{{ texto("desbloqueo.etiqueta") }}</p>
-      <h2 id="titulo-desbloqueo">{{ logroActualVista.nombre }}</h2>
-      <p class="etiqueta desbloqueo-personaje">
-        {{ texto("desbloqueo.personaje", { personaje: logroActualVista.personaje }) }}
-      </p>
-      <img
-        class="desbloqueo-medalla"
-        :src="logroActualVista.imagen"
-        alt=""
-        aria-hidden="true"
-        width="128"
-        height="128"
-      >
-      <p>{{ logroActualVista.descripcion }}</p>
-      <p class="etiqueta">{{ texto("desbloqueo.distincion") }}</p>
-      <button class="boton primario" type="button" @click="cerrarLogro">
-        {{ texto("desbloqueo.continuar") }}
-      </button>
-    </section>
+      :nombre="logroActualVista.nombre"
+      :personaje="logroActualVista.personaje"
+      :descripcion="logroActualVista.descripcion"
+      :imagen="logroActualVista.imagen"
+      @cerrar="cerrarLogro"
+    />
 
-    <section
+    <DialogoResultado
       v-if="modal === 'resultado' && resultadoVista"
-      class="dialogo resultado panel"
-      :class="resultadoTipo ? `resultado-${resultadoTipo}` : undefined"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-resultado"
       ref="dialogoResultado"
-      tabindex="-1"
-      @keydown.esc="cerrarResultado"
-      @keydown="alPulsarDialogo"
-    >
-      <SeparadorOrnamental class="dialogo-ornamento" />
-      <p class="dialogo-marca etiqueta">{{ texto("marca.nombre") }} · {{ texto("marca.lema") }}</p>
-      <h2 id="titulo-resultado">{{ resultadoVista.titulo }}</h2>
-      <p class="resultado-texto">{{ resultadoVista.texto }}</p>
-      <p v-if="resultadoVista.motivo" class="chip resultado-motivo">
-        {{ texto("resultado.motivo", { motivo: resultadoVista.motivo }) }}
-      </p>
-      <p v-if="serieTerminadaVista" class="serie-resultado">{{ serieTerminadaVista }}</p>
-      <div class="dialogo-acciones">
-        <button
-          class="boton primario"
-          type="button"
-          @click="serieAbierta ? siguienteRonda() : empezarPartida()"
-        >
-          {{ texto(serieAbierta ? "juego.siguienteRonda" : "juego.otraPartida") }}
-        </button>
-        <button class="boton secundario" type="button" @click="cerrarResultado">
-          {{ texto("resultado.cerrar") }}
-        </button>
-      </div>
-    </section>
+      :titulo="resultadoVista.titulo"
+      :texto="resultadoVista.texto"
+      :motivo="resultadoVista.motivo"
+      :resultado-tipo="resultadoTipo"
+      :serie-terminada="serieTerminadaVista"
+      :serie-abierta="serieAbierta"
+      @siguiente-ronda="siguienteRonda"
+      @empezar="empezarPartida"
+      @cerrar="cerrarResultado"
+    />
 
     <Transition
       name="ficha-modal"
@@ -1617,7 +1557,5 @@ export default defineComponent({
 </template>
 
 <style scoped src="../estilos/app-base.css"></style>
-
-<style scoped src="../estilos/app-game.css"></style>
 
 <style scoped src="../estilos/app-dialogs-responsive.css"></style>

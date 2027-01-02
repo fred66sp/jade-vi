@@ -1,0 +1,34 @@
+.dialogo .boton {
+  /* Niramit apoya los glifos bajos en la caja de línea: el relleno inferior extra los sube al centro visible. */
+  padding: 0.5rem 1.4rem 0.7rem;
+}
+.dialogo {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(92vw, 460px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.25rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.dialogo h2 {
+  margin: 0;
+  font-family: var(--jv-font-title);
+}
+.dialogo-marca {
+  margin: 0;
+}
+.dialogo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.4rem;
+}

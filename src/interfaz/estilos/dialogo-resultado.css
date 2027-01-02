@@ -1,0 +1,118 @@
+.serie-resultado {
+  color: var(--jv-gold);
+  font-family: var(--jv-font-title);
+  font-weight: 700;
+}
+.dialogo.resultado {
+  width: min(92vw, 520px);
+  max-height: min(72vh, 540px);
+  gap: 0.45rem;
+  padding: 1.1rem 1.35rem 1.2rem;
+  border: 2px solid var(--jv-resultado-victoria-borde);
+  border-radius: var(--jv-radius-l);
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgb(var(--jv-rgb-oro) / 0.16), transparent 60%),
+    linear-gradient(
+      165deg,
+      var(--jv-resultado-victoria-1) 0%,
+      var(--jv-resultado-victoria-2) 58%,
+      var(--jv-resultado-victoria-3) 100%
+    );
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--jv-rgb-oro) / 0.34),
+    inset 0 0 0 4px rgb(var(--jv-rgb-laca-verde) / 0.6),
+    inset 0 0 26px rgb(var(--jv-rgb-negro) / 0.38),
+    0 24px 60px -28px rgb(var(--jv-rgb-negro) / 0.95);
+  color: var(--jv-hero-texto);
+  transition: border-color var(--jv-dur-micro) var(--jv-curva);
+}
+.dialogo.resultado.resultado-derrota {
+  border-color: var(--jv-resultado-derrota-borde);
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgb(var(--jv-rgb-cinabrio) / 0.2), transparent 60%),
+    linear-gradient(
+      165deg,
+      var(--jv-resultado-derrota-1) 0%,
+      var(--jv-resultado-derrota-2) 55%,
+      var(--jv-resultado-derrota-3) 100%
+    );
+  background-blend-mode: soft-light, normal, normal;
+}
+.dialogo.resultado.resultado-tablas {
+  border-color: var(--jv-resultado-tablas-borde);
+  background:
+    var(--jv-grano), radial-gradient(ellipse at 50% 0%, rgb(var(--jv-rgb-jade) / 0.14), transparent 60%),
+    linear-gradient(
+      165deg,
+      var(--jv-resultado-tablas-1) 0%,
+      var(--jv-resultado-tablas-2) 55%,
+      var(--jv-resultado-tablas-3) 100%
+    );
+  background-blend-mode: soft-light, normal, normal;
+}
+.dialogo-ornamento {
+  display: block;
+  width: min(190px, 54%);
+  height: auto;
+  opacity: 0.88;
+}
+.dialogo.resultado .dialogo-marca {
+  color: var(--jv-jade-panel-gold);
+}
+.dialogo.resultado h2 {
+  margin: 0;
+  background-image: linear-gradient(
+    180deg,
+    var(--jv-resultado-victoria-titulo-1) 0%,
+    var(--jv-resultado-titulo-2) 52%,
+    var(--jv-titulo-oro-3) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--jv-marfil-claro);
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  -webkit-text-fill-color: transparent;
+}
+.dialogo.resultado.resultado-derrota h2 {
+  background-image: linear-gradient(
+    180deg,
+    var(--jv-resultado-derrota-titulo-1) 0%,
+    var(--jv-resultado-derrota-titulo-2) 55%,
+    var(--jv-resultado-derrota-titulo-3) 100%
+  );
+}
+.dialogo.resultado.resultado-tablas h2 {
+  background-image: linear-gradient(
+    180deg,
+    var(--jv-resultado-tablas-titulo-1) 0%,
+    var(--jv-resultado-titulo-2) 52%,
+    var(--jv-resultado-tablas-titulo-3) 100%
+  );
+}
+.dialogo.resultado .resultado-texto {
+  margin: 0;
+  color: var(--jv-texto-calido);
+  font-size: 0.95rem;
+}
+.dialogo.resultado .resultado-motivo {
+  border-color: color-mix(in srgb, var(--jv-oro-claro) 54%, transparent);
+  background: rgb(var(--jv-rgb-negro) / 0.24);
+  box-shadow: none;
+  color: var(--jv-oro-panel);
+  font-family: var(--jv-font-mono);
+}
+.dialogo.resultado .serie-resultado {
+  margin: 0;
+  color: var(--jv-oro-claro);
+}
+.dialogo.resultado .dialogo-acciones {
+  margin-top: 0.25rem;
+}
+.dialogo.resultado :focus-visible {
+  outline-color: var(--jv-oro-brillo);
+}

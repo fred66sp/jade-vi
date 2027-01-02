@@ -52,6 +52,9 @@ function leerEstilosApp(): string {
     leerEstilos("juego/AccionesJuego.vue"),
     leerEstilos("juego/VistaJuego.vue"),
     leerEstilos("juego/CronicaJuego.vue"),
+    leerEstilos("comun/DialogoConfirmacion.vue"),
+    leerEstilos("progreso/DialogoDesbloqueo.vue"),
+    leerEstilos("juego/DialogoResultado.vue"),
   ].join("\n");
 }
 
@@ -1346,13 +1349,35 @@ describe("aspecto de aplicación", () => {
   it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App e Inicio", () => {
     const app = readFileSync("src/interfaz/app/App.vue", "utf8");
     const { descriptor } = parseSfc(app);
-    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(3).fill(true));
+    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(2).fill(true));
     expect(descriptor.styles.map((estilo) => estilo.src ?? null)).toEqual([
       "../estilos/app-base.css",
-      "../estilos/app-game.css",
       "../estilos/app-dialogs-responsive.css",
     ]);
     expect(descriptor.styles.filter((estilo) => !estilo.src)).toEqual([]);
+
+    const dialogoConfirmacion = readFileSync("src/interfaz/comun/DialogoConfirmacion.vue", "utf8");
+    const { descriptor: descriptorConfirmacion } = parseSfc(dialogoConfirmacion);
+    expect(descriptorConfirmacion.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorConfirmacion.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/dialogos.css",
+    ]);
+
+    const dialogoDesbloqueo = readFileSync("src/interfaz/progreso/DialogoDesbloqueo.vue", "utf8");
+    const { descriptor: descriptorDesbloqueo } = parseSfc(dialogoDesbloqueo);
+    expect(descriptorDesbloqueo.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorDesbloqueo.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/dialogos.css",
+      "../estilos/dialogo-desbloqueo.css",
+    ]);
+
+    const dialogoResultado = readFileSync("src/interfaz/juego/DialogoResultado.vue", "utf8");
+    const { descriptor: descriptorResultado } = parseSfc(dialogoResultado);
+    expect(descriptorResultado.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorResultado.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/dialogos.css",
+      "../estilos/dialogo-resultado.css",
+    ]);
 
     const vistaJuego = readFileSync("src/interfaz/juego/VistaJuego.vue", "utf8");
     const { descriptor: descriptorVistaJuego } = parseSfc(vistaJuego);
