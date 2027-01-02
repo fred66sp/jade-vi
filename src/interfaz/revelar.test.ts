@@ -263,6 +263,7 @@ const CLASES_FONDO: readonly string[] = [
 describe("guardas estáticas de movimiento", () => {
   const tema = readFileSync("src/interfaz/tema.css", "utf8");
   const app = readFileSync("src/interfaz/app/App.vue", "utf8");
+  const vistaInicio = readFileSync("src/interfaz/inicio/VistaInicio.vue", "utf8");
   const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
   const progreso = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
   const preparacion = readFileSync("src/interfaz/preparacion/PreparacionPartida.vue", "utf8");
@@ -306,16 +307,20 @@ describe("guardas estáticas de movimiento", () => {
     expect(juego).not.toBe("");
     expect(juego).not.toContain("v-revelar");
     expect(juego).not.toContain("movimiento-vista");
-    expect(app.match(/movimiento-vista/g) ?? []).toHaveLength(7);
+    expect(app.match(/movimiento-vista/g) ?? []).toHaveLength(1);
+    expect(vistaInicio.match(/movimiento-vista/g) ?? []).toHaveLength(6);
+    expect(
+      (app.match(/movimiento-vista/g) ?? []).length + (vistaInicio.match(/movimiento-vista/g) ?? []).length,
+    ).toBe(7);
     expect(academia.match(/movimiento-vista/g) ?? []).toHaveLength(1);
     expect(progreso.match(/movimiento-vista/g) ?? []).toHaveLength(0);
   });
 
   it("los fondos de imagen permanecen hermanos de los contenedores movimiento-vista", () => {
-    expect(app).toMatch(
+    expect(vistaInicio).toMatch(
       /<div class="hero-escena" aria-hidden="true" \/>\s*<div class="hero-contenido contenedor movimiento-vista">/,
     );
-    expect(app).toMatch(
+    expect(vistaInicio).toMatch(
       /<div class="inicio-biblioteca-escena" aria-hidden="true" \/>\s*<div class="inicio-biblioteca-contenido movimiento-vista">/,
     );
     expect(app).toMatch(
@@ -387,6 +392,7 @@ describe("guardas estáticas de movimiento", () => {
   it("ninguna etiqueta revelada o animada contiene fondos ni combina ambas clases", () => {
     for (const ruta of [
       "src/interfaz/app/App.vue",
+      "src/interfaz/inicio/VistaInicio.vue",
       "src/interfaz/academia/Academia.vue",
       "src/interfaz/progreso/VistaProgreso.vue",
     ]) {

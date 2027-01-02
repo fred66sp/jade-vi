@@ -5,7 +5,6 @@
  * partida, en el dominio; aquí solo se conecta todo.
  */
 import { defineComponent, markRaw } from "vue";
-import { LECCIONES } from "../../academia/index.ts";
 import {
   abandonarPartida,
   aplicarMovimientoHumano,
@@ -21,7 +20,6 @@ import {
   type ModoJuego,
   motivoTerminacion,
   type Partida,
-  PERSONAJES_HUMANOS,
   type PersonajeHumano,
   partidaTerminada,
   type Resultado,
@@ -32,7 +30,7 @@ import {
   type Serie,
   serieTerminada,
 } from "../../dominio/index.ts";
-import { NIVELES_IA, type NivelIa, type ResultadoBusqueda } from "../../ia/index.ts";
+import type { NivelIa, ResultadoBusqueda } from "../../ia/index.ts";
 import {
   aplicarMovimiento,
   type Bando,
@@ -117,10 +115,11 @@ import {
 import type { FichaReferencia } from "../fichas.ts";
 import { fechaHoyIso, formatearDuracion, nombrePieza, notacionMovimiento } from "../formato.ts";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "../ia-gestor.ts";
+import { nombreNivel, nombrePersonaje, nombreRival } from "../inicio/datos.ts";
+import VistaInicio from "../inicio/VistaInicio.vue";
 import BandejaCapturas from "../juego/BandejaCapturas.vue";
 import PanelJugador from "../juego/PanelJugador.vue";
 import TableroAjedrez from "../juego/TableroAjedrez.vue";
-import TableroDemo from "../juego/TableroDemo.vue";
 import PreparacionPartida from "../preparacion/PreparacionPartida.vue";
 import VistaProgreso from "../progreso/VistaProgreso.vue";
 import VitrinaLogros, { type LogroVitrina } from "../progreso/VitrinaLogros.vue";
@@ -253,7 +252,7 @@ export default defineComponent({
     PreparacionPartida,
     SeparadorOrnamental,
     TableroAjedrez,
-    TableroDemo,
+    VistaInicio,
     VistaProgreso,
     VitrinaLogros,
   },
@@ -361,75 +360,6 @@ export default defineComponent({
         ayudas: this.ayudasActivas,
         personaje: this.personaje,
       };
-    },
-    nivelesDisponibles(): readonly NivelIa[] {
-      return NIVELES_IA;
-    },
-    personajesDisponibles(): readonly PersonajeHumano[] {
-      return PERSONAJES_HUMANOS;
-    },
-    leccionesAcademia() {
-      return LECCIONES;
-    },
-    indicadoresInicio(): {
-      valor: number;
-      clave: ClaveTexto;
-      descripcion: ClaveTexto;
-      accion: ClaveTexto;
-      medallon: string;
-      vista: Vista;
-    }[] {
-      return [
-        {
-          valor: Object.keys(VARIANTES).length,
-          clave: "inicio.indicador.variantes",
-          descripcion: "inicio.varianteDesc",
-          accion: "inicio.varianteAccion",
-          medallon: rutaPublica("/art/jade-vi/portada/variants-medallion.webp"),
-          vista: "configuracion",
-        },
-        {
-          valor: this.personajesDisponibles.length,
-          clave: "inicio.indicador.personalidades",
-          descripcion: "inicio.personalidadDesc",
-          accion: "inicio.personalidadAccion",
-          medallon: rutaPublica("/art/jade-vi/portada/personalities-medallion.webp"),
-          vista: "configuracion",
-        },
-        {
-          valor: this.nivelesDisponibles.length,
-          clave: "inicio.indicador.adversarios",
-          descripcion: "inicio.adversariosDesc",
-          accion: "inicio.adversariosAccion",
-          medallon: rutaPublica("/art/jade-vi/portada/opponents-medallion.webp"),
-          vista: "configuracion",
-        },
-        {
-          valor: this.logrosVista.length,
-          clave: "inicio.indicador.condecoraciones",
-          descripcion: "inicio.vitrinaSubtitulo",
-          accion: "inicio.vitrinaAccion",
-          medallon: rutaPublica("/art/jade-vi/portada/honors-medallion.webp"),
-          vista: "progreso",
-        },
-      ];
-    },
-    variantesInicio(): {
-      id: VarianteId;
-      nombre: string;
-      descripcion: string;
-      fila: string;
-      promociones: string;
-    }[] {
-      return Object.values(VARIANTES).map((variante) => ({
-        id: variante.id,
-        nombre: variante.nombre,
-        descripcion: this.texto(`config.variante.desc.${variante.id}` as ClaveTexto),
-        fila: variante.filaPrincipal,
-        promociones: variante.promociones
-          .map((pieza) => this.texto(`pieza.${pieza}` as ClaveTexto))
-          .join(", "),
-      }));
     },
     orientacion(): Bando {
       return this.partida?.colorHumano === "negras" ? "negras" : "blancas";
@@ -780,24 +710,9 @@ export default defineComponent({
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
     },
-    nombreNivel(nivel: NivelIa): string {
-      return this.texto(`nivel.${nivel}` as ClaveTexto);
-    },
-    nombreRival(nivel: NivelIa): string {
-      return this.texto(`rival.${nivel}` as ClaveTexto);
-    },
-    retratoRival(nivel: NivelIa): string {
-      return RETRATO_RIVAL[nivel];
-    },
-    nombrePersonaje(personaje: PersonajeHumano): string {
-      return this.texto(`personaje.${personaje}` as ClaveTexto);
-    },
-    descripcionPersonaje(personaje: PersonajeHumano): string {
-      return this.texto(`personaje.${personaje}.desc` as ClaveTexto);
-    },
-    retratoPersonaje(personaje: PersonajeHumano): string {
-      return RETRATO_PERSONAJE[personaje];
-    },
+    nombreNivel,
+    nombreRival,
+    nombrePersonaje,
     nombreModo(modo: ModoJuego): string {
       return this.texto(`modo.${modo}` as ClaveTexto);
     },
@@ -873,9 +788,6 @@ export default defineComponent({
       this.cambiarPreferencias({ variante });
       this.persistirPreferencias();
       this.cambiarVista("configuracion");
-    },
-    portadaAcademia(id: string): string {
-      return rutaPublica(`/art/jade-vi/academia-${id}.webp`);
     },
     abrirLeccionAcademia(id: string): void {
       this.cambiarVista("academia", id);
@@ -1715,423 +1627,22 @@ export default defineComponent({
       <!-- biome-ignore format: preservar la indentación original del bloque de vistas -->
       <Transition name="vista-seccion" mode="out-in" :duration="duracionMovimientoVista">
         <!-- Portada editorial: escena protagonista, identidad, caminos, variantes y vitrina -->
-        <div v-if="vista === 'inicio'" class="inicio">
-        <section class="hero hero-portada" aria-labelledby="titulo-inicio">
-          <div class="hero-escena" aria-hidden="true" />
-          <div class="hero-contenido contenedor movimiento-vista">
-            <div v-revelar class="hero-texto">
-              <p class="etiqueta">{{ texto("inicio.capitulo") }}</p>
-              <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
-              <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
-              <div class="hero-acciones">
-                <button class="hero-boton hero-boton-jade" type="button" @click="empezarPartida">
-                  <img
-                    class="hero-boton-icono"
-                    src="/art/jade-vi/portada/botones/jugar.webp"
-                    alt=""
-                    width="128"
-                    height="128"
-                    decoding="async"
-                  >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.jugar") }}</span>
-                </button>
-                <button class="hero-boton hero-boton-marfil" type="button" @click="cambiarVista('academia')">
-                  <img
-                    class="hero-boton-icono"
-                    src="/art/jade-vi/portada/botones/academia.webp"
-                    alt=""
-                    width="128"
-                    height="128"
-                    decoding="async"
-                  >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.academiaAccion") }}</span>
-                </button>
-                <button
-                  class="hero-boton hero-boton-laca hero-boton-configurar"
-                  type="button"
-                  @click="cambiarVista('configuracion')"
-                >
-                  <img
-                    class="hero-boton-icono"
-                    src="/art/jade-vi/portada/botones/configurar.webp"
-                    alt=""
-                    width="128"
-                    height="128"
-                    decoding="async"
-                  >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.configurar") }}</span>
-                </button>
-                <button
-                  v-if="partidaReanudable"
-                  class="hero-boton hero-boton-laca hero-continuar"
-                  type="button"
-                  @click="reanudarPartida"
-                >
-                  <img
-                    class="hero-boton-icono"
-                    src="/art/jade-vi/portada/botones/continuar.webp"
-                    alt=""
-                    width="128"
-                    height="128"
-                    decoding="async"
-                  >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.continuar") }}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="inicio-identidad" aria-labelledby="titulo-identidad">
-          <div class="contenedor movimiento-vista">
-            <h2 id="titulo-identidad" class="sr-only">{{ texto("inicio.indicadores") }}</h2>
-            <ul v-revelar.grupo class="identidad-indicadores" :aria-label="texto('inicio.indicadores')">
-              <li v-for="indicador in indicadoresInicio" :key="indicador.clave" class="identidad-indicador">
-                <button class="identidad-panel" type="button" @click="cambiarVista(indicador.vista)">
-                  <span class="identidad-cabecera">
-                    <span class="identidad-medallon" aria-hidden="true">
-                      <img
-                        :src="indicador.medallon"
-                        alt=""
-                        width="256"
-                        height="256"
-                        loading="lazy"
-                        decoding="async"
-                      >
-                    </span>
-                    <span class="identidad-texto">
-                      <span class="identidad-cifra">{{ indicador.valor }}</span>
-                      <span class="identidad-etiqueta">{{ texto(indicador.clave) }}</span>
-                    </span>
-                  </span>
-                  <span class="identidad-desc">{{ texto(indicador.descripcion) }}</span>
-                  <span class="identidad-accion">
-                    {{ texto(indicador.accion) }}
-                    <Icono nombre="flecha" />
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <section class="inicio-seccion inicio-caminos contenedor movimiento-vista" aria-labelledby="titulo-caminos">
-          <header v-revelar class="seccion-cabecera">
-            <h2 id="titulo-caminos">{{ texto("inicio.caminosTitulo") }}</h2>
-            <p>{{ texto("inicio.caminosDesc") }}</p>
-          </header>
-          <div v-revelar.grupo class="caminos-rejilla">
-            <button class="camino-tarjeta" type="button" data-camino="jugar" @click="cambiarVista('juego')">
-              <span class="camino-ilustracion">
-                <img
-                  :src="rutaPublica('/art/jade-vi/accesos/jugar.webp')"
-                  :alt="texto('inicio.camino.jugarAlt')"
-                  width="455"
-                  height="141"
-                  loading="lazy"
-                  decoding="async"
-                >
-              </span>
-              <span class="camino-cartela">
-                <span class="camino-titulo">{{ texto("inicio.camino.jugar") }}</span>
-              </span>
-              <span class="camino-desc">{{ texto("inicio.camino.jugarDesc") }}</span>
-            </button>
-            <button
-              class="camino-tarjeta"
-              type="button"
-              data-camino="academia"
-              @click="cambiarVista('academia')"
-            >
-              <span class="camino-ilustracion">
-                <img
-                  :src="rutaPublica('/art/jade-vi/accesos/academia.webp')"
-                  :alt="texto('inicio.camino.academiaAlt')"
-                  width="452"
-                  height="141"
-                  loading="lazy"
-                  decoding="async"
-                >
-              </span>
-              <span class="camino-cartela">
-                <span class="camino-titulo">{{ texto("inicio.camino.academia") }}</span>
-              </span>
-              <span class="camino-desc">{{ texto("inicio.camino.academiaDesc") }}</span>
-            </button>
-            <button
-              class="camino-tarjeta"
-              type="button"
-              data-camino="progreso"
-              @click="cambiarVista('progreso')"
-            >
-              <span class="camino-ilustracion">
-                <img
-                  :src="rutaPublica('/art/jade-vi/accesos/progreso.webp')"
-                  :alt="texto('inicio.camino.progresoAlt')"
-                  width="452"
-                  height="141"
-                  loading="lazy"
-                  decoding="async"
-                >
-              </span>
-              <span class="camino-cartela">
-                <span class="camino-titulo">{{ texto("inicio.camino.progreso") }}</span>
-              </span>
-              <span class="camino-desc">{{ texto("inicio.camino.progresoDesc") }}</span>
-            </button>
-          </div>
-        </section>
-
-        <div class="separador-ornamental" aria-hidden="true">
-          <SeparadorOrnamental />
-        </div>
-
-        <section class="inicio-seccion inicio-variantes contenedor movimiento-vista" aria-labelledby="titulo-variantes">
-          <header v-revelar class="seccion-cabecera">
-            <h2 id="titulo-variantes">{{ texto("inicio.varianteTitulo") }}</h2>
-            <p>{{ texto("inicio.varianteDesc") }}</p>
-          </header>
-          <div v-revelar.grupo class="variantes-portada">
-            <article
-              v-for="variante in variantesInicio"
-              :key="variante.id"
-              class="variante-vista"
-              :data-variante="variante.id"
-            >
-              <h3>{{ variante.nombre }}</h3>
-              <figure
-                class="variante-previa"
-                :aria-label="texto('inicio.variantePrevia', { nombre: variante.nombre })"
-              >
-                <TableroDemo :variante="variante.id" orientacion="blancas" />
-              </figure>
-              <p class="variante-desc">{{ variante.descripcion }}</p>
-              <div class="variante-datos">
-                <span class="chip">{{ variante.fila }}</span>
-                <span class="chip">{{ variante.promociones }}</span>
-              </div>
-              <button
-                class="hero-boton hero-boton-laca variante-accion"
-                type="button"
-                :aria-label="`${texto('inicio.varianteAccion')}: ${variante.nombre}`"
-                @click="abrirVariante(variante.id)"
-              >
-                <img
-                  class="hero-boton-icono"
-                  src="/art/jade-vi/portada/botones/configurar.webp"
-                  alt=""
-                  width="128"
-                  height="128"
-                  decoding="async"
-                >
-                {{ texto("inicio.varianteAccion") }}
-              </button>
-            </article>
-          </div>
-        </section>
-
-        <div class="separador-ornamental" aria-hidden="true">
-          <SeparadorOrnamental />
-        </div>
-
-        <section
-          class="inicio-seccion inicio-protagonistas contenedor movimiento-vista"
-          aria-labelledby="titulo-protagonistas"
-        >
-          <header v-revelar class="seccion-cabecera seccion-cabecera-centrada">
-            <h2 id="titulo-protagonistas">{{ texto("inicio.protagonistasTitulo") }}</h2>
-          </header>
-          <div class="protagonistas-rejilla">
-            <article class="protagonistas-panel personalidades">
-              <header class="protagonistas-cabecera">
-                <h3>{{ texto("inicio.personalidadTitulo") }}</h3>
-                <p class="protagonistas-desc">{{ texto("inicio.personalidadDesc") }}</p>
-              </header>
-              <div v-revelar.grupo class="protagonistas-lista">
-                <button
-                  v-for="personajeItem in personajesDisponibles"
-                  :key="personajeItem"
-                  class="protagonista"
-                  :class="{ seleccionado: personaje === personajeItem }"
-                  type="button"
-                  :aria-pressed="personaje === personajeItem"
-                  aria-haspopup="dialog"
-                  @click="abrirFichaPersonaje(personajeItem)"
-                >
-                  <span class="protagonista-marco">
-                    <img
-                      class="protagonista-retrato"
-                      :src="retratoPersonaje(personajeItem)"
-                      :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personajeItem) })"
-                      width="434"
-                      height="362"
-                      loading="lazy"
-                      decoding="async"
-                    >
-                    <span
-                      v-if="personaje === personajeItem"
-                      class="protagonista-distintivo"
-                      aria-hidden="true"
-                      >◆</span
-                    >
-                  </span>
-                  <span class="protagonista-nombre">{{ nombrePersonaje(personajeItem) }}</span>
-                  <span class="protagonista-desc">{{ descripcionPersonaje(personajeItem) }}</span>
-                  <span v-if="personaje === personajeItem" class="sr-only">
-                    {{ texto("inicio.seleccionado") }}
-                  </span>
-                </button>
-              </div>
-              <div class="protagonistas-pie">
-                <button
-                  class="hero-boton hero-boton-laca protagonistas-accion"
-                  type="button"
-                  @click="cambiarVista('configuracion')"
-                >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.personalidadAccion") }}</span>
-                </button>
-              </div>
-            </article>
-
-            <article class="protagonistas-panel adversarios">
-              <header class="protagonistas-cabecera">
-                <h3>{{ texto("inicio.adversariosTitulo") }}</h3>
-                <p class="protagonistas-desc">{{ texto("inicio.adversariosDesc") }}</p>
-              </header>
-              <div v-revelar.grupo class="protagonistas-lista">
-                <button
-                  v-for="nivelItem in nivelesDisponibles"
-                  :key="nivelItem"
-                  class="protagonista"
-                  :class="{ seleccionado: nivel === nivelItem }"
-                  type="button"
-                  :aria-pressed="nivel === nivelItem"
-                  aria-haspopup="dialog"
-                  @click="abrirFichaRival(nivelItem)"
-                >
-                  <span class="protagonista-marco">
-                    <img
-                      class="protagonista-retrato"
-                      :src="retratoRival(nivelItem)"
-                      :alt="texto('retrato.rival', { rival: nombreNivel(nivelItem) })"
-                      width="434"
-                      height="362"
-                      loading="lazy"
-                      decoding="async"
-                    >
-                    <span v-if="nivel === nivelItem" class="protagonista-distintivo" aria-hidden="true"
-                      >◆</span
-                    >
-                  </span>
-                  <span class="protagonista-nombre">{{ nombreRival(nivelItem) }}</span>
-                  <span class="protagonista-nivel">{{ nombreNivel(nivelItem) }}</span>
-                  <span v-if="nivel === nivelItem" class="sr-only">
-                    {{ texto("inicio.seleccionado") }}
-                  </span>
-                </button>
-              </div>
-              <div class="protagonistas-pie">
-                <button
-                  class="hero-boton hero-boton-laca protagonistas-accion"
-                  type="button"
-                  @click="cambiarVista('configuracion')"
-                >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.adversariosAccion") }}</span>
-                </button>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <div class="separador-ornamental" aria-hidden="true">
-          <SeparadorOrnamental />
-        </div>
-
-        <section class="inicio-seccion inicio-biblioteca contenedor" aria-labelledby="titulo-academia-inicio">
-          <div class="inicio-biblioteca-panel">
-            <div class="inicio-biblioteca-escena" aria-hidden="true" />
-            <div class="inicio-biblioteca-contenido movimiento-vista">
-              <div v-revelar class="inicio-biblioteca-texto">
-                <p class="etiqueta">{{ texto("inicio.academiaEtiqueta") }}</p>
-                <h2 id="titulo-academia-inicio">{{ texto("inicio.academiaTitulo") }}</h2>
-                <p class="inicio-biblioteca-desc">{{ texto("inicio.academiaDesc") }}</p>
-                <button class="hero-boton hero-boton-marfil biblioteca-accion" type="button" @click="cambiarVista('academia')">
-                  <img
-                    class="hero-boton-icono"
-                    src="/art/jade-vi/portada/botones/academia.webp"
-                    alt=""
-                    width="128"
-                    height="128"
-                    decoding="async"
-                  >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.academiaAccion") }}</span>
-                </button>
-              </div>
-              <ul v-revelar.grupo class="inicio-tratados" :aria-label="texto('inicio.academiaEtiqueta')">
-                <li v-for="leccion in leccionesAcademia" :key="leccion.id" class="inicio-tratado-item">
-                  <button
-                    class="inicio-tratado"
-                    type="button"
-                    :aria-label="texto('academia.abrir', { numero: leccion.numero, titulo: leccion.titulo })"
-                    @click="abrirLeccionAcademia(leccion.id)"
-                  >
-                    <span class="inicio-tratado-portada">
-                      <img
-                        :src="portadaAcademia(leccion.id)"
-                        alt=""
-                        width="480"
-                        height="580"
-                        loading="lazy"
-                        decoding="async"
-                      >
-                    </span>
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <div class="separador-ornamental" aria-hidden="true">
-          <SeparadorOrnamental />
-        </div>
-
-        <section v-revelar class="inicio-honores contenedor" aria-labelledby="titulo-honores">
-          <h2 id="titulo-honores" class="sr-only">{{ texto("inicio.vitrinaTitulo") }}</h2>
-          <VitrinaLogros
-            :logros="logrosVista"
-            :desbloqueados="logrosDesbloqueados"
-            :titulo="texto('inicio.vitrinaTitulo')"
-            :subtitulo="texto('inicio.vitrinaSubtituloPersonaje', { personaje: nombrePersonaje(personaje) })"
-            :resaltados="logrosResaltados"
-          >
-            <template #pie>
-              <div class="inicio-honores-pie">
-                <p class="inicio-honores-contador">
-                  {{
-                    texto("inicio.vitrinaContador", {
-                      personaje: nombrePersonaje(personaje),
-                      n: logrosDesbloqueados,
-                      total: logrosVista.length,
-                    })
-                  }}
-                </p>
-                <button class="hero-boton hero-boton-marfil inicio-honores-accion" type="button" @click="cambiarVista('progreso')">
-                  <img
-                    class="hero-boton-icono"
-                    src="/art/jade-vi/portada/honors-medallion.webp"
-                    alt=""
-                    width="256"
-                    height="256"
-                    decoding="async"
-                  >
-                  <span class="hero-boton-etiqueta">{{ texto("inicio.vitrinaAccion") }}</span>
-                </button>
-              </div>
-            </template>
-          </VitrinaLogros>
-        </section>
-      </div>
+        <VistaInicio
+          v-if="vista === 'inicio'"
+          :personaje="personaje"
+          :nivel="nivel"
+          :logros="logrosVista"
+          :desbloqueados="logrosDesbloqueados"
+          :resaltados="logrosResaltados"
+          :reanudable="partidaReanudable !== null"
+          @navegar="cambiarVista"
+          @abrir-variante="abrirVariante"
+          @abrir-leccion="abrirLeccionAcademia"
+          @abrir-ficha-personaje="abrirFichaPersonaje"
+          @abrir-ficha-rival="abrirFichaRival"
+          @empezar="empezarPartida"
+          @continuar="reanudarPartida"
+        />
 
       <!-- Vista Configuración / preparación -->
       <section
@@ -2578,28 +2089,7 @@ export default defineComponent({
 
 <style scoped src="../estilos/app-base.css"></style>
 
-<style scoped>
-.variante-previa :deep(.tablero) {
-  width: 100%;
-  max-width: 250px;
-  margin-inline: auto;
-}
-</style>
-
 <style scoped src="../estilos/app-home.css"></style>
-
-<style scoped>
-.inicio-honores :deep(.vitrina) {
-  width: 100%;
-  max-width: none;
-  margin: 0 0 clamp(1.25rem, 2.5vw, 2rem);
-}
-@media (min-width: 900px) {
-  .inicio-honores :deep(.vitrina-medallas) {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
-}
-</style>
 
 <style scoped src="../estilos/app-game.css"></style>
 

@@ -394,13 +394,13 @@ describe("arquitectura", () => {
     ).toBeNull();
   });
 
-  it("el glob de la interfaz cubre recursivamente todos los módulos y las seis áreas", () => {
+  it("el glob de la interfaz cubre recursivamente todos los módulos y las siete áreas", () => {
     const recorrido = readdirSync("src/interfaz", { recursive: true, encoding: "utf8" })
       .map((ruta) => `./interfaz/${ruta.replaceAll("\\", "/")}`)
       .filter((ruta) => (ruta.endsWith(".ts") || ruta.endsWith(".vue")) && !ruta.endsWith(".test.ts"))
       .sort();
     expect(Object.keys(interfaz).sort()).toEqual(recorrido);
-    for (const area of ["app", "comun", "juego", "preparacion", "academia", "progreso"]) {
+    for (const area of ["app", "inicio", "comun", "juego", "preparacion", "academia", "progreso"]) {
       expect(
         Object.keys(interfaz).some((ruta) => ruta.startsWith(`./interfaz/${area}/`)),
         area,

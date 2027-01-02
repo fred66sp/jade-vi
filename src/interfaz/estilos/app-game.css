@@ -1,24 +1,3 @@
-.inicio-honores-pie {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem 1rem;
-}
-.inicio-honores-contador {
-  margin: 0;
-  color: var(--jv-jade-panel-text);
-  font-family: var(--jv-font-mono);
-  font-size: clamp(0.92rem, 1.2vw, 1.05rem);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-  text-shadow: 0 1px 2px rgb(var(--jv-rgb-negro) / 0.35);
-}
-.inicio-honores-accion {
-  margin-top: 0;
-}
-
 .vista-configuracion {
   position: relative;
   isolation: isolate;

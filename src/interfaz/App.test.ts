@@ -27,11 +27,26 @@ import App, {
   RETRATO_RIVAL,
 } from "./app/App.vue";
 
-function leerEstilosApp(): string {
-  const { descriptor } = parseSfc(readFileSync("src/interfaz/app/App.vue", "utf8"));
+function rutaRelativa(desde: string, relativa: string): string {
+  const partes = desde.split("/").slice(0, -1);
+  for (const parte of relativa.split("/")) {
+    if (parte === "" || parte === ".") continue;
+    if (parte === "..") partes.pop();
+    else partes.push(parte);
+  }
+  return partes.join("/");
+}
+
+function leerEstilos(rutaRelativaSfc: string): string {
+  const ruta = `src/interfaz/${rutaRelativaSfc}`;
+  const { descriptor } = parseSfc(readFileSync(ruta, "utf8"));
   return descriptor.styles
-    .map((estilo) => (estilo.src ? readFileSync(`src/interfaz/app/${estilo.src}`, "utf8") : estilo.content))
+    .map((estilo) => (estilo.src ? readFileSync(rutaRelativa(ruta, estilo.src), "utf8") : estilo.content))
     .join("\n");
+}
+
+function leerEstilosApp(): string {
+  return [leerEstilos("app/App.vue"), leerEstilos("inicio/VistaInicio.vue")].join("\n");
 }
 
 interface AppExpuesta {
@@ -1322,23 +1337,34 @@ describe("diálogos y cierre de partida", () => {
 });
 
 describe("aspecto de aplicación", () => {
-  it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App", () => {
+  it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App e Inicio", () => {
     const app = readFileSync("src/interfaz/app/App.vue", "utf8");
     const { descriptor } = parseSfc(app);
-    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(7).fill(true));
+    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(5).fill(true));
     expect(descriptor.styles.map((estilo) => estilo.src ?? null)).toEqual([
       "../estilos/app-base.css",
-      null,
       "../estilos/app-home.css",
-      null,
       "../estilos/app-game.css",
       null,
       "../estilos/app-dialogs-responsive.css",
     ]);
     expect(descriptor.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content)).toEqual([
+      expect.stringContaining(".mesa-tablero :deep(.tablero.tablero)"),
+    ]);
+
+    const inicio = readFileSync("src/interfaz/inicio/VistaInicio.vue", "utf8");
+    const { descriptor: descriptorInicio } = parseSfc(inicio);
+    expect(descriptorInicio.styles.map((estilo) => estilo.scoped)).toEqual(Array(5).fill(true));
+    expect(descriptorInicio.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/inicio-base.css",
+      null,
+      "../estilos/inicio-portada.css",
+      null,
+      "../estilos/inicio-responsive.css",
+    ]);
+    expect(descriptorInicio.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content)).toEqual([
       expect.stringContaining(".variante-previa :deep(.tablero)"),
       expect.stringContaining(".inicio-honores :deep(.vitrina)"),
-      expect.stringContaining(".mesa-tablero :deep(.tablero.tablero)"),
     ]);
   });
 

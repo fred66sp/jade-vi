@@ -52,9 +52,10 @@ se retiraron en `jv-10`.
   `src/interfaz/`, y dominio, persistencia, progresión y Academia en
   `src/dominio/`, `src/persistencia/`, `src/progresion/` y `src/academia/`. La
   interfaz vive en `src/interfaz/` y consume esas capas; sus componentes Vue se
-  agrupan por áreas en `src/interfaz/app/`, `comun/`, `juego/`, `preparacion/`,
-  `academia/` y `progreso/`, mientras los módulos auxiliares, estilos y pruebas
-  viven en la raíz de `src/interfaz/`; el cierre idempotente de partida está en
+  agrupan por áreas en `src/interfaz/app/`, `inicio/`, `comun/`, `juego/`,
+  `preparacion/`, `academia/` y `progreso/`, mientras los módulos auxiliares,
+  estilos y pruebas viven en la raíz de `src/interfaz/`; el cierre idempotente
+  de partida está en
   `src/interfaz/cierre.ts`. La IA consume solo `src/motor/` y la Academia solo
   el motor y módulos propios.
 - El arte servido de Jade VI vive en `public/art/jade-vi/`; las hojas fuente
