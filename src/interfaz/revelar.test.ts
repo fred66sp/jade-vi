@@ -412,6 +412,8 @@ describe("guardas estáticas de movimiento", () => {
       "src/interfaz/academia/LecturaLeccion.vue",
       "src/interfaz/academia/TallerLeccion.vue",
       "src/interfaz/progreso/VistaProgreso.vue",
+      "src/interfaz/progreso/ProgresoCondecoraciones.vue",
+      "src/interfaz/progreso/ProgresoHistorial.vue",
     ]) {
       const fuente = readFileSync(ruta, "utf8");
       for (const { texto, clases } of extraerEtiquetasApertura(fuente)) {

@@ -1,0 +1,50 @@
+.logros-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.logros-cabecera h2 {
+  margin: 0;
+}
+
+.logros-contador {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.55rem 0.15rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold) 46%, var(--jv-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--jv-surface-2) 78%, transparent);
+  color: var(--jv-gold);
+  font-family: var(--jv-font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.medallas-detalle {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.2vw, 0.85rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medallas-detalle > li {
+  min-width: 0;
+}
+
+.logros-personajes {
+  margin: 10px 0 4px;
+}
+
+@media (max-width: 960px) {
+  .medallas-detalle {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}

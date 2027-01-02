@@ -1519,6 +1519,35 @@ describe("aspecto de aplicación", () => {
       expect(academiaComun).toContain(selector);
     }
 
+    const vistaProgreso = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
+    const { descriptor: descriptorVistaProgreso } = parseSfc(vistaProgreso);
+    expect(descriptorVistaProgreso.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorVistaProgreso.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/progreso-comun.css",
+      "../estilos/progreso-base.css",
+    ]);
+
+    const progresoCondecoraciones = readFileSync("src/interfaz/progreso/ProgresoCondecoraciones.vue", "utf8");
+    const { descriptor: descriptorCondecoraciones } = parseSfc(progresoCondecoraciones);
+    expect(descriptorCondecoraciones.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorCondecoraciones.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/progreso-comun.css",
+      "../estilos/progreso-condecoraciones.css",
+    ]);
+
+    const progresoHistorial = readFileSync("src/interfaz/progreso/ProgresoHistorial.vue", "utf8");
+    const { descriptor: descriptorHistorial } = parseSfc(progresoHistorial);
+    expect(descriptorHistorial.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorHistorial.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/progreso-comun.css",
+      "../estilos/progreso-historial.css",
+    ]);
+
+    const progresoComun = readFileSync("src/interfaz/estilos/progreso-comun.css", "utf8");
+    for (const selector of [".bloque {", ".bloque h2 {", ".filtros {", ".filtro.activo,"]) {
+      expect(progresoComun).toContain(selector);
+    }
+
     const pie = readFileSync("src/interfaz/app/PieJade.vue", "utf8");
     const { descriptor: descriptorPie } = parseSfc(pie);
     expect(descriptorPie.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);

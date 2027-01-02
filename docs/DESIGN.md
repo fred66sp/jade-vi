@@ -289,7 +289,8 @@ tokens de `tema.css`, agrupados por áreas: `app/` (`App.vue`,
 (`PreparacionPartida.vue`, `PreferenciasPartida.vue`, `ElencoPartida.vue` y
 `PreviaPartida.vue`), `academia/` (`Academia.vue`, `IndiceAcademia.vue`,
 `LecturaLeccion.vue` y `TallerLeccion.vue`) y `progreso/`
-(`VistaProgreso.vue`, `DialogoDesbloqueo.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
+(`VistaProgreso.vue`, `ProgresoCondecoraciones.vue`, `ProgresoHistorial.vue`,
+`DialogoDesbloqueo.vue`, `VitrinaLogros.vue`, `MedallaLogro.vue`,
 `ProgresoActividad.vue`, `ProgresoBarras.vue`, `ProgresoDonut.vue` y
 `ProgresoLinea.vue`). Las pruebas unitarias están en verde; las sesiones reales en
 Chromium headless están registradas en [`verificacion.md`](verificacion.md),

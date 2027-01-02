@@ -1,0 +1,42 @@
+.bloque {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: clamp(0.9rem, 1.8vw, 1.3rem);
+}
+
+.bloque h2 {
+  margin: 0;
+  font-family: var(--jv-font-display);
+  font-size: clamp(0.9rem, 1.2vw, 1rem);
+  line-height: var(--jv-leading-display);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.filtro.activo,
+.filtro.activo:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--jv-oro-claro) 84%, var(--jv-oro-borde-oscuro));
+  background:
+    linear-gradient(180deg, rgb(var(--jv-rgb-blanco) / 0.22), transparent 42%),
+    radial-gradient(
+      120% 100% at 50% 0%,
+      var(--jv-jade-vivo-1) 0%,
+      var(--jv-jade-vivo-2) 46%,
+      var(--jv-jade-vivo-3) 100%
+    );
+  box-shadow:
+    inset 0 -8px 14px rgb(var(--jv-rgb-verde-noche) / 0.4),
+    0 8px 16px -12px rgb(var(--jv-rgb-negro) / 0.7),
+    0 0 0 2px rgb(var(--jv-rgb-oro) / 0.16);
+  color: var(--jv-oro-claro);
+}

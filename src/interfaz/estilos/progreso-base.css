@@ -1,0 +1,148 @@
+.vista-progreso {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(1rem, 2.4vw, 2rem) clamp(2rem, 4vw, 3rem);
+  min-width: 0;
+  color: var(--jv-text);
+}
+
+.vista-progreso-escena {
+  background: var(--jv-escena-honores) center top / cover no-repeat;
+}
+
+.vista-progreso-contenido {
+  display: grid;
+  gap: clamp(1rem, 2.2vw, 1.6rem);
+  min-width: 0;
+}
+
+:where(.vista-progreso *, .vista-progreso *::before, .vista-progreso *::after) {
+  min-width: 0;
+}
+
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(24px, 5vw, 48px) 20px;
+  text-align: center;
+}
+
+.vacio h2 {
+  margin: 0;
+  font-family: var(--jv-font-display);
+  font-size: 1.15rem;
+  line-height: var(--jv-leading-display);
+}
+
+.vacio p {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--jv-text-soft);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: clamp(0.65rem, 1.2vw, 0.9rem);
+  margin: 0;
+}
+
+.kpi {
+  padding: clamp(0.8rem, 1.4vw, 1.1rem) clamp(0.85rem, 1.5vw, 1.15rem);
+  min-width: 0;
+}
+
+.kpi dt {
+  color: var(--jv-gold);
+  font-family: var(--jv-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.kpi dd {
+  margin: 0.35rem 0 0;
+  font-family: var(--jv-font-title);
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1rem);
+  align-items: stretch;
+}
+
+.panel-descripcion {
+  margin: -0.2rem 0 0;
+  color: var(--jv-text-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.donut {
+  justify-items: center;
+}
+
+.donut h2 {
+  justify-self: start;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--jv-text-soft);
+  font-size: 0.9rem;
+}
+
+.leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.muestra {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.muestra.victorias {
+  background: var(--jv-victory);
+}
+
+.muestra.derrotas {
+  background: var(--jv-defeat);
+}
+
+.muestra.tablas {
+  background: var(--jv-draw);
+}
+
+@media (max-width: 1200px) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

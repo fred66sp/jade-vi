@@ -370,11 +370,13 @@ describe("VistaProgreso límites técnicos", () => {
   });
 
   it("diferencia por color el filtro activo y la paginación sin cambiar el diseño", () => {
-    const activo = fuente.slice(fuente.indexOf(".filtro.activo,"));
+    const comun = readFileSync("src/interfaz/estilos/progreso-comun.css", "utf8");
+    const activo = comun.slice(comun.indexOf(".filtro.activo,"));
     expect(activo.slice(0, 800)).toContain("var(--jv-jade-vivo-1)");
     expect(activo.slice(0, 800)).toContain("var(--jv-jade-vivo-2)");
     expect(activo.slice(0, 800)).toContain("var(--jv-jade-vivo-3)");
-    const paginacion = fuente.slice(fuente.indexOf(".paginacion .boton {"));
+    const historial = readFileSync("src/interfaz/estilos/progreso-historial.css", "utf8");
+    const paginacion = historial.slice(historial.indexOf(".paginacion .boton {"));
     expect(paginacion.slice(0, 900)).toContain(
       "linear-gradient(180deg, var(--jv-jade-paginacion-1), var(--jv-jade-paginacion-2))",
     );
