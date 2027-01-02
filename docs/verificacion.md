@@ -21,7 +21,8 @@ Entorno: Linux x64, Node v26.13.1, 16 CPU, AMD Ryzen 7 5825U.
 - La interfaz de Jade VI está implementada en `jv-9` en `src/interfaz/`,
   con los componentes agrupados por áreas (`app/`, `inicio/`, `comun/`,
   `juego/`, `preparacion/`, `academia/` y `progreso/`): `App.vue`,
-  `VistaInicio.vue`, `VistaConfiguracion.vue`, `PieJade.vue`, `TableroAjedrez.vue`,
+  `VistaInicio.vue`, `VistaConfiguracion.vue`, `PieJade.vue`, `VistaJuego.vue`,
+  `CronicaJuego.vue`, `AccionesJuego.vue`, `TableroAjedrez.vue`,
   `PreparacionPartida.vue`, `Academia.vue`, `VistaProgreso.vue`, `cierre.ts`,
   `formato.ts`, `textos.ts`, `tema.css`,
   `sonido.ts`, `almacen-local.ts`, `ia-gestor.ts` e `ia.worker.ts`, entre

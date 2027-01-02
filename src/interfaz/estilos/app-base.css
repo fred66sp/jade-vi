@@ -286,9 +286,6 @@ h3:where(:not(.etiqueta)) {
   letter-spacing: 0.01em;
   text-wrap: balance;
 }
-.acciones-titulo.etiqueta {
-  font-size: 0.68rem;
-}
 h1:where(:not(.etiqueta)) {
   margin: 0.2rem 0 0.6rem;
   font-size: clamp(1.55rem, 3.2vw, 2.1rem);
@@ -305,8 +302,4 @@ h3:where(:not(.etiqueta)) {
 }
 p {
   margin: 0.35rem 0;
-}
-
-.vista-juego-escena {
-  background: var(--jv-escena-duelo) center 28% / cover no-repeat;
 }

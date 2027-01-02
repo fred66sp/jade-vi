@@ -10,6 +10,14 @@ import type { NivelIa } from "../../ia/index.ts";
 import type { VarianteId } from "../../motor/index.ts";
 import type { Logro } from "../../progresion/index.ts";
 import { rutaPublica } from "../arte.ts";
+import {
+  descripcionPersonaje,
+  nombreNivel,
+  nombrePersonaje,
+  nombreRival,
+  retratoPersonaje,
+  retratoRival,
+} from "../comun/etiquetas.ts";
 import Icono from "../comun/Icono.vue";
 import SeparadorOrnamental from "../comun/SeparadorOrnamental.vue";
 import TableroDemo from "../juego/TableroDemo.vue";
@@ -17,17 +25,11 @@ import VitrinaLogros, { type LogroVitrina } from "../progreso/VitrinaLogros.vue"
 import { vRevelar } from "../revelar.ts";
 import { type ClaveTexto, t } from "../textos.ts";
 import {
-  descripcionPersonaje,
   indicadoresInicio,
   LECCIONES_INICIO,
   NIVELES_INICIO,
-  nombreNivel,
-  nombrePersonaje,
-  nombreRival,
   PERSONAJES_INICIO,
   portadaAcademia,
-  retratoPersonaje,
-  retratoRival,
   variantesInicio,
 } from "./datos.ts";
 

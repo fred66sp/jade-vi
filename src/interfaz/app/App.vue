@@ -31,16 +31,7 @@ import {
   serieTerminada,
 } from "../../dominio/index.ts";
 import type { NivelIa, ResultadoBusqueda } from "../../ia/index.ts";
-import {
-  aplicarMovimiento,
-  type Bando,
-  crearEstadoInicial,
-  estaEnJaque,
-  type Movimiento,
-  type Pieza,
-  VARIANTES,
-  type VarianteId,
-} from "../../motor/index.ts";
+import { estaEnJaque, type Movimiento, type VarianteId } from "../../motor/index.ts";
 import {
   type Almacen,
   type Apariencia,
@@ -76,19 +67,10 @@ import {
   anuncioSugerencia,
   anuncioTurno,
 } from "../anuncios.ts";
-import {
-  ICONOS_MENU,
-  imagenCondecoracion,
-  imagenPieza,
-  RETRATO_MEDALLON_PERSONAJE,
-  RETRATO_MEDALLON_RIVAL,
-  RETRATO_PERSONAJE,
-  RETRATO_RIVAL,
-  rutaPublica,
-} from "../arte.ts";
+import { ICONOS_MENU, imagenCondecoracion, RETRATO_PERSONAJE, RETRATO_RIVAL, rutaPublica } from "../arte.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "../cierre.ts";
+import { nombrePersonaje } from "../comun/etiquetas.ts";
 import FichaPersonaje from "../comun/FichaPersonaje.vue";
-import Icono from "../comun/Icono.vue";
 import SeparadorOrnamental from "../comun/SeparadorOrnamental.vue";
 import { atraparFocoEnEvento, ControlFoco, enfocarDialogo } from "../control-foco.ts";
 import {
@@ -111,16 +93,13 @@ import {
   temaEfectivo,
 } from "../escena-tema.ts";
 import type { FichaReferencia } from "../fichas.ts";
-import { fechaHoyIso, formatearDuracion, nombrePieza, notacionMovimiento } from "../formato.ts";
+import { fechaHoyIso, notacionMovimiento } from "../formato.ts";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "../ia-gestor.ts";
-import { nombreNivel, nombrePersonaje, nombreRival } from "../inicio/datos.ts";
 import VistaInicio from "../inicio/VistaInicio.vue";
-import BandejaCapturas from "../juego/BandejaCapturas.vue";
-import PanelJugador from "../juego/PanelJugador.vue";
-import TableroAjedrez from "../juego/TableroAjedrez.vue";
+import VistaJuego from "../juego/VistaJuego.vue";
 import VistaProgreso from "../progreso/VistaProgreso.vue";
-import VitrinaLogros, { type LogroVitrina } from "../progreso/VitrinaLogros.vue";
-import { duracionTransicionVista, prefiereMovimientoReducido, vRevelar } from "../revelar.ts";
+import type { LogroVitrina } from "../progreso/VitrinaLogros.vue";
+import { duracionTransicionVista, prefiereMovimientoReducido } from "../revelar.ts";
 import {
   almacenSoloLectura,
   mismasPreferencias,
@@ -134,13 +113,6 @@ import VistaConfiguracion from "./VistaConfiguracion.vue";
 export { RETRATO_PERSONAJE, RETRATO_RIVAL };
 
 type Vista = "inicio" | "configuracion" | "juego" | "progreso" | "academia";
-
-interface CapturaVista {
-  readonly clave: string;
-  readonly imagen: string;
-  readonly etiqueta: string;
-  readonly cantidad: number;
-}
 
 export const DURACION_CELEBRACION_MS = 1600;
 export const DURACION_RESPLANDOR_MS = 1100;
@@ -164,12 +136,6 @@ const AVISO_OTRA_PESTANA =
   "Otra pestaña ha modificado la partida guardada; no se sobrescribirá ni se guardará esta.";
 const AVISO_PARTIDA_INCOMPATIBLE =
   "La partida guardada usa una versión no admitida; no se sobrescribirá ni se guardará esta.";
-
-const CLAVES_ESTADO_RESULTADO: Readonly<Record<Resultado, ClaveTexto>> = {
-  victoria: "juego.victoria",
-  derrota: "juego.derrota",
-  tablas: "juego.tablas",
-};
 
 const CLAVES_RESULTADO_VISTA: Readonly<
   Record<Resultado, { readonly titulo: ClaveTexto; readonly texto: ClaveTexto }>
@@ -243,19 +209,14 @@ export default defineComponent({
   name: "AppJadeVi",
   components: {
     Academia,
-    BandejaCapturas,
     FichaPersonaje,
-    Icono,
-    PanelJugador,
     PieJade,
     SeparadorOrnamental,
-    TableroAjedrez,
     VistaConfiguracion,
     VistaInicio,
+    VistaJuego,
     VistaProgreso,
-    VitrinaLogros,
   },
-  directives: { revelar: vRevelar },
   data() {
     return {
       vista: "inicio" as Vista,
@@ -359,12 +320,6 @@ export default defineComponent({
         personaje: this.personaje,
       };
     },
-    orientacion(): Bando {
-      return this.partida?.colorHumano === "negras" ? "negras" : "blancas";
-    },
-    ultimoMovimiento(): Movimiento | null {
-      return this.partida?.estado.historial.at(-1) ?? null;
-    },
     turnoMaquina(): boolean {
       return this.partida !== null && esTurnoMaquina(this.partida);
     },
@@ -410,18 +365,6 @@ export default defineComponent({
     avisoDisponible(): boolean {
       return this.sugerirDisponible;
     },
-    enJaque(): boolean {
-      return this.partida !== null && !partidaTerminada(this.partida) && estaEnJaque(this.partida.estado);
-    },
-    estadoTexto(): string {
-      const partida = this.partida;
-      if (!partida) return "";
-      if (partidaTerminada(partida)) {
-        return this.texto(CLAVES_ESTADO_RESULTADO[resultadoPartida(partida) ?? "tablas"]);
-      }
-      if (this.pensando || esTurnoMaquina(partida)) return this.texto("juego.turnoMaquina");
-      return this.texto("juego.turnoTu");
-    },
     modal(): Modal {
       return modalAbierto(this.vista, this);
     },
@@ -439,9 +382,6 @@ export default defineComponent({
         motivo: motivo ? this.texto(`motivo.${motivo}` as ClaveTexto) : "",
       };
     },
-    serieCompleta(): boolean {
-      return this.serie !== null && serieTerminada(this.serie);
-    },
     serieAbierta(): boolean {
       return this.serie !== null && !serieTerminada(this.serie);
     },
@@ -453,73 +393,10 @@ export default defineComponent({
       if (resultado === "perdida") return this.texto("juego.seriePerdida");
       return this.texto("juego.serieEmpate");
     },
-    rondaSerieMostrada(): number {
-      const serie = this.serie;
-      if (!serie) return 0;
-      return serieTerminada(serie) ? Math.min(3, serie.ronda) : Math.min(3, serie.ronda + 1);
-    },
-    bandoRival(): Bando {
-      const colorHumano = this.partida?.colorHumano ?? "blancas";
-      return colorHumano === "blancas" ? "negras" : "blancas";
-    },
     resultadoTipo(): Resultado | null {
       const partida = this.partida;
       if (!partida || !partidaTerminada(partida)) return null;
       return resultadoPartida(partida);
-    },
-    turnoDesafiante(): boolean {
-      return this.partida !== null && esTurnoHumano(this.partida) && !this.pensando;
-    },
-    turnoAdversario(): boolean {
-      return this.partida !== null && esTurnoMaquina(this.partida);
-    },
-    etiquetaTurno(): ClaveTexto {
-      if (this.partida && partidaTerminada(this.partida)) return "juego.partidaFinalizada";
-      if (this.turnoAdversario) return "juego.turnoAdversario";
-      return "juego.turnoDesafiante";
-    },
-    clasesEstadoTurno(): Record<string, boolean> {
-      const partida = this.partida;
-      return {
-        [`turno-${partida?.estado.turno ?? "blancas"}`]: true,
-        "turno-desafiante": this.turnoDesafiante,
-        "turno-adversario": this.turnoAdversario,
-        "turno-pensando": this.pensando || this.turnoAdversario,
-        "turno-jaque": this.enJaque,
-        "turno-final": this.resultadoTipo !== null,
-        [`resultado-${this.resultadoTipo ?? "en-curso"}`]: this.resultadoTipo !== null,
-      };
-    },
-    capturasVista(): { desafiante: CapturaVista[]; adversario: CapturaVista[] } {
-      const partida = this.partida;
-      if (!partida) return { desafiante: [], adversario: [] };
-      let estado = crearEstadoInicial(partida.estado.variante);
-      const desafiante: Pieza[] = [];
-      const adversario: Pieza[] = [];
-      for (const movimiento of partida.estado.historial) {
-        const capturada: Pieza | null = estado.tablero[movimiento.hasta] ?? null;
-        const movedora: Pieza | null = estado.tablero[movimiento.desde] ?? null;
-        if (capturada && movedora) {
-          if (movedora.bando === partida.colorHumano) desafiante.push(capturada);
-          else adversario.push(capturada);
-        }
-        const resultado = aplicarMovimiento(estado, movimiento);
-        if (!resultado.ok) break;
-        estado = resultado.estado;
-      }
-      return {
-        desafiante: this.agruparCapturas(desafiante),
-        adversario: this.agruparCapturas(adversario),
-      };
-    },
-    movimientosVista(): { indice: number; notacion: string; bando: Bando; esUltima: boolean }[] {
-      const historial = this.partida?.estado.historial ?? [];
-      return historial.map((movimiento, indice) => ({
-        indice: indice + 1,
-        notacion: notacionMovimiento(movimiento),
-        bando: indice % 2 === 0 ? "blancas" : "negras",
-        esUltima: indice === historial.length - 1,
-      }));
     },
     personajeVitrina(): PersonajeHumano {
       return this.vista === "juego" && this.partida ? this.partida.personaje : this.personaje;
@@ -559,40 +436,6 @@ export default defineComponent({
       if (!partidaTerminada(partida)) return partida;
       return this.serie !== null && !serieTerminada(this.serie) ? partida : null;
     },
-    particulasVictoria(): Record<string, string>[] {
-      return Array.from({ length: 12 }, (_, indice) => ({
-        "--p-x": `${6 + ((indice * 37 + 11) % 88)}%`,
-        "--p-y": `${18 + ((indice * 29 + 7) % 72)}%`,
-        "--p-tam": `${2 + (indice % 4)}px`,
-        "--p-dx": `${((indice * 17) % 17) - 8}px`,
-        "--p-dy": `${-(46 + ((indice * 23) % 42))}px`,
-        "--p-retardo": `${(indice * 71) % 360}ms`,
-        "--p-dur": `${1000 + ((indice * 137) % 401)}ms`,
-      }));
-    },
-    retratoHumano(): string {
-      return RETRATO_MEDALLON_PERSONAJE[this.partida?.personaje ?? this.personaje];
-    },
-    retratoRivalActual(): string {
-      return RETRATO_MEDALLON_RIVAL[(this.partida?.nivel ?? this.nivel) as NivelIa];
-    },
-    imagenReyHumano(): string {
-      return imagenPieza(this.partida?.colorHumano ?? "blancas", "K");
-    },
-    imagenReyRival(): string {
-      return imagenPieza(this.bandoRival, "K");
-    },
-    ayudasUsadasHumano(): number {
-      const ayudas = this.partida?.ayudas;
-      if (!ayudas) return 0;
-      return ayudas.sugerencias + ayudas.avisos + ayudas.deshaceres;
-    },
-    nombreHumano(): string {
-      return this.partida ? this.nombrePersonaje(this.partida.personaje) : "";
-    },
-    nombreRivalActual(): string {
-      return this.nombreRival(this.partida?.nivel ?? this.nivel);
-    },
   },
   watch: {
     modal: {
@@ -620,13 +463,6 @@ export default defineComponent({
     vista(nueva: Vista, anterior: Vista) {
       this.vistaPreviaMovimiento = anterior;
       if (nueva === "juego" && this.modal === null) this.dispararResplandor();
-      if (nueva === "juego") this.desplazarHistorial();
-    },
-    movimientosVista: {
-      flush: "post",
-      handler(): void {
-        this.desplazarHistorial();
-      },
     },
     logroActual: {
       flush: "post",
@@ -708,50 +544,7 @@ export default defineComponent({
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
     },
-    nombreNivel,
-    nombreRival,
     nombrePersonaje,
-    nombreModo(modo: ModoJuego): string {
-      return this.texto(`modo.${modo}` as ClaveTexto);
-    },
-    nombreVariante(variante: VarianteId): string {
-      return VARIANTES[variante].nombre;
-    },
-    nombreBando(bando: Bando): string {
-      return this.texto(bando === "blancas" ? "juego.blancas" : "juego.negras");
-    },
-    desplazarHistorial(): void {
-      void this.$nextTick().then(() => {
-        const lista = this.$refs.historialLista as HTMLOListElement | null | undefined;
-        if (lista) lista.scrollTop = lista.scrollHeight;
-      });
-    },
-    agruparCapturas(piezas: readonly Pieza[]): CapturaVista[] {
-      const orden: readonly Pieza["tipo"][] = ["Q", "R", "B", "N", "P", "K"];
-      const cuenta = new Map<Pieza["tipo"], { bando: Bando; cantidad: number }>();
-      for (const pieza of piezas) {
-        const actual = cuenta.get(pieza.tipo);
-        if (actual) actual.cantidad += 1;
-        else cuenta.set(pieza.tipo, { bando: pieza.bando, cantidad: 1 });
-      }
-      const grupos: CapturaVista[] = [];
-      for (const tipo of orden) {
-        const grupo = cuenta.get(tipo);
-        if (!grupo) continue;
-        const bando = grupo.bando;
-        grupos.push({
-          clave: `${bando}-${tipo}`,
-          imagen: imagenPieza(bando, tipo),
-          etiqueta: this.texto("juego.capturaAccesible", {
-            pieza: nombrePieza(tipo),
-            bando: this.nombreBando(bando),
-            cantidad: grupo.cantidad,
-          }),
-          cantidad: grupo.cantidad,
-        });
-      }
-      return grupos;
-    },
     cambiarVista(vista: Vista, leccionAcademia: string | null = null): void {
       this.fichaAbierta = null;
       this.fichaEnCierre = false;
@@ -1308,9 +1101,6 @@ export default defineComponent({
       if (this.partida && partidaTerminada(this.partida)) return this.duracionFinalMs;
       return Math.max(0, this.ahoraMs - this.inicioMs);
     },
-    formatearDuracion(ms: number): string {
-      return formatearDuracion(ms);
-    },
     cancelarIa(): void {
       this.gestor?.cancelar();
       this.pensando = false;
@@ -1671,244 +1461,37 @@ export default defineComponent({
       />
 
       <!-- Vista Jugar / Duelo: Cámara de Estrategia -->
-      <section v-else class="vista-juego" aria-labelledby="titulo-juego" key="juego">
-        <div class="vista-juego-escena escena-ambiental" aria-hidden="true" />
-        <div class="contenedor">
-          <div
-            class="arena"
-            :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
-          >
-            <header v-revelar class="arena-cabecera">
-              <p class="etiqueta arena-capitulo">{{ texto("juego.capitulo") }}</p>
-              <div class="arena-titulo-fila">
-                <SeparadorOrnamental class="arena-ornamento" />
-                <h1 id="titulo-juego">{{ texto("juego.duelo") }}</h1>
-                <SeparadorOrnamental class="arena-ornamento arena-ornamento-der" />
-              </div>
-              <p v-if="partida" class="arena-chips">
-                <span class="arena-dato">{{ nombreVariante(partida.estado.variante) }}</span>
-                <span class="arena-dato">{{ nombreModo(partida.modo) }}</span>
-                <span class="arena-dato">{{ nombreNivel(partida.nivel) }}</span>
-                <span class="arena-dato"
-                  >{{ texto("juego.color") }}: {{ nombreBando(partida.colorHumano) }}</span
-                >
-              </p>
-            </header>
-
-            <div class="arena-disposicion">
-              <div v-revelar.grupo class="arena-columna arena-columna-izq">
-                <PanelJugador
-                  v-if="partida"
-                  class="humano"
-                  :rol="texto('juego.desafiante')"
-                  :nombre="nombreHumano"
-                  :retrato="retratoHumano"
-                  :alt-retrato="texto('retrato.personaje', { personaje: nombreHumano })"
-                  :etiqueta-abrir="texto('ficha.abrir', { personaje: nombreHumano })"
-                  :imagen-rey="imagenReyHumano"
-                  :bando="partida.colorHumano"
-                  :ayudas="ayudasUsadasHumano"
-                  @abrir="abrirFichaPersonaje(partida.personaje)"
-                />
-
-                <BandejaCapturas
-                  v-if="partida"
-                  class="bandeja-desafiante"
-                  :titulo="texto('juego.capturasDesafiante')"
-                  :capturas="capturasVista.desafiante"
-                />
-
-                <section v-if="partida" class="juego-historial panel" aria-labelledby="titulo-historial">
-                  <header class="cronica-cabecera">
-                    <h2 id="titulo-historial" class="cronica-titulo">{{ texto("juego.cronica") }}</h2>
-                    <SeparadorOrnamental class="cronica-ornamento" />
-                  </header>
-                  <div v-if="movimientosVista.length === 0" class="cronica-vacia">
-                    <span class="cronica-vacia-marca" aria-hidden="true">◆</span>
-                    <p>{{ texto("juego.historialVacio") }}</p>
-                  </div>
-                  <ol v-else ref="historialLista" class="historial-lista">
-                    <li
-                      v-for="movimiento in movimientosVista"
-                      :key="movimiento.indice"
-                      class="historial-fila"
-                      :class="[`historial-${movimiento.bando}`, { 'historial-ultima': movimiento.esUltima }]"
-                    >
-                      <span class="historial-numero">{{ movimiento.indice }}.</span>
-                      <span
-                        class="historial-marca"
-                        :class="`historial-marca-${movimiento.bando}`"
-                        aria-hidden="true"
-                      />
-                      <span class="historial-notacion">{{ movimiento.notacion }}</span>
-                      <span class="sr-only">{{ nombreBando(movimiento.bando) }}</span>
-                      <span v-if="movimiento.esUltima" class="sr-only">
-                        {{ texto("juego.ultimaJugada") }}
-                      </span>
-                    </li>
-                  </ol>
-                </section>
-              </div>
-
-              <div class="mesa-juego">
-                <div class="estado-turno" :class="clasesEstadoTurno">
-                  <div class="estado-turno-zona estado-turno-tiempo">
-                    <span class="estado-turno-etiqueta">{{ texto("juego.tiempo") }}</span>
-                    <span class="estado-turno-valor">{{ formatearDuracion(duracionTranscurrida()) }}</span>
-                  </div>
-                  <div class="estado-turno-centro">
-                    <span class="estado-punto" aria-hidden="true" />
-                    <div class="estado-turno-estado">
-                      <span class="estado-turno-rol">{{ texto(etiquetaTurno) }}</span>
-                      <span class="estado-turno-texto">{{ estadoTexto }}</span>
-                    </div>
-                    <span v-if="enJaque" class="chip aviso-jaque">{{ texto("juego.enJaque") }}</span>
-                    <span v-if="pensando" class="chip calculando">{{ texto("juego.calculando") }}</span>
-                  </div>
-                  <div class="estado-turno-zona estado-turno-movimientos">
-                    <span class="estado-turno-etiqueta">{{ texto("juego.movimientos") }}</span>
-                    <span class="estado-turno-valor">{{ partida?.estado.historial.length ?? 0 }}</span>
-                  </div>
-                </div>
-                <p v-if="errorMaquina" class="error-ia panel" role="alert">
-                  {{ texto("general.errorIa") }}
-                  <button class="boton secundario" type="button" @click="reintentarMaquina">
-                    {{ texto("juego.reintentar") }}
-                  </button>
-                </p>
-                <div class="mesa-tablero">
-                  <TableroAjedrez
-                    v-if="partida"
-                    :estado="partida.estado"
-                    :orientacion="orientacion"
-                    :ultimo-movimiento="ultimoMovimiento"
-                    :deshabilitado="bloqueadoTablero"
-                    animar
-                    @mover="moverHumano"
-                  />
-                </div>
-                <p v-if="pensandoSugerencia" class="mensaje-ayuda panel" role="status">
-                  {{ texto("juego.calculando") }}
-                </p>
-                <p v-else-if="mensajeAyuda" class="mensaje-ayuda panel" role="status">
-                  {{ mensajeAyuda }}
-                </p>
-                <div v-if="partida && serie" class="serie panel">
-                  <span class="etiqueta">{{ texto("juego.serieRonda", { n: rondaSerieMostrada }) }}</span>
-                  <span>{{ texto("juego.serieMarcador", { a: serie.victorias, b: serie.derrotas }) }}</span>
-                  <span v-if="serieTerminadaVista">{{ serieTerminadaVista }}</span>
-                </div>
-              </div>
-
-              <div v-revelar.grupo class="arena-columna arena-columna-der">
-                <PanelJugador
-                  v-if="partida"
-                  class="rival"
-                  :rol="texto('juego.adversario')"
-                  :nombre="nombreRivalActual"
-                  :retrato="retratoRivalActual"
-                  :alt-retrato="texto('retrato.rival', { rival: nombreRivalActual })"
-                  :etiqueta-abrir="texto('ficha.abrir', { personaje: nombreRivalActual })"
-                  :imagen-rey="imagenReyRival"
-                  :bando="bandoRival"
-                  :nivel="nombreNivel(partida.nivel)"
-                  @abrir="abrirFichaRival(partida.nivel)"
-                />
-
-                <BandejaCapturas
-                  v-if="partida"
-                  class="bandeja-adversario"
-                  :titulo="texto('juego.capturasAdversario')"
-                  :capturas="capturasVista.adversario"
-                />
-
-                <section v-if="partida" class="acciones-panel" aria-labelledby="titulo-acciones">
-                  <h2 id="titulo-acciones" class="etiqueta acciones-titulo">{{ texto("juego.acciones") }}</h2>
-                  <div class="juego-acciones">
-                    <div class="acciones-grupo">
-                      <h3 class="etiqueta acciones-grupo-titulo">{{ texto("juego.ayudasJuego") }}</h3>
-                      <button
-                        class="boton accion-ayuda accion-jade"
-                        type="button"
-                        :disabled="!sugerirDisponible"
-                        @click="pedirSugerencia"
-                      >
-                        <span>{{ texto("juego.sugerir") }}</span>
-                      </button>
-                      <button
-                        class="boton accion-ayuda accion-marfil"
-                        type="button"
-                        :disabled="!avisoDisponible"
-                        @click="pedirAviso"
-                      >
-                        <span>{{ texto("juego.aviso") }}</span>
-                      </button>
-                      <button
-                        class="boton accion-ayuda accion-jade"
-                        type="button"
-                        :disabled="!deshacerDisponible"
-                        @click="deshacer"
-                      >
-                        <span>{{ texto("juego.deshacer") }}</span>
-                      </button>
-                    </div>
-                    <div class="acciones-grupo">
-                      <h3 class="etiqueta acciones-grupo-titulo">{{ texto("juego.gestionPartida") }}</h3>
-                      <button
-                        v-if="serie && serieCompleta && !resultadoAbierto"
-                        class="boton primario accion-jade"
-                        type="button"
-                        @click="siguienteRonda"
-                      >
-                        <span>{{ texto("juego.otraPartida") }}</span>
-                      </button>
-                      <button
-                        class="boton accion-gestion accion-oscura"
-                        type="button"
-                        @click="solicitarNuevaPartida"
-                      >
-                        <span>{{ texto("juego.nuevaPartida") }}</span>
-                      </button>
-                      <button
-                        class="boton accion-abandonar accion-cinabrio"
-                        type="button"
-                        @click="solicitarAbandono"
-                      >
-                        <span>{{ texto("juego.abandonar") }}</span>
-                      </button>
-                    </div>
-                  </div>
-                </section>
-              </div>
-            </div>
-
-            <div class="separador-ornamental separador-duelo" aria-hidden="true">
-              <SeparadorOrnamental />
-            </div>
-
-            <VitrinaLogros
-              v-if="partida"
-              v-revelar
-              class="vitrina-arena"
-              :logros="logrosVista"
-              :desbloqueados="logrosDesbloqueados"
-              :titulo="texto('inicio.vitrinaTitulo')"
-              :subtitulo="texto('inicio.vitrinaSubtituloPersonaje', { personaje: nombreHumano })"
-              :resaltados="logrosResaltados"
-            />
-
-            <div v-if="celebracionVictoria" class="celebracion-victoria" aria-hidden="true">
-              <span class="cartel-victoria">{{ texto("juego.victoria") }}</span>
-              <span
-                v-for="(particula, indice) in particulasVictoria"
-                :key="indice"
-                class="particula"
-                :style="particula"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <VistaJuego
+        v-else
+        key="juego"
+        :partida="partida"
+        :duracion-ms="duracionTranscurrida()"
+        :bloqueado-tablero="bloqueadoTablero"
+        :pensando="pensando"
+        :pensando-sugerencia="pensandoSugerencia"
+        :error-maquina="errorMaquina"
+        :mensaje-ayuda="mensajeAyuda"
+        :sugerir-disponible="sugerirDisponible"
+        :aviso-disponible="avisoDisponible"
+        :deshacer-disponible="deshacerDisponible"
+        :serie="serie"
+        :resultado-abierto="resultadoAbierto"
+        :celebracion-victoria="celebracionVictoria"
+        :logros="logrosVista"
+        :desbloqueados="logrosDesbloqueados"
+        :resaltados="logrosResaltados"
+        :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
+        @mover="moverHumano"
+        @abrir-ficha-personaje="abrirFichaPersonaje"
+        @abrir-ficha-rival="abrirFichaRival"
+        @reintentar-maquina="reintentarMaquina"
+        @sugerir="pedirSugerencia"
+        @aviso="pedirAviso"
+        @deshacer="deshacer"
+        @siguiente-ronda="siguienteRonda"
+        @nueva-partida="solicitarNuevaPartida"
+        @abandonar="solicitarAbandono"
+      />
       </Transition>
     </main>
     <!-- Diálogos modales -->
@@ -2035,16 +1618,6 @@ export default defineComponent({
 
 <style scoped src="../estilos/app-base.css"></style>
 
-<style scoped src="../estilos/app-home.css"></style>
-
 <style scoped src="../estilos/app-game.css"></style>
-
-<style scoped>
-.mesa-tablero :deep(.tablero.tablero) {
-  width: 100%;
-  max-width: 690px;
-  margin-inline: auto;
-}
-</style>
 
 <style scoped src="../estilos/app-dialogs-responsive.css"></style>

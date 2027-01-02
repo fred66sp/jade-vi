@@ -3,36 +3,12 @@ import { LECCIONES, type Leccion } from "../../academia/index.ts";
 import { PERSONAJES_HUMANOS, type PersonajeHumano } from "../../dominio/index.ts";
 import { NIVELES_IA, type NivelIa } from "../../ia/index.ts";
 import { VARIANTES, type VarianteId } from "../../motor/index.ts";
-import { RETRATO_PERSONAJE, RETRATO_RIVAL, rutaPublica } from "../arte.ts";
+import { rutaPublica } from "../arte.ts";
 import { type ClaveTexto, t } from "../textos.ts";
 
 export const PERSONAJES_INICIO: readonly PersonajeHumano[] = PERSONAJES_HUMANOS;
 export const NIVELES_INICIO: readonly NivelIa[] = NIVELES_IA;
 export const LECCIONES_INICIO: readonly Leccion[] = LECCIONES;
-
-export function nombrePersonaje(personaje: PersonajeHumano): string {
-  return t(`personaje.${personaje}` as ClaveTexto);
-}
-
-export function descripcionPersonaje(personaje: PersonajeHumano): string {
-  return t(`personaje.${personaje}.desc` as ClaveTexto);
-}
-
-export function retratoPersonaje(personaje: PersonajeHumano): string {
-  return RETRATO_PERSONAJE[personaje];
-}
-
-export function nombreNivel(nivel: NivelIa): string {
-  return t(`nivel.${nivel}` as ClaveTexto);
-}
-
-export function nombreRival(nivel: NivelIa): string {
-  return t(`rival.${nivel}` as ClaveTexto);
-}
-
-export function retratoRival(nivel: NivelIa): string {
-  return RETRATO_RIVAL[nivel];
-}
 
 export function portadaAcademia(id: string): string {
   return rutaPublica(`/art/jade-vi/academia-${id}.webp`);

@@ -46,7 +46,13 @@ function leerEstilos(rutaRelativaSfc: string): string {
 }
 
 function leerEstilosApp(): string {
-  return [leerEstilos("app/App.vue"), leerEstilos("inicio/VistaInicio.vue")].join("\n");
+  return [
+    leerEstilos("app/App.vue"),
+    leerEstilos("inicio/VistaInicio.vue"),
+    leerEstilos("juego/AccionesJuego.vue"),
+    leerEstilos("juego/VistaJuego.vue"),
+    leerEstilos("juego/CronicaJuego.vue"),
+  ].join("\n");
 }
 
 interface AppExpuesta {
@@ -1340,16 +1346,37 @@ describe("aspecto de aplicación", () => {
   it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App e Inicio", () => {
     const app = readFileSync("src/interfaz/app/App.vue", "utf8");
     const { descriptor } = parseSfc(app);
-    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(5).fill(true));
+    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(3).fill(true));
     expect(descriptor.styles.map((estilo) => estilo.src ?? null)).toEqual([
       "../estilos/app-base.css",
-      "../estilos/app-home.css",
       "../estilos/app-game.css",
-      null,
       "../estilos/app-dialogs-responsive.css",
     ]);
-    expect(descriptor.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content)).toEqual([
-      expect.stringContaining(".mesa-tablero :deep(.tablero.tablero)"),
+    expect(descriptor.styles.filter((estilo) => !estilo.src)).toEqual([]);
+
+    const vistaJuego = readFileSync("src/interfaz/juego/VistaJuego.vue", "utf8");
+    const { descriptor: descriptorVistaJuego } = parseSfc(vistaJuego);
+    expect(descriptorVistaJuego.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorVistaJuego.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/juego-vista.css",
+      null,
+    ]);
+    expect(
+      descriptorVistaJuego.styles.filter((estilo) => !estilo.src).map((estilo) => estilo.content),
+    ).toEqual([expect.stringContaining(".mesa-tablero :deep(.tablero.tablero)")]);
+
+    const cronicaJuego = readFileSync("src/interfaz/juego/CronicaJuego.vue", "utf8");
+    const { descriptor: descriptorCronicaJuego } = parseSfc(cronicaJuego);
+    expect(descriptorCronicaJuego.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorCronicaJuego.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/juego-cronica.css",
+    ]);
+
+    const accionesJuego = readFileSync("src/interfaz/juego/AccionesJuego.vue", "utf8");
+    const { descriptor: descriptorAccionesJuego } = parseSfc(accionesJuego);
+    expect(descriptorAccionesJuego.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorAccionesJuego.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/juego-acciones.css",
     ]);
 
     const inicio = readFileSync("src/interfaz/inicio/VistaInicio.vue", "utf8");

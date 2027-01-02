@@ -265,6 +265,7 @@ describe("guardas estáticas de movimiento", () => {
   const app = readFileSync("src/interfaz/app/App.vue", "utf8");
   const vistaConfiguracion = readFileSync("src/interfaz/app/VistaConfiguracion.vue", "utf8");
   const vistaInicio = readFileSync("src/interfaz/inicio/VistaInicio.vue", "utf8");
+  const vistaJuego = readFileSync("src/interfaz/juego/VistaJuego.vue", "utf8");
   const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
   const progreso = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
   const preparacion = readFileSync("src/interfaz/preparacion/PreparacionPartida.vue", "utf8");
@@ -304,11 +305,12 @@ describe("guardas estáticas de movimiento", () => {
     expect(transition).toContain('name="vista-seccion"');
     expect(transition).toContain('mode="out-in"');
     expect(transition).toContain(':duration="duracionMovimientoVista"');
-    const juego = app.match(/<section\b[^>]*class="vista-juego"[^>]*>/)?.[0] ?? "";
+    const juego = vistaJuego.match(/<section\b[^>]*class="vista-juego"[^>]*>/)?.[0] ?? "";
     expect(juego).not.toBe("");
     expect(juego).not.toContain("v-revelar");
     expect(juego).not.toContain("movimiento-vista");
     expect(app.match(/movimiento-vista/g) ?? []).toHaveLength(0);
+    expect(vistaJuego.match(/movimiento-vista/g) ?? []).toHaveLength(0);
     expect(vistaInicio.match(/movimiento-vista/g) ?? []).toHaveLength(6);
     expect(vistaConfiguracion.match(/movimiento-vista/g) ?? []).toHaveLength(1);
     expect(
@@ -330,7 +332,7 @@ describe("guardas estáticas de movimiento", () => {
     expect(vistaConfiguracion).toMatch(
       /<div class="vista-configuracion-escena escena-ambiental" aria-hidden="true" \/>\s*<div class="contenedor">/,
     );
-    expect(app).toMatch(
+    expect(vistaJuego).toMatch(
       /<div class="vista-juego-escena escena-ambiental" aria-hidden="true" \/>\s*<div class="contenedor">/,
     );
     expect(academia).toMatch(
@@ -364,15 +366,15 @@ describe("guardas estáticas de movimiento", () => {
   });
 
   it("la pantalla de juego anima elementos y deja estáticos fondo, área de juego y tablero", () => {
-    expect(app).toContain('<header v-revelar class="arena-cabecera">');
-    expect(app).toContain('<div v-revelar.grupo class="arena-columna arena-columna-izq">');
-    expect(app).toContain('<div v-revelar.grupo class="arena-columna arena-columna-der">');
-    const vitrinaArena = app.match(/<VitrinaLogros\b[^>]*class="vitrina-arena"[^>]*>/)?.[0] ?? "";
+    expect(vistaJuego).toContain('<header v-revelar class="arena-cabecera">');
+    expect(vistaJuego).toContain('<div v-revelar.grupo class="arena-columna arena-columna-izq">');
+    expect(vistaJuego).toContain('<div v-revelar.grupo class="arena-columna arena-columna-der">');
+    const vitrinaArena = vistaJuego.match(/<VitrinaLogros\b[^>]*class="vitrina-arena"[^>]*>/)?.[0] ?? "";
     expect(vitrinaArena).not.toBe("");
     expect(vitrinaArena).toContain("v-revelar");
-    expect(app).not.toMatch(/<TableroAjedrez\b[^>]*(?:v-revelar|movimiento-vista)/);
-    expect(app).toContain('<div class="mesa-juego">');
-    expect(app).toContain('<div class="mesa-tablero">');
+    expect(vistaJuego).not.toMatch(/<TableroAjedrez\b[^>]*(?:v-revelar|movimiento-vista)/);
+    expect(vistaJuego).toContain('<div class="mesa-juego">');
+    expect(vistaJuego).toContain('<div class="mesa-tablero">');
 
     const protegidas = new Set([
       "vista-juego",
@@ -385,10 +387,10 @@ describe("guardas estáticas de movimiento", () => {
       "mensaje-ayuda",
       "error-ia",
     ]);
-    for (const { texto, clases } of extraerEtiquetasApertura(app)) {
+    for (const { texto, clases } of extraerEtiquetasApertura(vistaJuego)) {
       if (!/\bv-revelar\b/.test(texto) && !clases.includes("movimiento-vista")) continue;
       for (const clase of clases) {
-        expect(protegidas.has(clase), `App.vue: ${texto}`).toBe(false);
+        expect(protegidas.has(clase), `VistaJuego.vue: ${texto}`).toBe(false);
       }
     }
   });
@@ -398,6 +400,7 @@ describe("guardas estáticas de movimiento", () => {
       "src/interfaz/app/App.vue",
       "src/interfaz/app/VistaConfiguracion.vue",
       "src/interfaz/inicio/VistaInicio.vue",
+      "src/interfaz/juego/VistaJuego.vue",
       "src/interfaz/academia/Academia.vue",
       "src/interfaz/progreso/VistaProgreso.vue",
     ]) {

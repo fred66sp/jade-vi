@@ -1,0 +1,196 @@
+.acciones-titulo.etiqueta {
+  font-size: 0.68rem;
+}
+
+.acciones-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 0.42rem;
+  min-width: 0;
+  padding: 0.62rem 0.7rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--jv-gold-bright) 58%, var(--jv-marfil-borde));
+  border-radius: var(--jv-radius-l);
+  background:
+    linear-gradient(180deg, rgb(var(--jv-rgb-verde-oscuro) / 0.05), rgb(var(--jv-rgb-verde-sombra) / 0.34)),
+    var(--jv-textura-panel-jade) center / 150px auto repeat;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--jv-gold-bright) 36%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--jv-jade-panel-3) 55%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--jv-gold) 26%, transparent),
+    inset 0 0 22px rgb(var(--jv-rgb-negro) / 0.3),
+    var(--jv-shadow-soft);
+  color: var(--jv-jade-panel-text);
+}
+.acciones-panel::before,
+.acciones-panel::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 26px;
+  height: 26px;
+  background: url("/art/jade-vi/duelo/esquina-imperial.svg") center / contain no-repeat;
+  opacity: 0.86;
+  pointer-events: none;
+}
+.acciones-panel::before {
+  top: 5px;
+  left: 5px;
+}
+.acciones-panel::after {
+  right: 5px;
+  bottom: 5px;
+  transform: rotate(180deg);
+}
+.acciones-panel > * {
+  position: relative;
+  z-index: 1;
+}
+.acciones-panel .acciones-titulo {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--jv-jade-panel-gold);
+  font-family: var(--jv-font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(var(--jv-rgb-negro) / 0.5);
+}
+.juego-acciones {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+.acciones-grupo {
+  display: grid;
+  gap: 0.34rem;
+}
+.acciones-grupo + .acciones-grupo {
+  padding-top: 0.44rem;
+  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 36%, transparent);
+}
+.acciones-grupo .acciones-grupo-titulo {
+  margin: 0 0 0.04rem;
+  color: var(--jv-jade-panel-text-soft);
+  font-family: var(--jv-font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.juego-acciones .boton {
+  --boton-textura: var(--jv-boton-jade);
+  --boton-color: var(--jv-oro-claro);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  /* El arte deja ~3 px de sombra bajo el filete inferior; se compensa para centrar el texto en el marco visible. */
+  padding: 0.08rem 0.35rem 0.3rem;
+  border: 12px solid transparent;
+  border-image-source: var(--boton-textura);
+  border-image-slice: 20 fill;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--boton-color);
+  font-family: var(--jv-font);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(var(--jv-rgb-negro) / 0.55);
+  transition:
+    filter var(--jv-dur-micro) var(--jv-curva),
+    transform var(--jv-dur-micro) var(--jv-curva);
+}
+.juego-acciones .boton > span {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+.juego-acciones .boton.accion-jade {
+  --boton-textura: var(--jv-boton-jade);
+  --boton-color: var(--jv-oro-claro);
+}
+.juego-acciones .boton.accion-marfil {
+  --boton-textura: var(--jv-boton-marfil);
+  --boton-color: var(--jv-marfil-texto);
+  text-shadow: 0 1px 0 rgb(var(--jv-rgb-oro-crema) / 0.45);
+}
+.juego-acciones .boton.accion-oscura {
+  --boton-textura: var(--jv-boton-oscuro);
+  --boton-color: var(--jv-boton-oscuro-texto);
+}
+.juego-acciones .boton.accion-cinabrio,
+.juego-acciones .boton.accion-abandonar {
+  --boton-textura: var(--jv-boton-cinabrio);
+  --boton-color: var(--jv-boton-cinabrio-texto);
+}
+.juego-acciones .boton:disabled,
+.juego-acciones .boton[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: grayscale(0.72) brightness(0.8);
+  opacity: 0.56;
+  transform: none;
+}
+.juego-acciones .boton:focus-visible {
+  outline: 3px solid var(--jv-oro-brillo);
+  outline-offset: 3px;
+  filter: brightness(1.08);
+}
+.juego-acciones .boton:hover:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: brightness(1.13) saturate(1.04);
+  transform: translateY(-1px);
+}
+.juego-acciones .boton:active:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: brightness(0.95);
+  transform: translateY(1px);
+}
+
+@media (max-width: 1120px) {
+  .acciones-panel {
+    order: 6;
+  }
+  .acciones-panel {
+    align-self: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .acciones-panel {
+    grid-column: 1 / -1;
+  }
+  .acciones-panel {
+    padding: 0.55rem 0.6rem 0.6rem;
+  }
+  .juego-acciones .boton {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .acciones-panel {
+    grid-column: auto;
+  }
+}
