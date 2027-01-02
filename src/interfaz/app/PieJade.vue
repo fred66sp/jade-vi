@@ -70,4 +70,6 @@ export default defineComponent({
   </footer>
 </template>
 
+<style scoped src="../estilos/comunes.css"></style>
+
 <style scoped src="../estilos/pie.css"></style>

@@ -1558,4 +1558,6 @@ export default defineComponent({
 
 <style scoped src="../estilos/app-base.css"></style>
 
+<style scoped src="../estilos/comunes.css"></style>
+
 <style scoped src="../estilos/app-dialogs-responsive.css"></style>

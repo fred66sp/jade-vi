@@ -82,4 +82,6 @@ export default defineComponent({
   </section>
 </template>
 
+<style scoped src="../estilos/comunes.css"></style>
+
 <style scoped src="../estilos/juego-cronica.css"></style>

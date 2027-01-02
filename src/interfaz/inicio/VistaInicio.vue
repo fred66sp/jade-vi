@@ -536,6 +536,8 @@ export default defineComponent({
   </div>
 </template>
 
+<style scoped src="../estilos/comunes.css"></style>
+
 <style scoped src="../estilos/inicio-base.css"></style>
 
 <style scoped>

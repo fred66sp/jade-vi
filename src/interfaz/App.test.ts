@@ -1346,43 +1346,48 @@ describe("diálogos y cierre de partida", () => {
 });
 
 describe("aspecto de aplicación", () => {
-  it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App e Inicio", () => {
+  it("conserva el alcance y el orden de las hojas externas y los selectores Vue de App y componentes extraídos", () => {
     const app = readFileSync("src/interfaz/app/App.vue", "utf8");
     const { descriptor } = parseSfc(app);
-    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(2).fill(true));
+    expect(descriptor.styles.map((estilo) => estilo.scoped)).toEqual(Array(3).fill(true));
     expect(descriptor.styles.map((estilo) => estilo.src ?? null)).toEqual([
       "../estilos/app-base.css",
+      "../estilos/comunes.css",
       "../estilos/app-dialogs-responsive.css",
     ]);
     expect(descriptor.styles.filter((estilo) => !estilo.src)).toEqual([]);
 
     const dialogoConfirmacion = readFileSync("src/interfaz/comun/DialogoConfirmacion.vue", "utf8");
     const { descriptor: descriptorConfirmacion } = parseSfc(dialogoConfirmacion);
-    expect(descriptorConfirmacion.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorConfirmacion.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
     expect(descriptorConfirmacion.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/dialogos.css",
     ]);
 
     const dialogoDesbloqueo = readFileSync("src/interfaz/progreso/DialogoDesbloqueo.vue", "utf8");
     const { descriptor: descriptorDesbloqueo } = parseSfc(dialogoDesbloqueo);
-    expect(descriptorDesbloqueo.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorDesbloqueo.styles.map((estilo) => estilo.scoped)).toEqual([true, true, true]);
     expect(descriptorDesbloqueo.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/dialogos.css",
       "../estilos/dialogo-desbloqueo.css",
     ]);
 
     const dialogoResultado = readFileSync("src/interfaz/juego/DialogoResultado.vue", "utf8");
     const { descriptor: descriptorResultado } = parseSfc(dialogoResultado);
-    expect(descriptorResultado.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorResultado.styles.map((estilo) => estilo.scoped)).toEqual([true, true, true]);
     expect(descriptorResultado.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/dialogos.css",
       "../estilos/dialogo-resultado.css",
     ]);
 
     const vistaJuego = readFileSync("src/interfaz/juego/VistaJuego.vue", "utf8");
     const { descriptor: descriptorVistaJuego } = parseSfc(vistaJuego);
-    expect(descriptorVistaJuego.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorVistaJuego.styles.map((estilo) => estilo.scoped)).toEqual([true, true, true]);
     expect(descriptorVistaJuego.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/juego-vista.css",
       null,
     ]);
@@ -1392,22 +1397,25 @@ describe("aspecto de aplicación", () => {
 
     const cronicaJuego = readFileSync("src/interfaz/juego/CronicaJuego.vue", "utf8");
     const { descriptor: descriptorCronicaJuego } = parseSfc(cronicaJuego);
-    expect(descriptorCronicaJuego.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorCronicaJuego.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
     expect(descriptorCronicaJuego.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/juego-cronica.css",
     ]);
 
     const accionesJuego = readFileSync("src/interfaz/juego/AccionesJuego.vue", "utf8");
     const { descriptor: descriptorAccionesJuego } = parseSfc(accionesJuego);
-    expect(descriptorAccionesJuego.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorAccionesJuego.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
     expect(descriptorAccionesJuego.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/juego-acciones.css",
     ]);
 
     const inicio = readFileSync("src/interfaz/inicio/VistaInicio.vue", "utf8");
     const { descriptor: descriptorInicio } = parseSfc(inicio);
-    expect(descriptorInicio.styles.map((estilo) => estilo.scoped)).toEqual(Array(5).fill(true));
+    expect(descriptorInicio.styles.map((estilo) => estilo.scoped)).toEqual(Array(6).fill(true));
     expect(descriptorInicio.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/inicio-base.css",
       null,
       "../estilos/inicio-portada.css",
@@ -1421,15 +1429,28 @@ describe("aspecto de aplicación", () => {
 
     const configuracion = readFileSync("src/interfaz/app/VistaConfiguracion.vue", "utf8");
     const { descriptor: descriptorConfiguracion } = parseSfc(configuracion);
-    expect(descriptorConfiguracion.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorConfiguracion.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
     expect(descriptorConfiguracion.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
       "../estilos/configuracion.css",
     ]);
 
     const pie = readFileSync("src/interfaz/app/PieJade.vue", "utf8");
     const { descriptor: descriptorPie } = parseSfc(pie);
-    expect(descriptorPie.styles.map((estilo) => estilo.scoped)).toEqual([true]);
-    expect(descriptorPie.styles.map((estilo) => estilo.src ?? null)).toEqual(["../estilos/pie.css"]);
+    expect(descriptorPie.styles.map((estilo) => estilo.scoped)).toEqual([true, true]);
+    expect(descriptorPie.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/comunes.css",
+      "../estilos/pie.css",
+    ]);
+    const comunes = readFileSync("src/interfaz/estilos/comunes.css", "utf8");
+    for (const selector of [
+      "h1:where(:not(.etiqueta)),",
+      "h2:where(:not(.etiqueta)) {",
+      "h3:where(:not(.etiqueta)) {",
+      "p {",
+    ]) {
+      expect(comunes).toContain(selector);
+    }
   });
 
   it("suprime el menú contextual en toda la aplicación", () => {

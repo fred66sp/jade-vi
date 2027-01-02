@@ -1,0 +1,25 @@
+h1:where(:not(.etiqueta)),
+h2:where(:not(.etiqueta)),
+h3:where(:not(.etiqueta)) {
+  font-family: var(--jv-font-display);
+  line-height: var(--jv-leading-display);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+h1:where(:not(.etiqueta)) {
+  margin: 0.2rem 0 0.6rem;
+  font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+  line-height: var(--jv-leading-display);
+  color: var(--jv-text);
+}
+h2:where(:not(.etiqueta)) {
+  font-size: clamp(1.08rem, 1.8vw, 1.32rem);
+  color: var(--jv-text);
+}
+h3:where(:not(.etiqueta)) {
+  font-size: 0.96rem;
+  color: var(--jv-text);
+}
+p {
+  margin: 0.35rem 0;
+}
