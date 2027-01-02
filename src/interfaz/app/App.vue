@@ -80,7 +80,6 @@ import {
   ICONOS_MENU,
   imagenCondecoracion,
   imagenPieza,
-  MEDALLON_CABECERA,
   RETRATO_MEDALLON_PERSONAJE,
   RETRATO_MEDALLON_RIVAL,
   RETRATO_PERSONAJE,
@@ -88,7 +87,6 @@ import {
   rutaPublica,
 } from "../arte.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "../cierre.ts";
-import CabeceraSeccion from "../comun/CabeceraSeccion.vue";
 import FichaPersonaje from "../comun/FichaPersonaje.vue";
 import Icono from "../comun/Icono.vue";
 import SeparadorOrnamental from "../comun/SeparadorOrnamental.vue";
@@ -120,7 +118,6 @@ import VistaInicio from "../inicio/VistaInicio.vue";
 import BandejaCapturas from "../juego/BandejaCapturas.vue";
 import PanelJugador from "../juego/PanelJugador.vue";
 import TableroAjedrez from "../juego/TableroAjedrez.vue";
-import PreparacionPartida from "../preparacion/PreparacionPartida.vue";
 import VistaProgreso from "../progreso/VistaProgreso.vue";
 import VitrinaLogros, { type LogroVitrina } from "../progreso/VitrinaLogros.vue";
 import { duracionTransicionVista, prefiereMovimientoReducido, vRevelar } from "../revelar.ts";
@@ -131,6 +128,8 @@ import {
 } from "../sincronizacion-pestanas.ts";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "../sonido.ts";
 import { type ClaveTexto, t } from "../textos.ts";
+import PieJade from "./PieJade.vue";
+import VistaConfiguracion from "./VistaConfiguracion.vue";
 
 export { RETRATO_PERSONAJE, RETRATO_RIVAL };
 
@@ -245,13 +244,13 @@ export default defineComponent({
   components: {
     Academia,
     BandejaCapturas,
-    CabeceraSeccion,
     FichaPersonaje,
     Icono,
     PanelJugador,
-    PreparacionPartida,
+    PieJade,
     SeparadorOrnamental,
     TableroAjedrez,
+    VistaConfiguracion,
     VistaInicio,
     VistaProgreso,
     VitrinaLogros,
@@ -259,7 +258,6 @@ export default defineComponent({
   directives: { revelar: vRevelar },
   data() {
     return {
-      medallones: MEDALLON_CABECERA,
       vista: "inicio" as Vista,
       vistaPreviaMovimiento: null as Vista | null,
       leccionAcademia: null as string | null,
@@ -1645,29 +1643,14 @@ export default defineComponent({
         />
 
       <!-- Vista Configuración / preparación -->
-      <section
+      <VistaConfiguracion
         v-else-if="vista === 'configuracion'"
         key="configuracion"
-        class="vista-configuracion"
-        aria-labelledby="titulo-configuracion"
-      >
-        <div class="vista-configuracion-escena escena-ambiental" aria-hidden="true" />
-        <div class="contenedor">
-          <CabeceraSeccion
-            id-titulo="titulo-configuracion"
-            :titulo="texto('config.titulo')"
-            :descripcion="texto('config.descripcion')"
-            :medallon="medallones.configuracion"
-          />
-          <PreparacionPartida
-            class="movimiento-vista"
-            :preferencias="preferencias"
-            @cambiar="cambiarPreferencias"
-            @empezar="empezarPartida"
-            @abrir-ficha="abrirFicha"
-          />
-        </div>
-      </section>
+        :preferencias="preferencias"
+        @cambiar="cambiarPreferencias"
+        @empezar="empezarPartida"
+        @abrir-ficha="abrirFicha"
+      />
 
       <!-- Vista Academia -->
       <Academia
@@ -2044,44 +2027,7 @@ export default defineComponent({
       />
     </Transition>
 
-    <footer
-      class="pie"
-      :class="{
-        'pie-inicio': vista === 'inicio',
-        'pie-juego': vista === 'juego',
-      }"
-      :inert="modal !== null || fichaModalAbierta ? 'true' : undefined"
-    >
-      <div class="pie-composicion">
-        <figure class="pie-lado pie-izquierda" aria-hidden="true">
-          <img
-            src="/art/jade-vi/pie/izquierda.webp"
-            alt=""
-            width="600"
-            height="533"
-            loading="lazy"
-            decoding="async"
-          >
-        </figure>
-        <div class="pie-centro">
-          <SeparadorOrnamental class="pie-ornamento" />
-          <p class="pie-marca">{{ texto("marca.nombre") }}</p>
-          <p class="pie-lema">{{ texto("pie.lema") }}</p>
-          <SeparadorOrnamental class="pie-ornamento pie-ornamento-inferior" />
-          <p class="pie-info">{{ texto("pie.info") }}</p>
-        </div>
-        <figure class="pie-lado pie-derecha" aria-hidden="true">
-          <img
-            src="/art/jade-vi/pie/derecha.webp"
-            alt=""
-            width="600"
-            height="533"
-            loading="lazy"
-            decoding="async"
-          >
-        </figure>
-      </div>
-    </footer>
+    <PieJade :vista="vista" :inert="modal !== null || fichaModalAbierta" />
 
     <p class="sr-only" aria-live="polite">{{ anuncio }}</p>
   </div>

@@ -1366,6 +1366,18 @@ describe("aspecto de aplicación", () => {
       expect.stringContaining(".variante-previa :deep(.tablero)"),
       expect.stringContaining(".inicio-honores :deep(.vitrina)"),
     ]);
+
+    const configuracion = readFileSync("src/interfaz/app/VistaConfiguracion.vue", "utf8");
+    const { descriptor: descriptorConfiguracion } = parseSfc(configuracion);
+    expect(descriptorConfiguracion.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorConfiguracion.styles.map((estilo) => estilo.src ?? null)).toEqual([
+      "../estilos/configuracion.css",
+    ]);
+
+    const pie = readFileSync("src/interfaz/app/PieJade.vue", "utf8");
+    const { descriptor: descriptorPie } = parseSfc(pie);
+    expect(descriptorPie.styles.map((estilo) => estilo.scoped)).toEqual([true]);
+    expect(descriptorPie.styles.map((estilo) => estilo.src ?? null)).toEqual(["../estilos/pie.css"]);
   });
 
   it("suprime el menú contextual en toda la aplicación", () => {

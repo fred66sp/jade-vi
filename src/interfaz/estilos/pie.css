@@ -1,0 +1,173 @@
+.pie {
+  position: relative;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  overflow: hidden;
+  border-top: 1px solid color-mix(in srgb, var(--jv-gold) 72%, var(--jv-border));
+  background:
+    var(--jv-grano),
+    linear-gradient(180deg, color-mix(in srgb, var(--jv-bg) 34%, transparent) 0%, transparent 24%),
+    radial-gradient(ellipse 60% 90% at 50% 100%, rgb(var(--jv-rgb-oro) / 0.09), transparent 70%),
+    linear-gradient(180deg, var(--jv-pie-fondo-1) 0%, var(--jv-pie-fondo-2) 50%, var(--jv-pie-fondo-3) 100%);
+  background-blend-mode: soft-light, normal, normal, normal;
+  box-shadow: inset 0 1px 0 rgb(var(--jv-rgb-brillo) / 0.08);
+  color: var(--jv-hero-texto);
+}
+.pie-inicio {
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+}
+.pie-juego {
+  margin-top: 1rem;
+}
+.pie::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(560px, 72%);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--jv-gold-bright), transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pie-composicion {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1.35fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+.pie-lado {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  margin: 0;
+}
+.pie-lado img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(200px, 19vw, 290px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.pie-izquierda {
+  justify-content: flex-start;
+}
+.pie-derecha {
+  justify-content: flex-end;
+}
+.pie-izquierda img {
+  -webkit-mask-image:
+    linear-gradient(90deg, var(--jv-mascara) 0%, var(--jv-mascara) 70%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, var(--jv-mascara) 16%, var(--jv-mascara) 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, var(--jv-mascara) 0%, var(--jv-mascara) 70%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, var(--jv-mascara) 16%, var(--jv-mascara) 100%);
+  mask-composite: intersect;
+}
+.pie-derecha img {
+  -webkit-mask-image:
+    linear-gradient(270deg, var(--jv-mascara) 0%, var(--jv-mascara) 70%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, var(--jv-mascara) 16%, var(--jv-mascara) 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(270deg, var(--jv-mascara) 0%, var(--jv-mascara) 70%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, var(--jv-mascara) 16%, var(--jv-mascara) 100%);
+  mask-composite: intersect;
+}
+.pie-centro {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.22rem;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  padding: clamp(0.85rem, 1.7vw, 1.35rem) 0 clamp(0.75rem, 1.4vw, 1.1rem);
+  background: radial-gradient(ellipse at 50% 42%, rgb(var(--jv-rgb-oro) / 0.08), transparent 68%);
+  text-align: center;
+}
+.pie-ornamento {
+  display: block;
+  width: min(200px, 64%);
+  height: auto;
+  opacity: 0.86;
+}
+.pie-ornamento-inferior {
+  margin-top: 0.15rem;
+  opacity: 0.72;
+}
+.pie-marca {
+  margin: 0;
+  background-image: var(--jv-title-gradient-inverse);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--jv-oro-claro);
+  font-family: var(--jv-font-display);
+  font-size: clamp(1.22rem, 1.75vw, 1.58rem);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.95;
+  -webkit-text-fill-color: transparent;
+}
+.pie-lema {
+  margin: 0;
+  color: var(--jv-pie-lema);
+  font-family: var(--jv-font-title);
+  font-size: clamp(0.7rem, 1vw, 0.86rem);
+  letter-spacing: 0.18em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.pie-info {
+  margin: 0.2rem 0 0;
+  max-width: 46ch;
+  color: var(--jv-pie-descripcion);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .pie-composicion {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "centro centro"
+      "izquierda derecha";
+    gap: 0 0.5rem;
+  }
+  .pie-centro {
+    grid-area: centro;
+    padding-bottom: 0.65rem;
+  }
+  .pie-izquierda {
+    grid-area: izquierda;
+    justify-content: flex-start;
+  }
+  .pie-derecha {
+    grid-area: derecha;
+    justify-content: flex-end;
+  }
+  .pie-lado img {
+    width: auto;
+    max-width: 100%;
+    max-height: 150px;
+    object-fit: contain;
+    object-position: bottom;
+  }
+}
+
+@media (max-width: 420px) {
+  .pie-info {
+    font-size: 0.78rem;
+  }
+  .pie-lado img {
+    max-height: 118px;
+  }
+}

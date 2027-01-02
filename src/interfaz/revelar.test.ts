@@ -263,6 +263,7 @@ const CLASES_FONDO: readonly string[] = [
 describe("guardas estáticas de movimiento", () => {
   const tema = readFileSync("src/interfaz/tema.css", "utf8");
   const app = readFileSync("src/interfaz/app/App.vue", "utf8");
+  const vistaConfiguracion = readFileSync("src/interfaz/app/VistaConfiguracion.vue", "utf8");
   const vistaInicio = readFileSync("src/interfaz/inicio/VistaInicio.vue", "utf8");
   const academia = readFileSync("src/interfaz/academia/Academia.vue", "utf8");
   const progreso = readFileSync("src/interfaz/progreso/VistaProgreso.vue", "utf8");
@@ -307,10 +308,13 @@ describe("guardas estáticas de movimiento", () => {
     expect(juego).not.toBe("");
     expect(juego).not.toContain("v-revelar");
     expect(juego).not.toContain("movimiento-vista");
-    expect(app.match(/movimiento-vista/g) ?? []).toHaveLength(1);
+    expect(app.match(/movimiento-vista/g) ?? []).toHaveLength(0);
     expect(vistaInicio.match(/movimiento-vista/g) ?? []).toHaveLength(6);
+    expect(vistaConfiguracion.match(/movimiento-vista/g) ?? []).toHaveLength(1);
     expect(
-      (app.match(/movimiento-vista/g) ?? []).length + (vistaInicio.match(/movimiento-vista/g) ?? []).length,
+      (app.match(/movimiento-vista/g) ?? []).length +
+        (vistaInicio.match(/movimiento-vista/g) ?? []).length +
+        (vistaConfiguracion.match(/movimiento-vista/g) ?? []).length,
     ).toBe(7);
     expect(academia.match(/movimiento-vista/g) ?? []).toHaveLength(1);
     expect(progreso.match(/movimiento-vista/g) ?? []).toHaveLength(0);
@@ -323,7 +327,7 @@ describe("guardas estáticas de movimiento", () => {
     expect(vistaInicio).toMatch(
       /<div class="inicio-biblioteca-escena" aria-hidden="true" \/>\s*<div class="inicio-biblioteca-contenido movimiento-vista">/,
     );
-    expect(app).toMatch(
+    expect(vistaConfiguracion).toMatch(
       /<div class="vista-configuracion-escena escena-ambiental" aria-hidden="true" \/>\s*<div class="contenedor">/,
     );
     expect(app).toMatch(
@@ -338,17 +342,17 @@ describe("guardas estáticas de movimiento", () => {
   });
 
   it("CabeceraSeccion de Configuración, Academia y Progreso aparece sin animación", () => {
-    for (const fuente of [app, academia, progreso]) {
+    for (const fuente of [vistaConfiguracion, academia, progreso]) {
       for (const etiqueta of fuente.match(/<CabeceraSeccion\b[^>]*>/g) ?? []) {
         expect(etiqueta).not.toContain("v-revelar");
         expect(etiqueta).not.toContain("movimiento-vista");
       }
     }
-    expect(app).toMatch(/<div class="contenedor">\s*<CabeceraSeccion\b/);
-    expect(app).not.toMatch(
+    expect(vistaConfiguracion).toMatch(/<div class="contenedor">\s*<CabeceraSeccion\b/);
+    expect(vistaConfiguracion).not.toMatch(
       /<div class="vista-configuracion-escena escena-ambiental" aria-hidden="true" \/>\s*<div class="contenedor movimiento-vista">/,
     );
-    expect(app).toMatch(/<PreparacionPartida\b[^>]*class="movimiento-vista"[^>]*>/);
+    expect(vistaConfiguracion).toMatch(/<PreparacionPartida\b[^>]*class="movimiento-vista"[^>]*>/);
     expect(academia).toMatch(
       /<div class="contenedor academia-contenido">\s*<template v-if="!leccion">\s*<CabeceraSeccion\b/,
     );
@@ -392,6 +396,7 @@ describe("guardas estáticas de movimiento", () => {
   it("ninguna etiqueta revelada o animada contiene fondos ni combina ambas clases", () => {
     for (const ruta of [
       "src/interfaz/app/App.vue",
+      "src/interfaz/app/VistaConfiguracion.vue",
       "src/interfaz/inicio/VistaInicio.vue",
       "src/interfaz/academia/Academia.vue",
       "src/interfaz/progreso/VistaProgreso.vue",

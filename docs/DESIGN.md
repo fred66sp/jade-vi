@@ -278,7 +278,7 @@ fichero. El alias `--jv-textura-panel` resuelve `--jv-textura-jade` en oscuro y
 ## 5. Componentes
 
 Los componentes están implementados en `src/interfaz/` (`jv-9`) y consumen los
-tokens de `tema.css`, agrupados por áreas: `app/` (`App.vue`), `inicio/`
+tokens de `tema.css`, agrupados por áreas: `app/` (`App.vue`, `VistaConfiguracion.vue` y `PieJade.vue`), `inicio/`
 (`VistaInicio.vue`), `comun/` (`CabeceraSeccion.vue`, `FichaPersonaje.vue`,
 `Icono.vue`, `IconoCandado.vue` y `SeparadorOrnamental.vue`), `juego/`
 (`TableroAjedrez.vue`, `TableroDemo.vue`,
