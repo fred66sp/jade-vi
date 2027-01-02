@@ -1943,6 +1943,41 @@ describe("recuperación tras recargar", () => {
     expect(expuesta(app).serie?.ronda).toBe(1);
     expect(longitudHistorialGuardado()).toBe(1);
   });
+
+  it("siguiente ronda usa el nivel y la variante de la serie aunque cambien las preferencias", async () => {
+    sembrarPreferencias({
+      nivel: "principiante",
+      variante: "imperial",
+      color: "blancas",
+      modo: "mejor_de_tres",
+    });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const idInicial = expuesta(app).partida?.id;
+    expect(idInicial).toMatch(/-r1$/);
+    await irA(app, "Configuración");
+    await app.get('input[name="variante"][value="caballeria"]').setValue(true);
+    await app.get('.preparacion [data-nivel="experto"]').trigger("click");
+    await app.get(".ficha-elegir").trigger("click");
+    expect(expuesta(app).variante).toBe("caballeria");
+    expect(expuesta(app).nivel).toBe("experto");
+    expect(expuesta(app).partida?.id).toBe(idInicial);
+    await irA(app, "Jugar");
+    forzarVictoria(app);
+    await app.vm.$nextTick();
+    await cerrarDialogosDeLogro(app);
+    const siguiente = app
+      .get(".dialogo.resultado")
+      .findAll(".boton")
+      .find((boton) => boton.text() === "Siguiente ronda");
+    await siguiente?.trigger("click");
+    expect(expuesta(app).partida?.id).toMatch(/-r2$/);
+    const nueva = leerRegistro("jade-vi.instantanea")?.datos as {
+      partida: { nivel: string; variante: string };
+    };
+    expect(nueva.partida.nivel).toBe("principiante");
+    expect(nueva.partida.variante).toBe("imperial");
+  });
 });
 
 describe("integraciones de Academia y Progreso", () => {

@@ -652,6 +652,25 @@ export default defineComponent({
       const base = `jv-${Date.now().toString(36)}-${this.secuenciaId}`;
       return idPartidaConRonda(base, ronda);
     },
+    serieInicial(): Serie | null {
+      return this.modo === "mejor_de_tres" ? crearSerie(this.variante, this.nivel) : null;
+    },
+    crearPartidaParaSerie(
+      serie: Serie | null,
+      modo: ModoJuego,
+      nivel: NivelIa,
+      variante: VarianteId,
+    ): Partida {
+      const ronda = serie ? serie.ronda + 1 : null;
+      return crearPartida({
+        id: this.nuevoIdPartida(ronda),
+        modo,
+        nivel,
+        variante,
+        color: this.color,
+        personaje: this.personaje,
+      });
+    },
     limpiarModales(): void {
       limpiarEstadoModales(this);
     },
@@ -681,17 +700,8 @@ export default defineComponent({
       this.cancelarResplandor();
       this.limpiarModales();
       this.instantaneaPendiente = null;
-      this.serie = this.modo === "mejor_de_tres" ? crearSerie(this.variante, this.nivel) : null;
-      const ronda = this.serie ? this.serie.ronda + 1 : null;
-      const id = this.nuevoIdPartida(ronda);
-      const partida = crearPartida({
-        id,
-        modo: this.modo,
-        nivel: this.nivel,
-        variante: this.variante,
-        color: this.color,
-        personaje: this.personaje,
-      });
+      this.serie = this.serieInicial();
+      const partida = this.crearPartidaParaSerie(this.serie, this.modo, this.nivel, this.variante);
       this.activarTableroPartida(partida);
       this.persistirPreferencias();
       this.persistirPartida();
@@ -996,16 +1006,7 @@ export default defineComponent({
         return;
       }
       const serie = this.serie;
-      const ronda = serie.ronda + 1;
-      const id = this.nuevoIdPartida(ronda);
-      const partida = crearPartida({
-        id,
-        modo: "mejor_de_tres",
-        nivel: serie.nivel,
-        variante: serie.variante,
-        color: this.color,
-        personaje: this.personaje,
-      });
+      const partida = this.crearPartidaParaSerie(serie, "mejor_de_tres", serie.nivel, serie.variante);
       this.activarTableroPartida(partida);
       this.persistirPartida();
       this.anunciarTurno();
@@ -1193,16 +1194,8 @@ export default defineComponent({
       if (!partida || partida.estado.historial.length > 0 || partidaTerminada(partida)) return;
       if (this.serie !== null && !serieTerminada(this.serie)) return;
       this.cancelarIa();
-      this.serie = this.modo === "mejor_de_tres" ? crearSerie(this.variante, this.nivel) : null;
-      const ronda = this.serie ? this.serie.ronda + 1 : null;
-      const nueva = crearPartida({
-        id: this.nuevoIdPartida(ronda),
-        modo: this.modo,
-        nivel: this.nivel,
-        variante: this.variante,
-        color: this.color,
-        personaje: this.personaje,
-      });
+      this.serie = this.serieInicial();
+      const nueva = this.crearPartidaParaSerie(this.serie, this.modo, this.nivel, this.variante);
       this.partida = nueva;
       this.partidaCerradaId = null;
       this.inicioMs = Date.now();
