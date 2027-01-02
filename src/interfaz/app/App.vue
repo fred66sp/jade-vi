@@ -66,7 +66,7 @@ import {
   anuncioSugerencia,
   anuncioTurno,
 } from "../anuncios.ts";
-import { ICONOS_MENU, imagenCondecoracion, RETRATO_PERSONAJE, RETRATO_RIVAL, rutaPublica } from "../arte.ts";
+import { ICONOS_MENU, imagenCondecoracion, rutaPublica } from "../arte.ts";
 import { cerrarPartidaEnAlmacen, idPartidaConRonda, type ResultadoCierre } from "../cierre.ts";
 import DialogoConfirmacion from "../comun/DialogoConfirmacion.vue";
 import { nombrePersonaje } from "../comun/etiquetas.ts";
@@ -113,8 +113,6 @@ import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } fro
 import { type ClaveTexto, t } from "../textos.ts";
 import PieJade from "./PieJade.vue";
 import VistaConfiguracion from "./VistaConfiguracion.vue";
-
-export { RETRATO_PERSONAJE, RETRATO_RIVAL };
 
 type Vista = "inicio" | "configuracion" | "juego" | "progreso" | "academia";
 

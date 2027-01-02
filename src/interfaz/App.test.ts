@@ -19,13 +19,8 @@ import {
 } from "../motor/index.ts";
 import { CLAVES, crearAlmacenMemoria, guardarInstantanea } from "../persistencia/index.ts";
 import { LOGROS_POR_PERSONAJE_VACIO } from "../progresion/index.ts";
-import App, {
-  CIELOS_CABECERA,
-  DURACION_CELEBRACION_MS,
-  DURACION_RESPLANDOR_MS,
-  RETRATO_PERSONAJE,
-  RETRATO_RIVAL,
-} from "./app/App.vue";
+import App, { CIELOS_CABECERA, DURACION_CELEBRACION_MS, DURACION_RESPLANDOR_MS } from "./app/App.vue";
+import { RETRATO_PERSONAJE, RETRATO_RIVAL } from "./arte.ts";
 
 function rutaRelativa(desde: string, relativa: string): string {
   const partes = desde.split("/").slice(0, -1);
