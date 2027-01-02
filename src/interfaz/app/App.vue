@@ -36,7 +36,6 @@ import {
   type Almacen,
   type Apariencia,
   borrarInstantanea,
-  CLAVES,
   cargarInstantanea,
   cargarPreferencias,
   crearAlmacenMemoria,
@@ -94,6 +93,13 @@ import {
 } from "../escena-tema.ts";
 import type { FichaReferencia } from "../fichas.ts";
 import { fechaHoyIso, notacionMovimiento } from "../formato.ts";
+import {
+  almacenDeCierre,
+  type BloqueoGuardado,
+  decidirBloqueoInstantaneaRemota,
+  decidirGuardadoPartida,
+  decidirGuardadoPreferencias,
+} from "../guardado.ts";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "../ia-gestor.ts";
 import VistaInicio from "../inicio/VistaInicio.vue";
 import DialogoResultado from "../juego/DialogoResultado.vue";
@@ -102,11 +108,7 @@ import DialogoDesbloqueo from "../progreso/DialogoDesbloqueo.vue";
 import VistaProgreso from "../progreso/VistaProgreso.vue";
 import type { LogroVitrina } from "../progreso/VitrinaLogros.vue";
 import { duracionTransicionVista, prefiereMovimientoReducido } from "../revelar.ts";
-import {
-  almacenSoloLectura,
-  mismasPreferencias,
-  suscribirSincronizacionPestanas,
-} from "../sincronizacion-pestanas.ts";
+import { almacenSoloLectura, suscribirSincronizacionPestanas } from "../sincronizacion-pestanas.ts";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "../sonido.ts";
 import { type ClaveTexto, t } from "../textos.ts";
 import PieJade from "./PieJade.vue";
@@ -269,7 +271,7 @@ export default defineComponent({
       reloj: null as number | null,
       almacen: null as Almacen | null,
       almacenLectura: null as Almacen | null,
-      bloqueoGuardado: "ninguno" as "ninguno" | "incompatible" | "otra-pestana",
+      bloqueoGuardado: "ninguno" as BloqueoGuardado,
       avisoGuardado: "",
       detenerSincronizacionPestanas: null as (() => void) | null,
       gestor: null as GestorIa | null,
@@ -919,18 +921,7 @@ export default defineComponent({
     ): ResultadoCierre | null {
       const almacen = this.almacen;
       if (!almacen) return null;
-      const almacenCierre: Almacen =
-        this.bloqueoGuardado === "ninguno"
-          ? almacen
-          : {
-              obtener: (clave) => almacen.obtener(clave),
-              poner: (clave, valor) => (clave === CLAVES.instantanea ? true : almacen.poner(clave, valor)),
-              quitar: (clave) => {
-                if (clave !== CLAVES.instantanea) almacen.quitar(clave);
-              },
-              claves: () => almacen.claves(),
-            };
-      const cierre = cerrarPartidaEnAlmacen(almacenCierre, {
+      const cierre = cerrarPartidaEnAlmacen(almacenDeCierre(almacen, this.bloqueoGuardado), {
         partida,
         serie,
         fecha,
@@ -1115,15 +1106,23 @@ export default defineComponent({
       const almacen = this.almacen;
       if (!almacen) return;
       const guardadas = cargarPreferencias(this.almacenLectura ?? almacen);
-      if (guardadas.ok && mismasPreferencias(guardadas.valor, this.preferencias)) return;
+      if (decidirGuardadoPreferencias(guardadas, this.preferencias) === "omitir") return;
       if (!guardarPreferencias(almacen, this.preferencias)) this.almacenLleno = true;
     },
     persistirPartida(): void {
       const almacen = this.almacen;
       const partida = this.partida;
-      if (!almacen || !partida || this.bloqueoGuardado !== "ninguno") return;
-      const serieSigue = this.serie !== null && !serieTerminada(this.serie);
-      if (partidaTerminada(partida) && !serieSigue) {
+      if (!almacen || !partida) return;
+      const decision = decidirGuardadoPartida({
+        partida,
+        serie: this.serie,
+        bloqueo: this.bloqueoGuardado,
+        ahoraMs: Date.now(),
+        inicioMs: this.inicioMs,
+        duracionFinalMs: this.duracionFinalMs,
+      });
+      if (decision.accion === "omitir") return;
+      if (decision.accion === "borrar") {
         borrarInstantanea(almacen);
         return;
       }
@@ -1131,9 +1130,7 @@ export default defineComponent({
         partida,
         serie: this.serie,
         guardadaEn: new Date().toISOString(),
-        transcurridoMs: partidaTerminada(partida)
-          ? this.duracionFinalMs
-          : Math.max(0, Date.now() - this.inicioMs),
+        transcurridoMs: decision.transcurridoMs,
       });
       if (!ok) this.almacenLleno = true;
     },
@@ -1156,20 +1153,15 @@ export default defineComponent({
       const almacen = this.almacenLectura;
       if (!almacen) return;
       const guardada = cargarInstantanea(almacen);
-      if (!guardada.ok && guardada.motivo === "incompatible") {
-        this.bloqueoGuardado = "incompatible";
-        this.avisoGuardado = AVISO_PARTIDA_INCOMPATIBLE;
-        return;
-      }
-      const localConJugadas = (this.partida?.estado.historial.length ?? 0) > 0;
-      const localConSerie = this.serie !== null && !serieTerminada(this.serie);
-      const guardadaConActividad =
-        guardada.ok &&
-        (guardada.valor.partida.estado.historial.length > 0 ||
-          (guardada.valor.serie !== null && !serieTerminada(guardada.valor.serie)));
-      if (!localConJugadas && !localConSerie && !guardadaConActividad) return;
-      this.bloqueoGuardado = "otra-pestana";
-      this.avisoGuardado = AVISO_OTRA_PESTANA;
+      const bloqueo = decidirBloqueoInstantaneaRemota({
+        bloqueoActual: this.bloqueoGuardado,
+        guardada,
+        partidaLocal: this.partida,
+        serieLocal: this.serie,
+      });
+      if (bloqueo === this.bloqueoGuardado) return;
+      this.bloqueoGuardado = bloqueo;
+      this.avisoGuardado = bloqueo === "incompatible" ? AVISO_PARTIDA_INCOMPATIBLE : AVISO_OTRA_PESTANA;
     },
     aplicarPreferenciasRemotas(): void {
       const almacen = this.almacenLectura;
