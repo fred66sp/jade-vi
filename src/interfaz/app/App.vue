@@ -880,6 +880,8 @@ export default defineComponent({
     },
     solicitarAbandono(): void {
       if (!this.partida || partidaTerminada(this.partida)) {
+        this.detenerReloj();
+        this.limpiarCelebracion();
         this.vista = "inicio";
         return;
       }
@@ -897,6 +899,8 @@ export default defineComponent({
       this.confirmacion = null;
       const partida = this.partida;
       if (!partida || partidaTerminada(partida)) {
+        this.detenerReloj();
+        this.limpiarCelebracion();
         this.vista = "inicio";
         return;
       }
@@ -904,6 +908,7 @@ export default defineComponent({
       const abandonada = abandonarPartida(partida, partida.colorHumano);
       if (!abandonada) return;
       this.partida = abandonada;
+      this.limpiarCelebracion();
       this.finalizarPartida();
     },
     cancelarConfirmacion(): void {

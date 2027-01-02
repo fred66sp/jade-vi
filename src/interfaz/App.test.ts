@@ -74,6 +74,11 @@ interface AppExpuesta {
   ayudasActivas: boolean;
   historial: readonly unknown[];
   logros: Record<string, readonly string[]>;
+  reloj: number | null;
+  temporizadorCelebracion: number | null;
+  celebracionVictoria: boolean;
+  logroActual: string | null;
+  logrosPendientes: readonly string[];
   aplicarApariencia(transicionar?: boolean): void;
   finalizarPartida(): void;
   empezarPartida(): void;
@@ -203,6 +208,28 @@ function instantaneaDePrueba(id: string, conJugada: boolean): string {
   const crudo = memoria.obtener(CLAVES.instantanea);
   if (!crudo) throw new Error("Falta la instantánea preparada");
   return crudo;
+}
+
+function forzarVictoria(app: VueWrapper): void {
+  expuesta(app).partida = {
+    ...(expuesta(app).partida as Record<string, unknown>),
+    estado: {
+      ...(expuesta(app).partida as { estado: Record<string, unknown> }).estado,
+      terminacion: { resultado: "blancas", motivo: "abandono" },
+    },
+    colorHumano: "blancas",
+    ayudas: { sugerencias: 0, avisos: 0, deshaceres: 0 },
+  } as never;
+  expuesta(app).finalizarPartida();
+}
+
+async function cerrarDialogosDeLogro(app: VueWrapper): Promise<void> {
+  for (let intento = 0; intento < 2; intento += 1) {
+    if (app.find(".dialogo.desbloqueo").exists()) {
+      await app.get(".dialogo.desbloqueo .boton.primario").trigger("click");
+      await app.vm.$nextTick();
+    }
+  }
 }
 
 class WorkerDiferido {
@@ -1342,6 +1369,132 @@ describe("diálogos y cierre de partida", () => {
       if (original === undefined) delete global.AudioContext;
       else global.AudioContext = original;
     }
+  });
+
+  it("al abandonar una partida en curso detiene el reloj y no deja celebración activa", async () => {
+    vi.useFakeTimers();
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const reloj = expuesta(app).reloj;
+    expect(reloj).not.toBeNull();
+    const clearIntervalEspia = vi.spyOn(window, "clearInterval");
+    await botonTexto(app, "Abandonar partida")?.trigger("click");
+    const confirmar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((boton) => boton.text().includes("Sí, abandonar"));
+    await confirmar?.trigger("click");
+    await app.vm.$nextTick();
+    expect(clearIntervalEspia).toHaveBeenCalledWith(reloj);
+    expect(expuesta(app).reloj).toBeNull();
+    expect(expuesta(app).celebracionVictoria).toBe(false);
+    expect(expuesta(app).temporizadorCelebracion).toBeNull();
+    expect(expuesta(app).logroActual).toBeNull();
+    expect(expuesta(app).logrosPendientes).toEqual([]);
+  });
+
+  it("al abandonar tras una victoria con celebración activa limpia el temporizador", async () => {
+    vi.useFakeTimers();
+    sembrarPreferencias({ nivel: "normal", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    forzarVictoria(app);
+    await app.vm.$nextTick();
+    expect(expuesta(app).celebracionVictoria).toBe(true);
+    const temporizador = expuesta(app).temporizadorCelebracion;
+    expect(temporizador).not.toBeNull();
+    await cerrarDialogosDeLogro(app);
+    if (app.find(".dialogo.resultado").exists()) {
+      await app.get(".dialogo.resultado").trigger("keydown", { key: "Escape" });
+      await app.vm.$nextTick();
+    }
+    expect(expuesta(app).celebracionVictoria).toBe(true);
+    const clearTimeoutEspia = vi.spyOn(window, "clearTimeout");
+    await botonTexto(app, "Abandonar partida")?.trigger("click");
+    await app.vm.$nextTick();
+    expect(clearTimeoutEspia).toHaveBeenCalledWith(temporizador);
+    expect(expuesta(app).vista).toBe("inicio");
+    expect(expuesta(app).celebracionVictoria).toBe(false);
+    expect(expuesta(app).temporizadorCelebracion).toBeNull();
+    expect(expuesta(app).logroActual).toBeNull();
+    expect(expuesta(app).logrosPendientes).toEqual([]);
+  });
+
+  it("al empezar otra partida desde una partida en curso limpia el intervalo anterior", async () => {
+    vi.useFakeTimers();
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const relojAnterior = expuesta(app).reloj;
+    expect(relojAnterior).not.toBeNull();
+    const clearIntervalEspia = vi.spyOn(window, "clearInterval");
+    await botonTexto(app, "Nueva partida")?.trigger("click");
+    const confirmar = app
+      .get(".dialogo.confirmacion")
+      .findAll(".boton")
+      .find((boton) => boton.text().includes("Sí, empezar"));
+    await confirmar?.trigger("click");
+    await app.vm.$nextTick();
+    expect(clearIntervalEspia).toHaveBeenCalledWith(relojAnterior);
+    expect(expuesta(app).reloj).not.toBeNull();
+    expect(expuesta(app).reloj).not.toBe(relojAnterior);
+  });
+
+  it("al empezar otra partida con celebración activa limpia el temporizador y arranca el reloj", async () => {
+    vi.useFakeTimers();
+    sembrarPreferencias({ nivel: "normal", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    forzarVictoria(app);
+    await app.vm.$nextTick();
+    await cerrarDialogosDeLogro(app);
+    expect(app.find(".dialogo.resultado").exists()).toBe(true);
+    const temporizador = expuesta(app).temporizadorCelebracion;
+    expect(temporizador).not.toBeNull();
+    const clearTimeoutEspia = vi.spyOn(window, "clearTimeout");
+    await app.get(".dialogo.resultado .boton.primario").trigger("click");
+    await app.vm.$nextTick();
+    expect(clearTimeoutEspia).toHaveBeenCalledWith(temporizador);
+    expect(expuesta(app).celebracionVictoria).toBe(false);
+    expect(expuesta(app).temporizadorCelebracion).toBeNull();
+    expect(expuesta(app).logroActual).toBeNull();
+    expect(expuesta(app).logrosPendientes).toEqual([]);
+    expect(expuesta(app).reloj).not.toBeNull();
+    expect(expuesta(app).vista).toBe("juego");
+  });
+
+  it("al desmontar con el reloj activo se limpia el intervalo", async () => {
+    vi.useFakeTimers();
+    sembrarPreferencias({ nivel: "principiante", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    const reloj = expuesta(app).reloj;
+    expect(reloj).not.toBeNull();
+    const clearIntervalEspia = vi.spyOn(window, "clearInterval");
+    app.unmount();
+    wrapper = null;
+    expect(clearIntervalEspia).toHaveBeenCalledWith(reloj);
+    expect(expuesta(app).reloj).toBeNull();
+  });
+
+  it("al desmontar con celebración activa se limpia el temporizador", async () => {
+    vi.useFakeTimers();
+    sembrarPreferencias({ nivel: "normal", color: "blancas" });
+    const app = montar();
+    await app.get(".hero-acciones .hero-boton-jade").trigger("click");
+    forzarVictoria(app);
+    await app.vm.$nextTick();
+    const temporizador = expuesta(app).temporizadorCelebracion;
+    expect(temporizador).not.toBeNull();
+    const clearTimeoutEspia = vi.spyOn(window, "clearTimeout");
+    app.unmount();
+    wrapper = null;
+    expect(clearTimeoutEspia).toHaveBeenCalledWith(temporizador);
+    expect(expuesta(app).celebracionVictoria).toBe(false);
+    expect(expuesta(app).temporizadorCelebracion).toBeNull();
+    expect(expuesta(app).logroActual).toBeNull();
+    expect(expuesta(app).logrosPendientes).toEqual([]);
   });
 });
 
